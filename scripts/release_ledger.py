@@ -6,6 +6,7 @@ Ed25519 signature from a trusted ledger key. This is a local auditable ledger,
 not a public transparency log or network service.
 """
 import argparse
+from functools import partial
 import hashlib
 import json
 import os
@@ -47,9 +48,8 @@ def entry_hash_for(entry):
 
 def read_artifact(path, max_bytes, label):
     path = Path(path)
-    rm.regular_file_info(path, label)
-    with path.open('rb') as stream:
-        raw = stream.read(max_bytes + 1)
+    info = rm.regular_file_info(path, label)
+    raw = rm.read_checked_input(path, info, max_bytes, label)
     if len(raw) > max_bytes:
         raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
     return raw
@@ -185,11 +185,7 @@ def verify_ledger_file(ledger_path, public_key_path=None, *, keyring_path=None, 
     validate_checkpoint(expected_head)
     keys = load_trusted_keys(public_key_path, keyring_path)
     ledger_path = Path(ledger_path)
-    rm.regular_file_info(ledger_path, 'ledger file')
-    with ledger_path.open('rb') as stream:
-        raw = stream.read(MAX_LEDGER + 1)
-    if len(raw) > MAX_LEDGER:
-        raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
+    raw = read_artifact(ledger_path, MAX_LEDGER, 'ledger')
     entries, head_hash = verify_ledger_bytes(raw, keys)
     if expected_head is not None and head_hash != expected_head:
         raise ValueError('ledger head does not match the trusted checkpoint')
@@ -304,8 +300,7 @@ def _append_locked(ledger_path, metadata_path, private_key, *, revocations, revo
             raise ValueError('ledger already exists; omit --create to append')
         if rm.is_reparse(info) or not stat.S_ISREG(info.st_mode):
             raise ValueError('ledger must be a regular file')
-        with ledger_path.open('rb') as stream:
-            old_raw = stream.read(MAX_LEDGER + 1)
+        old_raw = rm.read_checked_input(ledger_path, info, MAX_LEDGER, 'ledger')
         if len(old_raw) > MAX_LEDGER:
             raise ValueError(f'ledger exceeds size limit ({MAX_LEDGER} bytes)')
         if previous_public_key_path is not None or previous_keyring_path is not None:
@@ -372,26 +367,28 @@ def build_parser():
     parser = argparse.ArgumentParser(prog='release_ledger.py', description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest='command', required=True)
     append = commands.add_parser('append', help='append a signed metadata/revocation entry to a local ledger', allow_abbrev=False)
-    append.add_argument('--ledger', required=True, type=Path)
-    append.add_argument('--metadata', required=True, type=Path)
-    append.add_argument('--revocations', type=Path)
-    append.add_argument('--revocations-public-key', type=Path)
-    append.add_argument('--key', required=True, type=Path)
-    append.add_argument('--recorded-utc')
+    append_value = partial(append.add_argument, action='append')
+    append_value('--ledger', required=True, type=Path)
+    append_value('--metadata', required=True, type=Path)
+    append_value('--revocations', type=Path)
+    append_value('--revocations-public-key', type=Path)
+    append_value('--key', required=True, type=Path)
+    append_value('--recorded-utc')
     append.add_argument('--create', action='store_true')
-    append.add_argument('--expected-head', action='append', metavar='SHA256',
-                        help='extend only the exact independently approved existing head')
-    append.add_argument('--previous-public-key', type=Path, help='previous trusted Ed25519 public key when rotating the ledger signer')
-    append.add_argument('--previous-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON of previous ledger signer keys')
+    append_value('--expected-head', metavar='SHA256',
+                 help='extend only the exact independently approved existing head')
+    append_value('--previous-public-key', type=Path, help='previous trusted Ed25519 public key when rotating the ledger signer')
+    append_value('--previous-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON of previous ledger signer keys')
 
     verify = commands.add_parser('verify', help='verify ledger hash chain, signatures and artifact membership', allow_abbrev=False)
-    verify.add_argument('--ledger', required=True, type=Path)
-    verify.add_argument('--public-key', type=Path)
-    verify.add_argument('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for ledger signer rotation')
-    verify.add_argument('--metadata', type=Path)
-    verify.add_argument('--revocations', type=Path)
+    verify_value = partial(verify.add_argument, action='append')
+    verify_value('--ledger', required=True, type=Path)
+    verify_value('--public-key', type=Path)
+    verify_value('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for ledger signer rotation')
+    verify_value('--metadata', type=Path)
+    verify_value('--revocations', type=Path)
     verify.add_argument('--require-latest', action='store_true', help='require all supplied artifacts at the head')
-    verify.add_argument('--expected-head', help='require an exact, independently trusted head hash')
+    verify_value('--expected-head', help='require an exact, independently trusted head hash')
     verify.add_argument('--json', action='store_true')
     return parser
 
@@ -399,9 +396,12 @@ def build_parser():
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
+        for name, values in vars(args).items():
+            if isinstance(values, list):
+                if len(values) != 1:
+                    raise ValueError(f"supply --{name.replace('_', '-')} only once")
+                setattr(args, name, values[0])
         if args.command == 'append':
-            if args.expected_head is not None and len(args.expected_head) != 1:
-                raise ValueError('supply --expected-head only once')
             private_key = rm.load_private_key(args.key)
             entry = append_entry(
                 args.ledger, args.metadata, private_key, revocations=args.revocations,
@@ -409,7 +409,7 @@ def main(argv=None):
                 recorded_utc=args.recorded_utc, create=args.create,
                 previous_public_key_path=args.previous_public_key,
                 previous_keyring_path=args.previous_keyring,
-                expected_head=args.expected_head[0] if args.expected_head else None,
+                expected_head=args.expected_head,
             )
             print(f'Appended ledger entry {entry["sequence"]} ({entry["kind"]}, '
                   f'hash {entry["entry_hash"][:16]}...)')

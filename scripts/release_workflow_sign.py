@@ -12,9 +12,11 @@ verification key fails closed.
 import argparse
 import hashlib
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -25,23 +27,6 @@ import release_checks as release
 
 PRIVATE_ENV = 'NREA_RELEASE_METADATA_KEY_PEM'
 PUBLIC_ENV = 'NREA_RELEASE_METADATA_PUBLIC_KEY_PEM'
-
-
-def write_private_file(directory, name, data):
-    path = Path(directory) / name
-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
-    if hasattr(os, 'O_BINARY'):
-        flags |= os.O_BINARY
-    fd = os.open(path, flags, 0o600)
-    try:
-        with os.fdopen(fd, 'wb') as stream:
-            stream.write(data)
-    finally:
-        try:
-            os.chmod(path, 0o600)
-        except OSError:
-            pass
-    return path
 
 
 def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=None,
@@ -76,17 +61,21 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
         rm.ensure_outside_assets(provenance_out, assets_dir)
         if Path(provenance_out).resolve() == Path(out_path).resolve():
             raise ValueError('metadata and provenance output paths must differ')
+    private_key = rm.parse_private_key(private_pem.encode('utf-8'))
+    public_key, _ = rm.parse_public_key(public_pem.encode('utf-8'))
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    trusted = public_key.public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+    if trusted != private_key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo):
+        raise ValueError('signing key does not match trusted public key (key_id mismatch)')
     assets = rm.scan_assets(assets_dir)
     issued = issued_utc or rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0))
-    written = []
+    written = {}
     with tempfile.TemporaryDirectory(prefix='nrea-release-sign-') as temp:
-        key_path = write_private_file(temp, 'private.pem', private_pem.encode('utf-8'))
-        public_path = write_private_file(temp, 'public.pem', public_pem.encode('utf-8'))
-        private_key = rm.load_private_key(key_path)
+        public_path = Path(temp) / 'public.pem'
+        public_path.write_bytes(trusted)
         metadata = rm.build_metadata(assets, tag, private_key, issued, expires_utc)
         serialized = rm.serialize_metadata(metadata)
-        rm.write_exclusive(out_path, serialized)
-        written.append(Path(out_path))
+        written[Path(out_path)] = rm.write_exclusive(out_path, serialized)
         try:
             verified, metadata_hash = rm.verify_metadata_snapshot(out_path, assets_dir, public_path, require_tag=tag)
             if metadata_hash != hashlib.sha256(serialized).hexdigest():
@@ -94,17 +83,16 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
             if provenance_out is not None:
                 prov_data = provenance.build_provenance(
                     tag, commit, run_id, metadata_hash, private_key, issued)
-                rm.write_exclusive(provenance_out, provenance.serialize_provenance(prov_data))
-                written.append(Path(provenance_out))
+                written[Path(provenance_out)] = rm.write_exclusive(
+                    provenance_out, provenance.serialize_provenance(prov_data))
                 provenance.verify_provenance_file(
                     provenance_out, out_path, assets_dir, public_key_path=public_path,
                     require_tag=tag, require_commit=commit, require_run_id=run_id)
+            for path, identity in written.items():
+                rm.check_created_output(path, identity)
         except BaseException:
-            for path in written:
-                try:
-                    path.unlink()
-                except OSError:
-                    pass
+            for path, identity in written.items():
+                rm.remove_created_output(path, identity)
             raise
     print(f'Signed and verified release metadata for {verified["tag"]} '
           f'({len(verified["assets"])} assets, key_id {verified["key_id"]})')
@@ -116,34 +104,47 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
 
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--assets-dir', required=True, type=Path)
-    parser.add_argument('--tag', required=True)
-    parser.add_argument('--out', required=True, type=Path)
+    option = partial(parser.add_argument, action=rm.SingleValue)
+    option('--assets-dir', required=True, type=Path)
+    option('--tag', required=True)
+    option('--out', required=True, type=Path)
     parser.add_argument('--require-signing', action='store_true',
                         help='fail instead of skipping when the release signing key is missing')
     parser.add_argument('--require-signing-for-stable', action='store_true',
                         help='fail closed when a canonical stable tag has no signing key; '
                              'pre-release tags may stay unsigned')
-    parser.add_argument('--issued-utc')
-    parser.add_argument('--expires-utc')
-    parser.add_argument('--provenance-out', type=Path)
-    parser.add_argument('--commit')
-    parser.add_argument('--run-id')
+    option('--issued-utc')
+    option('--expires-utc')
+    option('--provenance-out', type=Path)
+    option('--commit')
+    option('--run-id')
     return parser
 
 
 def is_stable_tag(tag):
+    core, marker, suffix = tag.partition('-')
     try:
-        release.stable_version(tag)
-    except ValueError:
-        return False
-    return True
+        release.stable_version(core)
+    except ValueError as exc:
+        raise ValueError('invalid release tag: expected a canonical stable or pre-release tag') from exc
+    if not marker:
+        return True
+    prerelease, plus, build = suffix.partition('+')
+    identifiers = prerelease.split('.')
+    fields = identifiers + (build.split('.') if plus else [])
+    if (not all(re.fullmatch('[0-9A-Za-z-]+', field) for field in fields)
+            or any(field.isdigit() and len(field) > 1 and field.startswith('0') for field in identifiers)):
+        raise ValueError('invalid release tag: malformed pre-release suffix')
+    return False
 
 
 def main(argv=None, env=None):
-    args = build_parser().parse_args(argv)
-    require = args.require_signing or (args.require_signing_for_stable and is_stable_tag(args.tag))
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if hasattr(args, 'repeated_option'):
+        parser.error(f'supply {args.repeated_option} only once')
     try:
+        require = args.require_signing or (args.require_signing_for_stable and is_stable_tag(args.tag))
         sign_release(args.assets_dir, args.tag, args.out, os.environ if env is None else env,
                      args.issued_utc, args.expires_utc, args.provenance_out,
                      args.commit, args.run_id, require_signing=require)

@@ -19,9 +19,21 @@ repository; v1.0.0 and earlier were published unsigned.**
   its `.sha256` sidecar and copies only the verified set into a fresh directory. In this development
   checkout it also applies the [installer](../scripts/install_signed.py) header checks to each
   copied binary. Mislabeled assets fail collection even if their sidecars match.
+  Use a stable, private parent with no concurrent writers. Collection checks the output set
+  again before handoff. On failure it tries to remove only exclusively created files whose
+  identities and sizes still match, never sweeping the directory. Check any leftovers manually
+  and retry with a fresh path. These checks do not lock the filesystem or prevent a racing swap.
+  Development collection permits at most 64 files and directories combined below `--dist`,
+  including empty directories, and at most 8 directory levels below that root. Exceeding either
+  limit stops the entire collection before hashing or output. Use a fresh, private artifact tree:
+  queued directories are rechecked before descent, but the tree is not locked.
 - `scripts/release_workflow_sign.py` reads `NREA_RELEASE_METADATA_KEY_PEM` and
   `NREA_RELEASE_METADATA_PUBLIC_KEY_PEM` from the environment, signs the verified asset directory,
   verifies the metadata against the pinned public key and writes it outside the assets directory.
+  In the development helper, the signing key is parsed in memory. The helper compares the full
+  derived public key with the independent pin before signing. Only the normalized public key
+  is staged for file-based verification. This does not erase process memory or protect the
+  runner environment; keep signing jobs isolated and never log their inputs.
   With `--provenance-out`, `--commit` and `--run-id` it also builds and verifies a local
   `nrea-release-provenance-v1` statement binding tag/commit/run id/metadata hash. In the development
   checkout the final verification requires the requested run ID, even when another run signed
@@ -85,9 +97,15 @@ python3 -I scripts/prepare_release_assets.py --dist "$work/dist" --out-dir "$wor
 
 The publish job runs `scripts/release_workflow_sign.py --require-signing-for-stable`. For a
 canonical stable tag, missing or empty signing material fails before writing either output, so
-the release is never created. For a pre-release tag the helper prints an explicit unsigned skip
+the release is never created. In the development checkout, only a canonical version with a
+nonempty hyphenated pre-release suffix (such as `v1.2.3-rc.1`) qualifies for an unsigned skip.
+Identifiers use ASCII letters, digits or hyphens, separated by dots. Numeric pre-release
+identifiers cannot have leading zeros. A `+build` suffix alone is not a pre-release.
+Supply each value option once: a second tag cannot replace the tag under review.
+With no signing key, an eligible pre-release prints an explicit unsigned skip
 and the workflow creates the release with `--prerelease` and an "UNSIGNED DEVELOPMENT BUILD"
-note. `--require-signing` still forces signing for every tag. Tests:
+note. Configuring signing material does not enable signing pre-releases: the signed format
+requires a stable tag. `--require-signing` never permits an unsigned skip. Tests:
 `python scripts/test_release_workflow.py` (`test_stable_tag_policy_requires_signing_only_for_stable_tags`,
 `test_stable_releases_fail_closed_without_signing`).
 

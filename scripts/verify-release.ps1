@@ -189,7 +189,7 @@ function Invoke-MetadataVerification {
         if ($MetadataLedgerKeyring) { $ledgerArgs += @("--keyring", $MetadataLedgerKeyring) }
         if ($MetadataLedgerRequireLatest) { $ledgerArgs += @("--require-latest") }
         if ($MetadataLedgerExpectedHead) { $ledgerArgs += @("--expected-head", $MetadataLedgerExpectedHead) }
-        $ledgerOut = (& $python.Source @ledgerArgs 2>&1 | Out-String).Trim()
+        $ledgerOut = (& $python.Source -I @ledgerArgs 2>&1 | Out-String).Trim()
         if ($LASTEXITCODE -ne 0) {
             Fail "Release transparency ledger verification failed: $ledgerOut"
         }
@@ -205,7 +205,7 @@ function Invoke-MetadataVerification {
     if ($RevocationKeyring) { $metaArgs += @("--revocation-keyring", $RevocationKeyring) }
     if ($MetadataFloor) { $metaArgs += @("--floor-file", $MetadataFloor) }
     if ($UpdateMetadataFloor) { $metaArgs += @("--update-floor") }
-    $metaOut = (& $python.Source @metaArgs 2>&1 | Out-String).Trim()
+    $metaOut = (& $python.Source -I @metaArgs 2>&1 | Out-String).Trim()
     if ($LASTEXITCODE -ne 0) {
         Fail "Signed release metadata verification failed: $metaOut"
     }

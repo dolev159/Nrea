@@ -13,6 +13,10 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 ## What the scripts verify
 
 1. **Release metadata** - fetches the release for the requested tag (default `v1.0.0`), checks that the tag matches the request (unless `latest` is requested) and that the release is not a draft.
+   In the development Bash verifier, `--version latest` also requires the API to return
+   `prerelease: false` and a canonical stable tag before downloading any assets. For a
+   deliberate preview checksum check, name the exact tag instead. This channel check
+   does not authenticate the publisher or establish a rollback floor.
 2. **Asset set** - requires all six expected assets to be present with nonzero metadata size:
    - `nrea-windows-x86_64.exe` and `nrea-windows-x86_64.exe.sha256`
    - `nrea-linux-x86_64` and `nrea-linux-x86_64.sha256`
@@ -37,7 +41,10 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
      - `--version` must exit 0 and print `nrea <version>` (for example `nrea 0.2.0`).
      - `doctor --json <temp file>` must exit 0 and write JSON whose `tool.name` is `nrea` and `tool.version` matches the release version.
      - `scan fixtures/generic-release --json <temp file> --fail-on critical` (read-only against the repo fixture) must exit 0, report the matching tool version, scan at least one file, and contain no absolute local paths (temporary work directory, fixture path, or user profile path). The default policy gate on this fixture exits 1 because it contains 3 high findings; `--fail-on none` is not supported by the CLI (exit 2, unknown severity), so the smoke check uses `--fail-on critical` (0 critical findings) and still validates the parsed report.
-   - **Linux** (bash script on Linux/WSL): the same three checks against the downloaded `nrea-linux-x86_64` binary. The development Bash verifier also requires `completeness.complete` to be the JSON boolean `true` and `completeness.skipped` to be an empty array. An older CLI without these fields cannot pass this smoke check. `--skip-smoke` checks downloads only, not scan coverage.
+   - **Linux** (bash script on Linux/WSL): the same three checks against the downloaded `nrea-linux-x86_64` binary. Before running scan, the development Bash verifier requires the doctor report to identify `schema_version: "1.0"`, `os: "linux"` and `arch: "x86_64"`. This checks the reported target, not binary authenticity. In the scan report, `completeness.complete` must be the JSON boolean `true` and `completeness.skipped` must be an empty array. An older CLI without these fields cannot pass this smoke check. `--skip-smoke` checks downloads only, not scan coverage.
+
+
+   - **Linux** (bash script on Linux/WSL): the same three checks against the downloaded `nrea-linux-x86_64` binary. The development Bash verifier also requires `completeness.complete` to be the JSON boolean `true` and `completeness.skipped` to be an empty array. The development Bash check expects at least the [fixture's 11 files](fixtures-generic-release.md#contents) and high-severity findings for `app.js.map` (`NREA-MAP-001`), `src/main.c` (`NREA-SRC-001`) and `config/settings.Development.json` (`NREA-CFG-001`). It rejects critical findings despite a successful exit, malformed finding identities and missing controls. This checks selected detections, not the entire report schema. An older CLI without these fields cannot pass this smoke check. `--skip-smoke` checks downloads only, not scan coverage.
    - On any other host the smoke checks are skipped with a clear message and only checksums are verified.
 
 ### Pass/fail rules
@@ -47,6 +54,17 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
 - **Skip** (still exit 0 if checksums pass): smoke checks when `-SkipSmoke` / `--skip-smoke` is used or the host cannot execute the target binary.
 
 On success the scripts show the verified assets, sizes, hashes and smoke status. Treat any nonzero exit as failure.
+
+## Isolated policy checks
+
+In a development checkout, Bash and PowerShell launch the metadata and ledger
+checks with Python `-I`. This ignores `PYTHONPATH` and user site packages, including
+startup hooks there. Use a trusted virtual environment, not a user-only install.
+Before downloading, run `python3 -I -c "import cryptography"` (PowerShell: `python`
+if available, otherwise `python3`). If that fails, install the reviewed dependency
+in the active environment; do not drop the signature policy to make the check pass.
+The interpreter selected on `PATH`, its installed packages and the adjacent scripts
+must still be trusted. This is not a sandbox for the downloaded executable.
 
 ## Usage
 
@@ -117,6 +135,8 @@ bash scripts/verify-release.sh --version v1.0.0 --linux-sha256 "${TRUSTED_LINUX_
 The pin must be exactly 64 hex characters and cannot accompany `latest`. It applies even with `--skip-smoke`. It does not authenticate other platforms, prevent rollback to an old pin, or change the installer. Do not take the pin from the download being checked. The default tag is fixed, not an automatic update channel.
 
 Bash accepts version tags of the form `vMAJOR.MINOR.PATCH` with optional suffix, validates the top-level non-draft release and unique expected names in `assets`, and requires positive integer sizes. Limits: 4 MiB JSON, 128 MiB per binary, 256 bytes per checksum. Both LF and CRLF are accepted, as is a single record without a final newline. Use `--keep-downloads` to inspect the private directory after the run.
+
+On the development Bash verifier, `--version latest` requires `prerelease: false` (a JSON boolean) and a canonical stable tag before any asset download. Missing flags, leading zeros, preview tags and build suffixes fail closed. To inspect a preview, name its exact tag and use `--skip-smoke` without a stable-only signature policy. Neither a stable tag nor the API flags prove freshness or publisher identity.
 
 Syntax check without running: `bash -n scripts/verify-release.sh`.
 
@@ -249,6 +269,11 @@ The development Python release verifier compares the opened file with the inspec
 file before hashing, then checks its identity, size and modification time on the descriptor
 and path before returning a digest. If a check fails, stop the writer and verify a fresh,
 private copy. Run `python scripts/test_install_signed.py AssetDigestTests` for local controls.
+
+The development Python reader also checks release API JSON, smoke reports, detached keys,
+signatures and checksum sidecars before and after reading. Supply regular files directly,
+not symlinks, reparse points or pipes. A size or modification-time change during the read
+requires a fresh copy, even if a parse would otherwise succeed.
 
 This detects common file swaps, not every in-place write or a replacement after the final
 check. It is not a lock or an authenticated snapshot. Keep the directory private through use

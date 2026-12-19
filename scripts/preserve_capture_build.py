@@ -12,6 +12,7 @@ import tomllib
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import receipt_options
 import release_checks as release
 import release_metadata as metadata
 
@@ -68,19 +69,25 @@ def preserve(args, work):
     validate(record, args.host, version, digest)
     check_checkout_bytes.compare(ROOT, args.commit)
     args.out.mkdir(mode=0o700)
-    metadata.write_exclusive(args.out / asset, binary, mode=0o600)
-    metadata.write_exclusive(args.out / receipt.name, raw, mode=0o600)
-    return {'asset': asset, 'sha256': digest, 'commit': args.commit, 'receipts_authenticated': False}
+    directory = metadata.real_directory(args.out)
+    exported = args.out / asset
+    record_path = args.out / receipt.name
+    metadata.write_exclusive(exported, binary, mode=0o600)
+    metadata.write_exclusive(record_path, raw, mode=0o600)
+    receipt_digest = hashlib.sha256(raw).hexdigest()
+    if (not os.path.samestat(directory, metadata.real_directory(args.out))
+            or release.binary_digest(exported, len(binary)) != digest
+            or release.binary_digest(record_path, len(raw)) != receipt_digest
+            or any(entry not in (exported, record_path) for entry in args.out.iterdir())
+            or not os.path.samestat(directory, metadata.real_directory(args.out))):
+        raise ValueError('preserved output changed during handoff')
+    return {'asset': asset, 'sha256': digest, 'receipt_sha256': receipt_digest,
+            'commit': args.commit, 'receipts_authenticated': False}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('host', choices=HOSTS)
-    parser.add_argument('--commit', required=True)
-    parser.add_argument('--wheels', type=Path, required=True)
-    parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--intel-lock', type=Path)
-    parser.add_argument('--approved-sha256')
+    receipt_options.add_capture(parser)
     args = parser.parse_args(argv)
     try:
         with tempfile.TemporaryDirectory() as directory:

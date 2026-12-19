@@ -81,7 +81,8 @@ prints **PASS → REJECT → PASS** as a signed inventory is verified, tampered 
 **New since v1.0.0 (on `main`, next release)**
 
 - **Fail-closed scans.** `--fail-on-incomplete` (or `fail_on_incomplete = true` in config, on by default in the hardened profile) makes `scan` and `protect` exit with code **3** when any file was unreadable, too large to inspect or cut off by walk limits, so CI never treats a partial scan as clean. See [strict completeness](docs/cli-reference.md).
-- **Signed stable releases.** The release workflow refuses to publish a stable `vX.Y.Z` tag without signed metadata; unsigned builds are published only as prereleases marked *UNSIGNED DEVELOPMENT BUILD*. See [release signing](docs/release-workflow-signing.md).
+- **Signed stable releases.** The release workflow refuses to publish a stable `vX.Y.Z` tag without signed metadata; unsigned builds are published only as prereleases marked *UNSIGNED DEVELOPMENT BUILD*. In the development checkout, malformed tags and build metadata alone do not qualify for the unsigned exception. See [release signing](docs/release-workflow-signing.md).
+- **Fail-closed release tooling (development checkout).** The installers, verifiers, metadata, ledger, provenance and desktop-receipt helpers now reject repeated or ambiguous inputs, files swapped during a read, wrong-platform checksums, prereleases offered as `latest`, and partial ZIP members. Failed staging rolls back only files the tool created. These are development-checkout scripts, not part of the v1.0.0 binaries; details are in the [maintainer notes](docs/maintainer-notes.md).
 
 ## Built for the Fireworks Ultra-fast Buildathon
 
@@ -214,10 +215,6 @@ Everything runs **locally by default**. NREA does not need a cloud account for i
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
 
-**Verify downloads before execution:** Development verifiers can [pin an independently approved ledger snapshot](docs/release-verification.md#pin-the-download-ledger-snapshot-development-checkout). Use [regular files for the publisher key and signature](docs/release-verification.md#publisher-signature-and-rollback-floor) on the development checkout. Both development verifiers default to the installer tag `v1.0.0`. `bash scripts/verify-release.sh --version v1.0.0 --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. The development Bash verifier accepts a detached signature or [signed metadata](docs/release-verification.md#verify-workflow-metadata-before-smoke) with an independent publisher key and minimum version. Use `--metadata FILE` to check the resolved tag and all binaries and checksum files before smoke tests. This opt-in check does not mean published releases are signed.
-
-The development Linux smoke check rejects incomplete fixture scans, including reports that claim completion but list skipped items.
-
 ## Latest verified evidence
 
 All numbers below are **MEASURED** from committed evidence unless explicitly marked **NOT MEASURED**. Unless noted, fixtures are first-party synthetic fixtures and timings are single-machine wall-clock measurements. Full detail and caveats: [benchmark results](docs/benchmark-results.md), [leaderboard](docs/leaderboard.md), [methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md), [raw JSON](benchmarks/raw/) and [rendered dashboards](benchmarks/results/).
@@ -239,7 +236,7 @@ Intermediate sizes are recorded per run: [512 MiB](docs/large-build-512mb.md), [
 
 ### Detection corpus - MEASURED (synthetic + repository-derived real-code inputs; not independent real-world)
 
-- **Synthetic controlled corpus:** **135 files, 53 TP, 0 FP, 0 FN, 13 scored built-in rules**, micro/macro precision, recall and F1 = **1.0**; threshold-gated harness passes on the stock `standard` profile.
+- **Synthetic controlled corpus:** **135 files, 54 TP, 0 FP, 0 FN, 13 scored built-in rules**, micro/macro precision, recall and F1 = **1.0**; threshold-gated harness passes on the stock `standard` profile.
 - **Repository-derived real-code corpus (`--corpus real-world-derived`):** **37 files / 33 expected findings / 8 exercised built-in rules** materialized from tracked first-party repository source, configs, docs, manifests and source maps into realistic release paths; measured **TP 33 / FP 0 / FN 0**, micro/macro precision and recall **1.0** (5 hard negatives + 4 negatives). Evidence: [`benchmarks/raw/detection-metrics/`](benchmarks/raw/detection-metrics/).
 - **Third-party external corpus samples (`--corpus external`):** manifests + results for **45 files** from four MIT packages, without vendoring the files (relative paths + per-file SHA-256 only): `openclaw@2026.4.2` (29 files / 19 expected findings / 9 rules -> TP 19), `firebase-tools@15.9.1` (14 files / 13 expected findings / 6 rules -> TP 13), `litellm@1.91.0` (1 file / 1 expected `NREA-META-001` -> TP 1) and `anthropics/claude-code-action@1fc5034` (1 file / 2 expected `NREA-SEC-003`+`NREA-SRC-001` -> TP 2); combined **TP 35 / FP 0 / FN 0**, micro/macro precision and recall **1.0**, **all 13 of 13 scored rules** exercised. Labels and provenance are caller-attested, not independent human ground truth. Evidence: [`thirdparty-openclaw-2026.4.2-manifest.json`](benchmarks/raw/detection-metrics/thirdparty-openclaw-2026.4.2-manifest.json), [`thirdparty-openclaw-2026.4.2.json`](benchmarks/raw/detection-metrics/thirdparty-openclaw-2026.4.2.json), [`thirdparty-firebase-tools-15.9.1-manifest.json`](benchmarks/raw/detection-metrics/thirdparty-firebase-tools-15.9.1-manifest.json), [`thirdparty-firebase-tools-15.9.1.json`](benchmarks/raw/detection-metrics/thirdparty-firebase-tools-15.9.1.json), [`thirdparty-litellm-1.91.0-manifest.json`](benchmarks/raw/detection-metrics/thirdparty-litellm-1.91.0-manifest.json), [`thirdparty-litellm-1.91.0.json`](benchmarks/raw/detection-metrics/thirdparty-litellm-1.91.0.json), [`thirdparty-claude-code-action-2026.4.2-manifest.json`](benchmarks/raw/detection-metrics/thirdparty-claude-code-action-2026.4.2-manifest.json), [`thirdparty-claude-code-action-2026.4.2.json`](benchmarks/raw/detection-metrics/thirdparty-claude-code-action-2026.4.2.json).
 - **This is not independent real-world precision/recall evidence.** The synthetic and repository-derived corpora are first-party; the four small third-party external samples have third-party source files but caller-attested labels and cover all 13 scored rules. No corpus provides independent third-party human labels across all supported categories; independent real-world precision/recall is **NOT MEASURED**. No 99%-style claim is made.
@@ -301,8 +298,6 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 
 </div>
 
-For the [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt. The development [desktop intake tools](docs/receipt-intake.md) reject repeated approval options before reading exports or staging ZIPs.
-
 ## How NREA compares
 
 **Public-source analysis only.** The comparison below uses facts already recorded in [`docs/competitive-analysis.md`](docs/competitive-analysis.md). Public repositories, README files and license metadata were checked on **2026-12-16 (UTC)**, with a public BLA re-check on **2026-12-17 (UTC)**. Private source of commercial products was **not** inspected; vendor claims were **not independently reproduced** here. Modeled estimates are labeled as modeled; measured results are labeled with their source. **This is not a victory claim; NREA's gaps are stated explicitly.**
@@ -314,7 +309,7 @@ For the [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay)
 | **BitMono** (`bitmono-project/BitMono`, MIT) | C# .NET/Mono obfuscator on AsmResolver with a plugin engine; string encryption, full renamer, unmanaged strings, anti-decompiler/anti-4dot/anti-ILdasm, anti-debug breakpoints, local-variable encoding, call-to-calli; MSBuild package, GitHub Action, CLI and Unity package. | Has a test suite and public crackmes, but **no published quantified reconstruction-resistance benchmark** in the README; overhead **unknown**. | **NREA fills:** release exposure scanner, manifest signing, integrity verification pipeline and measured AI-resistance benchmark. **NREA gap:** BitMono provides .NET/Mono/Unity obfuscation and anti-debug protections; NREA has no code obfuscation/VM/anti-debug and does not rewrite .NET IL itself (only calls Obfuscar via `nrea harden`). |
 | **ProGuard / R8 / JavaScript Obfuscator** (open-source obfuscators/shrinkers) | ProGuard (GPL-2.0): Java bytecode shrinker/optimizer/obfuscator/preverifier. R8 (BSD-3): Google Java/Android shrinker/optimizer/obfuscator/dexer. JavaScript Obfuscator (BSD-2; VM Pro is cloud): JS AST renaming, string hiding, control-flow flattening, dead code, anti-debug/self-defending; strong VM protections are cloud-gated. | **ProGuard (vendor claims):** typical size reduction 20%–90%, performance up to 20% better. **R8:** no reconstruction-resistance evidence published. **JavaScript Obfuscator README:** **15%–80% slower** depending on options, control-flow flattening up to 1.5x slower, dead-code injection up to 200% size; its own comparison table concedes the free package is “fully vulnerable” to automated LLM analysis and reserves anti-LLM claims for the paid VM product; no public measured reconstruction benchmark with methodology found. | **NREA fills:** cross-format release exposure scanning, integrity/signing/provenance, architecture advisory and an open reproducible AI Shield benchmark. **NREA gap:** these tools transform Java/Android or JS code; NREA does not obfuscate Java bytecode and does not rewrite JS itself (it uses external Terser/javascript-obfuscator adapters for JS and Obfuscar for .NET). |
 | **Commercial products (typical)** — VMProtect, Themida, Enigma Protector, Denuvo, DexGuard, iXGuard, Dotfuscator, Appdome, Promon SHIELD, Easy Anti-Cheat, BattlEye | Public documentation describes code virtualization, mutation, packing, anti-debug/anti-tamper, licensing/RASP and, for anti-cheat, kernel-mode and user-mode components. **Private source not inspected.** | **Public docs only.** Overhead is mostly **unknown / not publicly quantified**; vendor claims were not independently benchmarked here. None of the reviewed public documentation publishes a reproducible fixture-based reconstruction-success benchmark for LLM coding agents. | **NREA fills:** MIT open source, local-first workflow, defensive boundaries (no anti-debug/anti-VM/kernel components) and reproducible measured exposure/reconstruction evidence. **NREA gap:** commercial tools offer stronger runtime/VM/anti-tamper protection; NREA does not virtualize, mutate or pack native binaries and does not add anti-debug/anti-VM/kernel components, so direct resistance to manual reverse engineering on a clean minimal release is lower. |
-| **NREA** (this project, MIT) | Release exposure scan → staged protect/private archive → optional external hardening adapters (Terser/javascript-obfuscator, Obfuscar) → manifest + Ed25519 signing/verification + provenance → AI Shield oracle/LLM benchmark. Also: read-only MCP server (4 tools), experimental ML-DSA-65 signing and ML-KEM-768 envelope. | **Measured:** detection corpus 53 TP / 0 FP / 0 FN on 135 synthetic files plus 33 TP / 0 FP / 0 FN on 37 repository-derived real-code files (first-party, not independent real-world); AI Shield exposure classification baseline 22/22 vs protected 19/22, 0/17 removed recovered, 5/5 residual recovered (classification, not RE resistance); minification/obfuscation did not prevent functional reconstruction of small synthetic functions; 64 MiB-10 GiB synthetic benchmark medians (10 GiB single run: 71,235.682 / 266,115.906 / 9,622.424 ms); Unity v108 bounded partial observation (all non-empty structural metadata tables parsed on real build; 2,929 types/13,454 methods/11,444 fields/16,318 parameters/49 assemblies); 3/3 real AssetBundles parsed; verify-all 60 steps / 59 pass / 1 skip. **NOT MEASURED:** real-world precision/recall, cross-model generalization, human benchmark, full v108 tables, independent audit. | **NREA gap stated plainly:** NREA does not itself implement native string encryption, control-flow flattening, virtualization or packing and does not add anti-debug/anti-VM; it only wraps established JS/.NET obfuscation adapters; against an attacker with a clean minimal release, its direct resistance to manual reverse engineering is lower than Obfuz, BitMono, VMProtect, Themida, DexGuard or iXGuard. NREA's value is exposure elimination, integrity and measured evidence — not making disassembly hard. **No universal 99% claim.** |
+| **NREA** (this project, MIT) | Release exposure scan → staged protect/private archive → optional external hardening adapters (Terser/javascript-obfuscator, Obfuscar) → manifest + Ed25519 signing/verification + provenance → AI Shield oracle/LLM benchmark. Also: read-only MCP server (4 tools), experimental ML-DSA-65 signing and ML-KEM-768 envelope. | **Measured:** detection corpus 54 TP / 0 FP / 0 FN on 135 synthetic files plus 33 TP / 0 FP / 0 FN on 37 repository-derived real-code files (first-party, not independent real-world); AI Shield exposure classification baseline 22/22 vs protected 19/22, 0/17 removed recovered, 5/5 residual recovered (classification, not RE resistance); minification/obfuscation did not prevent functional reconstruction of small synthetic functions; 64 MiB-10 GiB synthetic benchmark medians (10 GiB single run: 71,235.682 / 266,115.906 / 9,622.424 ms); Unity v108 bounded partial observation (all non-empty structural metadata tables parsed on real build; 2,929 types/13,454 methods/11,444 fields/16,318 parameters/49 assemblies); 3/3 real AssetBundles parsed; verify-all 60 steps / 59 pass / 1 skip. **NOT MEASURED:** real-world precision/recall, cross-model generalization, human benchmark, full v108 tables, independent audit. | **NREA gap stated plainly:** NREA does not itself implement native string encryption, control-flow flattening, virtualization or packing and does not add anti-debug/anti-VM; it only wraps established JS/.NET obfuscation adapters; against an attacker with a clean minimal release, its direct resistance to manual reverse engineering is lower than Obfuz, BitMono, VMProtect, Themida, DexGuard or iXGuard. NREA's value is exposure elimination, integrity and measured evidence — not making disassembly hard. **No universal 99% claim.** |
 
 Preliminary local artifact comparison (no LLM runs): [BLA on two synthetic JS fixtures](docs/bla-local-comparison.md) — BLA preserved functional tests, increased `app.js` size 14.7x-89.2x, and its extra shield content triggered optional gitleaks findings; no LLM/human resistance conclusion is drawn.
 
@@ -379,10 +374,6 @@ These are **experimental, opt-in, Node.js standard-library-only integrations** t
 
 Core context: NREA's existing **AES-256-GCM** chunked asset encryption at rest uses 256-bit symmetric keys, which retain roughly **128-bit post-quantum confidentiality** under Grover's algorithm; **Ed25519** signatures are **not** post-quantum secure. The experimental additions do not make the whole system post-quantum secure and do not provide absolute protection.
 
-Maintainers: [check an Intel dependency proposal](docs/installation.md#review-an-intel-mac-pin-file-before-installation) against desktop versions before installing. The development check supplies no Intel wheels or approval.
-
-Development only: [stage the independently approved Intel wheelhouse](docs/intel-wheel-lock.md#stage-the-independently-approved-inputs-development-only) before offline capture.
-
 ## Unity, Unreal and Godot coverage
 
 | Platform | Status | What is verified | Limits / not verified |
@@ -394,8 +385,6 @@ Development only: [stage the independently approved Intel wheelhouse](docs/intel
 Other platform adapters (Java/JAR, Electron/ASAR + fuses, Tauri v2, Android APK/DEX, iOS IPA, Python releases/wheels/zipapps, Web bundles, native PE/ELF/Mach-O metadata, npm tarballs, React Native/Hermes, Go build metadata) are documented with their exact status and evidence in the [capability and platform support matrix](docs/support-matrix.md). Many are **experimental** and tested on synthetic or limited real fixtures; do not read “audits format X” as a claim of production support or binary rewriting.
 
 ## Security boundaries and non-goals
-
-**Release publishers (development):** [sign both offline installer inputs](docs/release-metadata.md#sign-both-offline-installer-inputs-development) with `python3 -I scripts/release_metadata.py sign --bundle-dir ...` on an approved release set. This does not publish files, distribute trust anchors or sign operating-system packages. The [offline installer](docs/installation.md#optional-signed-release-metadata-gate) can require an independently approved ledger head before activation.
 
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
@@ -411,15 +400,9 @@ See the [threat model](docs/threat-model.md), [support matrix](docs/support-matr
 
 ## Testing and reproduction
 
-Development [provenance commands](docs/release-provenance.md#cli) reject repeated value options instead of silently using the last release pin or key.
-
 Maintainers: development-checkout and release-engineering procedures (signed desktop installs, native receipts, ledger and provenance tooling) are collected in [maintainer notes](docs/maintainer-notes.md). When extending an existing ledger, [pin the approved head during append](docs/release-ledger.md#extend-only-an-approved-head).
 
-Development only: [check Intel wheel payloads](docs/intel-payload-review.md) before independent approval.
-
-Development only: [retain the exact tested desktop build](docs/preserve-capture-build.md) for offline release review.
-
-The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
+The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **60 steps · 59 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycles 88-92. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 
 ```powershell
 # Windows PowerShell (primary)
@@ -437,12 +420,10 @@ bash scripts/verify-all.sh --run-e2e
 
 `-RunE2E` / `--run-e2e` is intentionally opt-in: e2e scripts rewrite evidence under `benchmarks/raw/` and `benchmarks/results/`, may rebuild fixtures, and the Electron e2e script may run `npm ci` under `tools/electron-asar/`. Review `git status` and commit regenerated evidence only when intended.
 
-For a [read-only Java benchmark replay](docs/java-reconstruction.md#jdk-replay-gate) on a development checkout, run `python scripts/jdk_fixture_contract.py` with a full JDK.
-
 **Reproduce specific evidence:**
 
 ```bash
-# 256 MiB synthetic release-tree benchmark (writes raw evidence + summary)
+# Synthetic release-tree benchmark (128 MiB here; the README table used -TotalMB 256 and larger)
 powershell -ExecutionPolicy Bypass -File scripts/large-build-benchmark.ps1 -TotalMB 128 -Seed 1337 -Runs 3
 
 # Detection metrics on the synthetic controlled corpus (threshold-gated)
@@ -457,6 +438,7 @@ python scripts/render-readme-card.py --check
 
 # Docs links and secret scan
 python scripts/check-docs-links.py
+python tools/test_secret_scan.py
 python tools/secret_scan.py --all
 ```
 
@@ -464,22 +446,16 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmark
 
 ## Limitations
 
-- **Synthetic fixtures only for benchmarks.** All benchmark fixtures are first-party and synthetic; no customer or third-party software is used. Results are not independent statistical samples or protection percentages.
-- **Single-machine timings are noisy.** Wall-clock numbers include process startup and harness overhead, samples are small (3–10 runs), and memory peaks are sampled every 5 ms. Treat them as indicative, not statistically rigorous. **256 MiB–10 GiB are NOT MEASURED.**
+- **Mostly first-party fixtures.** Most benchmark fixtures are first-party and synthetic. Exceptions are labelled where they appear: real Unity 6000.6.11f1 and Godot 4.7.2 builds made by the authors, 10 third-party `repak` PAK files and four small third-party npm/PyPI/GitHub samples (files not vendored). No customer software is used. Results are not independent statistical samples or protection percentages.
+- **Single-machine timings are noisy.** Wall-clock numbers include process startup and harness overhead, samples are small (3–10 runs), and memory peaks are sampled every 5 ms. Treat them as indicative, not statistically rigorous. Synthetic 64 MiB–10 GiB trees are measured; **real applications of that size are NOT MEASURED.**
 - **LLM evidence is one route.** Recorded LLM runs used Fireworks Nexus Auto (`model: auto`) on small synthetic fixtures; cross-model/route generalization and 65,536-token runs are **NOT MEASURED**. Human participant outcomes are **NOT MEASURED**.
-- **Detection metrics are first-party-only.** The 135-file synthetic corpus result (53 TP / 0 FP / 0 FN) and the 37-file repository-derived real-code corpus result (33 TP / 0 FP / 0 FN; 8 of 13 rules exercised) are regression signals for stock built-in rules on first-party hand-labeled inputs; **independent real-world precision/recall is NOT MEASURED**.
+- **Detection metrics are mostly first-party.** The 135-file synthetic corpus (54 TP / 0 FP / 0 FN) and the 37-file repository-derived corpus (33 TP / 0 FP / 0 FN; 8 of 13 rules) are first-party regression signals. Four small third-party samples (45 files, TP 35 / FP 0 / FN 0, all 13 scored rules) use third-party files but caller-attested labels. **Independent real-world precision/recall is NOT MEASURED.**
 - **Unity v108 is a bounded partial observation.** Header/section table, bounded string table, string-literal sample, image definitions (names, assembly indexes and type ranges; image type total 2,929) and bounded structural metadata records (definitions, parameters, events, properties, generics, nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx; all parsed counts matched declared counts on the real build) are observed; raw attribute/default-value payload bytes are hashed without interpretation, non-empty windows-runtime tables fail closed, and native-code records are not decoded (`complete=false`). Full parsing evidence is limited to synthetic v27/29/31 fixtures.
 - **AssetBundle metadata only.** Real 3/3 bundles parsed completely refers to bounded in-memory blocks-info/node metadata; data blocks were never read, decompressed, decrypted or extracted, serialized assets were not parsed, and encrypted/LZMA/LZHAM/malformed bundles remain partial/uninspected.
 - **Experimental surfaces.** The MCP server, post-quantum additions and many platform adapters are experimental; interfaces may change, some are tested only on synthetic or limited real fixtures, and they are not independently audited. Confinement in the MCP server is not an OS sandbox, and report content is not a general secret redactor.
 - **Obfuscation is not a protection guarantee.** Minification/obfuscation and Obfuscar did not stop strong-model functional reconstruction of the tested small synthetic logic, and decompiler-assisted .NET reconstruction succeeded. A stronger-sounding profile or obfuscated output is not proof of stronger protection.
 - **No absolute protection.** Client-side programs remain observable and potentially analyzable. Keep secrets, licensing authority, game economy and sensitive business logic server-side. NREA includes no anti-debug, anti-VM, prompt injection, analyzer disruption, DRM bypass or kernel components.
 - **Not independently audited.** Security reviews in this repository are internal maintainer self-reviews; no third-party security or cryptographic audit is claimed.
-
-Before offline desktop capture, [check the reviewed checkout](docs/checkout-bytes.md) for tracked byte changes and, on POSIX, owner execute-bit changes.
-
-For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required. The [offline selector](docs/receipt-attempt.md) checks repository IDs on the run and both artifacts before reporting download IDs. For signed pair review, [pin both staged JSON digests](docs/native-receipts.md#pin-the-staged-receipt-bytes) separately from the release build.
-
-Development [receipt matching](docs/native-receipts.md#signed-revocations-during-matching) can check signed revocations for the metadata key and tag. During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
 
 ## License
 

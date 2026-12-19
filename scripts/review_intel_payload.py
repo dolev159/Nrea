@@ -14,6 +14,9 @@ import zlib
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'integrations/python'))
 import verify_wheel as wheel
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import receipt_options
+
 
 NAME = re.compile(r'cryptography-51\.0\.1-cp(?:39|31[0-3])-abi3-macosx_(10|1[1-5])_(\d{1,2})_x86_64\.whl')
 EXTENSION = 'cryptography/hazmat/bindings/_rust.abi3.so'
@@ -86,7 +89,7 @@ def review(path, expected):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('wheel', type=Path)
-    parser.add_argument('--expected-sha256', required=True)
+    parser.add_argument('--expected-sha256', action=receipt_options.Once, required=True)
     args = parser.parse_args(argv)
     try:
         result = review(args.wheel, args.expected_sha256)

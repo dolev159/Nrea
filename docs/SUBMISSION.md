@@ -7,11 +7,14 @@ video, private Nexus screenshots, final HackerSquad form submission) are tracked
 
 - **Project:** NREA — Protect. Verify. Prove.
 - **Repository (public, MIT):** https://github.com/dolev159/Nrea
-- **Latest verified release:** **v1.0.0** (first stable) — https://github.com/dolev159/Nrea/releases/tag/v1.0.0
-  (tag commit `ffe178a`; `ci` run 50053869816 and `secret-scan` run 50053869847 green; release
-  workflow run 50057537514 succeeded; Windows/Linux/macOS binaries + `.sha256` verified with
-  `scripts/verify-release.ps1`, Windows smoke `nrea 0.9.0`; hashes in
-  [`docs/release-verification.md`](release-verification.md)).
+- **Published release:** [v1.0.0](https://github.com/dolev159/Nrea/releases/tag/v1.0.0),
+  commit `085475877578e98e01dc496b112a301582eb078b`.
+  The [CI](https://github.com/dolev159/Nrea/actions/runs/50296989992),
+  [secret scan](https://github.com/dolev159/Nrea/actions/runs/50296990054) and
+  [release workflow](https://github.com/dolev159/Nrea/actions/runs/50296989901) succeeded on that tag.
+  These jobs do not establish a signed installation of the downloaded binaries.
+- **Historical download evidence:** the [Windows smoke and hashes](release-verification.md#historical-verification-v090)
+  are for **v0.9.0** (`ffe178a`), not v1.0.0. Pin the release explicitly when rerunning the verifier.
 - **Track:** Indie
 - **Coding agent / model option:** OpenCode 1.19.6 + Fireworks Nexus Auto
   (`nexus-fireworks/auto`), routed by Nexus CLI 0.12.8.
@@ -371,9 +374,9 @@ software or other models.
 - **macOS runtime partially verified:** macOS arm64 source builds pass the full
   `cargo test --workspace` suite and CLI smoke in CI (`docs/macos-verification.md`), and the release
   workflow cross-builds the x86_64 artifact with a `lipo -archs` architecture assertion. The
-  published v0.9.0 macOS x86_64 binary has not been executed on an Intel Mac and its historical
-  Mach-O architecture was not re-inspected offline; arm64 prebuilt assets are not published.
-  Windows and Linux (WSL2 Ubuntu 24.04) remain the fully verified platforms.
+  [Intel build job](https://github.com/dolev159/Nrea/actions/runs/50296989901/job/155141187924)
+  does not establish runtime behavior on an Intel Mac. Do not infer native installation of
+  the published v1.0.0 assets from a source build, a checksum or older platform results.
 - **Human software-understanding benchmark: NOT MEASURED.** Harness, protocol, 11 tests and task
   pack are ready (`scripts/human-benchmark.py`, `docs/human-benchmark.md`,
   `benchmarks/tasks/human-tasks.md`), but no participant sessions have been recorded and no human
@@ -415,7 +418,7 @@ and [`docs/benchmark-results.md`](benchmark-results.md) for the full, test-linke
 | Model option | **Nexus Auto** (`nexus-fireworks/auto`, open and closed weights), routed by Nexus CLI 0.12.8 |
 | AI assistance disclosure | [`docs/AI-DISCLOSURE.md`](AI-DISCLOSURE.md) (includes Claude Code setup and separate AgentRun / OpenAI Codex contributions) |
 | Repository | https://github.com/dolev159/Nrea (public, MIT, default branch `main`) |
-| Release | https://github.com/dolev159/Nrea/releases/tag/v1.0.0 (verified live; three binaries + `.sha256`) |
+| Release | https://github.com/dolev159/Nrea/releases/tag/v1.0.0 (publication checked; see the tag-specific evidence above) |
 | Builder/contributor info | Complete in the HackerSquad form with every contributor; repository owner account `dolev159` (owner action, NOT DONE) |
 | Submission platform | HackerSquad (NOT SUBMITTED yet) |
 
@@ -447,7 +450,7 @@ public repository**:
 
 Status: **NOT DONE** — must be recorded by a human speaker and uploaded with the HackerSquad
 submission. Script: [`docs/demo-video-script.md`](demo-video-script.md) (target 4–5 minutes,
-updated for v0.9.0, measured Nexus Auto runs, honest limits and server-side authority).
+measured Nexus Auto runs, honest limits and server-side authority).
 
 Official requirements:
 
@@ -473,7 +476,7 @@ Recording checklist (from `docs/demo-video-script.md`):
 
 - [ ] Terminal font large enough; no personal paths, keys, emails or tokens on screen.
 - [ ] Use temp directories and generated throwaway keys; never show real API keys or `.env` files.
-- [ ] Show real output from the actual `nrea 0.9.0` binary; re-run scripts before recording; do not
+- [ ] Show `git rev-parse HEAD` and the actual binary’s `--version`; identify source builds separately from downloads. Do not
       edit metrics or use simulated screenshots.
 - [ ] Human speaker audible throughout; no AI voiceover.
 - [ ] Finish uploading and submit via the event dashboard before **Mon Dec 21, 2026, 04:59 UTC**.
@@ -487,7 +490,7 @@ project awards, earn no judging points and are NOT DONE; launch drafts in
 ## 9. Links and evidence index
 
 - **Public repository:** https://github.com/dolev159/Nrea
-- **Release v0.9.0:** https://github.com/dolev159/Nrea/releases/tag/v0.9.0
+- **Release v1.0.0:** https://github.com/dolev159/Nrea/releases/tag/v1.0.0
 - **Release verification record:** [`docs/release-verification.md`](release-verification.md),
   [`docs/release-candidate.md`](release-candidate.md)
 - **Submission checklist:** [`docs/SUBMISSION-CHECKLIST.md`](SUBMISSION-CHECKLIST.md)

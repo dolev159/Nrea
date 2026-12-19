@@ -1,5 +1,9 @@
 # Release engineering priorities
 
+Before accepting the [combined installer and receipt changes](EVIDENCE-INDEX.md#installer-and-receipt-replay),
+rerun discovery with a full JDK and .NET SDK, then run the Windows PowerShell cases on
+Windows. Verify a failed upgrade leaves a working previous installation on each supported host.
+
 Before dispatch, reconcile the proposed workflow with the [reviewed job sequence](scripts/receipt_jobs.py).
 A new named preflight step needs a corresponding reviewer change and fixture replay;
 do not relax the sequence to accept arbitrary intermediate steps.

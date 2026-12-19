@@ -22,6 +22,11 @@ python -I -B scripts/stage_windows_wheels.py $env:TRANSFER --out $env:WHEELS
 if ($LASTEXITCODE -ne 0) { throw 'Stop; do not use partial output' }
 ```
 
+On write failure or interruption the stager attempts to remove the files it created and
+then the empty output directory. This is not atomic. Keep the private parent stable;
+if anything remains after a failure, inspect it separately and retry with a fresh path.
+Never pass partial output to capture.
+
 Only the reviewed filenames and digests are copied. Extra files, including HTML indexes,
 are not passed to pip. Keep the staged directory private and unchanged. Follow the
 [offline capture procedure](https://github.com/dolev159/Nrea/pull/131) with native x64

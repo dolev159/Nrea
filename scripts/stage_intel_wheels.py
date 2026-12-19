@@ -11,7 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_intel_pins
 import compare_intel_builds
 import intel_wheel_lock as locks
+import private_stage
 import release_metadata as metadata
+import receipt_options
 from stage_windows_wheels import snapshot
 
 
@@ -34,9 +36,7 @@ def stage(first, second, wheel_digest, approved_lock, lock_digest, output):
     wheels = {first.name: snapshot(first, wheel_digest),
               CFFI: snapshot(first.parent / CFFI, locks.CFFI.split(':')[-1]),
               PARSER: snapshot(first.parent / PARSER, locks.PARSER.split(':')[-1])}
-    output.mkdir(mode=0o700)
-    for name, raw in wheels.items():
-        metadata.write_exclusive(output / name, raw, mode=0o600)
+    private_stage.write_set(output, wheels)
     return sorted(wheels)
 
 
@@ -44,10 +44,10 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('first', type=Path)
     parser.add_argument('second', type=Path)
-    parser.add_argument('--approved-wheel-sha256', required=True)
-    parser.add_argument('--lock', required=True, type=Path)
-    parser.add_argument('--approved-lock-sha256', required=True)
-    parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--approved-wheel-sha256', action=receipt_options.Once, required=True)
+    parser.add_argument('--lock', action=receipt_options.Once, required=True, type=Path)
+    parser.add_argument('--approved-lock-sha256', action=receipt_options.Once, required=True)
+    parser.add_argument('--out', action=receipt_options.Once, required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         names = stage(args.first, args.second, args.approved_wheel_sha256, args.lock,

@@ -111,6 +111,38 @@ class ReleaseLedgerTests(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result
 
+    def test_verify_rejects_overridden_checkpoint_even_when_last_pin_matches(self):
+        self.append(create=True)
+        head = json.loads(self.ledger_path.read_bytes())['entry_hash']
+        result = run_cli('verify', '--ledger', self.ledger_path, '--public-key', self.public_path,
+                         '--expected-head', '0' * 64, f'--expected-head={head}', '--json')
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout),
+                         {'valid': False, 'error': 'supply --expected-head only once'})
+
+    def test_duplicate_values_stop_before_reading_keys_or_ledger(self):
+        commands = {
+            'append': ('ledger', 'metadata', 'key', 'recorded-utc', 'revocations',
+                       'revocations-public-key', 'previous-public-key', 'previous-keyring', 'expected-head'),
+            'verify': ('ledger', 'metadata', 'public-key', 'keyring', 'revocations', 'expected-head'),
+        }
+        for command, options in commands.items():
+            for option in options:
+                with self.subTest(command=command, option=option), \
+                        mock.patch.object(rm, 'load_private_key') as load, \
+                        mock.patch.object(ledger, 'verify_ledger_file') as verify, \
+                        mock.patch('sys.stderr', new_callable=io.StringIO) as errors:
+                    args = [command, '--ledger', 'ledger']
+                    if command == 'append':
+                        args.extend(['--metadata', 'metadata', '--key', 'key'])
+                    if '--' + option not in args:
+                        args.extend(['--' + option, option])
+                    args.append(f'--{option}={option}')
+                    self.assertEqual(ledger.main(args), 1)
+                    self.assertIn(f'supply --{option} only once', errors.getvalue())
+                    load.assert_not_called()
+                    verify.assert_not_called()
+
     def test_append_verify_chain_membership_and_latest(self):
         result = self.append(revocations=self.revocations_path, create=True)
         self.assertIn('Appended ledger entry 1', result.stdout)
@@ -471,16 +503,43 @@ class ReleaseLedgerTests(unittest.TestCase):
                 self.assertIn('signer_key_id', result.stdout)
                 self.assertIs(json.loads(result.stdout)['valid'], False)
 
+    def test_replaced_input_rejected_before_verifying_or_signing(self):
+        self.append(create=True, revocations=self.revocations_path)
+        original = self.ledger_path.read_bytes()
+        inspect = Path.lstat
+        for target in (self.ledger_path, self.metadata_path, self.revocations_path):
+            for operation in ('verify', 'append'):
+                replacement = self.root / 'replacement'
+                replacement.write_bytes(target.read_bytes())
+
+                def swap(path):
+                    info = inspect(path)
+                    if path == target and replacement.exists():
+                        replacement.replace(target)
+                    return info
+
+                with self.subTest(file=target.name, operation=operation), mock.patch.object(Path, 'lstat', swap):
+                    with self.assertRaisesRegex(ValueError, 'changed before open'):
+                        if operation == 'verify':
+                            ledger.verify_ledger_file(self.ledger_path, self.public_path,
+                                                      metadata=self.metadata_path, revocations=self.revocations_path)
+                        else:
+                            ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=LATER,
+                                                revocations=self.revocations_path, revocations_public_key=self.public_path)
+                    self.assertFalse(replacement.exists())
+                    self.assertEqual(self.ledger_path.read_bytes(), original)
+                    self.assertFalse((self.root / '.ledger.jsonl.append-lock').exists())
+
     def replace_after_read(self, target, first, later):
-        original = Path.open
+        original = rm.read_checked_input
         responses = iter([first, later])
 
         def opened(path, *args, **kwargs):
             if path == target:
-                return io.BytesIO(next(responses))
+                return next(responses)
             return original(path, *args, **kwargs)
 
-        return mock.patch.object(Path, 'open', opened)
+        return mock.patch.object(rm, 'read_checked_input', opened)
 
     def test_append_rejects_malformed_metadata_even_if_replaced(self):
         with self.replace_after_read(self.metadata_path, b'{}', self.metadata_path.read_bytes()):

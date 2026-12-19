@@ -26,11 +26,19 @@ Development checkout: [release provenance](release-provenance.md#metadata-snapsh
 
 **Development checkout:** [Signed installer recovery](installation.md#desktop-signed-install-development-checkout) checks Windows and macOS download marks when creating or restoring a backup.
 
+**Verify downloads before execution:** Development verifiers can [pin an independently approved ledger snapshot](release-verification.md#pin-the-download-ledger-snapshot-development-checkout). Use [regular files for the publisher key and signature](release-verification.md#publisher-signature-and-rollback-floor) on the development checkout. For signed metadata, use a [trusted Python environment](release-verification.md#isolated-policy-checks) with `cryptography` available under `-I`. Both development verifiers default to the installer tag `v1.0.0`. `bash scripts/verify-release.sh --version v1.0.0 --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](release-verification.md)). Same-release checksums alone do not establish publisher identity. The development Bash verifier accepts a detached signature or [signed metadata](release-verification.md#verify-workflow-metadata-before-smoke) with an independent publisher key and minimum version. Use `--metadata FILE` to check the resolved tag and all binaries and checksum files before smoke tests. This opt-in check does not mean published releases are signed.
+
+The development [Linux smoke check](release-verification.md#what-the-scripts-verify) rejects incomplete scans and requires the generic fixture’s source map, shipped source and development configuration findings. A nonempty findings list alone is not enough.
+
+In the development Bash verifier, `--version latest` requires a stable tag explicitly marked as a non-prerelease. To inspect a preview without running it, specify its exact tag and use `--skip-smoke`.
+
 ## Latest verified evidence
 
 Development checkout: [ledger rejection memory](release-ledger.md#rejection-memory-control) measures malformed inputs separately from successful signature verification.
 
 Development checkout: [Python manifest rejection cost](../EVIDENCE-INDEX.md#python-verifier-rejection-cost) compares diagnostic allocation before and after enforcing the file limit on the decoded array.
+
+For the [desktop and writer replay](../EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt. The development [desktop intake tools](receipt-intake.md) support isolated Python (`-I`) and reject repeated approval options before reading exports or staging ZIPs.
 
 ## How NREA compares
 
@@ -46,6 +54,10 @@ Development checkout: [release JSON diagnostics](release-metadata.md#unknown-fie
 
 Maintainers: [check an Intel dependency proposal](installation.md#review-an-intel-mac-pin-file-before-installation) against desktop versions before installing. The development check supplies no Intel wheels or approval.
 
+Maintainers: [check an Intel dependency proposal](installation.md#review-an-intel-mac-pin-file-before-installation) against desktop versions before installing. The development check supplies no Intel wheels or approval.
+
+Development only: [stage the independently approved Intel wheelhouse](intel-wheel-lock.md#stage-the-independently-approved-inputs-development-only) before offline capture. The Intel wheel and receipt-pair helpers try to clean up failed writes; never reuse partial output.
+
 ## Security boundaries and non-goals
 
 **Development checkout:** The [local release ledger](release-ledger.md#check-an-independently-approved-snapshot) accepts `verify --expected-head` for an independently approved snapshot. This checks a local handoff, not public transparency or publisher identity.
@@ -58,6 +70,11 @@ Development checkout: the signed installer checks [ledger membership](release-le
 
 Development checkout: [release ledger writers](release-ledger.md#concurrent-writers) now reject overlapping appends. Verify the recorded head before retrying an interrupted write.
 **Signed offline installer (development):** Keep release inputs in a trusted, stable directory. The installer checks the selected file's identity during copying and rechecks download marks before accepting the copy. If staging fails, obtain a fresh verified set; do not clear quarantine or zone information to retry.
+
+The development [metadata CLI](release-metadata.md#status-and-scope) rejects repeated single-value options. Remove duplicate pins from wrappers rather than appending overrides.
+
+
+**Release publishers (development):** [sign both offline installer inputs](release-metadata.md#sign-both-offline-installer-inputs-development) with `python3 -I scripts/release_metadata.py sign --bundle-dir ...` on an approved release set. This does not publish files, distribute trust anchors or sign operating-system packages. The [ledger reader](release-ledger.md#artifact-snapshots) rejects file substitutions between inspection and open. The [offline installer](installation.md#optional-signed-release-metadata-gate) can require an independently approved ledger head before activation.
 
 ## Testing and reproduction
 
@@ -81,6 +98,20 @@ checks [release metadata structure](release-metadata.md#status-and-scope), not p
 Development checkout: [match native test receipts to signed release binaries](native-receipts.md)
 without executing the artifacts. For Windows x64 and Intel macOS alone, use the [signed pair check](native-receipts.md#windows-and-intel-mac-handoff). [Pin the release commit and run](native-receipts.md#pin-the-release-build) when signed provenance is available. Receipts still require independent review.
 
+Development [provenance commands](release-provenance.md#cli) reject repeated value options instead of silently using the last release pin or key.
+
+Development only: [replay offline receipt intake](testing.md#offline-release-summary) with synthetic archives before collecting native evidence.
+
+For pending reviews, [replay installer and desktop checks together](../EVIDENCE-INDEX.md#installer-and-receipt-replay). These fixture checks do not certify native installations or change the released binaries.
+
+Development only: [check Intel wheel payloads](intel-payload-review.md) before independent approval.
+
+Development only: [retain the exact tested desktop build](preserve-capture-build.md) for offline release review.
+
+Development [offline desktop capture](offline-desktop-capture.md) gives pip a private copy of the approved wheels, not the transfer directory. Native execution still requires the corresponding host.
+
+For a [read-only Java benchmark replay](java-reconstruction.md#jdk-replay-gate) on a development checkout, run `python scripts/jdk_fixture_contract.py` with a full JDK.
+
 ## Limitations
 
 Development checkout: an unreadable directory or exhausted entry budget now fails the [Python inventory check](../integrations/python-verifier/README.md#inventory-completeness). A partial walk cannot establish file integrity.
@@ -90,3 +121,11 @@ Development checkout: [native installer checks](proposals/native-checkout.md) re
 Development checkout: [release metadata](release-metadata.md#local-key-and-floor-inputs) rejects a key or freshness floor replaced between inspection and opening. Keep both in trusted directories.
 
 Maintainers can [stage native receipt archives](installation.md#stage-native-job-artifacts-for-review) offline on the development checkout. Matching archive hashes do not establish native execution.
+
+Before [offline desktop capture](offline-desktop-capture.md), supply each approval and path only once and [check the reviewed checkout](checkout-bytes.md) for tracked byte changes and, on POSIX, owner execute-bit changes.
+
+For maintainers: the [manual desktop receipt proposal](proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required. The [offline selector](receipt-attempt.md) checks repository IDs on the run and both artifacts before reporting download IDs. For signed pair review, [pin both staged JSON digests](native-receipts.md#pin-the-staged-receipt-bytes) separately from the release build.
+
+Development [receipt matching](native-receipts.md#signed-revocations-during-matching) rejects repeated approval inputs and can check signed revocations for the metadata key and tag. During release verification, keep inputs private and stable. The [development digest checks](release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
+
+For Windows x64 receipt preparation, [offline wheel staging](windows-wheel-staging.md) now attempts cleanup after interrupted writes. Treat any failed output as unusable.
