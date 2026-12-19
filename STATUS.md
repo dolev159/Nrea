@@ -14,7 +14,7 @@
 - Still NOT MEASURED: execution of the published macOS x86_64 binary on an Intel Mac; native
   Windows/Intel signed-install receipts.
 
-Later development snapshot: [engineering status and platform limits](ENGINEERING-STATUS.md). The release history below is not a pass for a new candidate.
+Later development snapshot: [engineering status and platform limits](docs/project/ENGINEERING-STATUS.md). The release history below is not a pass for a new candidate.
 
 ## v0.9.0 released & verified (AgentRun integration batch)
 - **v0.9.0 published & verified live**: tag commit `ffe178a`, CI run `50053869816` and secret-scan

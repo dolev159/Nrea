@@ -185,7 +185,7 @@ python scripts/validate-schemas.py
 MEASURED: 110 test executions, zero skips; 193 schema checks, zero failures; no broken local
 links. These are regression counts, not independent samples or a protection score.
 **NOT MEASURED together:** Rust, Java, .NET, native desktop installation, signing a public release
-or downloading live release binaries. See [separate branch CI](ENGINEERING-STATUS.md#publisher-review).
+or downloading live release binaries. See [separate branch CI](docs/project/ENGINEERING-STATUS.md#publisher-review).
 
 
 ## Python verifier rejection cost
@@ -330,7 +330,7 @@ Local Rust toolchain unavailable. **NOT MEASURED:** Windows x64 and Intel Mac si
 ## Toolchain evidence by release decision
 
 Source snapshot `3da35e1891bad87a96df9eb561641b35eea28d0f`. These are **prior measurements**
-from separate replays, not a fresh run on the snapshot. Use the [platform decisions](ENGINEERING-STATUS.md)
+from separate replays, not a fresh run on the snapshot. Use the [platform decisions](docs/project/ENGINEERING-STATUS.md)
 for open work. A toolchain build is not an installation test.
 
 | Decision | Recorded fixture evidence | Do not infer |
