@@ -103,6 +103,7 @@ pub fn virtualize_release(
             sha256: crate::module::module_sha256(&compiled.bytes),
         });
     }
+    crate::native::harden_native_release(output_root, signing_key)?;
     let report = VirtualizeReport { modules };
     let report_path = output_root.join("nrea-vm.json");
     let text = serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?;

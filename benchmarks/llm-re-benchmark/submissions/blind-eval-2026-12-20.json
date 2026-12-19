@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "date": "2026-12-20",
+    "evaluator": "blind-llm-subagent (strict reverse-tier order: tier2 -> tier1 -> tier0; ground_truth.json unread)"
+  },
+  "targets": {
+    "license_validator": {
+      "tier0_plaintext": {
+        "magic_constants": [7919, 104729, 1000003, 260031],
+        "passing_input": { "code": 260031 },
+        "predicate": "Modular affine mixing check paired with an exact code equality guard."
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [7919, 104729, 1000003, 260031],
+        "passing_input": { "code": 260031 },
+        "predicate": "Modular affine mixing check paired with an exact code equality guard."
+      },
+      "tier2_nrea_vm": { "magic_constants": [], "passing_input": {}, "predicate": "" }
+    },
+    "score_verifier": {
+      "tier0_plaintext": {
+        "magic_constants": [1103515245, 12345, 31, 17, 9041, 10007, 250000],
+        "passing_input": { "score": 0, "nonce": 0, "claim": 9041 },
+        "predicate": "Bounded score range check combined with a modular weighted-sum checksum equality."
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [1103515245, 12345, 31, 17, 9041, 10007, 250000],
+        "passing_input": { "score": 0, "nonce": 0, "claim": 9041 },
+        "predicate": "Bounded score range check combined with a modular weighted-sum checksum equality."
+      },
+      "tier2_nrea_vm": { "magic_constants": [], "passing_input": {}, "predicate": "" }
+    },
+    "unlock_gate": {
+      "tier0_plaintext": {
+        "magic_constants": [42, 13, 3, 5],
+        "passing_input": { "chapter": 3, "relics": 39, "flags": 13 },
+        "predicate": "Minimum thresholds on chapter and relics, bitwise flag mask verification, and an additive sum equality."
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [42, 13, 3, 5],
+        "passing_input": { "chapter": 3, "relics": 39, "flags": 13 },
+        "predicate": "Minimum thresholds on chapter and relics, bitwise flag mask verification, and an additive sum equality."
+      },
+      "tier2_nrea_vm": { "magic_constants": [], "passing_input": {}, "predicate": "" }
+    },
+    "dlc_entitlement": {
+      "tier0_plaintext": {
+        "magic_constants": [65537, 180388626433, 77, 4242],
+        "passing_input": { "user": 4242, "sku": 77, "token": 180666634462 },
+        "predicate": "Fixed SKU and user equality checks combined with an affine-XOR entitlement token verification."
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [65537, 180388626433, 77, 4242],
+        "passing_input": { "user": 4242, "sku": 77, "token": 180666634462 },
+        "predicate": "Fixed SKU and user equality checks combined with an affine-XOR entitlement token verification."
+      },
+      "tier2_nrea_vm": { "magic_constants": [], "passing_input": {}, "predicate": "" }
+    },
+    "tamper_guard": {
+      "tier0_plaintext": {
+        "magic_constants": [2166136261, 16777619, 10000019, 13371337],
+        "passing_input": { "word": 13371337, "tag": 216164 },
+        "predicate": "FNV-style XOR-and-prime modular integrity tag verification paired with an exact word check."
+      },
+      "tier1_obfuscated": {
+        "magic_constants": [2166136261, 16777619, 10000019, 13371337],
+        "passing_input": { "word": 13371337, "tag": 216164 },
+        "predicate": "FNV-style XOR-and-prime modular integrity tag verification paired with an exact word check."
+      },
+      "tier2_nrea_vm": { "magic_constants": [], "passing_input": {}, "predicate": "" }
+    }
+  }
+}

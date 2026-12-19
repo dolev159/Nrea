@@ -1,6 +1,7 @@
 //! Canonical IR, unprotected interpreter, and bytecode assembly.
 
 use crate::opcode::Op;
+use crate::opcode::{DEFAULT_SCRATCH_BYTES, MAX_CALL_DEPTH, MAX_SCRATCH_BYTES, WASM_PAGE_BYTES};
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -41,6 +42,14 @@ pub enum Inst {
     Mul,
     Div,
     Mod,
+    And,
+    Or,
+    Xor,
+    Shl,
+    ShrS,
+    ShrU,
+    Not,
+    TruncI32,
     Eq,
     Ne,
     Lt,
@@ -57,6 +66,16 @@ pub enum Inst {
     SetState(u64),
     Dispatch(u16),
     HostCheck,
+    Load8,
+    Store8,
+    Load64,
+    Store64,
+    MemSize,
+    MemGrow,
+    MemCopy,
+    MemFill,
+    Load32,
+    Store32,
 }
 
 impl Inst {
@@ -77,6 +96,14 @@ impl Inst {
             Self::Mul => Op::Mul,
             Self::Div => Op::Div,
             Self::Mod => Op::Mod,
+            Self::And => Op::And,
+            Self::Or => Op::Or,
+            Self::Xor => Op::Xor,
+            Self::Shl => Op::Shl,
+            Self::ShrS => Op::ShrS,
+            Self::ShrU => Op::ShrU,
+            Self::Not => Op::Not,
+            Self::TruncI32 => Op::TruncI32,
             Self::Eq => Op::Eq,
             Self::Ne => Op::Ne,
             Self::Lt => Op::Lt,
@@ -93,6 +120,16 @@ impl Inst {
             Self::SetState(_) => Op::SetState,
             Self::Dispatch(_) => Op::Dispatch,
             Self::HostCheck => Op::HostCheck,
+            Self::Load8 => Op::Load8,
+            Self::Store8 => Op::Store8,
+            Self::Load64 => Op::Load64,
+            Self::Store64 => Op::Store64,
+            Self::MemSize => Op::MemSize,
+            Self::MemGrow => Op::MemGrow,
+            Self::MemCopy => Op::MemCopy,
+            Self::MemFill => Op::MemFill,
+            Self::Load32 => Op::Load32,
+            Self::Store32 => Op::Store32,
         }
     }
 }
@@ -110,6 +147,8 @@ pub struct Program {
     pub functions: Vec<Function>,
     pub strings: Vec<String>,
     pub dispatch_tables: Vec<Vec<(u64, usize)>>,
+    /// Initial linear scratch memory. Empty means a 64 KiB zeroed buffer.
+    pub memory: Vec<u8>,
 }
 
 impl Program {
@@ -121,15 +160,26 @@ impl Program {
     }
 }
 
-/// Execute canonical IR without encryption. Used as the unprotected oracle.
-pub fn eval_program(program: &Program, func: &str, args: &[Value]) -> Result<Value, String> {
-    let idx = program
-        .function_index(func)
-        .ok_or_else(|| format!("unknown function '{func}'"))?;
-    eval_function(program, idx, args)
+pub fn initial_memory(program: &Program) -> Result<Vec<u8>, String> {
+    if program.memory.len() > MAX_SCRATCH_BYTES {
+        return Err("scratch memory exceeds the VM limit".into());
+    }
+    if program.memory.is_empty() {
+        Ok(vec![0u8; DEFAULT_SCRATCH_BYTES])
+    } else {
+        Ok(program.memory.clone())
+    }
 }
 
-fn eval_function(program: &Program, idx: u16, args: &[Value]) -> Result<Value, String> {
+struct Frame {
+    func: u16,
+    pc: usize,
+    locals: Vec<Value>,
+    args: Vec<Value>,
+    stack: Vec<Value>,
+}
+
+fn make_frame(program: &Program, idx: u16, args: &[Value]) -> Result<Frame, String> {
     let func = program
         .functions
         .get(idx as usize)
@@ -148,156 +198,446 @@ fn eval_function(program: &Program, idx: u16, args: &[Value]) -> Result<Value, S
             locals[i] = arg.clone();
         }
     }
-    let mut stack: Vec<Value> = Vec::new();
-    let mut pc = 0usize;
+    Ok(Frame {
+        func: idx,
+        pc: 0,
+        locals,
+        args: args.to_vec(),
+        stack: Vec::new(),
+    })
+}
+
+/// Execute canonical IR without encryption. Used as the unprotected oracle.
+pub fn eval_program(program: &Program, func: &str, args: &[Value]) -> Result<Value, String> {
+    let idx = program
+        .function_index(func)
+        .ok_or_else(|| format!("unknown function '{func}'"))?;
+    let mut frames = vec![make_frame(program, idx, args)?];
+    let mut memory = initial_memory(program)?;
     let mut steps = 0usize;
     const MAX_STEPS: usize = 1_000_000;
-    while pc < func.code.len() {
+    loop {
         steps += 1;
         if steps > MAX_STEPS {
             return Err("interpreter step limit exceeded".into());
         }
-        match &func.code[pc] {
-            Inst::Nop | Inst::HostCheck => pc += 1,
-            Inst::Halt => break,
+        let frame_idx = frames.len() - 1;
+        let func_idx = frames[frame_idx].func;
+        let code_len = program.functions[func_idx as usize].code.len();
+        if frames[frame_idx].pc >= code_len {
+            let ret = frames[frame_idx].stack.pop().ok_or_else(|| {
+                format!(
+                    "function '{}' produced no return value",
+                    program.functions[func_idx as usize].name
+                )
+            })?;
+            frames.pop();
+            if frames.is_empty() {
+                return Ok(ret);
+            }
+            frames.last_mut().unwrap().stack.push(ret);
+            continue;
+        }
+        let pc = frames[frame_idx].pc;
+        let inst = program.functions[func_idx as usize].code[pc].clone();
+        match inst {
+            Inst::Nop | Inst::HostCheck => frames[frame_idx].pc += 1,
+            Inst::Halt => return Err("unprotected interpreter halted".into()),
             Inst::PushI64(v) => {
-                stack.push(Value::I64(*v));
-                pc += 1;
+                frames[frame_idx].stack.push(Value::I64(v));
+                frames[frame_idx].pc += 1;
             }
             Inst::PushStr(i) => {
                 let s = program
                     .strings
-                    .get(*i as usize)
+                    .get(i as usize)
                     .ok_or_else(|| format!("string index {i} out of range"))?;
-                stack.push(Value::Str(s.clone()));
-                pc += 1;
+                frames[frame_idx].stack.push(Value::Str(s.clone()));
+                frames[frame_idx].pc += 1;
             }
             Inst::Pop => {
-                stack.pop().ok_or("stack underflow on pop")?;
-                pc += 1;
+                frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on pop")?;
+                frames[frame_idx].pc += 1;
             }
             Inst::Dup => {
-                let v = stack.last().cloned().ok_or("stack underflow on dup")?;
-                stack.push(v);
-                pc += 1;
+                let v = frames[frame_idx]
+                    .stack
+                    .last()
+                    .cloned()
+                    .ok_or("stack underflow on dup")?;
+                frames[frame_idx].stack.push(v);
+                frames[frame_idx].pc += 1;
             }
             Inst::Swap => {
-                let b = stack.pop().ok_or("stack underflow on swap")?;
-                let a = stack.pop().ok_or("stack underflow on swap")?;
-                stack.push(b);
-                stack.push(a);
-                pc += 1;
+                let b = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on swap")?;
+                let a = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on swap")?;
+                frames[frame_idx].stack.push(b);
+                frames[frame_idx].stack.push(a);
+                frames[frame_idx].pc += 1;
             }
             Inst::LoadArg(i) => {
-                let v = args
-                    .get(*i as usize)
+                let v = frames[frame_idx]
+                    .args
+                    .get(i as usize)
                     .cloned()
                     .ok_or_else(|| format!("argument {i} missing"))?;
-                stack.push(v);
-                pc += 1;
+                frames[frame_idx].stack.push(v);
+                frames[frame_idx].pc += 1;
             }
             Inst::LoadLocal(i) => {
-                let v = locals
-                    .get(*i as usize)
+                let v = frames[frame_idx]
+                    .locals
+                    .get(i as usize)
                     .cloned()
                     .ok_or_else(|| format!("local {i} missing"))?;
-                stack.push(v);
-                pc += 1;
+                frames[frame_idx].stack.push(v);
+                frames[frame_idx].pc += 1;
             }
             Inst::StoreLocal(i) => {
-                let v = stack.pop().ok_or("stack underflow on store")?;
-                let slot = locals
-                    .get_mut(*i as usize)
+                let v = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on store")?;
+                let slot = frames[frame_idx]
+                    .locals
+                    .get_mut(i as usize)
                     .ok_or_else(|| format!("local {i} missing"))?;
                 *slot = v;
-                pc += 1;
+                frames[frame_idx].pc += 1;
             }
-            Inst::Add | Inst::Sub | Inst::Mul | Inst::Div | Inst::Mod => {
-                let b = stack.pop().ok_or("stack underflow")?.as_i64()?;
-                let a = stack.pop().ok_or("stack underflow")?.as_i64()?;
-                let r = match &func.code[pc] {
-                    Inst::Add => a.wrapping_add(b),
-                    Inst::Sub => a.wrapping_sub(b),
-                    Inst::Mul => a.wrapping_mul(b),
-                    Inst::Div => {
-                        if b == 0 {
-                            return Err("division by zero".into());
-                        }
-                        a.wrapping_div(b)
-                    }
-                    Inst::Mod => {
-                        if b == 0 {
-                            return Err("modulo by zero".into());
-                        }
-                        a.wrapping_rem(b)
-                    }
-                    _ => unreachable!(),
-                };
-                stack.push(Value::I64(r));
-                pc += 1;
+            Inst::Add
+            | Inst::Sub
+            | Inst::Mul
+            | Inst::Div
+            | Inst::Mod
+            | Inst::And
+            | Inst::Or
+            | Inst::Xor
+            | Inst::Shl
+            | Inst::ShrS
+            | Inst::ShrU => {
+                let b = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow")?
+                    .as_i64()?;
+                let a = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow")?
+                    .as_i64()?;
+                let r = bin_i64(&inst, a, b)?;
+                frames[frame_idx].stack.push(Value::I64(r));
+                frames[frame_idx].pc += 1;
+            }
+            Inst::Not => {
+                let a = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on not")?
+                    .as_i64()?;
+                frames[frame_idx].stack.push(Value::I64(!a));
+                frames[frame_idx].pc += 1;
+            }
+            Inst::TruncI32 => {
+                let a = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on trunc")?
+                    .as_i64()?;
+                frames[frame_idx]
+                    .stack
+                    .push(Value::I64(i64::from(a as i32)));
+                frames[frame_idx].pc += 1;
             }
             Inst::Eq | Inst::Ne | Inst::Lt | Inst::Gt | Inst::Le | Inst::Ge => {
-                let b = stack.pop().ok_or("stack underflow")?;
-                let a = stack.pop().ok_or("stack underflow")?;
-                let r = compare(&func.code[pc], &a, &b)?;
-                stack.push(Value::I64(i64::from(r)));
-                pc += 1;
+                let b = frames[frame_idx].stack.pop().ok_or("stack underflow")?;
+                let a = frames[frame_idx].stack.pop().ok_or("stack underflow")?;
+                let r = compare_ir(&inst, &a, &b)?;
+                frames[frame_idx].stack.push(Value::I64(i64::from(r)));
+                frames[frame_idx].pc += 1;
             }
-            Inst::Jmp(t) => pc = *t,
+            Inst::Jmp(t) => frames[frame_idx].pc = t,
             Inst::Jz(t) => {
-                let v = stack.pop().ok_or("stack underflow on jz")?;
+                let v = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on jz")?;
                 if !v.truthy()? {
-                    pc = *t;
+                    frames[frame_idx].pc = t;
                 } else {
-                    pc += 1;
+                    frames[frame_idx].pc += 1;
                 }
             }
             Inst::Jnz(t) => {
-                let v = stack.pop().ok_or("stack underflow on jnz")?;
+                let v = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on jnz")?;
                 if v.truthy()? {
-                    pc = *t;
+                    frames[frame_idx].pc = t;
                 } else {
-                    pc += 1;
+                    frames[frame_idx].pc += 1;
                 }
             }
             Inst::Call(fi) => {
+                if frames.len() >= MAX_CALL_DEPTH {
+                    return Err("call depth limit exceeded".into());
+                }
                 let callee = program
                     .functions
-                    .get(*fi as usize)
+                    .get(fi as usize)
                     .ok_or_else(|| format!("call target {fi} missing"))?;
                 let mut call_args = Vec::new();
                 for _ in 0..callee.arity {
-                    call_args.push(stack.pop().ok_or("stack underflow on call")?);
+                    call_args.push(
+                        frames[frame_idx]
+                            .stack
+                            .pop()
+                            .ok_or("stack underflow on call")?,
+                    );
                 }
                 call_args.reverse();
-                let ret = eval_function(program, *fi, &call_args)?;
-                stack.push(ret);
-                pc += 1;
+                frames[frame_idx].pc += 1;
+                frames.push(make_frame(program, fi, &call_args)?);
             }
-            Inst::Ret => break,
-            Inst::Enter(n) => {
-                if locals.len() < *n as usize {
-                    locals.resize(*n as usize, Value::I64(0));
+            Inst::Ret => {
+                let ret = frames[frame_idx].stack.pop().ok_or_else(|| {
+                    format!(
+                        "function '{}' produced no return value",
+                        program.functions[func_idx as usize].name
+                    )
+                })?;
+                frames.pop();
+                if frames.is_empty() {
+                    return Ok(ret);
                 }
-                pc += 1;
+                frames.last_mut().unwrap().stack.push(ret);
+            }
+            Inst::Enter(n) => {
+                if frames[frame_idx].locals.len() < n as usize {
+                    frames[frame_idx].locals.resize(n as usize, Value::I64(0));
+                }
+                frames[frame_idx].pc += 1;
             }
             Inst::OpaqueEven => {
-                let x = stack.pop().ok_or("stack underflow on opaque")?.as_i64()?;
+                let x = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on opaque")?
+                    .as_i64()?;
                 let even = x.wrapping_mul(x.wrapping_add(1)) % 2 == 0;
-                stack.push(Value::I64(i64::from(even)));
-                pc += 1;
+                frames[frame_idx].stack.push(Value::I64(i64::from(even)));
+                frames[frame_idx].pc += 1;
             }
             Inst::SetState(_) | Inst::Dispatch(_) => {
                 return Err("flattened dispatcher opcodes are runtime-only".into());
             }
+            Inst::Load8 => {
+                let addr = pop_addr(&mut frames[frame_idx].stack)?;
+                let b = mem_load(&memory, addr, 1)?[0];
+                frames[frame_idx].stack.push(Value::I64(i64::from(b)));
+                frames[frame_idx].pc += 1;
+            }
+            Inst::Store8 => {
+                let val = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on store8")?
+                    .as_i64()?;
+                let addr = pop_addr(&mut frames[frame_idx].stack)?;
+                mem_store(&mut memory, addr, &[val as u8])?;
+                frames[frame_idx].pc += 1;
+            }
+            Inst::Load32 => {
+                let addr = pop_addr(&mut frames[frame_idx].stack)?;
+                let bytes = mem_load(&memory, addr, 4)?;
+                let v = u32::from_le_bytes(bytes.try_into().unwrap());
+                frames[frame_idx]
+                    .stack
+                    .push(Value::I64(i64::from(v as i32)));
+                frames[frame_idx].pc += 1;
+            }
+            Inst::Store32 => {
+                let val = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on store32")?
+                    .as_i64()?;
+                let addr = pop_addr(&mut frames[frame_idx].stack)?;
+                mem_store(&mut memory, addr, &(val as u32).to_le_bytes())?;
+                frames[frame_idx].pc += 1;
+            }
+            Inst::Load64 => {
+                let addr = pop_addr(&mut frames[frame_idx].stack)?;
+                let bytes = mem_load(&memory, addr, 8)?;
+                let v = i64::from_le_bytes(bytes.try_into().unwrap());
+                frames[frame_idx].stack.push(Value::I64(v));
+                frames[frame_idx].pc += 1;
+            }
+            Inst::Store64 => {
+                let val = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on store64")?
+                    .as_i64()?;
+                let addr = pop_addr(&mut frames[frame_idx].stack)?;
+                mem_store(&mut memory, addr, &val.to_le_bytes())?;
+                frames[frame_idx].pc += 1;
+            }
+            Inst::MemSize => {
+                frames[frame_idx]
+                    .stack
+                    .push(Value::I64(memory.len() as i64));
+                frames[frame_idx].pc += 1;
+            }
+            Inst::MemGrow => {
+                let pages = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on mem_grow")?
+                    .as_i64()?;
+                let old = mem_grow(&mut memory, pages)?;
+                frames[frame_idx].stack.push(Value::I64(old));
+                frames[frame_idx].pc += 1;
+            }
+            Inst::MemCopy => {
+                let n = pop_usize(&mut frames[frame_idx].stack, "mem_copy length")?;
+                let src = pop_addr(&mut frames[frame_idx].stack)?;
+                let dst = pop_addr(&mut frames[frame_idx].stack)?;
+                mem_copy(&mut memory, dst, src, n)?;
+                frames[frame_idx].pc += 1;
+            }
+            Inst::MemFill => {
+                let n = pop_usize(&mut frames[frame_idx].stack, "mem_fill length")?;
+                let val = frames[frame_idx]
+                    .stack
+                    .pop()
+                    .ok_or("stack underflow on mem_fill")?
+                    .as_i64()?;
+                let dst = pop_addr(&mut frames[frame_idx].stack)?;
+                mem_fill(&mut memory, dst, val as u8, n)?;
+                frames[frame_idx].pc += 1;
+            }
         }
     }
-    stack
-        .pop()
-        .ok_or_else(|| format!("function '{}' produced no return value", func.name))
 }
 
-fn compare(op: &Inst, a: &Value, b: &Value) -> Result<bool, String> {
+pub fn bin_i64(op: &Inst, a: i64, b: i64) -> Result<i64, String> {
+    Ok(match op {
+        Inst::Add => a.wrapping_add(b),
+        Inst::Sub => a.wrapping_sub(b),
+        Inst::Mul => a.wrapping_mul(b),
+        Inst::Div => {
+            if b == 0 {
+                return Err("division by zero".into());
+            }
+            a.wrapping_div(b)
+        }
+        Inst::Mod => {
+            if b == 0 {
+                return Err("modulo by zero".into());
+            }
+            a.wrapping_rem(b)
+        }
+        Inst::And => a & b,
+        Inst::Or => a | b,
+        Inst::Xor => a ^ b,
+        Inst::Shl => a.wrapping_shl((b as u32) & 63),
+        Inst::ShrS => a.wrapping_shr((b as u32) & 63),
+        Inst::ShrU => ((a as u64).wrapping_shr((b as u32) & 63)) as i64,
+        _ => return Err("invalid binary op".into()),
+    })
+}
+
+pub fn pop_addr(stack: &mut Vec<Value>) -> Result<usize, String> {
+    let v = stack.pop().ok_or("stack underflow on address")?.as_i64()?;
+    if v < 0 {
+        return Err("negative scratch-memory address".into());
+    }
+    usize::try_from(v).map_err(|_| "scratch-memory address overflow".into())
+}
+
+pub fn pop_usize(stack: &mut Vec<Value>, what: &str) -> Result<usize, String> {
+    let v = stack
+        .pop()
+        .ok_or_else(|| format!("stack underflow on {what}"))?
+        .as_i64()?;
+    if v < 0 {
+        return Err(format!("{what} is negative"));
+    }
+    usize::try_from(v).map_err(|_| format!("{what} overflow"))
+}
+
+pub fn mem_load(memory: &[u8], addr: usize, n: usize) -> Result<&[u8], String> {
+    let end = addr
+        .checked_add(n)
+        .ok_or("scratch-memory address overflow")?;
+    memory
+        .get(addr..end)
+        .ok_or_else(|| format!("scratch-memory load out of bounds at {addr}+{n}"))
+}
+
+pub fn mem_store(memory: &mut [u8], addr: usize, bytes: &[u8]) -> Result<(), String> {
+    let end = addr
+        .checked_add(bytes.len())
+        .ok_or("scratch-memory address overflow")?;
+    let slot = memory.get_mut(addr..end).ok_or_else(|| {
+        format!(
+            "scratch-memory store out of bounds at {addr}+{}",
+            bytes.len()
+        )
+    })?;
+    slot.copy_from_slice(bytes);
+    Ok(())
+}
+
+pub fn mem_grow(memory: &mut Vec<u8>, pages: i64) -> Result<i64, String> {
+    if pages < 0 {
+        return Err("memory.grow pages must be non-negative".into());
+    }
+    let old_pages = (memory.len() / WASM_PAGE_BYTES) as i64;
+    let add = usize::try_from(pages).map_err(|_| "memory.grow overflow")?;
+    let new_len = memory
+        .len()
+        .checked_add(add.saturating_mul(WASM_PAGE_BYTES))
+        .ok_or("memory.grow overflow")?;
+    if new_len > MAX_SCRATCH_BYTES {
+        return Ok(-1);
+    }
+    memory.resize(new_len, 0);
+    Ok(old_pages)
+}
+
+pub fn mem_copy(memory: &mut [u8], dst: usize, src: usize, n: usize) -> Result<(), String> {
+    let src_end = src.checked_add(n).ok_or("mem_copy overflow")?;
+    let dst_end = dst.checked_add(n).ok_or("mem_copy overflow")?;
+    if src_end > memory.len() || dst_end > memory.len() {
+        return Err("scratch-memory copy out of bounds".into());
+    }
+    memory.copy_within(src..src_end, dst);
+    Ok(())
+}
+
+pub fn mem_fill(memory: &mut [u8], dst: usize, val: u8, n: usize) -> Result<(), String> {
+    let end = dst.checked_add(n).ok_or("mem_fill overflow")?;
+    let slot = memory
+        .get_mut(dst..end)
+        .ok_or("scratch-memory fill out of bounds")?;
+    slot.fill(val);
+    Ok(())
+}
+
+fn compare_ir(op: &Inst, a: &Value, b: &Value) -> Result<bool, String> {
     match (a, b) {
         (Value::Str(x), Value::Str(y)) => Ok(match op {
             Inst::Eq => x == y,

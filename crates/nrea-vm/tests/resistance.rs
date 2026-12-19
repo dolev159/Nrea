@@ -201,3 +201,103 @@ fn debugger_guard_is_queryable() {
     nrea_vm::enforce_runtime(false).unwrap();
     nrea_vm::enforce_runtime(true).unwrap();
 }
+
+#[test]
+fn strict_runtime_fails_closed_when_debugger_is_present() {
+    let err = nrea_vm::guards::enforce_runtime_checked(true, true).unwrap_err();
+    assert!(err.contains("debugger attached"));
+    nrea_vm::guards::enforce_runtime_checked(true, false).unwrap();
+    nrea_vm::guards::enforce_runtime_checked(false, true).unwrap();
+}
+
+#[test]
+fn i64_bitwise_memory_and_multifunction_roundtrip() {
+    let src = r#"
+memory 65536
+fn mix(a, b) {
+  return ((a * 1000000007) + b) ^ 6510615555426900570
+}
+fn store_and_load(v) {
+  mem_store64(16, v)
+  mem_store8(8, 90)
+  return mem_load64(16) + mem_load8(8)
+}
+fn check_license(code) {
+  if mix(code, 7) == mix(424242, 7) {
+    return store_and_load(1)
+  }
+  return 0
+}
+"#;
+    let program = compile_dsl(src).expect("dsl");
+    let key = sign_key();
+    let module = seal_program(&program, &key).expect("seal");
+    let opts = RunOptions::default();
+    let plain_ok = eval_program(&program, "check_license", &[Value::I64(424242)]).unwrap();
+    let virt_ok = run_module(
+        &module.bytes,
+        "check_license",
+        &[Value::I64(424242)],
+        Some(&key.verifying_key()),
+        &opts,
+    )
+    .unwrap();
+    assert_eq!(plain_ok, virt_ok);
+    assert_eq!(plain_ok, Value::I64(91));
+    let plain_bad = eval_program(&program, "check_license", &[Value::I64(1)]).unwrap();
+    assert_eq!(plain_bad, Value::I64(0));
+
+    let oob = r#"
+fn boom() {
+  return mem_load8(70000)
+}
+"#;
+    let bad = compile_dsl(oob).unwrap();
+    let err = eval_program(&bad, "boom", &[]).unwrap_err();
+    assert!(err.contains("out of bounds"), "{err}");
+
+    let bits = r#"
+fn bits(x) {
+  return (((x & 255) | 256) ^ 15) + ((~1) & 7) + (x << 2) + (x >> 1)
+}
+"#;
+    let bitprog = compile_dsl(bits).unwrap();
+    let got = eval_program(&bitprog, "bits", &[Value::I64(8)]).unwrap();
+    // (8 & 255) = 8; | 256 = 264; ^ 15 = 263
+    // (~1) & 7 = 6
+    // 8 << 2 = 32; 8 >> 1 = 4
+    // 263 + 6 + 32 + 4 = 305
+    assert_eq!(got, Value::I64(305));
+
+    let wide = r#"
+fn wide(x) {
+  return (x * 1000000007) + 5000000000
+}
+"#;
+    let wideprog = compile_dsl(wide).unwrap();
+    let wide_plain = eval_program(&wideprog, "wide", &[Value::I64(9)]).unwrap();
+    let wide_mod = seal_program(&wideprog, &key).unwrap();
+    let wide_virt = run_module(
+        &wide_mod.bytes,
+        "wide",
+        &[Value::I64(9)],
+        Some(&key.verifying_key()),
+        &opts,
+    )
+    .unwrap();
+    assert_eq!(wide_plain, wide_virt);
+    assert_eq!(wide_plain, Value::I64(9 * 1000000007 + 5000000000));
+}
+
+#[test]
+fn wasm_i64_memory_and_calls_lift() {
+    let wasm = nrea_vm::wasm::encode_i64_memory_call_module();
+    let program = compile_wasm(&wasm).expect("lift i64 wasm");
+    let key = sign_key();
+    let module = seal_program(&program, &key).unwrap();
+    let opts = RunOptions::default();
+    let plain = eval_program(&program, "run", &[Value::I64(5)]).unwrap();
+    let virt = run_module(&module.bytes, "run", &[Value::I64(5)], None, &opts).unwrap();
+    assert_eq!(plain, virt);
+    assert_eq!(plain, Value::I64(0x100000006));
+}

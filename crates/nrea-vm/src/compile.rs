@@ -11,6 +11,7 @@ pub struct EncodedProgram {
     pub functions: Vec<EncodedFunction>,
     pub strings: Vec<String>,
     pub dispatch_tables: Vec<Vec<(u64, u32)>>,
+    pub memory: Vec<u8>,
 }
 
 #[derive(Debug, Clone)]
@@ -44,6 +45,7 @@ pub fn encode_program(program: &Program) -> Result<EncodedProgram, String> {
         functions,
         strings: program.strings.clone(),
         dispatch_tables,
+        memory: program.memory.clone(),
     })
 }
 
@@ -358,6 +360,24 @@ pub fn decode_function(
                 DecodedInst::Dispatch(xor_imm64(u64::from(raw), seed, wire_pc) as u16)
             }
             Op::HostCheck => DecodedInst::HostCheck,
+            Op::And => DecodedInst::And,
+            Op::Or => DecodedInst::Or,
+            Op::Xor => DecodedInst::Xor,
+            Op::Shl => DecodedInst::Shl,
+            Op::ShrS => DecodedInst::ShrS,
+            Op::ShrU => DecodedInst::ShrU,
+            Op::Not => DecodedInst::Not,
+            Op::Load8 => DecodedInst::Load8,
+            Op::Store8 => DecodedInst::Store8,
+            Op::Load64 => DecodedInst::Load64,
+            Op::Store64 => DecodedInst::Store64,
+            Op::MemSize => DecodedInst::MemSize,
+            Op::MemGrow => DecodedInst::MemGrow,
+            Op::MemCopy => DecodedInst::MemCopy,
+            Op::MemFill => DecodedInst::MemFill,
+            Op::TruncI32 => DecodedInst::TruncI32,
+            Op::Load32 => DecodedInst::Load32,
+            Op::Store32 => DecodedInst::Store32,
         };
         out.push(inst);
         let _ = wire_pc;
@@ -398,6 +418,24 @@ pub enum DecodedInst {
     SetState(u64),
     Dispatch(u16),
     HostCheck,
+    And,
+    Or,
+    Xor,
+    Shl,
+    ShrS,
+    ShrU,
+    Not,
+    Load8,
+    Store8,
+    Load64,
+    Store64,
+    MemSize,
+    MemGrow,
+    MemCopy,
+    MemFill,
+    TruncI32,
+    Load32,
+    Store32,
 }
 
 fn read_u8(code: &[u8], pc: &mut usize) -> Result<u8, String> {

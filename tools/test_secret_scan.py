@@ -27,7 +27,7 @@ class SecretScanTests(unittest.TestCase):
     def test_reject_invalid_scope_before_git(self):
         with patch.object(secret_scan, 'git_lines') as git:
             for args in (('--oops',), ('--all', 'extra'), ('--range',), ('--range', ''),
-                         ('--range', '--max-count=0')):
+                         ('--range', '--max-count=0'), ('--rev',), ('--worktree', 'extra')):
                 with self.subTest(args=args):
                     self.assertEqual(self.run_scan(*args)[0], 2)
             git.assert_not_called()
@@ -63,6 +63,10 @@ class SecretScanTests(unittest.TestCase):
 
     def test_empty_range_succeeds(self):
         self.assertEqual(self.run_scan('--range', 'HEAD..HEAD')[0], 0)
+
+    def test_rev_head_and_worktree_succeed_on_clean_tree(self):
+        self.assertEqual(self.run_scan('--rev', 'HEAD')[0], 0)
+        self.assertEqual(self.run_scan('--worktree')[0], 0)
 
 
 if __name__ == '__main__':

@@ -291,7 +291,7 @@ Top level: `init`, `doctor`, `keygen`, `scan`, `plan`, `protect`, `vm`, `harden`
 `assets`, `attest`, `verify`, `compare`, `benchmark`, `sbom`, `report`, `ai`,
 `completions`.
 
-- `protect --vm`: virtualize `.nrea`, `// nrea-vm` JavaScript, and supported `.wasm` logic into signed `.nreavm` modules. Requires `--sign-key`.
+- `protect --vm`: virtualize `.nrea`, `// nrea-vm` JavaScript, and supported `.wasm` logic into signed `.nreavm` modules. Requires `--sign-key`. Also strips ELF/PE/Mach-O debug metadata where safe and writes a signed native integrity manifest. This is not native lifting.
 - `vm`: `compile`, `run`, `eval`, `inspect`
 - `assets`: `manifest`, `verify`, `keygen`, `encrypt`, `decrypt`, `rotate`
 - `ai`: `scan`, `benchmark`, `compare`, `report` — `nrea ai scan` is a deterministic exposure oracle and does not run an LLM.

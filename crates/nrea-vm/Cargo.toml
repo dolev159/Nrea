@@ -10,9 +10,9 @@ keywords = ["anti-reverse-engineering", "bytecode", "virtualization", "integrity
 categories = ["command-line-utilities", "cryptography"]
 
 [dependencies]
-nrea-assets = { path = "../nrea-assets", version = "1.1.0" }
-nrea-core = { path = "../nrea-core", version = "1.1.0" }
-nrea-integrity = { path = "../nrea-integrity", version = "1.1.0" }
+nrea-assets = { path = "../nrea-assets", version = "1.2.0" }
+nrea-core = { path = "../nrea-core", version = "1.2.0" }
+nrea-integrity = { path = "../nrea-integrity", version = "1.2.0" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

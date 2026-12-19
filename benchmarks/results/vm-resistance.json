@@ -1,0 +1,51 @@
+{
+  "label": "MEASURED",
+  "tool": "nrea 1.2.0",
+  "source": "fixtures/sample-game/logic/license.nrea",
+  "builds": 100,
+  "unique_opcode_maps": 100,
+  "fixed_opcode_predictability_percent": 0.0,
+  "fixed_canonical_opcodes": [],
+  "entropy_bits_per_byte": {
+    "min": 7.9983,
+    "max": 7.9989,
+    "mean": 7.9986
+  },
+  "plaintext_leak_hits": [],
+  "plaintext_leak_count": 0,
+  "tamper": {
+    "header": {
+      "index": 12,
+      "rejected": true
+    },
+    "ciphertext": {
+      "index": 134742,
+      "rejected": true
+    },
+    "auth_tag": {
+      "index": 269356,
+      "rejected": true
+    },
+    "signature": {
+      "index": 269437,
+      "rejected": true
+    }
+  },
+  "tamper_rejection_percent": 100.0,
+  "needles": [
+    "NREA-DEMO-LICENSE-OK",
+    "check_license",
+    "loot_tier",
+    "LICENSE_TOKEN"
+  ],
+  "numeric_constants": [
+    0,
+    1,
+    2,
+    3,
+    100,
+    9000,
+    424242
+  ],
+  "leak_scan_note": "Needles are taken from the source module: string literals, function names, const names, and integer constants. ASCII needles are searched in module bytes, decoded ciphertext, and `strings` output. Decimal constants with two or more digits are counted when `strings` recovers them as their own token or they appear outside the hex envelope. Single-digit literals are listed but not treated as leak needles, because isolated digit bytes occur in sealed random modules."
+}

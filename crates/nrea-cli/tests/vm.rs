@@ -134,3 +134,196 @@ fn protect_vm_quickstart_scan_protect_verify_tamper() {
     assert_eq!(tampered.status.code(), Some(1));
     let _ = fs::remove_dir_all(&work);
 }
+
+#[test]
+fn protect_vm_hardens_native_elf_and_detects_tamper() {
+    let work = temp("native");
+    let source = work.join("src");
+    fs::create_dir_all(source.join("bin")).unwrap();
+    fs::write(
+        source.join("logic.nrea"),
+        "fn check_license(code) {\n  if code == 424242 {\n    return 1\n  }\n  return 0\n}\n",
+    )
+    .unwrap();
+    let elf = nrea_vm::native::encode_elf_fixture("NREA-DEBUG-MARKER", "secret_symbol");
+    fs::write(source.join("bin/game.bin"), &elf).unwrap();
+
+    let key = work.join("private.json");
+    let public = work.join("public.json");
+    let output = work.join("protected");
+    let keygen = Command::new(nrea())
+        .args([
+            "--no-config",
+            "keygen",
+            "--out",
+            key.to_str().unwrap(),
+            "--public-out",
+            public.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(keygen.status.success());
+
+    let protect = Command::new(nrea())
+        .args([
+            "--no-config",
+            "protect",
+            source.to_str().unwrap(),
+            "--output",
+            output.to_str().unwrap(),
+            "--vm",
+            "--sign-key",
+            key.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        matches!(protect.status.code(), Some(0) | Some(1)),
+        "protect --vm failed: {}\n{}",
+        String::from_utf8_lossy(&protect.stdout),
+        String::from_utf8_lossy(&protect.stderr)
+    );
+    assert!(output.join("nrea-native-integrity.json").is_file());
+    let hardened = fs::read(output.join("bin/game.bin")).unwrap();
+    assert!(!hardened.windows(17).any(|w| w == b"NREA-DEBUG-MARKER"));
+    assert!(!hardened.windows(13).any(|w| w == b"secret_symbol"));
+
+    let verify = Command::new(nrea())
+        .args([
+            "--no-config",
+            "verify",
+            output.to_str().unwrap(),
+            "--public-key",
+            public.to_str().unwrap(),
+            "--require-signature",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        verify.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verify.stderr)
+    );
+
+    let mut tampered = hardened;
+    tampered[0] ^= 0x01;
+    fs::write(output.join("bin/game.bin"), tampered).unwrap();
+    let failed = Command::new(nrea())
+        .args([
+            "--no-config",
+            "verify",
+            output.to_str().unwrap(),
+            "--public-key",
+            public.to_str().unwrap(),
+            "--require-signature",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(failed.status.code(), Some(1));
+    let _ = fs::remove_dir_all(&work);
+}
+
+#[test]
+fn protect_vm_hardens_pe_and_macho_and_detects_tamper() {
+    let fixtures = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures");
+    let work = temp("native-pe-macho");
+    let source = work.join("src");
+    fs::create_dir_all(source.join("bin")).unwrap();
+    fs::write(
+        source.join("logic.nrea"),
+        "fn check_license(code) {\n  if code == 424242 {\n    return 1\n  }\n  return 0\n}\n",
+    )
+    .unwrap();
+    fs::copy(
+        fixtures.join("native-audit-demo/release/baseline/win/native-audit-debug.exe"),
+        source.join("bin/game.exe"),
+    )
+    .unwrap();
+    fs::copy(
+        fixtures.join("macho-audit-demo/release/baseline/macho/native-audit-debug.macho"),
+        source.join("bin/game.macho"),
+    )
+    .unwrap();
+    let mut macho_src = fs::read(source.join("bin/game.macho")).unwrap();
+    let macho_marker = b"NREA-MACHO-DWARF";
+    macho_src[624..624 + macho_marker.len()].copy_from_slice(macho_marker);
+    fs::write(source.join("bin/game.macho"), macho_src).unwrap();
+
+    let key = work.join("private.json");
+    let public = work.join("public.json");
+    let output = work.join("protected");
+    let keygen = Command::new(nrea())
+        .args([
+            "--no-config",
+            "keygen",
+            "--out",
+            key.to_str().unwrap(),
+            "--public-out",
+            public.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(keygen.status.success());
+
+    let protect = Command::new(nrea())
+        .args([
+            "--no-config",
+            "protect",
+            source.to_str().unwrap(),
+            "--output",
+            output.to_str().unwrap(),
+            "--vm",
+            "--sign-key",
+            key.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        matches!(protect.status.code(), Some(0) | Some(1)),
+        "protect --vm failed: {}\n{}",
+        String::from_utf8_lossy(&protect.stdout),
+        String::from_utf8_lossy(&protect.stderr)
+    );
+    let pe = fs::read(output.join("bin/game.exe")).unwrap();
+    let macho = fs::read(output.join("bin/game.macho")).unwrap();
+    assert!(!pe
+        .windows(b"native-audit-debug.pdb".len())
+        .any(|w| w == b"native-audit-debug.pdb"));
+    assert!(!macho
+        .windows(b"NREA-MACHO-DWARF".len())
+        .any(|w| w == b"NREA-MACHO-DWARF"));
+
+    let verify = Command::new(nrea())
+        .args([
+            "--no-config",
+            "verify",
+            output.to_str().unwrap(),
+            "--public-key",
+            public.to_str().unwrap(),
+            "--require-signature",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        verify.status.success(),
+        "{}",
+        String::from_utf8_lossy(&verify.stderr)
+    );
+
+    let mut tampered = pe;
+    tampered[0] ^= 0x01;
+    fs::write(output.join("bin/game.exe"), tampered).unwrap();
+    let failed = Command::new(nrea())
+        .args([
+            "--no-config",
+            "verify",
+            output.to_str().unwrap(),
+            "--public-key",
+            public.to_str().unwrap(),
+            "--require-signature",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(failed.status.code(), Some(1));
+    let _ = fs::remove_dir_all(&work);
+}

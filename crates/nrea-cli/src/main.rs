@@ -30,7 +30,8 @@ use nrea_scan::scan_directory;
 use nrea_scan::tools::{find_tool, tool_version};
 use nrea_vm::{
     compile_file, find_virtualizable, format_value, module_contains, open_module, parse_arg,
-    run_module, unprotected_eval, virtualize_release, RunOptions,
+    run_module, unprotected_eval, verify_native_release, virtualize_release, RunOptions,
+    NATIVE_MANIFEST_FILE,
 };
 use serde_json::json;
 use std::fs;
@@ -805,7 +806,7 @@ fn cmd_protect(
                 .map(|s| s.summary.clone())
                 .unwrap_or(outcome.report.after_findings);
             outcome.report.notes.push(
-                "Virtualized critical logic into signed .nreavm modules; plaintext sources were removed from the staged copy.".into(),
+                "Virtualized critical logic into signed .nreavm modules; plaintext sources were removed from the staged copy. Native ELF/PE/Mach-O files were debug/symbol stripped where safe and sealed with a signed integrity manifest. Native machine code is not lifted into the VM.".into(),
             );
         }
     }
@@ -1322,6 +1323,11 @@ fn apply_vm_virtualization(
     for module in &report.modules {
         println!("  {} -> {}", module.source, module.output);
     }
+    if output.join(NATIVE_MANIFEST_FILE).is_file() {
+        println!(
+            "native hardening: stripped debug/symbol metadata where safe and wrote a signed integrity manifest (not native lifting)"
+        );
+    }
     let opts = WalkOptions {
         max_depth: policy.limits.max_depth,
         max_files: policy.limits.max_files,
@@ -1493,7 +1499,24 @@ fn cmd_verify(
         eprintln!("  provenance: {i}");
     }
     let provenance_ok = !provenance || (pv.present && pv.valid);
-    Ok(if report.ok && provenance_ok {
+    let native_ok = if dir.join(NATIVE_MANIFEST_FILE).exists() {
+        match verify_native_release(dir, trusted_vk.as_ref()) {
+            Ok(manifest) => {
+                println!(
+                    "native integrity: OK ({} artifact(s); stripping + signed seal, not native lifting)",
+                    manifest.artifacts.len()
+                );
+                true
+            }
+            Err(e) => {
+                eprintln!("  native integrity: FAILED: {e}");
+                false
+            }
+        }
+    } else {
+        true
+    };
+    Ok(if report.ok && provenance_ok && native_ok {
         EXIT_OK
     } else {
         EXIT_GATE

@@ -14,6 +14,7 @@ enum Token {
     Else,
     While,
     Return,
+    Memory,
     LParen,
     RParen,
     LBrace,
@@ -32,6 +33,12 @@ enum Token {
     Star,
     Slash,
     Percent,
+    Amp,
+    Pipe,
+    Caret,
+    Tilde,
+    Shl,
+    Shr,
     Eof,
 }
 
@@ -98,6 +105,7 @@ impl<'a> Lexer<'a> {
                 "else" => Token::Else,
                 "while" => Token::While,
                 "return" => Token::Return,
+                "memory" => Token::Memory,
                 _ => Token::Ident(ident),
             });
         }
@@ -153,6 +161,10 @@ impl<'a> Lexer<'a> {
             b'*' => Token::Star,
             b'/' => Token::Slash,
             b'%' => Token::Percent,
+            b'&' => Token::Amp,
+            b'|' => Token::Pipe,
+            b'^' => Token::Caret,
+            b'~' => Token::Tilde,
             b'=' => {
                 if self.peek() == b'=' {
                     self.bump();
@@ -173,6 +185,9 @@ impl<'a> Lexer<'a> {
                 if self.peek() == b'=' {
                     self.bump();
                     Token::Le
+                } else if self.peek() == b'<' {
+                    self.bump();
+                    Token::Shl
                 } else {
                     Token::Lt
                 }
@@ -181,6 +196,9 @@ impl<'a> Lexer<'a> {
                 if self.peek() == b'=' {
                     self.bump();
                     Token::Ge
+                } else if self.peek() == b'>' {
+                    self.bump();
+                    Token::Shr
                 } else {
                     Token::Gt
                 }
@@ -225,6 +243,7 @@ enum Expr {
     Var(String),
     Call(String, Vec<Expr>),
     UnaryMinus(Box<Expr>),
+    UnaryNot(Box<Expr>),
     Bin(Box<Expr>, BinOp, Box<Expr>),
 }
 
@@ -241,6 +260,11 @@ enum BinOp {
     Gt,
     Le,
     Ge,
+    And,
+    Or,
+    Xor,
+    Shl,
+    Shr,
 }
 
 enum Stmt {
@@ -272,8 +296,22 @@ pub fn compile_dsl(source: &str) -> Result<Program, String> {
     let mut parser = Parser { tokens, i: 0 };
     let mut consts: Vec<(String, Expr)> = Vec::new();
     let mut functions = Vec::new();
+    let mut memory_bytes = crate::opcode::DEFAULT_SCRATCH_BYTES;
     while !matches!(parser.peek(), Token::Eof) {
         match parser.peek() {
+            Token::Memory => {
+                parser.bump();
+                memory_bytes = match parser.bump() {
+                    Token::Int(v) if v > 0 => {
+                        usize::try_from(v).map_err(|_| "memory size overflow")?
+                    }
+                    other => return Err(format!("expected memory size, got {other:?}")),
+                };
+                if memory_bytes > crate::opcode::MAX_SCRATCH_BYTES {
+                    return Err("memory size exceeds the VM scratch limit".into());
+                }
+                eat_optional_semi(&mut parser);
+            }
             Token::Const => {
                 parser.bump();
                 let name = match parser.bump() {
@@ -286,13 +324,15 @@ pub fn compile_dsl(source: &str) -> Result<Program, String> {
                 consts.push((name, expr));
             }
             Token::Fn => functions.push(parse_fn(&mut parser)?),
-            other => return Err(format!("expected fn or const, got {other:?}")),
+            other => return Err(format!("expected fn, const, or memory, got {other:?}")),
         }
     }
     if functions.is_empty() {
         return Err("DSL module contains no functions".into());
     }
-    lower_program(&functions, &consts)
+    let mut program = lower_program(&functions, &consts)?;
+    program.memory = vec![0u8; memory_bytes];
+    Ok(program)
 }
 
 fn parse_fn(parser: &mut Parser) -> Result<FnAst, String> {
@@ -407,7 +447,7 @@ fn parse_expr(parser: &mut Parser) -> Result<Expr, String> {
 }
 
 fn parse_cmp(parser: &mut Parser) -> Result<Expr, String> {
-    let mut left = parse_add(parser)?;
+    let mut left = parse_bitor(parser)?;
     loop {
         let op = match parser.peek() {
             Token::Eq => BinOp::Eq,
@@ -416,6 +456,51 @@ fn parse_cmp(parser: &mut Parser) -> Result<Expr, String> {
             Token::Gt => BinOp::Gt,
             Token::Le => BinOp::Le,
             Token::Ge => BinOp::Ge,
+            _ => break,
+        };
+        parser.bump();
+        let right = parse_bitor(parser)?;
+        left = Expr::Bin(Box::new(left), op, Box::new(right));
+    }
+    Ok(left)
+}
+
+fn parse_bitor(parser: &mut Parser) -> Result<Expr, String> {
+    let mut left = parse_bitxor(parser)?;
+    while matches!(parser.peek(), Token::Pipe) {
+        parser.bump();
+        let right = parse_bitxor(parser)?;
+        left = Expr::Bin(Box::new(left), BinOp::Or, Box::new(right));
+    }
+    Ok(left)
+}
+
+fn parse_bitxor(parser: &mut Parser) -> Result<Expr, String> {
+    let mut left = parse_bitand(parser)?;
+    while matches!(parser.peek(), Token::Caret) {
+        parser.bump();
+        let right = parse_bitand(parser)?;
+        left = Expr::Bin(Box::new(left), BinOp::Xor, Box::new(right));
+    }
+    Ok(left)
+}
+
+fn parse_bitand(parser: &mut Parser) -> Result<Expr, String> {
+    let mut left = parse_shift(parser)?;
+    while matches!(parser.peek(), Token::Amp) {
+        parser.bump();
+        let right = parse_shift(parser)?;
+        left = Expr::Bin(Box::new(left), BinOp::And, Box::new(right));
+    }
+    Ok(left)
+}
+
+fn parse_shift(parser: &mut Parser) -> Result<Expr, String> {
+    let mut left = parse_add(parser)?;
+    loop {
+        let op = match parser.peek() {
+            Token::Shl => BinOp::Shl,
+            Token::Shr => BinOp::Shr,
             _ => break,
         };
         parser.bump();
@@ -460,6 +545,10 @@ fn parse_unary(parser: &mut Parser) -> Result<Expr, String> {
     if matches!(parser.peek(), Token::Minus) {
         parser.bump();
         return Ok(Expr::UnaryMinus(Box::new(parse_unary(parser)?)));
+    }
+    if matches!(parser.peek(), Token::Tilde) {
+        parser.bump();
+        return Ok(Expr::UnaryNot(Box::new(parse_unary(parser)?)));
     }
     parse_primary(parser)
 }
@@ -508,6 +597,7 @@ fn lower_program(functions: &[FnAst], consts: &[(String, Expr)]) -> Result<Progr
         functions: lowered,
         strings,
         dispatch_tables: Vec::new(),
+        memory: Vec::new(),
     })
 }
 
@@ -626,6 +716,9 @@ fn emit_expr(
             }
         }
         Expr::Call(name, args) => {
+            if emit_memory_builtin(name, args, locals, names, consts, strings, code)? {
+                return Ok(());
+            }
             let idx = names
                 .iter()
                 .position(|n| n == name)
@@ -639,6 +732,10 @@ fn emit_expr(
             code.push(Inst::PushI64(0));
             emit_expr(inner, locals, names, consts, strings, code)?;
             code.push(Inst::Sub);
+        }
+        Expr::UnaryNot(inner) => {
+            emit_expr(inner, locals, names, consts, strings, code)?;
+            code.push(Inst::Not);
         }
         Expr::Bin(l, op, r) => {
             emit_expr(l, locals, names, consts, strings, code)?;
@@ -655,10 +752,98 @@ fn emit_expr(
                 BinOp::Gt => Inst::Gt,
                 BinOp::Le => Inst::Le,
                 BinOp::Ge => Inst::Ge,
+                BinOp::And => Inst::And,
+                BinOp::Or => Inst::Or,
+                BinOp::Xor => Inst::Xor,
+                BinOp::Shl => Inst::Shl,
+                BinOp::Shr => Inst::ShrS,
             });
         }
     }
     Ok(())
+}
+
+fn emit_memory_builtin(
+    name: &str,
+    args: &[Expr],
+    locals: &mut Vec<String>,
+    names: &[String],
+    consts: &[(String, Expr)],
+    strings: &mut Vec<String>,
+    code: &mut Vec<Inst>,
+) -> Result<bool, String> {
+    let expect = |n: usize| -> Result<(), String> {
+        if args.len() != n {
+            Err(format!("{name} expects {n} argument(s)"))
+        } else {
+            Ok(())
+        }
+    };
+    match name {
+        "mem_len" => {
+            expect(0)?;
+            code.push(Inst::MemSize);
+        }
+        "mem_grow" => {
+            expect(1)?;
+            emit_expr(&args[0], locals, names, consts, strings, code)?;
+            code.push(Inst::MemGrow);
+        }
+        "mem_load8" => {
+            expect(1)?;
+            emit_expr(&args[0], locals, names, consts, strings, code)?;
+            code.push(Inst::Load8);
+        }
+        "mem_store8" => {
+            expect(2)?;
+            emit_expr(&args[0], locals, names, consts, strings, code)?;
+            emit_expr(&args[1], locals, names, consts, strings, code)?;
+            code.push(Inst::Store8);
+            code.push(Inst::PushI64(0));
+        }
+        "mem_load32" => {
+            expect(1)?;
+            emit_expr(&args[0], locals, names, consts, strings, code)?;
+            code.push(Inst::Load32);
+        }
+        "mem_store32" => {
+            expect(2)?;
+            emit_expr(&args[0], locals, names, consts, strings, code)?;
+            emit_expr(&args[1], locals, names, consts, strings, code)?;
+            code.push(Inst::Store32);
+            code.push(Inst::PushI64(0));
+        }
+        "mem_load64" => {
+            expect(1)?;
+            emit_expr(&args[0], locals, names, consts, strings, code)?;
+            code.push(Inst::Load64);
+        }
+        "mem_store64" => {
+            expect(2)?;
+            emit_expr(&args[0], locals, names, consts, strings, code)?;
+            emit_expr(&args[1], locals, names, consts, strings, code)?;
+            code.push(Inst::Store64);
+            code.push(Inst::PushI64(0));
+        }
+        "mem_copy" => {
+            expect(3)?;
+            emit_expr(&args[0], locals, names, consts, strings, code)?;
+            emit_expr(&args[1], locals, names, consts, strings, code)?;
+            emit_expr(&args[2], locals, names, consts, strings, code)?;
+            code.push(Inst::MemCopy);
+            code.push(Inst::PushI64(0));
+        }
+        "mem_fill" => {
+            expect(3)?;
+            emit_expr(&args[0], locals, names, consts, strings, code)?;
+            emit_expr(&args[1], locals, names, consts, strings, code)?;
+            emit_expr(&args[2], locals, names, consts, strings, code)?;
+            code.push(Inst::MemFill);
+            code.push(Inst::PushI64(0));
+        }
+        _ => return Ok(false),
+    }
+    Ok(true)
 }
 
 fn local_index(locals: &mut Vec<String>, name: &str, create: bool) -> Result<u8, String> {

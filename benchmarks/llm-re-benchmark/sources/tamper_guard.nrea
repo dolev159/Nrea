@@ -1,0 +1,15 @@
+const ASSET_SEED = 2166136261
+const ASSET_PRIME = 16777619
+
+fn asset_mix(word) {
+  return ((word ^ ASSET_SEED) * ASSET_PRIME) % 10000019
+}
+
+fn tamper_guard(word, tag) {
+  if asset_mix(word) == tag {
+    if word == 13371337 {
+      return 1
+    }
+  }
+  return 0
+}
