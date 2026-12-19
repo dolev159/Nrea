@@ -42,7 +42,11 @@ def release_metadata(path, requested):
     tag = data.get('tag_name')
     if not isinstance(tag, str) or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?', tag):
         raise ValueError('invalid release tag')
-    if requested != 'latest' and requested != tag:
+    if requested == 'latest':
+        if data.get('prerelease') is not False:
+            raise ValueError('latest requires an explicit non-prerelease response')
+        stable_version(tag)
+    elif requested != tag:
         raise ValueError('release tag mismatch')
     if data.get('draft') is not False or not isinstance(data.get('assets'), list):
         raise ValueError('expected a non-draft release with assets')
