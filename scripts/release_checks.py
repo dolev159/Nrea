@@ -216,6 +216,21 @@ def display(assets, hashes):
         print(f"{name:30} {assets[name]['size']:8}  MATCH  {hashes[name]}")
 
 
+def verify_fixture_findings(findings):
+    required = {('NREA-MAP-001', 'app.js.map'), ('NREA-SRC-001', 'src/main.c'),
+                ('NREA-CFG-001', 'config/settings.Development.json')}
+    for finding in findings:
+        if not isinstance(finding, dict) or not all(
+                isinstance(finding.get(field), str) and finding[field].strip() for field in ('rule_id', 'path')):
+            raise ValueError('invalid fixture finding')
+        if finding.get('severity') not in ('high', 'medium', 'low', 'info'):
+            raise ValueError('unexpected severity for a successful fixture scan')
+        if finding['severity'] == 'high':
+            required.discard((finding['rule_id'], finding['path']))
+    if required:
+        raise ValueError('missing expected high-severity fixture detections')
+
+
 def verify_report(path, version, excluded_paths):
     report = load_object(path)
     tool = report.get('tool')
@@ -229,8 +244,9 @@ def verify_report(path, version, excluded_paths):
             raise ValueError('expected a complete fixture scan with no skipped items')
         count = report.get('files_scanned')
         findings = report.get('findings')
-        if type(count) is not int or count < 1 or not isinstance(findings, list) or not findings:
-            raise ValueError('expected files and findings on the generic fixture')
+        if type(count) is not int or count < 11 or not isinstance(findings, list) or not findings:
+            raise ValueError('expected at least 11 files and findings on the generic fixture')
+        verify_fixture_findings(findings)
         if any(root in json.dumps(report, ensure_ascii=False) for root in excluded_paths):
             raise ValueError('local path in scan report')
         print(f'Scan: {count} files, {len(findings)} findings')
