@@ -9,21 +9,24 @@ Nrea was built during the Fireworks Ultra-fast Buildathon (Dec 14-20, 2026) with
   and require that material AI assistance is disclosed and that Nexus did meaningful work. This page is
   that disclosure.
 - **Primary harness: OpenCode on Fireworks Nexus (`nexus-fireworks/auto`).** At the
-  [v1.0.0 tag](https://github.com/dolev159/Nrea/releases/tag/v1.0.0) (`085475877578`),
-  **302 of 480** non-merge commits carry the OpenCode / Fireworks Nexus Auto trailer
-  (case-insensitive). This is a commit count, not a count of Nexus sessions.
-- **Second agent, disclosed separately:** **171** non-merge commits at the tag carry
-  `Coding-Agent: Codex (AgentRun, GPT-6.3 Astra)`. These and subsequent AgentRun contributions
-  are OpenAI assistance, not Nexus usage.
-- **Other contributions:** **7** non-merge commits have no agent trailer. The project separately
-  credits Claude Code (Anthropic) for release integration, Windows fixes and README restructuring.
-  A missing trailer by itself does not establish authorship.
+  [v1.1.0 tag](https://github.com/dolev159/Nrea/releases/tag/v1.1.0) (`8f6ed05b8d00`),
+  **303 of 606** non-merge commits carry the OpenCode / Fireworks Nexus Auto trailer
+  (case-insensitive). This is a commit count, not a count of Nexus sessions. At the
+  [v1.0.0 tag](https://github.com/dolev159/Nrea/releases/tag/v1.0.0) the count was 302 of 480.
+- **Second agent, disclosed separately:** **271** non-merge commits at v1.1.0 carry
+  `Coding-Agent: Codex (AgentRun, GPT-6.3 Astra)` (171 at v1.0.0). These are OpenAI assistance,
+  not Nexus usage. Most work between v1.0.0 and v1.1.0 (hardening, release signing, README) was
+  done with this agent and with Claude Code, not through Nexus.
+- **Other contributions:** **32** non-merge commits at v1.1.0 have no agent trailer (7 at v1.0.0).
+  The project separately credits Claude Code (Anthropic) for release integration, Windows fixes,
+  README restructuring and the v1.1.0 release. A missing trailer by itself does not establish
+  authorship.
 
 Reproduce the count from a full clone, not a moving branch. The blank group has no trailer.
 
 ```sh
-git rev-list --count --no-merges v1.0.0
-git log v1.0.0 --no-merges --format='%(trailers:key=Coding-Agent,valueonly,separator=%x2C)' | tr '[:upper:]' '[:lower:]' | sort | uniq -c
+git rev-list --count --no-merges v1.1.0
+git log v1.1.0 --no-merges --format='%(trailers:key=Coding-Agent,valueonly,separator=%x2C)' | tr '[:upper:]' '[:lower:]' | sort | uniq -c
 ```
 
 - **Usage figures:** [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) is generated from the

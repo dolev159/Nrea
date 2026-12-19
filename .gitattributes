@@ -14,3 +14,9 @@ fixtures/unreal-demo/release/Game/Intermediate/Build/Win64/Game.pch -text -eol
 fixtures/electron-demo/resources/*.exe -text -eol
 scripts/signed-desktop-requirements.txt text eol=lf
 scripts/signed-intel-requirements.txt text eol=lf
+
+# GitHub language stats: generated reports and demo fixtures are not project source.
+benchmarks/results/** linguist-generated
+benchmarks/raw/** linguist-generated
+docs/evidence/** linguist-generated
+fixtures/** linguist-vendored
