@@ -20,6 +20,13 @@ rotation replaces a file between inspection and open, restart verification with 
 reviewed inputs. Keep parent directories trusted and files stationary: this check
 does not detect every in-place edit or authenticate a replacement made before inspection.
 
+
+Development readers recheck the open file and its path after reading metadata, keys,
+keyrings, revocations, rollback floors and detached signatures. If identity, size or
+modification time changes, stop and restart with reviewed inputs. Keep parent directories
+trusted and inputs stationary. These checks are not a lock: they cannot detect every
+same-size edit with a restored timestamp or changes after the final check.
+
 - Implemented in [`scripts/release_metadata.py`](../scripts/release_metadata.py) with schema
   [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json) and local
   trusted-key ring schema [`schemas/release-keyring.schema.json`](../schemas/release-keyring.schema.json).

@@ -153,14 +153,7 @@ def key_id_for(public_key):
 
 
 def read_checked_input(path, before, limit, label):
-    def open_input(name, flags):
-        return os.open(name, flags | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
-
-    with open(path, 'rb', opener=open_input) as stream:
-        opened = os.fstat(stream.fileno())
-        if is_reparse(opened) or not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
-            raise ValueError(f'{label} changed before open')
-        return stream.read(limit + 1)
+    return release.read_checked_input(path, before, limit, label)
 
 
 def read_key_bytes(path):
