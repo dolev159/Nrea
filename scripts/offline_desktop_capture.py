@@ -10,8 +10,10 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
+import receipt_options
 import check_checkout_bytes
 import release_metadata as metadata
+import stage_windows_wheels
 
 
 def require_host(host):
@@ -38,6 +40,40 @@ def snapshot_lock(args, lock):
         metadata.write_exclusive(lock, (HERE / 'signed-desktop-requirements.txt').read_bytes(), mode=0o600)
 
 
+def isolate_wheels(host, source, lock, destination):
+    if host == 'windows':
+        stage_windows_wheels.stage(source, destination)
+        return
+    from intel_wheel_lock import INTEL
+
+    pins = {}
+    for line in lock.read_text(encoding='ascii').splitlines():
+        fields = line.split()
+        if len(fields) != 2:
+            raise ValueError('require one approved digest per Intel dependency')
+        package, version = fields[0].split('==')
+        pins[package] = (version, fields[1].removeprefix('--hash=sha256:'))
+    wheels = {}
+    for path in source.iterdir():
+        if INTEL.fullmatch(path.name):
+            package = 'cryptography'
+        elif path.name == f"cffi-{pins['cffi'][0]}-cp313-cp313-macosx_10_15_x86_64.whl":
+            package = 'cffi'
+        elif path.name == f"pycparser-{pins['pycparser'][0]}-py3-none-any.whl":
+            package = 'pycparser'
+        else:
+            continue
+        if package in wheels:
+            raise ValueError('ambiguous Intel wheel selection')
+        wheels[package] = path
+    if wheels.keys() != pins.keys():
+        raise ValueError('missing Intel wheels')
+    destination.mkdir(mode=0o700)
+    for package, path in wheels.items():
+        data = stage_windows_wheels.snapshot(path, pins[package][1])
+        metadata.write_exclusive(destination / path.name, data, mode=0o600)
+
+
 def collect(args, work):
     check_checkout_bytes.compare(ROOT, args.commit)
     require_host(args.host)
@@ -47,6 +83,8 @@ def collect(args, work):
         raise ValueError('require an empty private output directory')
     lock = work / 'approved.txt'
     snapshot_lock(args, lock)
+    wheels = work / 'wheels'
+    isolate_wheels(args.host, args.wheels, lock, wheels)
     env = work / 'env'
     python = env / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
     isolated = [str(python), '-I', '-B']
@@ -54,11 +92,12 @@ def collect(args, work):
     target = work / 'target'
 
     def run(command, timeout=180):
-        subprocess.run(command, cwd=ROOT, check=True, timeout=timeout)
+        subprocess.run(command, cwd=ROOT, check=True, timeout=timeout,
+                       env={**os.environ, 'PIP_CONFIG_FILE': os.devnull})
 
     run([sys.executable, '-I', '-B', '-m', 'venv', str(env)])
     run([*pip, 'install', '--no-index', '--no-cache-dir', '--no-deps', '--only-binary=:all:',
-         '--require-hashes', '--find-links', str(args.wheels.absolute()), '-r', str(lock)])
+         '--require-hashes', '--find-links', str(wheels), '-r', str(lock)])
     run([*pip, 'check'])
     run([*isolated, str(HERE / 'desktop_preflight.py'), args.host])
     run(['cargo', 'build', '--frozen', '--release', '--target-dir', str(target), '-p', 'nrea-cli'], 1200)
@@ -70,12 +109,7 @@ def collect(args, work):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('host', choices=('macos', 'windows'))
-    parser.add_argument('--commit', required=True)
-    parser.add_argument('--wheels', type=Path, required=True)
-    parser.add_argument('--out', type=Path, required=True)
-    parser.add_argument('--intel-lock', type=Path)
-    parser.add_argument('--approved-sha256')
+    receipt_options.add_capture(parser)
     args = parser.parse_args(argv)
     try:
         with tempfile.TemporaryDirectory() as directory:

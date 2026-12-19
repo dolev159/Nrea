@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import stat
+import struct
 import tempfile
 import unittest
 from unittest import mock
@@ -78,6 +79,56 @@ class StagingTests(unittest.TestCase):
                 self.pack('macos', 'macos.json', data)
                 self.denied()
 
+    def test_declared_prefix_cannot_hide_more_receipt_bytes(self):
+        marker = self.markers['macos']
+        for method in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+            with self.subTest(method=method):
+                self.output = self.root / f'pair-{method}'
+                self.pack('macos', 'macos.json', marker + b' ' * transport.MAX_RECEIPT, compression=method)
+                path, _ = self.inputs['macos']
+                raw = bytearray(path.read_bytes())
+                central = raw.index(b'PK\x01\x02')
+                for offset in (14, central + 16):
+                    struct.pack_into('<I', raw, offset, zipfile.crc32(marker))
+                    struct.pack_into('<I', raw, offset + 8, len(marker))
+                path.write_bytes(raw)
+                self.inputs['macos'] = path, hashlib.sha256(raw).hexdigest()
+                self.denied()
+
+    def test_conflicting_local_header_rejected(self):
+        path, _ = self.inputs['macos']
+        original = path.read_bytes()
+        for offset, value in ((6, 1), (8, zipfile.ZIP_STORED)):
+            with self.subTest(offset=offset):
+                raw = bytearray(original)
+                struct.pack_into('<H', raw, offset, value)
+                path.write_bytes(raw)
+                self.inputs['macos'] = path, hashlib.sha256(raw).hexdigest()
+                self.denied()
+
+    def test_streamed_upload_with_data_descriptor(self):
+        class Upload(io.BytesIO):
+            def seek(self, *args):
+                raise io.UnsupportedOperation('stream')
+
+        upload = Upload()
+        with zipfile.ZipFile(upload, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('windows.json', self.markers['windows'])
+        raw = upload.getvalue()
+        self.assertTrue(raw[6] & 8)
+        self.assertEqual(transport.receipt_bytes(raw, 'windows'), self.markers['windows'])
+
+    def test_incomplete_deflate_stream_is_not_a_receipt(self):
+        path, _ = self.inputs['macos']
+        raw = bytearray(path.read_bytes())
+        central = raw.index(b'PK\x01\x02')
+        size, = struct.unpack_from('<I', raw, 18)
+        for offset in (18, central + 20):
+            struct.pack_into('<I', raw, offset, size - 1)
+        path.write_bytes(raw)
+        self.inputs['macos'] = path, hashlib.sha256(raw).hexdigest()
+        self.denied()
+
     def test_corrupt_or_oversized_archive(self):
         path = self.inputs['macos'][0]
         for data in (b'not a zip', bytes(transport.MAX_ARCHIVE + 1)):
@@ -131,6 +182,61 @@ class StagingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'artifact changed during read'):
                 transport.stage(self.inputs, self.output)
         self.assertFalse(self.output.exists())
+
+    def test_rollback_preserves_replacement_and_original_failure(self):
+        write = transport.metadata.write_exclusive
+        first = self.output / 'windows.json'
+        replacement = self.root / 'replacement'
+        replacement.write_bytes(b'keep')
+
+        def fail_second(path, data, mode):
+            if path.name == 'macos.json':
+                replacement.replace(first)
+                raise OSError('write failed')
+            return write(path, data, mode)
+
+        with mock.patch.object(transport.metadata, 'write_exclusive', side_effect=fail_second):
+            with self.assertRaisesRegex(OSError, 'write failed'):
+                transport.stage(self.inputs, self.output)
+        self.assertEqual(first.read_bytes(), b'keep')
+
+    def test_rollback_does_not_follow_replaced_directory(self):
+        write = transport.metadata.write_exclusive
+        moved = self.root / 'moved'
+
+        def fail_second(path, data, mode):
+            if path.name == 'macos.json':
+                self.output.rename(moved)
+                self.output.mkdir()
+                (self.output / 'windows.json').hardlink_to(moved / 'windows.json')
+                raise OSError('interrupted')
+            return write(path, data, mode)
+
+        with mock.patch.object(transport.metadata, 'write_exclusive', side_effect=fail_second):
+            with self.assertRaisesRegex(OSError, 'interrupted'):
+                transport.stage(self.inputs, self.output)
+        self.assertTrue((self.output / 'windows.json').samefile(moved / 'windows.json'))
+
+    def test_changed_file_survives_rollback(self):
+        write = transport.metadata.write_exclusive
+        first = self.output / 'windows.json'
+
+        def fail_second(path, data, mode):
+            if path.name == 'macos.json':
+                first.write_bytes(b'changed')
+                raise OSError('interrupted')
+            return write(path, data, mode)
+
+        with mock.patch.object(transport.metadata, 'write_exclusive', side_effect=fail_second):
+            with self.assertRaisesRegex(OSError, 'interrupted'):
+                transport.stage(self.inputs, self.output)
+        self.assertEqual(first.read_bytes(), b'changed')
+
+    def test_shared_writer_requires_single_component_names(self):
+        for name in ('', '.', '..', '../other', 'nested/file'):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                transport.private_stage.write_set(self.output, {name: b'inert'})
+            self.assertFalse(self.output.exists())
 
     def test_second_write_failure_cleans_partial_pair(self):
         write = transport.metadata.write_exclusive

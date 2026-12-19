@@ -1,5 +1,6 @@
 import contextlib
 import io
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -30,6 +31,35 @@ class RecordedInput(unittest.TestCase):
         with mock.patch.object(recorded.release_ledger, 'verify_ledger_file', side_effect=verify):
             self.assertTrue(self.stage()['valid'])
         self.assertEqual(self.destination.read_bytes(), self.original)
+
+    def test_unstable_input_stops_before_ledger_or_output(self):
+        read = recorded.release_metadata.read_checked_input
+
+        def change_after_read(path, before, limit, label):
+            raw = read(path, before, limit, label)
+            if change == 'replace':
+                replacement = path.with_name('replacement')
+                replacement.write_bytes(raw)
+                os.utime(replacement, ns=(before.st_atime_ns, before.st_mtime_ns))
+                replacement.replace(path)
+            elif change == 'rewrite':
+                path.write_bytes(b'x' * len(raw))
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns - 2_000_000_000))
+            elif change == 'grow':
+                path.write_bytes(raw + b' ')
+                os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+            else:
+                return raw[:-1]
+            return raw
+
+        for change in ('replace', 'rewrite', 'grow', 'short read'):
+            self.source.write_bytes(self.original)
+            with self.subTest(change=change), mock.patch.object(recorded.release_ledger, 'verify_ledger_file') as verify:
+                with mock.patch.object(recorded.release_metadata, 'read_checked_input', side_effect=change_after_read):
+                    with self.assertRaisesRegex(ValueError, 'metadata changed during staging'):
+                        self.stage()
+                verify.assert_not_called()
+                self.assertFalse(self.destination.exists())
 
     def test_duplicate_checkpoint_cannot_replace_an_approval(self):
         args = ['--metadata', str(self.source), '--out', str(self.destination), '--ledger', 'log',

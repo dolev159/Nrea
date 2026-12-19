@@ -8,16 +8,24 @@ Nrea was built during the Fireworks Ultra-fast Buildathon (Dec 14-20, 2026) with
   [rules](https://ultra-fast-buildathon.fireworks.ai/rules) allow AI coding assistants and other tools
   and require that material AI assistance is disclosed and that Nexus did meaningful work. This page is
   that disclosure.
-- **Primary harness: OpenCode on Fireworks Nexus (`nexus-fireworks/auto`).** On `main` at the v1.0.0
-  release (2026-12-18), **302 of 481** non-merge commits carry the trailer
-  `Coding-Agent: OpenCode (Fireworks Nexus, nexus-fireworks/auto)`. Count them with
-  `git log --no-merges --format='%(trailers:key=Coding-Agent,valueonly)' | sort | uniq -c`.
-- **Second agent, disclosed separately:** **171** commits carry
-  `Coding-Agent: Codex (AgentRun, GPT-6.3 Astra)`: OpenAI Codex through AgentRun, a closed-weight
-  model, used for review, hardening and test work. These commits are not counted as Nexus usage.
-- **Release integration:** the v1.0.0 branch integration, three Windows fixes and the README
-  restructuring were made with Claude Code (Anthropic). They are among the 8 commits without a
-  `Coding-Agent` trailer and are not counted as Nexus usage.
+- **Primary harness: OpenCode on Fireworks Nexus (`nexus-fireworks/auto`).** At the
+  [v1.0.0 tag](https://github.com/dolev159/Nrea/releases/tag/v1.0.0) (`085475877578`),
+  **302 of 480** non-merge commits carry the OpenCode / Fireworks Nexus Auto trailer
+  (case-insensitive). This is a commit count, not a count of Nexus sessions.
+- **Second agent, disclosed separately:** **171** non-merge commits at the tag carry
+  `Coding-Agent: Codex (AgentRun, GPT-6.3 Astra)`. These and subsequent AgentRun contributions
+  are OpenAI assistance, not Nexus usage.
+- **Other contributions:** **7** non-merge commits have no agent trailer. The project separately
+  credits Claude Code (Anthropic) for release integration, Windows fixes and README restructuring.
+  A missing trailer by itself does not establish authorship.
+
+Reproduce the count from a full clone, not a moving branch. The blank group has no trailer.
+
+```sh
+git rev-list --count --no-merges v1.0.0
+git log v1.0.0 --no-merges --format='%(trailers:key=Coding-Agent,valueonly,separator=%x2C)' | tr '[:upper:]' '[:lower:]' | sort | uniq -c
+```
+
 - **Usage figures:** [`docs/evidence/SESSIONS.md`](evidence/SESSIONS.md) is generated from the
   OpenCode session store **on the main build machine only**: 186 sessions, all on Fireworks Nexus.
   The authoritative total is each builder's own Nexus dashboard (Usage and Savings). It is submitted
@@ -135,6 +143,7 @@ redacted Nexus evidence separate, as specified in the [submission guide](https:/
 | Parallel agent workstreams (Unity build, adapters, provenance, verifiers, dashboard, extra tests) | OpenCode subagents | Fireworks Nexus Auto (`nexus-fireworks/auto`) |
 | LLM reconstruction-resistance benchmark (first-party synthetic fixtures only) | `scripts/run-ai-benchmark.py` | Fireworks Nexus Auto (`nexus-fireworks/auto`); observed `deepseek-v4p1-flash-1214-ultrafast`, one task `glm-5p3-flash`; separate runs and costs in [benchmark results](benchmark-results.md) |
 | Setup and project scaffolding (repo, docs, `tools/evidence.py`) | Claude Code | Anthropic Claude, not routed through Nexus |
+| 2026-12-19 integration of 42 open AgentRun branches (`integrate/agentrun-2`): merge-conflict resolution, two post-merge test fixes, README cleanup moving maintainer notes to [maintainer notes](maintainer-notes.md) | Claude Code | Anthropic Claude, not routed through Nexus; no `Coding-Agent` trailer and no Nexus log row |
 
 **Additional non-Nexus work:** OpenAI Codex via AgentRun prepared the `agentrun/release-evidence` fixture permission fix, benchmark data and comparisons, validation and documentation. These contributions are identified by their own commit trailers. They are not OpenCode sessions, Nexus usage, model benchmark responses or human participant results.
 

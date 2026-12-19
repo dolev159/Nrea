@@ -1,26 +1,31 @@
 """Prepare or verify a detached reviewer signature for matching Intel rebuilds."""
 import argparse
+import csv
 import hashlib
 import json
 from pathlib import Path
 import re
+import struct
 import sys
 import tempfile
 import zipfile
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import receipt_options
 import check_intel_pins
 import compare_intel_builds
 import intel_build_input
 import intel_wheel_lock
 import release_metadata as metadata
+import review_intel_payload
 
 
 def statement(first, second, lock, commit):
     if not re.fullmatch('[0-9a-f]{40}', commit):
         raise ValueError('expected a full reviewed commit')
     wheel_digest = compare_intel_builds.compare(first, second)
+    review_intel_payload.review(first, wheel_digest)
     expected = intel_wheel_lock.candidate(first, wheel_digest)
     lock_digest = hashlib.sha256(expected).hexdigest()
     with tempfile.TemporaryDirectory() as directory:
@@ -48,12 +53,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('first', type=Path)
     parser.add_argument('second', type=Path)
-    parser.add_argument('--lock', required=True, type=Path)
-    parser.add_argument('--commit', required=True)
+    parser.add_argument('--lock', action=receipt_options.Once, required=True, type=Path)
+    parser.add_argument('--commit', action=receipt_options.Once, required=True)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument('--request', type=Path, help='new unsigned request file')
-    mode.add_argument('--signature', type=Path, help='raw detached Ed25519 signature')
-    parser.add_argument('--reviewer-key', type=Path)
+    mode.add_argument('--request', action=receipt_options.Once, type=Path, help='new unsigned request file')
+    mode.add_argument('--signature', action=receipt_options.Once, type=Path, help='raw detached Ed25519 signature')
+    parser.add_argument('--reviewer-key', action=receipt_options.Once, type=Path)
     args = parser.parse_args(argv)
     if bool(args.signature) != bool(args.reviewer_key):
         parser.error('verification requires both --signature and --reviewer-key')
@@ -67,8 +72,8 @@ def main(argv=None):
             reviewer = verify(raw, args.signature, args.reviewer_key)
             result = {'signature_verified': True, 'reviewer_key_id': reviewer,
                       'wheel_sha256': data['wheel_sha256'], 'lock_sha256': data['lock_sha256']}
-    except (ImportError, ValueError, OSError, RuntimeError, zipfile.BadZipFile, EOFError, zlib.error):
-        print('Review failed. Check rebuilds, canonical lock, commit and detached review inputs.', file=sys.stderr)
+    except (ImportError, ValueError, OSError, RuntimeError, csv.Error, struct.error, zipfile.BadZipFile, EOFError, zlib.error):
+        print('Review failed. Check rebuilds, wheel payload, canonical lock, commit and detached review inputs.', file=sys.stderr)
         return 1
     print(json.dumps(result, sort_keys=True))
     return 0

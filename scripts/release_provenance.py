@@ -23,7 +23,7 @@ DOMAIN = b'nrea-release-provenance-v1\n'
 REPO = 'dolev159/Nrea'
 MAX_PROVENANCE = 4096
 COMMIT_RE = re.compile(r'^[0-9a-f]{40}$')
-RUN_ID_RE = re.compile(r'^[0-9]{1,32}$')
+RUN_ID_RE = re.compile(r'[1-9][0-9]{0,31}')
 FIELDS = frozenset([
     'schema', 'repo', 'tag', 'commit', 'run_id', 'metadata_sha256', 'key_id',
     'issued_utc', 'signature',
@@ -48,7 +48,7 @@ def validate_commit(commit):
 
 def validate_run_id(run_id):
     if not isinstance(run_id, str) or not RUN_ID_RE.fullmatch(run_id):
-        raise ValueError('invalid run_id: expected 1-32 decimal digits')
+        raise ValueError('invalid run_id: expected 1-32 decimal digits without a leading zero')
     return run_id
 
 
@@ -232,19 +232,11 @@ def run_verify(args):
               f'(run {report["run_id"]}, key_id {report["key_id"]})')
 
 
-class SingleValue(argparse.Action):
-    def __call__(self, parser, namespace, values, option_string=None):
-        if getattr(namespace, self.dest, None) is not None:
-            namespace.repeated_option = option_string
-        else:
-            setattr(namespace, self.dest, values)
-
-
 def build_parser():
     parser = argparse.ArgumentParser(prog='release_provenance.py', description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest='command', required=True)
     sign = commands.add_parser('sign', help='sign release provenance for verified metadata and assets', allow_abbrev=False)
-    sign_option = partial(sign.add_argument, action=SingleValue)
+    sign_option = partial(sign.add_argument, action=rm.SingleValue)
     sign_option('--assets-dir', required=True, type=Path)
     sign_option('--tag', required=True)
     sign_option('--commit', required=True)
@@ -254,7 +246,7 @@ def build_parser():
     sign_option('--out', required=True, type=Path)
     sign_option('--issued-utc')
     verify = commands.add_parser('verify', help='verify release provenance, metadata and assets offline', allow_abbrev=False)
-    verify_option = partial(verify.add_argument, action=SingleValue)
+    verify_option = partial(verify.add_argument, action=rm.SingleValue)
     verify_option('--provenance', required=True, type=Path)
     verify_option('--metadata', required=True, type=Path)
     verify_option('--assets-dir', required=True, type=Path)

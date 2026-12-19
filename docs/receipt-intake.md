@@ -26,5 +26,8 @@ python3 -I scripts/receipt_intake.py "${EXPORTS:?}" --out "${PAIR:?}" \
 Stop on failure. The command checks both exports against the same pins, selects the original ZIPs
 by ID and requires both selected hashes to match the independent pins before staging. It prints job links, artifact IDs and
 hashes, not raw exports. **Staged does not mean authenticated.** The inputs must be trustworthy.
+Staging checks that the entire stored or deflated member matches the declared receipt,
+not just a prefix with a matching CRC. On a length or compression failure, retain the
+original ZIP for review and check the upload again; do not repair or repack it.
 Continue with the [signed pair review](https://github.com/dolev159/Nrea/pull/99), independently
 pinning the release build. Native execution and publisher authenticity: **NOT MEASURED** here.

@@ -109,7 +109,11 @@ pub(crate) fn secret_rules() -> Vec<SecretRule> {
         mk(
             "NREA-SEC-001",
             "Possible private key block embedded in release file",
-            r"-----BEGIN [A-Z ]*PRIVATE KEY-----",
+            // Require key material after the header (real or JSON-escaped line breaks, optional
+            // RFC 1421 headers such as Proc-Type/DEK-Info, or a split string literal such as
+            // `"...\n" + "MIIE..."`) so code that only compares against
+            // the bare header string (for example a pkcs8.indexOf(header) check) is not flagged.
+            r#"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:\s|\\+[rn]|["'`]\s*[+,.]?\s*["'`])*(?:[A-Za-z][A-Za-z-]*:[^\r\n\\]*(?:\s|\\+[rn]|["'`]\s*[+,.]?\s*["'`])+)*[A-Za-z0-9+/]{4,}"#,
             Severity::Critical,
             "Remove the key from the release, rotate it immediately, and load secrets from a server or secret manager at runtime.",
         ),
@@ -1809,6 +1813,57 @@ mod tests {
             ]
         );
         assert!(report.completeness.complete);
+    }
+
+    #[test]
+    fn private_key_rule_requires_key_material_after_the_header() {
+        let rule = secret_rules()
+            .into_iter()
+            .find(|r| r.rule_id == "NREA-SEC-001")
+            .expect("private key rule");
+        let header = |kind: &str| format!("-----BEGIN {kind}-----");
+        let flagged = [
+            format!(
+                "{}\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASC\n",
+                header("PRIVATE KEY")
+            ),
+            format!("{}\r\nAAAA\r\n", header("OPENSSH PRIVATE KEY")),
+            format!(
+                r#"{{"key":"{}\nMIIEowIBAAKCAQEA\n"}}"#,
+                header("RSA PRIVATE KEY")
+            ),
+            format!(
+                "{}\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,0011AABB\n\nMIIEpAIBAAKC\n",
+                header("RSA PRIVATE KEY")
+            ),
+            format!("{} MIIEvQIBADANBgkq -----END", header("EC PRIVATE KEY")),
+            format!(
+                "const k = \"{}\\n\" +\n  \"MIIEowIBAAKCAQEA\\n\";",
+                header("RSA PRIVATE KEY")
+            ),
+            format!(
+                "KEY = (\"{}\\n\"\n       \"MIIEowIBAAKC\\n\")",
+                header("RSA PRIVATE KEY")
+            ),
+            format!("$k = '{}\\n' . 'MIIEowIBAAKC';", header("RSA PRIVATE KEY")),
+            format!(r#"{{"k":"{}\\nMIIEowIBAAKC"}}"#, header("PRIVATE KEY")),
+            format!("{}MIIEvQIBADANBgkq", header("PRIVATE KEY")),
+        ];
+        for text in &flagged {
+            assert!(rule.regex.is_match(text), "should flag: {text:?}");
+        }
+        let ignored = [
+            format!(
+                "if (pkcs8.indexOf('{}') !== 0) throw err;",
+                header("PRIVATE KEY")
+            ),
+            format!("const PEM = \"{}\\n\" + body;", header("PRIVATE KEY")),
+            format!("Paste your key:\n{}\n...\n", header("PRIVATE KEY")),
+            format!("{}\n\n", header("PRIVATE KEY")),
+        ];
+        for text in &ignored {
+            assert!(!rule.regex.is_match(text), "should ignore: {text:?}");
+        }
     }
 
     #[test]

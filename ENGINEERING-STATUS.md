@@ -1,11 +1,24 @@
 # Engineering checkpoint · 2026-12-18
 
+## Installer and receipt candidates
+
+[Local integration replay](EVIDENCE-INDEX.md#installer-and-receipt-replay) covers pending
+reviews, not the published CLI. The remaining managed-runtime prerequisites also fail on
+the base checkout. Treat per-branch CI and the combined local tree as different evidence.
+
 ## Post-release baseline
+
+The [offline release summary](docs/testing.md#offline-release-summary) now includes intake
+from modeled exports through ZIP staging. Platform skips still prevent completion.
 
 [Receipt and signing replay](EVIDENCE-INDEX.md#post-release-receipt-review) is a development
 check, not a retest of the distributed binaries. The collection workflow is still a
 [proposal](docs/proposals/), not an installed workflow. Preserve the selected revision,
 run and attempt alongside both archives before making any desktop claim.
+
+Development [metadata CLI](docs/release-metadata.md#status-and-scope): repeated trust,
+policy and output values now stop processing before file access. Keyring construction
+still accepts multiple keys. This does not change the signed format or released tools.
 
 ## Native collection review · development only
 

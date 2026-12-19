@@ -24,7 +24,13 @@ python3 -I -B scripts/preserve_capture_build.py macos --commit "${APPROVED_COMMI
 
 Stop on any failure and discard partial output. A successful run retains only the original
 host JSON and the corresponding binary under its release name. Use the JSON **file**, not
-redirected stdout. Preserve logs and the independently approved commit separately. Transfer
+redirected stdout. The development wrapper rechecks both exported files and rejects extra entries
+before reporting success. Retain the returned `sha256` (binary) and `receipt_sha256` (exact JSON
+bytes) independently of the transfer. Compare the latter with the corresponding host pin during
+[signed pair review](native-receipts.md#pin-the-staged-receipt-bytes). Neither digest authenticates
+the host. Keep the directory stable: these checks are not a lock.
+
+Preserve logs and the independently approved commit separately. Transfer
 only the original JSON files to the receipt-pair directory and keep binaries separate for
 signed release preparation. Do not execute transferred binaries. If signing, notarization
 or packaging changes the bytes, the old receipt cannot qualify the result. This is not

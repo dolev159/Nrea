@@ -7,11 +7,25 @@ signed today.
 
 ## Status and scope
 
+In development, supply each value-bearing option once, including signing keys, paths,
+verification time, version bounds, revocation inputs and the freshness floor. Repeating
+an option, even with the same value or using `--option=value`, fails before the command
+reads inputs or writes outputs. `verify --json` reports `valid: false` for duplicates
+with well-formed values. Use `keyring --key first.pem --key second.pem` for rotation:
+only that command accepts multiple `--key` values. Boolean switches are unchanged.
+
 In the development checkout the shared JSON reader compares the opened file with the
 regular file it inspected before reading metadata, keyrings or revocation lists. If a
 rotation replaces a file between inspection and open, restart verification with the
 reviewed inputs. Keep parent directories trusted and files stationary: this check
 does not detect every in-place edit or authenticate a replacement made before inspection.
+
+
+Development readers recheck the open file and its path after reading metadata, keys,
+keyrings, revocations, rollback floors and detached signatures. If identity, size or
+modification time changes, stop and restart with reviewed inputs. Keep parent directories
+trusted and inputs stationary. These checks are not a lock: they cannot detect every
+same-size edit with a restored timestamp or changes after the final check.
 
 - Implemented in [`scripts/release_metadata.py`](../scripts/release_metadata.py) with schema
   [`schemas/release-metadata.schema.json`](../schemas/release-metadata.schema.json) and local
@@ -193,7 +207,11 @@ Supply `release.sig` to `install_signed.py --signature` and `nrea-release-metada
 to `--metadata`, along with an independently trusted public PEM, release tag and minimum
 version. The detached statement covers the binaries; JSON additionally covers the exact
 sidecar bytes and validity window. Only use both outputs after success. Creation is exclusive
-with best-effort cleanup, not an atomic transaction across files. This command does not
+with best-effort cleanup, not an atomic transaction across files. In the development checkout,
+the writer checks the opened file and parent identities before reporting success or attempting
+cleanup. A replacement may remain after failure. Keep the output parent private and stable;
+these checks cannot lock out another writer. Inspect any leftovers and retry in a fresh
+directory, never by reusing an incomplete bundle. This command does not
 publish anything or change the release workflow. Test with
 `python scripts/test_release_metadata.py BundleSigningTests -v`.
 

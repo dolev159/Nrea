@@ -2,7 +2,7 @@
   "benchmark": "nrea-builtin-detection-metrics",
   "claim": "MEASURED on tracked first-party repository files materialized into realistic release paths; not independent third-party real-world precision/recall or protection evidence.",
   "corpus": {
-    "bytes": 599473,
+    "bytes": 610326,
     "expected_findings": 33,
     "files": 37,
     "hard_negative_files": 5,
@@ -10,7 +10,7 @@
     "negative_files": 9,
     "positive_files": 28,
     "rules_with_support": 8,
-    "sha256": "c0a144baa73d6e5608429be8771aee0973e9eed1e6d3885ffd84f3509ff94826"
+    "sha256": "dc4e17f72ac38b96e417b4ab2dd35fda17c7c179dc18efef30c50847b29291d4"
   },
   "corpus_selection": "real-world-derived",
   "duplicate_builtin_findings": [],
@@ -185,7 +185,7 @@
     "files_scanned": 37,
     "name": "nrea",
     "profile": "standard",
-    "version": "0.9.0"
+    "version": "1.0.0"
   },
   "schema_version": "1.0",
   "scope": "repository-derived-real-code-corpus",

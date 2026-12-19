@@ -6,6 +6,8 @@ its same-release ``.sha256`` file and checks the platform headers of the copied
 binaries in a fresh output directory. No network access and no asset execution.
 """
 import argparse
+import hashlib
+import os
 import re
 import stat
 import sys
@@ -27,6 +29,8 @@ BINARIES = tuple(sorted(release.BINARIES))
 EXPECTED_ASSETS = tuple(sorted(name + suffix for name in BINARIES for suffix in ('', '.sha256')))
 SHA_LINE_RE = re.compile(r'^([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._-]{0,254})$')
 MAX_SHA_FILE = 4096
+MAX_DIST_ENTRIES = 64
+MAX_DIST_DEPTH = 8
 CHUNK = 1024 * 1024
 
 
@@ -41,25 +45,59 @@ def real_dir(path, label):
     return path
 
 
-def copy_exact(source, target, size):
+def copy_exact(source, target, size, created=None):
     with source.open('rb') as src, target.open('xb') as dst:
-        remaining = size
-        while remaining:
-            chunk = src.read(min(remaining, CHUNK))
-            if not chunk:
+        if created is not None:
+            created[target] = os.fstat(dst.fileno())
+        try:
+            remaining = size
+            while remaining:
+                chunk = src.read(min(remaining, CHUNK))
+                if not chunk:
+                    raise ValueError(f'size changed during copy: {source.name}')
+                dst.write(chunk)
+                remaining -= len(chunk)
+            if src.read(1):
                 raise ValueError(f'size changed during copy: {source.name}')
-            dst.write(chunk)
-            remaining -= len(chunk)
-        if src.read(1):
-            raise ValueError(f'size changed during copy: {source.name}')
+        finally:
+            if created is not None:
+                dst.flush()
+                created[target] = os.fstat(dst.fileno())
 
 
-def parse_sha_file(path, expected_name):
-    rm.regular_file_info(Path(path), 'checksum file')
-    with Path(path).open('rb') as stream:
-        raw = stream.read(MAX_SHA_FILE + 1)
+def same_output(out, original):
+    return os.path.samestat(original, rm.real_directory(out, 'output directory'))
+
+
+def same_asset(path, original):
+    current = rm.regular_file_info(path, 'copied asset')
+    return (os.path.samestat(original, current) and current.st_nlink == 1
+            and current.st_size == original.st_size and current.st_mtime_ns == original.st_mtime_ns
+            and (os.name != 'posix' or current.st_ctime_ns == original.st_ctime_ns))
+
+
+def rollback(out, original, created):
+    for path, info in created.items():
+        try:
+            if same_output(out, original) and same_asset(path, info):
+                path.unlink()
+        except (OSError, ValueError):
+            pass
+    try:
+        if same_output(out, original):
+            out.rmdir()
+    except (OSError, ValueError):
+        pass
+
+
+def parse_sha_file(path, expected_name, *, signed_sha256=None):
+    path = Path(path)
+    before = rm.regular_file_info(path, 'checksum file')
+    raw = rm.read_checked_input(path, before, MAX_SHA_FILE, 'checksum file')
     if len(raw) > MAX_SHA_FILE:
         raise ValueError(f'checksum file too large: {expected_name}')
+    if signed_sha256 is not None and hashlib.sha256(raw).hexdigest() != signed_sha256:
+        raise ValueError(f'checksum file differs from signed metadata: {expected_name}')
     try:
         text = raw.decode('ascii')
     except UnicodeDecodeError as exc:
@@ -79,13 +117,11 @@ def parse_sha_file(path, expected_name):
 
 def scan_dist(dist):
     found = {}
-    for root, dirs, files in os_walk_no_links(dist):
-        for name in files:
-            path = Path(root) / name
-            rm.regular_file_info(path, 'release asset')
-            if name in found:
-                raise ValueError(f'duplicate release asset: {name}')
-            found[name] = path
+    for path in os_walk_no_links(dist):
+        rm.regular_file_info(path, 'release asset')
+        if path.name in found:
+            raise ValueError(f'duplicate release asset: {path.name}')
+        found[path.name] = path
     missing = sorted(set(EXPECTED_ASSETS) - set(found))
     if missing:
         raise ValueError(f'missing release asset: {missing[0]}')
@@ -96,23 +132,33 @@ def scan_dist(dist):
 
 
 def os_walk_no_links(directory):
-    stack = [Path(directory)]
+    root = Path(directory)
+    stack = [(root, 0, rm.real_directory(root, 'dist directory'))]
+    remaining = MAX_DIST_ENTRIES
     while stack:
-        current = stack.pop()
-        entries = sorted(current.iterdir(), key=lambda item: item.name)
+        current, depth, expected = stack.pop()
+        if not os.path.samestat(expected, rm.real_directory(current, 'artifact directory')):
+            raise ValueError('artifact directory changed during collection')
+        entries = []
+        with os.scandir(current) as listing:
+            for item in listing:
+                if not remaining:
+                    raise ValueError('release tree exceeds entry limit')
+                remaining -= 1
+                entries.append(current / item.name)
         dirs = []
-        files = []
-        for entry in entries:
+        for entry in sorted(entries):
             info = entry.lstat()
             if rm.is_reparse(info) or stat.S_ISLNK(info.st_mode):
                 raise ValueError(f'link or reparse point is not allowed: {entry.name}')
             if stat.S_ISDIR(info.st_mode):
-                dirs.append(entry)
+                if depth >= MAX_DIST_DEPTH:
+                    raise ValueError('release tree exceeds directory depth limit')
+                dirs.append((entry, depth + 1, info))
             elif stat.S_ISREG(info.st_mode):
-                files.append(entry.name)
+                yield entry
             else:
                 raise ValueError(f'unsupported entry in dist: {entry.name}')
-        yield str(current), [d.name for d in dirs], files
         stack.extend(reversed(dirs))
 
 
@@ -137,10 +183,14 @@ def collect(dist_dir, out_dir):
         if actual != expected:
             raise ValueError(f'SHA-256 mismatch for release asset: {binary}')
         expected_digests[binary] = expected
-    out.mkdir(parents=False, exist_ok=False)
+    out.mkdir(mode=0o700, parents=False, exist_ok=False)
+    original = rm.real_directory(out, 'output directory')
+    created = {}
     try:
         for name in EXPECTED_ASSETS:
-            copy_exact(found[name], out / name, sizes[name])
+            if not same_output(out, original):
+                raise ValueError('release output changed during collection')
+            copy_exact(found[name], out / name, sizes[name], created)
         for binary, expected in expected_digests.items():
             if binary_digest(out / binary, sizes[binary]) != expected:
                 raise ValueError(f'copied release asset does not match checksum: {binary}')
@@ -151,16 +201,11 @@ def collect(dist_dir, out_dir):
                 HEADER_CHECKS[binary](out / binary)
             except ValueError as exc:
                 raise ValueError(f'platform header mismatch for {binary}: {exc}') from exc
+        if (not same_output(out, original) or any(entry not in created for entry in out.iterdir())
+                or not all(same_asset(path, info) for path, info in created.items())):
+            raise ValueError('release output changed during collection')
     except BaseException:
-        for entry in out.iterdir():
-            try:
-                entry.unlink()
-            except OSError:
-                pass
-        try:
-            out.rmdir()
-        except OSError:
-            pass
+        rollback(out, original, created)
         raise
     return list(EXPECTED_ASSETS)
 

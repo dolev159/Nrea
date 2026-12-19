@@ -261,7 +261,7 @@ if [ -n "$METADATA_LEDGER" ]; then
     if [ -n "$METADATA_LEDGER_KEYRING" ]; then LEDGER_ARGS+=(--keyring "$METADATA_LEDGER_KEYRING"); fi
     if [ "$METADATA_LEDGER_REQUIRE_LATEST" -eq 1 ]; then LEDGER_ARGS+=(--require-latest); fi
     if [ -n "$METADATA_LEDGER_EXPECTED_HEAD" ]; then LEDGER_ARGS+=(--expected-head "$METADATA_LEDGER_EXPECTED_HEAD"); fi
-    if ! python3 "$SCRIPT_DIR/verify_recorded_metadata.py" "${LEDGER_ARGS[@]}" > "$WORK_DIR_ACTIVE/release-ledger-verify.json"; then
+    if ! python3 -I "$SCRIPT_DIR/verify_recorded_metadata.py" "${LEDGER_ARGS[@]}" > "$WORK_DIR_ACTIVE/release-ledger-verify.json"; then
         cat "$WORK_DIR_ACTIVE/release-ledger-verify.json" >&2 || true
         fail "Release transparency ledger verification failed"
     fi
@@ -278,7 +278,7 @@ if [ -n "$METADATA_FILE" ]; then
     if [ -n "$REVOCATION_KEYRING" ]; then META_ARGS+=(--revocation-keyring "$REVOCATION_KEYRING"); fi
     if [ -n "$METADATA_FLOOR" ]; then META_ARGS+=(--floor-file "$METADATA_FLOOR"); fi
     if [ "$UPDATE_METADATA_FLOOR" -eq 1 ]; then META_ARGS+=(--update-floor); fi
-    if ! python3 "$SCRIPT_DIR/release_metadata.py" "${META_ARGS[@]}" > "$WORK_DIR_ACTIVE/release-metadata-verify.json"; then
+    if ! python3 -I "$SCRIPT_DIR/release_metadata.py" "${META_ARGS[@]}" > "$WORK_DIR_ACTIVE/release-metadata-verify.json"; then
         cat "$WORK_DIR_ACTIVE/release-metadata-verify.json" >&2 || true
         fail "Signed release metadata verification failed"
     fi

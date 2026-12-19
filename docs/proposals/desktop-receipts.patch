@@ -1,12 +1,20 @@
 --- /dev/null
 +++ b/.github/workflows/desktop-receipts.yml
-@@ -0,0 +1,78 @@
+@@ -0,0 +1,98 @@
 +name: Desktop receipt collection
 +on:
 +  workflow_dispatch:
 +    inputs:
 +      approved_commit:
 +        description: Reviewed full commit of the selected ref
++        required: true
++        type: string
++      windows_lock_sha256:
++        description: Approved SHA-256 of the Windows desktop requirements
++        required: true
++        type: string
++      intel_lock_sha256:
++        description: Approved SHA-256 of the Intel Mac requirements
 +        required: true
 +        type: string
 +permissions:
@@ -39,6 +47,8 @@
 +          APPROVED: ${{ inputs.approved_commit }}
 +          HOST: ${{ matrix.host }}
 +          PINS: ${{ matrix.pins }}
++          WINDOWS_LOCK: ${{ inputs.windows_lock_sha256 }}
++          INTEL_LOCK: ${{ inputs.intel_lock_sha256 }}
 +        shell: python {0}
 +        run: |
 +          import os, pathlib, re, subprocess, sys
@@ -51,12 +61,22 @@
 +              sys.exit('Missing reviewed platform pins; no fallback')
 +          sys.path.insert(0, 'scripts')
 +          from native_checkout import check_host, check_intel_process, check_windows_process
-+          check_host(os.environ['HOST'])
-+          env = pathlib.Path(os.environ['RUNNER_TEMP']) / 'receipt-env'
-+          subprocess.run([sys.executable, '-m', 'venv', str(env)], check=True)
++          import check_intel_pins as policy
++          host = os.environ['HOST']
++          check_host(host)
++          root = pathlib.Path(os.environ['RUNNER_TEMP'])
++          lock = root / 'receipt-approved.txt'
++          if host == 'macos':
++              policy.check(pins, os.environ['INTEL_LOCK'], lock)
++          elif host == 'windows':
++              policy.snapshot_windows(pins, os.environ['WINDOWS_LOCK'], lock)
++          else:
++              sys.exit('Unexpected desktop host')
++          env = root / 'receipt-env'
++          subprocess.run([sys.executable, '-I', '-B', '-m', 'venv', str(env)], check=True)
 +          python = env / ('Scripts/python.exe' if os.name == 'nt' else 'bin/python')
 +          subprocess.run([str(python), '-I', '-B', '-m', 'pip', '--isolated', 'install',
-+                          '--require-hashes', '--only-binary=:all:', '-r', str(pins)], check=True)
++                          '--require-hashes', '--only-binary=:all:', '--no-deps', '-r', str(lock)], check=True)
 +          subprocess.run([str(python), '-I', '-B', '-m', 'pip', '--isolated', 'check'], check=True)
 +          subprocess.run([str(python), '-I', '-B', 'scripts/desktop_preflight.py', os.environ['HOST']], check=True)
 +      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1

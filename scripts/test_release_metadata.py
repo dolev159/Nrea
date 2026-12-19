@@ -158,6 +158,94 @@ class BundleSigningTests(unittest.TestCase):
         self.assertEqual(existing.read_bytes(), b'keep')
 
 
+class SingleValueTests(unittest.TestCase):
+    def test_repeated_policy_fails_as_json_before_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            floor = Path(directory) / 'floor.json'
+            options = ['--metadata', '--assets-dir', '--public-key', '--keyring', '--now',
+                       '--min-tag', '--require-tag', '--revocation-list', '--revocation-public-key',
+                       '--revocation-keyring', '--floor-file', '--max-validity-days']
+            for option in options:
+                with self.subTest(option=option), patch.object(rm, 'run_verify') as verify:
+                    args = ['verify', '--json', '--update-floor', '--floor-file', str(floor),
+                            '--metadata', 'approved', '--assets-dir', 'assets']
+                    if option not in args:
+                        args.extend([option, '1'])
+                    output = io.StringIO()
+                    with redirect_stdout(output):
+                        status = rm.main([*args, option + '=2'])
+                    verify.assert_not_called()
+                    self.assertEqual(status, 1)
+                    self.assertEqual(json.loads(output.getvalue()),
+                                     {'valid': False, 'error': f'provide exactly one value for {option}'})
+                    self.assertFalse(floor.exists())
+
+    def test_publisher_and_key_outputs_cannot_be_redirected(self):
+        cases = [(['sign', '--assets-dir', 'assets', '--key', 'key', '--tag', 'v1.0.0', '--out', 'out'],
+                  ['--assets-dir', '--key', '--tag', '--out', '--issued-utc', '--expires-utc']),
+                 (['sign', '--assets-dir', 'assets', '--key', 'key', '--tag', 'v1.0.0', '--bundle-dir', 'out'],
+                  ['--bundle-dir']),
+                 (['sign-revocations', '--revocations', 'list', '--key', 'key', '--out', 'out'],
+                  ['--revocations', '--key', '--out', '--issued-utc', '--expires-utc']),
+                 (['keyring', '--key', 'one', '--key', 'two', '--out', 'out'], ['--out']),
+                 (['keygen', '--out-dir', 'out'], ['--out-dir'])]
+        for command, options in cases:
+            for option in options:
+                with self.subTest(command=command[0], option=option), patch('sys.stderr', new_callable=io.StringIO) as error:
+                    args = command if option in command else [*command, option, ISSUED]
+                    with patch.object(rm, 'run_' + command[0].replace('-', '_')) as handler:
+                        status = rm.main([*args, option, args[args.index(option) + 1]])
+                    handler.assert_not_called()
+                    self.assertEqual(status, 1)
+                    self.assertIn(f'provide exactly one value for {option}', error.getvalue())
+
+
+class ExclusiveOutputTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.path = self.root / 'first'
+        self.other = self.root / 'replacement'
+        self.other.write_bytes(b'keep')
+
+    @unittest.skipUnless(os.name == 'posix', 'replace an open file')
+    def test_failed_sync_preserves_replaced_output(self):
+        def replace(descriptor):
+            self.other.replace(self.path)
+            raise OSError('sync failed')
+
+        with mock.patch.object(os, 'fsync', replace), self.assertRaisesRegex(OSError, 'sync failed'):
+            rm.write_exclusive(self.path, b'data')
+        self.assertTrue(self.path.exists())
+        self.assertEqual(self.path.read_bytes(), b'keep')
+
+    @unittest.skipUnless(os.name == 'posix', 'replace an open file')
+    def test_successful_sync_of_detached_output_does_not_report_success(self):
+        with mock.patch.object(os, 'fsync', lambda descriptor: self.other.replace(self.path)):
+            with self.assertRaisesRegex(ValueError, 'output changed'):
+                rm.write_exclusive(self.path, b'data')
+        self.assertEqual(self.path.read_bytes(), b'keep')
+
+    def test_failed_sync_removes_own_partial_file(self):
+        with mock.patch.object(os, 'fsync', side_effect=OSError('full')), self.assertRaisesRegex(OSError, 'full'):
+            rm.write_exclusive(self.path, b'data')
+        self.assertFalse(self.path.exists())
+
+    def test_group_failure_preserves_replaced_file(self):
+        write = rm.write_exclusive
+
+        def interrupt(path, data, mode):
+            if path.name == 'last':
+                self.other.replace(self.path)
+                raise KeyboardInterrupt
+            return write(path, data, mode)
+
+        with mock.patch.object(rm, 'write_exclusive', interrupt), self.assertRaises(KeyboardInterrupt):
+            rm.write_outputs(self.root, [(name, b'data', 0o600) for name in ('first', 'second', 'last')])
+        self.assertTrue(self.path.exists())
+        self.assertEqual(self.path.read_bytes(), b'keep')
+        self.assertFalse((self.root / 'second').exists())
+
+
 class PolicyInputTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
@@ -191,6 +279,43 @@ class PolicyInputTests(unittest.TestCase):
                     with self.assertRaisesRegex(ValueError, label + ' changed before open'):
                         rm.load_json_object(self.path, 128, label)
                     decode.assert_not_called()
+
+    @unittest.skipIf(os.name == 'nt', 'requires replacing an open file')
+    def test_replaced_after_open_rejected_by_both_policy_readers(self):
+        original = os.fstat
+        for reader in (rm.read_json_bytes, release.read_policy_file):
+            with self.subTest(reader=reader.__name__):
+                self.path.write_bytes(b'{}')
+                replacement = self.root / 'replacement'
+                replacement.write_bytes(b'{}')
+
+                def rotate(descriptor):
+                    info = original(descriptor)
+                    if replacement.exists():
+                        replacement.replace(self.path)
+                    return info
+
+                with patch.object(os, 'fstat', rotate), self.assertRaisesRegex(ValueError, 'changed during read'):
+                    reader(self.path, 128, 'policy')
+
+    def test_changed_open_key_is_not_returned(self):
+        original = os.fstat
+        for change in ('size', 'mtime'):
+            with self.subTest(change=change):
+                self.path.write_bytes(b'first')
+                before = self.path.stat()
+
+                def edit(descriptor):
+                    info = original(descriptor)
+                    if change == 'size':
+                        self.path.write_bytes(b'extended')
+                    else:
+                        self.path.write_bytes(b'other')
+                        os.utime(self.path, ns=(before.st_atime_ns, before.st_mtime_ns - 10_000_000_000))
+                    return info
+
+                with patch.object(os, 'fstat', edit), self.assertRaisesRegex(ValueError, 'changed during read'):
+                    rm.read_key_bytes(self.path)
 
     def test_checked_json_preserves_exact_byte_limit(self):
         data = b'{"ok":true}\r\n'

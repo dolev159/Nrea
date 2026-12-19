@@ -31,6 +31,68 @@ class AssetDigestTests(unittest.TestCase):
         self.other = self.root / 'other'
         self.other.write_bytes(b'later')
 
+    @unittest.skipUnless(os.name == 'posix', 'FIFO and symlink controls')
+    def test_json_rejects_links_and_pipes_before_open(self):
+        self.asset.write_bytes(b'{}')
+        link = self.root / 'link'
+        link.symlink_to(self.asset)
+        pipe = self.root / 'pipe'
+        os.mkfifo(pipe)
+        for path in (link, pipe):
+            with self.subTest(name=path.name), mock.patch.object(os, 'open', side_effect=AssertionError), \
+                    mock.patch.object(Path, 'open', side_effect=AssertionError), self.assertRaisesRegex(ValueError, 'regular'):
+                release.load_object(path)
+
+    @unittest.skipUnless(os.name == 'posix', 'renaming an open file')
+    def test_json_rejects_same_bytes_replaced_during_read(self):
+        self.asset.write_bytes(b'{}')
+        self.other.write_bytes(b'{}')
+        original = os.fstat
+
+        def inspect(descriptor):
+            info = original(descriptor)
+            if self.other.exists():
+                self.other.replace(self.asset)
+            return info
+
+        with mock.patch.object(os, 'fstat', inspect), self.assertRaisesRegex(ValueError, 'changed'):
+            release.load_object(self.asset)
+
+    def test_json_rejects_parseable_short_read(self):
+        self.asset.write_bytes(b'{} trailing')
+        original = os.fdopen
+
+        @contextlib.contextmanager
+        def shortened(descriptor, mode):
+            with original(descriptor, mode) as stream:
+                partial = mock.Mock(wraps=stream)
+                partial.read.side_effect = lambda limit: stream.read(min(limit, 2))
+                yield partial
+
+        with mock.patch.object(os, 'fdopen', shortened), self.assertRaisesRegex(ValueError, 'changed during read'):
+            release.load_object(self.asset)
+
+    def test_json_rejects_timestamp_change_without_replacement(self):
+        self.asset.write_bytes(b'{}')
+        original = os.fstat
+        timestamp = self.asset.stat().st_mtime_ns - 10_000_000_000
+
+        def inspect(descriptor):
+            info = original(descriptor)
+            os.utime(self.asset, ns=(timestamp, timestamp))
+            return info
+
+        with mock.patch.object(os, 'fstat', inspect), self.assertRaisesRegex(ValueError, 'changed during read'):
+            release.load_object(self.asset)
+
+    def test_json_exact_bound_and_oversize(self):
+        with mock.patch.object(release, 'MAX_JSON', 8):
+            self.asset.write_bytes(b'{}      ')
+            self.assertEqual(release.load_object(self.asset), {})
+            self.asset.write_bytes(b'{}       ')
+            with self.assertRaisesRegex(ValueError, 'oversized'):
+                release.load_object(self.asset)
+
     def test_same_size_substitution_before_open(self):
         original = Path.stat
 
@@ -181,6 +243,52 @@ class SignedInstall(SignedFixture):
         self.assertEqual(self.binary.stat().st_mode & 0o777, 0o700)
         self.assertEqual(set(self.output.iterdir()), {self.record, self.binary})
 
+    def test_cli_cannot_replace_publisher_or_lower_minimum(self):
+        other = self.root / 'different publisher.pem'
+        other.write_bytes(Ed25519PrivateKey.generate().public_key().public_bytes(
+            Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+        base = [sys.executable, '-I', installer.__file__, self.assets, '--install-dir', self.output,
+                '--version', 'v0.9.0', '--signature', self.signature]
+        for flag, initial, replacement, policy in (
+                ('--publisher-key', other, self.public, ['--minimum-tag', 'v0.9.0']),
+                ('--minimum-tag', 'v1.0.0', 'v0.9.0', ['--publisher-key', self.public])):
+            with self.subTest(flag=flag):
+                args = [*base, *policy, flag, initial]
+                denied = subprocess.run(args, cwd=self.root, capture_output=True, timeout=10)
+                self.assertEqual(denied.returncode, 1)
+                repeated = subprocess.run([*args, f'{flag}={replacement}'], cwd=self.root,
+                                          capture_output=True, timeout=10)
+                self.assertEqual(repeated.returncode, 2, repeated.stdout)
+                self.assertIn(f'supply {flag} only once'.encode(), repeated.stderr)
+                self.assertNotIn(str(self.root).encode(), repeated.stderr)
+                self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_cli_refuses_duplicate_paths_and_policy_values(self):
+        args = [sys.executable, '-I', installer.__file__, self.assets, '--install-dir', self.output,
+                '--version', 'v0.9.0', '--signature', self.signature, '--minimum-tag', 'v0.9.0',
+                '--publisher-key', self.public]
+        for flag in ('--install-dir', '--version', '--signature', '--metadata', '--metadata-now',
+                     '--revocation-list', '--revocation-public-key', '--metadata-floor', '--metadata-keyring',
+                     '--revocation-keyring', '--metadata-ledger', '--metadata-ledger-public-key',
+                     '--metadata-ledger-keyring', '--metadata-ledger-expected-head'):
+            with self.subTest(flag=flag):
+                first = [] if flag in args else [flag, 'private-value']
+                result = subprocess.run([*args, *first, flag + '=private-value'], cwd=self.root,
+                                        capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn(f'supply {flag} only once'.encode(), result.stderr)
+                self.assertNotIn(b'private-value', result.stderr)
+                self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_cli_rollback_rejects_empty_release_values(self):
+        for flag in ('--version', '--minimum-tag', '--metadata-now', '--metadata-ledger-expected-head'):
+            with self.subTest(flag=flag):
+                result = subprocess.run([sys.executable, '-I', installer.__file__, '--install-dir', self.output,
+                                         '--rollback', flag + '='], cwd=self.root, capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(b'--rollback does not accept release inputs', result.stderr)
+                self.assertEqual(list(self.output.iterdir()), [])
+
     def test_cli_requires_metadata_for_policy_options(self):
         for option, value in [('--metadata-ledger-expected-head', 'a' * 64),
                               ('--metadata-now', '2020-01-01T00:00:00Z'),
@@ -322,6 +430,62 @@ class SignedInstall(SignedFixture):
         with mock.patch.object(release, 'authenticate', change_source):
             self.install()
         self.assertEqual(self.binary.read_bytes(), original)
+
+    def test_staged_upgrade_and_rollback_are_rehashed_before_publication(self):
+        self.install()
+        self.source.write_bytes(HEADER + b'new')
+        self.sign('v0.10.0')
+        check = installer.check_elf
+
+        def alter(staged):
+            check(staged)
+            staged.write_bytes(staged.read_bytes()[:-1] + b'!')
+
+        def reject(operation):
+            before = {path.name: path.read_bytes() for path in self.output.iterdir()}
+            with mock.patch.object(installer, 'check_elf', alter), self.assertRaisesRegex(ValueError, 'digest mismatch'):
+                operation()
+            self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir()}, before)
+
+        reject(lambda: self.install('v0.10.0'))
+        self.install('v0.10.0')
+        reject(lambda: installer.rollback(self.output))
+
+    def test_staged_link_cannot_change_unrelated_permissions(self):
+        other = self.root / 'other'
+        other.write_bytes(self.source.read_bytes())
+        other.chmod(0o600)
+
+        def link(staged):
+            staged.unlink()
+            staged.symlink_to(other)
+
+        with mock.patch.object(installer, 'check_elf', link), self.assertRaisesRegex(ValueError, 'unsafe staged'):
+            self.install()
+        self.assertEqual(other.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_late_swap_after_record_preserves_binary_and_allows_repair(self):
+        self.install()
+        initial = self.binary.read_bytes()
+        self.source.write_bytes(HEADER + b'new')
+        self.sign('v0.10.0')
+        replace = os.replace
+
+        def swap(source, destination):
+            replace(source, destination)
+            if destination == self.record:
+                staged = source.parent / self.binary.name
+                changed = source.parent / 'other'
+                changed.write_bytes(HEADER + b'bad')
+                replace(changed, staged)
+
+        with mock.patch.object(os, 'replace', swap), self.assertRaisesRegex(ValueError, 'changed during staging'):
+            self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), initial)
+        self.assertEqual(self.record.read_bytes().split()[0], b'v0.10.0')
+        self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
 
     def test_untracked_install_and_unreadable_policy(self):
         self.binary.write_bytes(b'keep')

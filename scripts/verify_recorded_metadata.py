@@ -3,7 +3,6 @@ import argparse
 import json
 import os
 from pathlib import Path
-import stat
 import sys
 import tempfile
 
@@ -17,14 +16,12 @@ def stage(source, destination, ledger, public_key, keyring, require_latest, expe
     limit = release_metadata.MAX_METADATA
     if not 0 < before.st_size <= limit:
         raise ValueError('invalid metadata size')
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-    with os.fdopen(os.open(source, flags), 'rb') as stream:
-        opened = os.fstat(stream.fileno())
-        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
-            raise ValueError('metadata changed before open')
-        raw = stream.read(limit + 1)
-    if len(raw) != before.st_size:
-        raise ValueError('metadata size changed during staging')
+    raw = release_metadata.read_checked_input(source, before, limit, 'metadata JSON')
+    after = release_metadata.regular_file_info(source, 'metadata JSON')
+    if (not os.path.samestat(before, after) or len(raw) != before.st_size
+            or after.st_size != before.st_size or after.st_mtime_ns != before.st_mtime_ns
+            or (os.name == 'posix' and after.st_ctime_ns != before.st_ctime_ns)):
+        raise ValueError('metadata changed during staging')
     with tempfile.TemporaryDirectory() as temp:
         snapshot = Path(temp) / 'metadata.json'
         release_metadata.write_exclusive(snapshot, raw, mode=0o600)

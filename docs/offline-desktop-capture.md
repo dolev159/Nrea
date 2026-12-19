@@ -17,6 +17,11 @@ empty private output directory and temporary workspace outside the checkout. No 
 (including bytecode caches) are allowed inside it. Record the machine, reviewed commit, tool
 versions and complete command results separately. Use the same approved commit on both machines.
 
+The collector and [build preservation wrapper](preserve-capture-build.md) accept each
+approval and path option only once, including when the values agree. A duplicate is a
+usage error before temporary directory creation, installation or build. Check any
+wrapper arguments instead of appending overrides.
+
 Windows x64 (PowerShell; set the environment variables first):
 
 ```powershell
@@ -32,6 +37,15 @@ python3 -I -B scripts/offline_desktop_capture.py macos --commit "${APPROVED_COMM
   --wheels "${WHEELS:?}" --out "${OUT:?}" --intel-lock "${LOCK:?}" \
   --approved-sha256 "${APPROVED_LOCK_SHA256:?}"
 ```
+
+Before creating the environment, capture now copies only the required, digest-checked
+wheels to a private temporary directory. Pip sees that copy, not transfer media, HTML
+indexes or unrelated packages. Pip configuration files are disabled for the subprocesses.
+Use the [Windows staging set](windows-wheel-staging.md) or the [Intel candidate lock](intel-wheel-lock.md)
+with one approved digest per package, the matching Intel cffi and portable pycparser
+wheels, and exactly one matching thin Intel cryptography wheel. Extra Intel builds must
+be reviewed separately. A matching digest does not make a wheel trustworthy. Keep the
+host offline; this is not network isolation.
 
 The command installs only explicitly pinned local wheels into a temporary environment, checks
 installed dependencies with `pip check`, runs preflight, builds with `cargo build --frozen` and

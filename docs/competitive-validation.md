@@ -288,8 +288,8 @@ Raw evidence under `benchmarks/raw/`, harness `scripts/run-ai-benchmark.py`, sco
 
 `scripts/detection_metrics.py` runs two first-party corpora:
 
-- Synthetic controlled corpus (`fixtures/detection-corpus/`): 135 files, 53 positive labels, 67 hard
-  negatives, 13 scored built-in rules; measured TP 53 / FP 0 / FN 0, micro/macro precision and recall
+- Synthetic controlled corpus (`fixtures/detection-corpus/`): 135 files, 54 positive labels, 66 hard
+  negatives, 13 scored built-in rules; measured TP 54 / FP 0 / FN 0, micro/macro precision and recall
   1.0.
 - Repository-derived real-code corpus (`--corpus real-world-derived`): 37 tracked first-party
   repository files (source, configs, docs, manifests, source maps), 28 positive files / 33 expected

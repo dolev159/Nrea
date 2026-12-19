@@ -7,7 +7,12 @@ authority or network service; the ledger and signer key are operator-controlled 
 
 ## Artifact snapshots
 
-Development checkout: append takes one bounded read per input. It derives metadata fields
+Development checkout: verification and append check that each opened ledger,
+metadata file and revocation list is the regular file inspected before opening.
+They reject a different file even if its bytes are identical. This check does not
+detect every in-place edit or replacement after open.
+
+Append takes one bounded read per input. It derives metadata fields
 and the raw digest from that same buffer. For a signed revocation list it validates the
 signature and time against the bytes being recorded. Membership checks likewise compare
 metadata fields and digest from one read. Preserve original files; even JSON reformatting
@@ -37,6 +42,12 @@ symlink/reparse points), sequences contiguous, `prev_hash` linked, `recorded_utc
 non-decreasing and every signature valid under the supplied trusted public key.
 
 ## Commands
+
+Development checkout: supply each value-taking option once. Both commands reject
+repeated paths, keys, timestamps and checkpoints before reading inputs, even for
+identical values or mixed `--option value` and `--option=value` syntax. A wrapper
+must not append overrides. Verification with `--json` reports `valid: false` on
+such a conflict; append leaves the ledger untouched.
 
 ```bash
 python scripts/release_ledger.py append \

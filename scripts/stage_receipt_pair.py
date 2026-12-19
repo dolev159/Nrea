@@ -7,10 +7,13 @@ import os
 from pathlib import Path
 import re
 import stat
+import struct
 import sys
 import zipfile
 import zlib
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import private_stage
 import release_metadata as metadata
 import receipt_options
 
@@ -42,6 +45,28 @@ def checked_archive(path, expected):
     return raw
 
 
+def check_member_extent(archive, entry, data):
+    """ZipExtFile can return just a CRC-valid prefix at the declared size."""
+    header = archive[entry.header_offset:entry.header_offset + 30]
+    if len(header) != 30:
+        raise ValueError('truncated receipt header')
+    flags, method = struct.unpack_from('<HH', header, 6)
+    name_size, extra_size = struct.unpack_from('<HH', header, 26)
+    if method != entry.compress_type or flags != entry.flag_bits:
+        raise ValueError('conflicting receipt headers')
+    if method == zipfile.ZIP_STORED:
+        if entry.compress_size != len(data):
+            raise ValueError('inconsistent stored receipt length')
+        return
+    start = entry.header_offset + len(header) + name_size + extra_size
+    compressed = archive[start:start + entry.compress_size]
+    decoder = zlib.decompressobj(-zlib.MAX_WBITS)
+    actual = decoder.decompress(compressed, MAX_RECEIPT + 1)
+    if (len(compressed) != entry.compress_size or not decoder.eof or decoder.unused_data
+            or decoder.unconsumed_tail or actual != data):
+        raise ValueError('inconsistent compressed receipt extent')
+
+
 def receipt_bytes(archive, host):
     name = host + '.json'
     with zipfile.ZipFile(io.BytesIO(archive)) as package:
@@ -56,6 +81,7 @@ def receipt_bytes(archive, host):
             raise ValueError(f'invalid archive entry for {host}')
         with package.open(entry) as stream:
             data = stream.read(MAX_RECEIPT + 1)
+        check_member_extent(archive, entry, data)
     if len(data) != entry.file_size or metadata.decode_json_object(data, MAX_RECEIPT, name).get('host') != host:
         raise ValueError(f'inconsistent {host} receipt')
     return data
@@ -64,19 +90,7 @@ def receipt_bytes(archive, host):
 def stage(inputs, output):
     archives = {host: checked_archive(*inputs[host]) for host in HOSTS}
     records = {host: receipt_bytes(archives[host], host) for host in HOSTS}
-    metadata.real_directory(output.parent, 'output parent')
-    output.mkdir(mode=0o700)
-    written = []
-    try:
-        for host, data in records.items():
-            path = output / (host + '.json')
-            metadata.write_exclusive(path, data, mode=0o600)
-            written.append(path)
-    except BaseException:
-        for path in written:
-            path.unlink(missing_ok=True)
-        output.rmdir()
-        raise
+    private_stage.write_set(output, {host + '.json': data for host, data in records.items()})
     return {host: hashlib.sha256(data).hexdigest() for host, data in records.items()}
 
 
