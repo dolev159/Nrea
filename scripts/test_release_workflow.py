@@ -336,6 +336,24 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
                 self.assertEqual(self.match_receipts(1, *options)['error'], host + ' receipt rejected')
             path.write_bytes(original)
 
+    def test_receipt_matching_rejects_repeated_approvals_before_io(self):
+        required = ['--tag', '--metadata', '--assets-dir', '--public-key', '--receipts-dir']
+        optional = ['--signature', '--publisher-key', '--minimum-tag', '--provenance',
+                    '--require-commit', '--require-run-id']
+        base = [item for option in required for item in (option, 'first-input')]
+        for option in required + optional:
+            for repeated in ('first-input', 'other-input'):
+                args = base if option in required else [*base, option, 'first-input']
+                with self.subTest(option=option, repeated=repeated), mock.patch.object(receipts, 'check', return_value={}) as check:
+                    errors = io.StringIO()
+                    with contextlib.redirect_stderr(errors), self.assertRaises(SystemExit) as exit_code:
+                        receipts.main([*args, f'{option}={repeated}'])
+                    self.assertEqual(exit_code.exception.code, 2)
+                    self.assertIn(f'supply {option} only once', errors.getvalue())
+                    self.assertNotIn('first-input', errors.getvalue())
+                    self.assertNotIn('other-input', errors.getvalue())
+                    check.assert_not_called()
+
     def test_receipt_revocation_policy_is_unambiguous(self):
         listing = ['--revocation-list', 'private-list']
         key = ['--revocation-public-key', 'private-key-path']

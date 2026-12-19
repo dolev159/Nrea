@@ -21,6 +21,10 @@ python scripts/check_native_receipts.py --tag "$TAG" \
   --require-publisher-control
 ```
 
+Supply each value-taking option once. Repeating a release path, trust anchor, tag,
+commit or run ID is a usage error, even if both values are identical. If a wrapper
+already sets an approval, correct it there rather than appending an override.
+
 Strict mode requires every receipt to report the signed test installer and successful
 rejection of a different publisher. Older jobs without `wrong_publisher_rejected` cannot
 satisfy it. Omit `--require-publisher-control` only for a compatibility review: a missing
