@@ -333,6 +333,9 @@ enum DevConfigKind {
 fn dev_config_info(entry: &str) -> Option<(Severity, DevConfigKind)> {
     let lower = entry.to_ascii_lowercase();
     let base = basename_of(&lower);
+    if nrea_core::glob::is_env_template(&base) {
+        return None;
+    }
     if base == ".env" || base.ends_with(".env") || base.starts_with(".env.") {
         return Some((Severity::High, DevConfigKind::Env));
     }

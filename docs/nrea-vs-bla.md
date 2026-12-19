@@ -31,13 +31,16 @@ than NREA (NREA does not obfuscate code itself).
 
 ![NREA vs BLA detection table](assets/nrea-vs-bla-detection.png)
 
-| | NREA 1.0.0 (main `7e06ebd`) | NREA `04682f1` | BLA 3.10.14 CLI | BLA CLI + library posture call |
-|---|---|---|---|---|
-| Exposures found (of 19) | 14 | 19 | 10 | 13 |
-| False positives (of 9 decoys) | 1 | 1 | 0 | 0 |
+| | NREA 1.0.0 (main `7e06ebd`) | NREA `04682f1` | NREA after `.env.example` fix | BLA 3.10.14 CLI | BLA CLI + library posture call |
+|---|---|---|---|---|---|
+| Exposures found (of 19) | 14 | 19 | **19** | 10 | 13 |
+| False positives (of 9 decoys) | 1 | 1 | **0** | 0 | 0 |
 
-- NREA's false positive is `.env.example`: NREA's default policy treats env templates as
-  development config on purpose (the committed third-party detection manifest expects it).
+- The earlier NREA false positive was `.env.example`. Env templates are now treated as
+  documentation, not live dotenv files. Live `.env` and `.env.local` are still reported.
+- MEASURED re-run on 2026-12-19 with NREA 1.1.0: 19/19 exposures, 0 false positives.
+  Compact score: [`benchmarks/results/nrea-vs-bla-synth/result.json`](../benchmarks/results/nrea-vs-bla-synth/result.json).
+- Public-build comparison: [`benchmarks/results/nrea-vs-bla-public/summary.md`](../benchmarks/results/nrea-vs-bla-public/summary.md).
 - BLA missed: a `.map` without `sourcesContent`, an ELF `.debug` file, `config/late.env` (BLA
   does not treat that file name as a dotenv file; the same content named `.env` is found, with or
   without padding), a cloud key in shipped JS, the Electron `appendSwitch('remote-debugging-port')`,

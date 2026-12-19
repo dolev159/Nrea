@@ -39,6 +39,28 @@ jobs:
           python3 -c "import json; r=json.load(open('/tmp/current.json')); assert r['summary']['total']==0; assert any('Suppressed' in n for n in r['completeness']['notes'])"
           ./target/release/nrea ai scan fixtures/generic-release --baseline /tmp/baseline.json --tasks benchmarks/tasks/generic-release.json --json /tmp/ai-current.json
           python3 -c "import json; r=json.load(open('/tmp/ai-current.json')); assert r['summary']['findings_total']==0; assert r['summary']['logic_markers_exposed']==8; assert any('logic marker(s) remain exposed' in x for x in r['recommendations'])"
+      - name: Linux aarch64 cross-build and smoke
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+          # Ubuntu 26.04 ships qemu-user-static only as a virtual package.
+          if ! sudo apt-get install -y qemu-user-static; then
+            sudo apt-get install -y qemu-user
+          fi
+          rustup target add aarch64-unknown-linux-gnu
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+            cargo build --release --locked --target aarch64-unknown-linux-gnu -p nrea-cli
+          python3 - <<'PY'
+          from pathlib import Path
+          header = Path("target/aarch64-unknown-linux-gnu/release/nrea").read_bytes()[:20]
+          assert header[:4] == b"\x7fELF" and header[18:20] == b"\xb7\x00", header[18:20]
+          PY
+          qemu_bin="$(command -v qemu-aarch64-static || command -v qemu-aarch64)"
+          test -n "$qemu_bin"
+          "$qemu_bin" -L /usr/aarch64-linux-gnu target/aarch64-unknown-linux-gnu/release/nrea --version
+          "$qemu_bin" -L /usr/aarch64-linux-gnu target/aarch64-unknown-linux-gnu/release/nrea doctor
+      - name: Quickstart CLI demo
+        run: bash scripts/quickstart.sh
   macos-smoke:
     if: ${{ github.event_name != 'push' || (!startsWith(github.ref, 'refs/heads/agentrun/') && !startsWith(github.ref, 'refs/heads/nexus/')) }}
     concurrency:
@@ -79,6 +101,17 @@ jobs:
           ./target/release/nrea keygen --out "$tmp/key.json" --public-out "$tmp/pub.json"
           ./target/release/nrea protect fixtures/javascript-demo --output "$tmp/out" --sign-key "$tmp/key.json"
           ./target/release/nrea verify "$tmp/out" --public-key "$tmp/pub.json" --require-signature
+      - name: macOS aarch64 release smoke
+        run: |
+          rustup target add aarch64-apple-darwin
+          cargo build --release --locked --target aarch64-apple-darwin -p nrea-cli
+          arch="$(lipo -archs target/aarch64-apple-darwin/release/nrea)"
+          echo "macOS aarch64 architectures: $arch"
+          test "$arch" = "arm64"
+          ./target/aarch64-apple-darwin/release/nrea --version
+          ./target/aarch64-apple-darwin/release/nrea doctor
+      - name: Quickstart CLI demo
+        run: bash scripts/quickstart.sh
   schemas-and-secrets:
     runs-on: ubuntu-latest
     steps:

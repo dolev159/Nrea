@@ -1,0 +1,47 @@
+{
+  "label": "MEASURED",
+  "nrea_version": "nrea 1.1.0",
+  "nrea_commit": "11c0e6e",
+  "bla_version": "3.10.14",
+  "corpus_sha256": "7829b37414bf9948d9731ce2143a6dfcddee42865c8f6c2fcb8e1d5e30fe40ae",
+  "scores": {
+    "nrea": {
+      "found": 19,
+      "positives": 19,
+      "false_positives_count": 0,
+      "missed": [],
+      "false_positives": []
+    },
+    "bla_cli": {
+      "found": 10,
+      "positives": 19,
+      "false_positives_count": 0,
+      "missed": [
+        "android/AndroidManifest.xml",
+        "config/late.env",
+        "dist/config.js",
+        "dist/lite.js.map",
+        "electron/main.js",
+        "keys/late.pem",
+        "lib/libcore.so.debug",
+        "macos/App.entitlements",
+        "package.json"
+      ],
+      "false_positives": []
+    },
+    "bla_cli_plus_library_posture": {
+      "found": 13,
+      "positives": 19,
+      "false_positives_count": 0,
+      "missed": [
+        "config/late.env",
+        "dist/config.js",
+        "dist/lite.js.map",
+        "electron/main.js",
+        "keys/late.pem",
+        "lib/libcore.so.debug"
+      ],
+      "false_positives": []
+    }
+  }
+}

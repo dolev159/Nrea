@@ -31,7 +31,7 @@ coverage, not a fuzzing campaign or a claim about arbitrary inputs.
 
 Run from the repository root.
 
-For the Linux fixture suite, use an x86-64 Linux checkout with executable bits preserved, a full JDK (including `javap`), Node and Python with `jsonschema`. Run `npm ci --prefix tools/electron-asar --ignore-scripts` for the ASAR tests. Check `bash fixtures/native-audit-demo/self-test.sh` before the full harness. A missing tool or skipped step is not release evidence. See the [offline fixture comparisons](../EVIDENCE-INDEX.md).
+For the Linux fixture suite, use an x86-64 Linux checkout with executable bits preserved, a full JDK (including `javap`), Node and Python with `jsonschema`. Run `npm ci --prefix tools/electron-asar --ignore-scripts` for the ASAR tests. Check `bash fixtures/native-audit-demo/self-test.sh` before the full harness. A missing tool or skipped step is not release evidence. See the [offline fixture comparisons](archive/EVIDENCE-INDEX.md).
 
 Windows PowerShell:
 
@@ -374,7 +374,7 @@ calls.
       is run after code changes, and `docs/NEXUS-LOG.md` records the task.
 - [ ] Schema validation reports `failed=0` with no unexpected `SKIP` lines; secret scan reports
       `secret scan ok (--all)`; no secrets or private paths are staged or committed.
-- [ ] Security review is current: `docs/security-review-round52.md` is the latest round, findings
+- [ ] Security review is current: `docs/archive/security-review-round52.md` is the latest round, findings
       are fixed with regression tests where applicable, and the work stays defensive-only
       (`docs/threat-model.md`).
 - [ ] No gate in `RELEASE-GATES.md` is marked PASS without evidence; `docs/release-candidate.md`,

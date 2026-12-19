@@ -1,0 +1,14 @@
+fn license_ok(key) {
+    return key == "NREA-DEMO-LICENSE-KEY";
+}
+
+fn can_enter(score, lives) {
+    if score >= 1000 {
+        return lives > 0;
+    }
+    return false;
+}
+
+fn auth_ok(token, expected) {
+    return sha256_eq(token, expected);
+}

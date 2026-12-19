@@ -40,36 +40,84 @@ jobs:
         include:
           - os: ubuntu-latest
             artifact: nrea-linux-x86_64
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-latest
+            artifact: nrea-linux-aarch64
+            target: aarch64-unknown-linux-gnu
           - os: windows-latest
             artifact: nrea-windows-x86_64.exe
+            target: x86_64-pc-windows-msvc
           - os: macos-latest
             artifact: nrea-macos-x86_64
+            target: x86_64-apple-darwin
+          - os: macos-latest
+            artifact: nrea-macos-aarch64
+            target: aarch64-apple-darwin
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Install Linux aarch64 cross toolchain
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+          rustup target add aarch64-unknown-linux-gnu
       - name: Build release binary
-        if: runner.os != 'macOS'
+        if: runner.os == 'Linux' && matrix.target == 'x86_64-unknown-linux-gnu'
+        run: cargo build --release --locked -p nrea-cli
+      - name: Build release binary (Linux aarch64)
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+        run: cargo build --release --locked --target aarch64-unknown-linux-gnu -p nrea-cli
+      - name: Build release binary (Windows)
+        if: runner.os == 'Windows'
         run: cargo build --release --locked -p nrea-cli
       - name: Build release binary (macOS x86_64)
-        if: runner.os == 'macOS'
+        if: matrix.target == 'x86_64-apple-darwin'
         run: |
           rustup target add x86_64-apple-darwin
           cargo build --release --locked --target x86_64-apple-darwin -p nrea-cli
           arch="$(lipo -archs target/x86_64-apple-darwin/release/nrea)"
           echo "macOS Mach-O architectures: $arch"
           test "$arch" = "x86_64"
-      - name: Package (Linux)
-        if: runner.os == 'Linux'
+      - name: Build release binary (macOS aarch64)
+        if: matrix.target == 'aarch64-apple-darwin'
+        run: |
+          rustup target add aarch64-apple-darwin
+          cargo build --release --locked --target aarch64-apple-darwin -p nrea-cli
+          arch="$(lipo -archs target/aarch64-apple-darwin/release/nrea)"
+          echo "macOS Mach-O architectures: $arch"
+          test "$arch" = "arm64"
+      - name: Package (Linux x86_64)
+        if: matrix.artifact == 'nrea-linux-x86_64'
         shell: bash
         run: |
           cp target/release/nrea "${{ matrix.artifact }}"
           chmod +x "${{ matrix.artifact }}"
+          python3 - <<'PY'
+          from pathlib import Path
+          header = Path("nrea-linux-x86_64").read_bytes()[:20]
+          assert header[18:20] == b"\x3e\x00", header[18:20]
+          PY
+          sha256sum "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
+      - name: Package (Linux aarch64)
+        if: matrix.artifact == 'nrea-linux-aarch64'
+        shell: bash
+        run: |
+          cp target/aarch64-unknown-linux-gnu/release/nrea "${{ matrix.artifact }}"
+          chmod +x "${{ matrix.artifact }}"
+          python3 - <<'PY'
+          from pathlib import Path
+          header = Path("nrea-linux-aarch64").read_bytes()[:20]
+          assert header[18:20] == b"\xb7\x00", header[18:20]
+          PY
           sha256sum "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
       - name: Package (macOS x86_64)
-        if: runner.os == 'macOS'
+        if: matrix.artifact == 'nrea-macos-x86_64'
         shell: bash
         run: |
           cp target/x86_64-apple-darwin/release/nrea "${{ matrix.artifact }}"
@@ -77,6 +125,16 @@ jobs:
           arch="$(lipo -archs "${{ matrix.artifact }}")"
           echo "Packaged macOS Mach-O architectures: $arch"
           test "$arch" = "x86_64"
+          shasum -a 256 "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
+      - name: Package (macOS aarch64)
+        if: matrix.artifact == 'nrea-macos-aarch64'
+        shell: bash
+        run: |
+          cp target/aarch64-apple-darwin/release/nrea "${{ matrix.artifact }}"
+          chmod +x "${{ matrix.artifact }}"
+          arch="$(lipo -archs "${{ matrix.artifact }}")"
+          echo "Packaged macOS Mach-O architectures: $arch"
+          test "$arch" = "arm64"
           shasum -a 256 "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
       - name: Package (windows)
         if: runner.os == 'Windows'
@@ -128,7 +186,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          notes="See CHANGELOG.md and RELEASE-GATES.md for verified capabilities and documented limitations. Binaries are built from this tag by GitHub Actions; local build evidence is in docs/release-candidate.md."
+          notes="See CHANGELOG.md and docs/archive/RELEASE-GATES.md for verified capabilities and documented limitations. Binaries are built from this tag by GitHub Actions."
           extra=()
           if [ ! -f nrea-release-metadata.json ]; then
             # Only pre-release tags reach this point unsigned; stable tags fail in the signing step.
@@ -144,8 +202,12 @@ jobs:
           assets=(
             release-assets/nrea-linux-x86_64
             release-assets/nrea-linux-x86_64.sha256
+            release-assets/nrea-linux-aarch64
+            release-assets/nrea-linux-aarch64.sha256
             release-assets/nrea-macos-x86_64
             release-assets/nrea-macos-x86_64.sha256
+            release-assets/nrea-macos-aarch64
+            release-assets/nrea-macos-aarch64.sha256
             release-assets/nrea-windows-x86_64.exe
             release-assets/nrea-windows-x86_64.exe.sha256
           )

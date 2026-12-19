@@ -84,13 +84,10 @@ prints **PASS → REJECT → PASS** as a signed inventory is verified, tampered 
 - **Signed stable releases.** The release workflow refuses to publish a stable `vX.Y.Z` tag without signed metadata; unsigned builds are published only as prereleases marked *UNSIGNED DEVELOPMENT BUILD*. In the development checkout, malformed tags and build metadata alone do not qualify for the unsigned exception. See [release signing](release-workflow-signing.md).
 - **Fail-closed release tooling (development checkout).** The installers, verifiers, metadata, ledger, provenance and desktop-receipt helpers now reject repeated or ambiguous inputs, files swapped during a read, wrong-platform checksums, prereleases offered as `latest`, and partial ZIP members. Failed staging rolls back only files the tool created. These are development-checkout scripts, not part of the v1.0.0 binaries; details are in the [maintainer notes](maintainer-notes.md).
 
-## Built for the Fireworks Ultra-fast Buildathon
+## Evidence and disclosure
 
-NREA was built during the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fireworks.ai/) (December 14-20, 2026).
-
-- **Fireworks Nexus:** development ran through OpenCode on `nexus-fireworks/auto`. The [session record](evidence/SESSIONS.md), generated from OpenCode's own session store, lists 186 sessions that ran only on Fireworks Nexus. Commits are traced in [COMMITS.md](evidence/COMMITS.md) and the [Nexus log](NEXUS-LOG.md).
-- **Other AI assistance is disclosed**, not mixed in: see the [AI assistance disclosure](AI-DISCLOSURE.md).
-- **Evidence over claims:** the [evidence index](../EVIDENCE-INDEX.md), [release gates](../RELEASE-GATES.md) and committed raw benchmark data under `benchmarks/raw/` back every figure below.
+- **AI assistance is disclosed:** see the [AI assistance disclosure](AI-DISCLOSURE.md), [session record](evidence/SESSIONS.md), and [Nexus log](NEXUS-LOG.md).
+- **Evidence over claims:** the [evidence index](archive/EVIDENCE-INDEX.md), [release gates](archive/RELEASE-GATES.md), and committed benchmark summaries back the figures below. Large regenerable raw dumps are not tracked.
 
 ## What NREA does and does not do
 
@@ -288,7 +285,7 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 | [Rust shared library (development)](native-auditing.md#rust-shared-library-replay) | Strip symbols, then export only the public C ABI | Stripping alone retained **3/3** named exports; restricting the ABI left **1/3** | **13/13** quote cases passed in each build on Linux x86_64 |
 | Native C (gcc 13.3) | `-s -fvisibility=hidden -fstack-protector-strong -D_FORTIFY_SOURCE=2 -flto -Wl,-z,relro,-z,now` | **30,288 → 14,552 B** (−52%), symbols **37 → 0**, debug sections **8 → 0**, 7/7 → 1/7 tracked identifiers | Identical outputs on all vectors |
 
-**Other committed evidence:** [offline experiments on client-side rules, Python build paths and native linking](../EVIDENCE-INDEX.md) · [native path checks](../EVIDENCE-INDEX.md#automated-elf-replay) · [desktop path replay](../EVIDENCE-INDEX.md#desktop-path-replay) · [offline AI Shield verdicts](tool-assisted-evaluation.md) · [checkout hash replay](checkout-replay.md).
+**Other committed evidence:** [offline experiments on client-side rules, Python build paths and native linking](archive/EVIDENCE-INDEX.md) · [native path checks](archive/EVIDENCE-INDEX.md#automated-elf-replay) · [desktop path replay](archive/EVIDENCE-INDEX.md#desktop-path-replay) · [offline AI Shield verdicts](tool-assisted-evaluation.md) · [checkout hash replay](checkout-replay.md).
 
 <div align="center">
 
@@ -459,7 +456,7 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](../scripts/run-benchm
 
 ## License
 
-NREA is released under the **MIT License** — see [LICENSE](../LICENSE). Third-party components and licenses are listed in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). The project was created for the **Fireworks Ultra-fast Buildathon 2026** using OpenCode and Fireworks Nexus Auto; see the [AI disclosure](AI-DISCLOSURE.md), [Nexus build log](nexus-build-log.md) and [reproducible evidence](evidence/SESSIONS.md).
+NREA is released under the **MIT License** — see [LICENSE](../LICENSE). Third-party components and licenses are listed in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Development assistance is recorded in the [AI disclosure](AI-DISCLOSURE.md), [Nexus build log](nexus-build-log.md), and [reproducible evidence](evidence/SESSIONS.md).
 
 **Docs:** [Documentation index](index.md) · [FAQ](FAQ.md) · [Evidence-linked leaderboard](leaderboard.md) · [Submission write-up](SUBMISSION.md) · [CLI reference](cli-reference.md) · [CI integration](ci-integration.md) · [Architecture](architecture.md) · [Competitive analysis](competitive-analysis.md) · [Research literature](research/software-protection-literature.md)
 

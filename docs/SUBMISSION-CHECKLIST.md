@@ -93,10 +93,10 @@ submission is inferred from CI.
         `docs/llm-budget-research.md`).
 - [x] **Release gates and verification records**: `RELEASE-GATES.md`, `docs/support-matrix.md`,
       `docs/benchmark-results.md`, `docs/security-review.md`,
-      `docs/security-review-round2.md`, `docs/security-review-round3.md`,
-      `docs/security-review-round4.md`, `docs/security-review-round5.md`,
-      `docs/security-review-round6.md`, `docs/security-review-round7.md`,
-      `docs/security-review-round8.md`, `docs/security-review-round9.md`,
+      `docs/archive/security-review-round2.md`, `docs/archive/security-review-round3.md`,
+      `docs/archive/security-review-round4.md`, `docs/archive/security-review-round5.md`,
+      `docs/archive/security-review-round6.md`, `docs/archive/security-review-round7.md`,
+      `docs/archive/security-review-round8.md`, `docs/archive/security-review-round9.md`,
       `docs/competitor-comparison.md`, `docs/unreal-auditing.md`, `docs/godot-auditing.md`,
       `docs/server-isolation.md`, `docs/llm-budget-research.md`, `docs/tauri-auditing.md`,
       `docs/unity-il2cpp-auditing.md`, `docs/higher-budget-sweep.md`, `docs/supply-chain-hardening.md`.

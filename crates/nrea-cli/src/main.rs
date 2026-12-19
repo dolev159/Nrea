@@ -37,6 +37,7 @@ use std::process::ExitCode;
 mod baseline;
 mod completions;
 mod config;
+mod vm;
 
 use config::Config;
 
@@ -50,8 +51,8 @@ const EXIT_INCOMPLETE: u8 = 3;
 #[command(
     name = "nrea",
     version,
-    about = "NREA — Protect. Verify. Prove. Open-source software protection for the AI era.",
-    long_about = "NREA audits release artifacts for intellectual-property exposure, stages reversible release hardening, writes and signs deterministic integrity manifests, verifies artifacts, and measures reconstruction resistance on first-party synthetic fixtures.\n\nExit codes: 0 ok, 1 policy/verification gate failed, 2 usage or IO error, 3 scan incomplete in strict mode (--fail-on-incomplete)."
+    about = "NREA — Open-source Anti-Reverse-Engineering & AI-Reconstruction Resistance for Games, Apps, and Software.",
+    long_about = "NREA strips release exposure, hardens staged copies, virtualizes critical logic into a custom bytecode VM, and verifies Ed25519-signed integrity. `nrea ai scan` is a deterministic exposure oracle and does not run an LLM.\n\nExit codes: 0 ok, 1 policy/verification gate failed, 2 usage or IO error, 3 scan incomplete in strict mode (--fail-on-incomplete)."
 )]
 struct Cli {
     /// Optional JSON config file (default: ./nrea.config.json if present)
@@ -160,6 +161,14 @@ enum Commands {
         /// Exit 3 when the before or after scan is incomplete
         #[arg(long, default_value_t = false)]
         fail_on_incomplete: bool,
+        /// Virtualize `.nrea` / `.nreasm` sources into encrypted bytecode modules
+        #[arg(long, default_value_t = false)]
+        vm: bool,
+    },
+    /// Compile, inspect, and execute NREA VM modules
+    Vm {
+        #[command(subcommand)]
+        command: VmCommands,
     },
     /// Transform actual executable code in a staged copy (JS minify/obfuscate, .NET obfuscate)
     Harden {
@@ -292,7 +301,7 @@ enum Commands {
         #[arg(long)]
         llm_protected: Option<PathBuf>,
     },
-    /// NREA AI Shield: AI-oriented exposure assessment and reconstruction benchmarks
+    /// NREA AI Shield: deterministic exposure oracle (not an LLM) and reconstruction benchmarks
     Ai {
         #[command(subcommand)]
         command: AiCommands,
@@ -302,6 +311,43 @@ enum Commands {
         /// Target shell: bash | zsh | fish | powershell
         #[arg(value_enum)]
         shell: completions::Shell,
+    },
+}
+
+#[derive(Subcommand)]
+enum VmCommands {
+    /// Compile a `.nrea` DSL or `.nreasm` listing into an encrypted module
+    Compile {
+        #[arg(long)]
+        source: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+        #[arg(long)]
+        sign_key: Option<PathBuf>,
+    },
+    /// Execute an entry point in a virtualized module
+    Exec {
+        #[arg(long)]
+        module: PathBuf,
+        #[arg(long)]
+        entry: String,
+        /// Entry arguments (repeatable). Integers and true/false are typed; everything else is a string
+        #[arg(long = "arg")]
+        args: Vec<String>,
+        #[arg(long)]
+        public_key: Option<String>,
+        #[arg(long, default_value_t = false)]
+        require_signature: bool,
+    },
+    /// Show module metadata after checksum and decryption checks
+    Inspect {
+        #[arg(long)]
+        module: PathBuf,
+    },
+    /// Write the default license/game-rule/auth DSL used by the quickstart
+    Sample {
+        #[arg(long)]
+        output: PathBuf,
     },
 }
 
@@ -402,7 +448,7 @@ enum AssetsCommands {
 
 #[derive(Subcommand)]
 enum AiCommands {
-    /// AI-oriented IP exposure assessment for a release directory
+    /// Deterministic exposure oracle (does not run an LLM)
     Scan {
         dir: PathBuf,
         #[arg(long)]
@@ -720,6 +766,7 @@ fn cmd_protect(
     html_out: &Option<PathBuf>,
     sarif_out: &Option<PathBuf>,
     fail_on_incomplete: bool,
+    vm_protect: bool,
     config: Option<&Config>,
 ) -> Result<u8, String> {
     let policy = resolve_policy(profile, policy_path, config)?;
@@ -733,6 +780,9 @@ fn cmd_protect(
         sign_key: sign_key.clone(),
     };
     let outcome = protect_release(dir, &policy, &opts)?;
+    if vm_protect {
+        vm::apply_vm_protect(output, &policy, sign_key.as_deref(), dry_run)?;
+    }
     if let Some(p) = json_out {
         write_json(p, &outcome.report)?;
     }
@@ -2098,6 +2148,7 @@ fn run(cli: Cli) -> Result<u8, String> {
             html,
             sarif,
             fail_on_incomplete,
+            vm,
         } => cmd_protect(
             &dir,
             &output,
@@ -2110,8 +2161,39 @@ fn run(cli: Cli) -> Result<u8, String> {
             &html,
             &sarif,
             fail_on_incomplete,
+            vm,
             config_ref,
         ),
+        Commands::Vm { command } => match command {
+            VmCommands::Compile {
+                source,
+                output,
+                sign_key,
+            } => vm::cmd_compile(&source, &output, sign_key.as_deref()).map(|_| EXIT_OK),
+            VmCommands::Exec {
+                module,
+                entry,
+                args,
+                public_key,
+                require_signature,
+            } => {
+                let value = vm::cmd_exec(
+                    &module,
+                    &entry,
+                    &args,
+                    public_key.as_deref(),
+                    require_signature,
+                )?;
+                match value {
+                    nrea_vm::Value::Bool(b) => println!("{b}"),
+                    nrea_vm::Value::Int(n) => println!("{n}"),
+                    nrea_vm::Value::Str(s) => println!("{s}"),
+                }
+                Ok(EXIT_OK)
+            }
+            VmCommands::Inspect { module } => vm::cmd_inspect(&module).map(|_| EXIT_OK),
+            VmCommands::Sample { output } => vm::write_default_source(&output).map(|_| EXIT_OK),
+        },
         Commands::Harden {
             dir,
             output,

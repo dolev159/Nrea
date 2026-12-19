@@ -345,3 +345,10 @@ still reported the scan as complete.
   tested against every shell version or plugin framework.
 - Completion scripts are convenience output, not a stable API contract. The
   exact script text may change when the CLI command tree changes.
+
+## Bytecode VM (`nrea vm`, `nrea protect --vm`)
+
+`nrea vm sample --output license.nrea` writes the default license, game-rule, and auth DSL.
+`nrea vm compile --source license.nrea --output license.nreavm` seals it.
+`nrea vm exec --module license.nreavm --entry license_ok --arg KEY` runs one entry.
+`nrea protect ./release --output ./protected --vm` virtualizes `.nrea` / `.nreasm` sources in the staged copy, strips the plaintext sources, and refreshes the manifest.

@@ -136,8 +136,8 @@ def collect_evidence() -> dict:
     }
     if detection != {
         "files": 135,
-        "expected": 54,
-        "tp": 54,
+        "expected": 53,
+        "tp": 53,
         "fp": 0,
         "fn": 0,
         "rules": 13,

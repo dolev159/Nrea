@@ -30,3 +30,26 @@ autopilot/STOP
 # Unreal fixture binary intermediates must remain tracked and byte-stable
 !fixtures/unreal-demo/release/Game/Intermediate/Build/
 !fixtures/unreal-demo/release/Game/Intermediate/Build/Win64/Game.pch
+
+# Large regenerable raw benchmark dumps (compact summaries stay tracked).
+benchmarks/raw/large-build-10240mb/protect.json
+benchmarks/raw/large-build-10240mb/scan-baseline.json
+benchmarks/raw/large-build-1024mb/protect.json
+benchmarks/raw/large-build-1024mb/scan-baseline.json
+benchmarks/raw/large-build-128mb/protect.json
+benchmarks/raw/large-build-128mb/scan-baseline.json
+benchmarks/raw/large-build-2048mb/protect.json
+benchmarks/raw/large-build-2048mb/scan-baseline.json
+benchmarks/raw/large-build-256mb/protect.json
+benchmarks/raw/large-build-256mb/scan-baseline.json
+benchmarks/raw/large-build-4096mb/protect.json
+benchmarks/raw/large-build-4096mb/scan-baseline.json
+benchmarks/raw/large-build-512mb/protect.json
+benchmarks/raw/large-build-512mb/scan-baseline.json
+benchmarks/raw/large-build-8192mb/protect.json
+benchmarks/raw/large-build-8192mb/scan-baseline.json
+benchmarks/raw/large-build-benchmark/scan-baseline.json
+benchmarks/raw/unity-demo-hardened/artifact-comparison.json
+benchmarks/raw/unity-demo-il2cpp/artifact-comparison.json
+benchmarks/raw/unity-demo-il2cpp/protect-il2cpp.json
+benchmarks/raw/unity-demo-il2cpp/scan-il2cpp.json

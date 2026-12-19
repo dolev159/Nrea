@@ -1,8 +1,8 @@
 #!/bin/sh
-# Installs the NREA CLI on Linux x86_64 or macOS x86_64 with SHA-256 verification.
+# Installs the NREA CLI on Linux or macOS (x86_64 and aarch64) with SHA-256 verification.
 set -eu
 
-DEFAULT_VERSION="v1.0.0"
+DEFAULT_VERSION="latest"
 VERSION="$DEFAULT_VERSION"
 INSTALL_DIR="${NREA_INSTALL_DIR:-$HOME/.local/bin}"
 LOCAL_BINARY=""
@@ -13,13 +13,13 @@ VERIFIED_DIGEST=""
 
 usage() {
     cat <<'EOF'
-Install the NREA CLI on Linux x86_64 or macOS x86_64.
+Install the NREA CLI on Linux or macOS (x86_64 and aarch64) with SHA-256 verification.
 
 Usage:
   install.sh [--version <tag>] [--install-dir <dir>] [--local-binary <path>] [--local-checksum <path>]
 
 Options:
-  --version <tag>         Release tag to install (default: v1.0.0)
+  --version <tag>         Release tag to install, or latest (default: latest)
   --install-dir <dir>     Destination directory (default: $NREA_INSTALL_DIR or $HOME/.local/bin)
   --local-binary <path>   Install a local Linux/macOS binary instead of downloading
   --local-checksum <path> SHA-256 file for --local-binary (default: <local-binary>.sha256 if present)
@@ -89,6 +89,7 @@ if [ -z "$LOCAL_BINARY" ]; then
         *[!A-Za-z0-9._-]*) die "invalid version tag: $VERSION" ;;
     esac
     case "$VERSION" in
+        latest|LATEST) VERSION="latest" ;;
         v*) ;;
         V*) VERSION="v${VERSION#?}" ;;
         *) VERSION="v$VERSION" ;;
@@ -100,19 +101,28 @@ ARCH_NAME=$(uname -m)
 case "$OS_NAME" in
     Linux) OS="linux" ;;
     Darwin) OS="macos" ;;
-    *) die "unsupported operating system: $OS_NAME (supported: Linux x86_64, macOS x86_64)" ;;
+    *) die "unsupported operating system: $OS_NAME (supported: Linux and macOS)" ;;
 esac
 case "$ARCH_NAME" in
     x86_64|amd64) ARCH="x86_64" ;;
-    *) die "unsupported architecture: $ARCH_NAME on $OS_NAME (supported: x86_64 only; arm64/aarch64 prebuilt binaries are not published)" ;;
+    aarch64|arm64) ARCH="aarch64" ;;
+    *) die "unsupported architecture: $ARCH_NAME on $OS_NAME (supported: x86_64 and aarch64)" ;;
 esac
 
 if [ "$OS" = "linux" ]; then
-    ASSET="nrea-linux-x86_64"
+    if [ "$ARCH" = "aarch64" ]; then
+        ASSET="nrea-linux-aarch64"
+    else
+        ASSET="nrea-linux-x86_64"
+    fi
     HASH_TOOL="sha256sum"
     command -v sha256sum >/dev/null 2>&1 || die "sha256sum is required to verify the download"
 else
-    ASSET="nrea-macos-x86_64"
+    if [ "$ARCH" = "aarch64" ]; then
+        ASSET="nrea-macos-aarch64"
+    else
+        ASSET="nrea-macos-x86_64"
+    fi
     HASH_TOOL="shasum"
     command -v shasum >/dev/null 2>&1 || die "shasum is required to verify the download"
 fi
@@ -187,7 +197,11 @@ else
     else
         die "curl or wget is required to download NREA"
     fi
-    BASE_URL="https://github.com/dolev159/Nrea/releases/download/$VERSION"
+    if [ "$VERSION" = "latest" ]; then
+        BASE_URL="https://github.com/dolev159/Nrea/releases/latest/download"
+    else
+        BASE_URL="https://github.com/dolev159/Nrea/releases/download/$VERSION"
+    fi
     printf 'Downloading NREA %s (%s) from GitHub releases...\n' "$VERSION" "$ASSET"
     download "$BASE_URL/$ASSET" "$WORK/$ASSET" || die "failed to download $BASE_URL/$ASSET"
     download "$BASE_URL/$ASSET.sha256" "$WORK/$ASSET.sha256" || die "failed to download $BASE_URL/$ASSET.sha256"

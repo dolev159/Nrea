@@ -82,7 +82,7 @@
       "category": "build-path-exposure",
       "path": "pricing_engine.pyc",
       "origin": "nrea-python-release-adapter",
-      "evidence": "Bounded printable-string scan of the .pyc payload found 1 string(s) matching source-path pattern(s) (value redacted): workspace/build/repo path (/workspace, /build, /repo, /src). Bytecode was not disassembled or decompiled.",
+      "evidence": "Bounded printable-string scan of the .pyc payload found 1 string(s) matching source-path pattern(s) (value redacted): workspace, build, repo, or src path. Bytecode was not disassembled or decompiled.",
       "remediation": "Compile with a normalized relative source path (for example a relative py_compile dfile / build-container path) or rewrite source paths in your packaging pipeline. .pyc bytecode itself remains recoverable and is not secrecy."
     }
   ],

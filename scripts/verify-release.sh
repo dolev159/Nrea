@@ -288,10 +288,18 @@ fi
 
 if [ "$SKIP_SMOKE" -eq 1 ]; then
     SMOKE_SUMMARY="SKIPPED (--skip-smoke)"
-elif [ "$(uname -s)" != Linux ] || [ "$(uname -m)" != x86_64 ]; then
-    SMOKE_SUMMARY="SKIPPED (requires Linux x86_64)"
+elif [ "$(uname -s)" != Linux ]; then
+    SMOKE_SUMMARY="SKIPPED (requires Linux)"
 else
-    linux_bin="$DOWNLOAD_DIR/nrea-linux-x86_64"
+    case "$(uname -m)" in
+        x86_64|amd64) linux_bin="$DOWNLOAD_DIR/nrea-linux-x86_64" ;;
+        aarch64|arm64) linux_bin="$DOWNLOAD_DIR/nrea-linux-aarch64" ;;
+        *) linux_bin="" ;;
+    esac
+    if [ -z "$linux_bin" ]; then
+        SMOKE_SUMMARY="SKIPPED (unsupported Linux architecture)"
+    else
+    linux_bin="$linux_bin"
     version="${TAG#v}"
     fixture="$(cd -- "$SCRIPT_DIR/.." && pwd)/fixtures/generic-release"
     chmod +x -- "$linux_bin" || fail "Cannot make verified binary executable"
@@ -302,6 +310,7 @@ else
     "$linux_bin" scan "$fixture" --json "$SMOKE_DIR/scan.json" --fail-on critical || fail "Scan smoke failed"
     python3 -I "$CHECKS" smoke "$SMOKE_DIR/scan.json" "$version" "$WORK_DIR_ACTIVE" "$fixture" || fail "Invalid scan output"
     SMOKE_SUMMARY="PASS (version, doctor, scan)"
+    fi
 fi
 echo "RESULT: PASS - release $TAG assets downloaded, checksums verified, smoke: $SMOKE_SUMMARY"
 exit 0

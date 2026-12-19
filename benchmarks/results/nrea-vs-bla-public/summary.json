@@ -1,0 +1,415 @@
+{
+  "measurement": "MEASURED",
+  "note": "Unlabelled public builds. A finding is counted when the tool reports it. NREA-only rows are exposure findings whose path BLA did not report on the same tree. NREA-INT-001 (missing NREA manifest) is excluded because BLA does not check NREA manifests. BLA lint walk-truncation warnings are excluded from the BLA finding count.",
+  "artifacts": [
+    {
+      "id": "native-bat",
+      "kind": "native",
+      "title": "sharkdp/bat v0.27.0 linux x86_64 release",
+      "url": "https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-unknown-linux-gnu.tar.gz",
+      "root": "bat-v0.27.0-x86_64-unknown-linux-gnu",
+      "nrea_exit": 0,
+      "nrea_complete": true,
+      "nrea_findings": 0,
+      "bla_findings": 0,
+      "nrea_only": [],
+      "nrea_only_count": 0,
+      "nrea_rules": [],
+      "bla_kinds": [],
+      "bla_inspect_status": "complete",
+      "bla_lint_status": null
+    },
+    {
+      "id": "electron-motrix",
+      "kind": "electron",
+      "title": "agalwood/Motrix 2.7.1 linux amd64 deb",
+      "url": "https://github.com/agalwood/Motrix/releases/download/v2.7.1/Motrix_2.7.1_amd64.deb",
+      "root": "extract-electron-motrix",
+      "nrea_exit": 1,
+      "nrea_complete": false,
+      "nrea_findings": 7,
+      "bla_findings": 0,
+      "nrea_only": [
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "opt/Motrix/libffmpeg.so",
+          "severity": "high",
+          "title": "Embedded debug file reference in ELF binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "opt/Motrix/libvk_swiftshader.so",
+          "severity": "high",
+          "title": "Embedded debug file reference in ELF binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-001",
+          "path": "opt/Motrix/libvulkan.so.1",
+          "severity": "medium",
+          "title": "Debug sections present in ELF binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-004",
+          "path": "opt/Motrix/libvulkan.so.1",
+          "severity": "medium",
+          "title": "ELF symbol table present (unstripped symbols)"
+        },
+        {
+          "rule_id": "NREA-NATIVE-007",
+          "path": "opt/Motrix/libffmpeg.so",
+          "severity": "low",
+          "title": "ELF dynamic symbol table exposes defined exported symbol names"
+        },
+        {
+          "rule_id": "NREA-NATIVE-007",
+          "path": "opt/Motrix/libvk_swiftshader.so",
+          "severity": "low",
+          "title": "ELF dynamic symbol table exposes defined exported symbol names"
+        },
+        {
+          "rule_id": "NREA-NATIVE-007",
+          "path": "opt/Motrix/libvulkan.so.1",
+          "severity": "low",
+          "title": "ELF dynamic symbol table exposes defined exported symbol names"
+        }
+      ],
+      "nrea_only_count": 7,
+      "nrea_rules": [
+        "NREA-NATIVE-001",
+        "NREA-NATIVE-002",
+        "NREA-NATIVE-004",
+        "NREA-NATIVE-007"
+      ],
+      "bla_kinds": [],
+      "bla_inspect_status": "partial",
+      "bla_lint_status": null
+    },
+    {
+      "id": "godot-dodge",
+      "kind": "godot",
+      "title": "godotengine/godot-demo-projects 4.7 dodge-the-creeps PCK (text scripts)",
+      "url": "https://github.com/godotengine/godot-demo-projects/releases/download/4.7-6ad6167/2d_dodge_the_creeps.zip",
+      "root": "godot-export",
+      "nrea_exit": 1,
+      "nrea_complete": true,
+      "nrea_findings": 4,
+      "bla_findings": 0,
+      "nrea_only": [
+        {
+          "rule_id": "NREA-PCK-001",
+          "path": "dodge.pck!hud.gd",
+          "severity": "high",
+          "title": "Godot source script shipped inside PCK archive"
+        },
+        {
+          "rule_id": "NREA-PCK-001",
+          "path": "dodge.pck!main.gd",
+          "severity": "high",
+          "title": "Godot source script shipped inside PCK archive"
+        },
+        {
+          "rule_id": "NREA-PCK-001",
+          "path": "dodge.pck!mob.gd",
+          "severity": "high",
+          "title": "Godot source script shipped inside PCK archive"
+        },
+        {
+          "rule_id": "NREA-PCK-001",
+          "path": "dodge.pck!player.gd",
+          "severity": "high",
+          "title": "Godot source script shipped inside PCK archive"
+        }
+      ],
+      "nrea_only_count": 4,
+      "nrea_rules": [
+        "NREA-PCK-001"
+      ],
+      "bla_kinds": [],
+      "bla_inspect_status": "complete",
+      "bla_lint_status": null
+    },
+    {
+      "id": "unity-underworld",
+      "kind": "unity",
+      "title": "PQMarine/UnderworldRevisited 0.32.0 linux64 player",
+      "url": "https://github.com/PQMarine/UnderworldRevisited/releases/download/v0.32.0/UnderworldRevisited-0.32.0-linux64.tar.gz",
+      "root": "UnderworldRevisited-0.32.0-linux64",
+      "nrea_exit": 1,
+      "nrea_complete": true,
+      "nrea_findings": 141,
+      "bla_findings": 0,
+      "nrea_only": [
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Assembly-CSharp.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/MeltySynth.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Mono.Security.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/System.Collections.Immutable.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/System.Reflection.Metadata.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/System.Runtime.CompilerServices.Unsafe.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/System.ServiceModel.Internals.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/UWDataImport.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.AI.Navigation.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.Burst.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.Collections.LowLevel.ILSupport.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.Collections.Tests.CoreCLR.InternalJobNestedPrivate.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.Collections.Tests.CoreCLR.PrivateJobNested.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.Collections.Tests.CoreCLR.ProtectedJobNested.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.Collections.Tests.CoreCLR.PublicJobPrivateGeneric.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.Collections.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.InputSystem.ForUI.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.InputSystem.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.InternalAPIEngineBridge.004.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.InternalAPIEngineBridge.ObjectDispatcher.Runtime.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.InternalAPIEngineBridge.RenderPipelines.Core.Runtime.Shared.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.PathTracing.Runtime.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.Profiling.Core.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.RenderPipeline.Universal.ShaderLibrary.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.RenderPipelines.Core.Runtime.Shared.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.RenderPipelines.Core.Runtime.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.RenderPipelines.Core.ShaderLibrary.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.RenderPipelines.GPUDriven.Runtime.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.RenderPipelines.ShaderGraph.ShaderGraphLibrary.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.RenderPipelines.Universal.2D.Runtime.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.RenderPipelines.Universal.Config.Runtime.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.RenderPipelines.Universal.Runtime.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.RenderPipelines.Universal.Shaders.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.Scripting.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.SurfaceCache.Runtime.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.TextMeshPro.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.Timeline.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/Unity.UnifiedRayTracing.Runtime.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/UnityEngine.AIModule.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        },
+        {
+          "rule_id": "NREA-NATIVE-002",
+          "path": "UR_Data/Managed/UnityEngine.AccessibilityModule.dll",
+          "severity": "high",
+          "title": "Embedded debug file path in PE binary"
+        }
+      ],
+      "nrea_only_count": 141,
+      "nrea_rules": [
+        "NREA-ASSET-001",
+        "NREA-NATIVE-001",
+        "NREA-NATIVE-002",
+        "NREA-NATIVE-004",
+        "NREA-NATIVE-007"
+      ],
+      "bla_kinds": [],
+      "bla_inspect_status": "partial",
+      "bla_lint_status": null
+    },
+    {
+      "id": "wasm-game-of-life",
+      "kind": "wasm",
+      "title": "bokuweb/rust-wasm-game-of-life web release subset",
+      "url": "https://github.com/bokuweb/rust-wasm-game-of-life/archive/refs/heads/master.zip",
+      "root": "wasm-web-release",
+      "nrea_exit": 0,
+      "nrea_complete": true,
+      "nrea_findings": 0,
+      "bla_findings": 1,
+      "nrea_only": [],
+      "nrea_only_count": 0,
+      "nrea_rules": [],
+      "bla_kinds": [
+        "js-wasm-hydrate-dump"
+      ],
+      "bla_inspect_status": "complete",
+      "bla_lint_status": null
+    }
+  ]
+}

@@ -35,7 +35,7 @@ This is an internal maintainer self-review with automated tests, not an independ
 
 ## Round 2 review (executable hardening) — fixed findings
 
-An independent read-only review (`docs/security-review-round2.md`) audited `nrea-harden` and the
+An independent read-only review (`docs/archive/security-review-round2.md`) audited `nrea-harden` and the
 recent fixes. Fixed in the same branch with regression tests:
 
 - **High:** `verify` now fails closed when the verification walk is truncated (`verification_incomplete`,
@@ -61,7 +61,7 @@ Residual notes: process-tree kill for grandchildren is not implemented (detached
 local TOCTOU races remain a documented limitation of unprivileged local verification; human benchmark
 sessions remain NOT MEASURED.
 
-## Round 3 review — fixes applied (see `docs/security-review-round3.md`)
+## Round 3 review — fixes applied (see `docs/archive/security-review-round3.md`)
 
 - **High:** harden mapping-dir boundary bypass via case-insensitive/`..` paths fixed: lexical path
   normalization, component-wise case-insensitive comparison on Windows, and post-create canonical
@@ -74,7 +74,7 @@ sessions remain NOT MEASURED.
 - **Low:** harden honors `write_manifest=false`, rejects targets in excluded dirs, dry-run wording
   clarified; 97+ tests passing (new `harden_security.rs` 8 tests, descendant pipe test).
 
-## Round 4 review — fixes applied (see `docs/security-review-round4.md`)
+## Round 4 review — fixes applied (see `docs/archive/security-review-round4.md`)
 
 - `strip_root_prefix` now normalizes/rejects `..` segments from external tool output.
 - JS wrapper profile validation uses `Object.hasOwn` (blocks `__proto__`/`constructor`), sanitizes
