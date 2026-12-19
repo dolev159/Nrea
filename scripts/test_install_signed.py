@@ -181,6 +181,52 @@ class SignedInstall(SignedFixture):
         self.assertEqual(self.binary.stat().st_mode & 0o777, 0o700)
         self.assertEqual(set(self.output.iterdir()), {self.record, self.binary})
 
+    def test_cli_cannot_replace_publisher_or_lower_minimum(self):
+        other = self.root / 'different publisher.pem'
+        other.write_bytes(Ed25519PrivateKey.generate().public_key().public_bytes(
+            Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
+        base = [sys.executable, '-I', installer.__file__, self.assets, '--install-dir', self.output,
+                '--version', 'v0.9.0', '--signature', self.signature]
+        for flag, initial, replacement, policy in (
+                ('--publisher-key', other, self.public, ['--minimum-tag', 'v0.9.0']),
+                ('--minimum-tag', 'v1.0.0', 'v0.9.0', ['--publisher-key', self.public])):
+            with self.subTest(flag=flag):
+                args = [*base, *policy, flag, initial]
+                denied = subprocess.run(args, cwd=self.root, capture_output=True, timeout=10)
+                self.assertEqual(denied.returncode, 1)
+                repeated = subprocess.run([*args, f'{flag}={replacement}'], cwd=self.root,
+                                          capture_output=True, timeout=10)
+                self.assertEqual(repeated.returncode, 2, repeated.stdout)
+                self.assertIn(f'supply {flag} only once'.encode(), repeated.stderr)
+                self.assertNotIn(str(self.root).encode(), repeated.stderr)
+                self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_cli_refuses_duplicate_paths_and_policy_values(self):
+        args = [sys.executable, '-I', installer.__file__, self.assets, '--install-dir', self.output,
+                '--version', 'v0.9.0', '--signature', self.signature, '--minimum-tag', 'v0.9.0',
+                '--publisher-key', self.public]
+        for flag in ('--install-dir', '--version', '--signature', '--metadata', '--metadata-now',
+                     '--revocation-list', '--revocation-public-key', '--metadata-floor', '--metadata-keyring',
+                     '--revocation-keyring', '--metadata-ledger', '--metadata-ledger-public-key',
+                     '--metadata-ledger-keyring', '--metadata-ledger-expected-head'):
+            with self.subTest(flag=flag):
+                first = [] if flag in args else [flag, 'private-value']
+                result = subprocess.run([*args, *first, flag + '=private-value'], cwd=self.root,
+                                        capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn(f'supply {flag} only once'.encode(), result.stderr)
+                self.assertNotIn(b'private-value', result.stderr)
+                self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_cli_rollback_rejects_empty_release_values(self):
+        for flag in ('--version', '--minimum-tag', '--metadata-now', '--metadata-ledger-expected-head'):
+            with self.subTest(flag=flag):
+                result = subprocess.run([sys.executable, '-I', installer.__file__, '--install-dir', self.output,
+                                         '--rollback', flag + '='], cwd=self.root, capture_output=True, timeout=10)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(b'--rollback does not accept release inputs', result.stderr)
+                self.assertEqual(list(self.output.iterdir()), [])
+
     def test_cli_requires_metadata_for_policy_options(self):
         for option, value in [('--metadata-ledger-expected-head', 'a' * 64),
                               ('--metadata-now', '2020-01-01T00:00:00Z'),
