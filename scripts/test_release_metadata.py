@@ -246,6 +246,34 @@ class ExclusiveOutputTests(unittest.TestCase):
         self.assertFalse((self.root / 'second').exists())
 
 
+class ReleaseJsonTests(unittest.TestCase):
+    def test_both_readers_reject_non_finite_numbers_at_any_depth(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'input.json'
+            for token in ('NaN', 'Infinity', '-Infinity', '1e309', '-2.5E+400'):
+                path.write_bytes(('{"extra":[{"value":' + token + '}]}').encode('ascii'))
+                for reader in (release.load_object, rm.load_json_object):
+                    with self.subTest(reader=reader, token=token), self.assertRaisesRegex(ValueError, 'non-finite'):
+                        reader(path)
+
+    def test_both_readers_preserve_finite_values_and_integer_precision(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'input.json'
+            path.write_bytes(b'{"id":9007199254740993,"value":-1.25e2}')
+            for reader in (release.load_object, rm.load_json_object):
+                with self.subTest(reader=reader):
+                    self.assertEqual(reader(path), {'id': 9007199254740993, 'value': -125.0})
+
+    def test_excessive_nesting_is_a_validation_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'input.json'
+            path.write_bytes(b'{"extra":[[]]}')
+            with mock.patch.object(json, 'loads', side_effect=RecursionError):
+                for reader in (release.load_object, rm.load_json_object):
+                    with self.subTest(reader=reader), self.assertRaisesRegex(ValueError, 'nesting is too deep'):
+                        reader(path)
+
+
 class PolicyInputTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
