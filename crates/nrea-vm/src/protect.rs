@@ -78,13 +78,17 @@ pub fn virtualize_directory(
             compile_dsl(&text)?
         };
         let sealed = seal_program(&program, signing_key, runtime_hash.as_deref())?;
-        for secret in program.strings.iter().chain(program.constants.iter().filter_map(|c| {
-            if let crate::value::Value::Str(s) = c {
-                Some(s)
-            } else {
-                None
-            }
-        })) {
+        for secret in program
+            .strings
+            .iter()
+            .chain(program.constants.iter().filter_map(|c| {
+                if let crate::value::Value::Str(s) = c {
+                    Some(s)
+                } else {
+                    None
+                }
+            }))
+        {
             if secret.len() >= 8 && module_contains_plaintext(&sealed.bytes, secret) {
                 return Err(format!(
                     "virtualized module still contains plaintext string from {rel}"

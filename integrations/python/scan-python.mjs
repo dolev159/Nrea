@@ -104,7 +104,7 @@ const DEMO_MARKER_RE = /DEMO_ONLY_NOT_A_REAL_SECRET_\d{4}/;
 const PYC_PATH_PATTERNS = [
   {
     key: "posix-home",
-    label: "POSIX home/user path (/home, /Users, /root)",
+    label: "POSIX home or user path",
     re: /\/(?:home|Users|root)\//
   },
   {
@@ -114,7 +114,7 @@ const PYC_PATH_PATTERNS = [
   },
   {
     key: "workspace-build",
-    label: "workspace/build/repo path (/workspace, /build, /repo, /src)",
+    label: "workspace, build, repo, or src path",
     re: /\/(?:workspace|workspaces|build|repo|repos|src)\//
   }
 ];

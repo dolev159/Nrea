@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Optional LLM evaluation harness for NREA AI Shield tasks.
 
-This script is NOT run automatically and never spends money on its own.
+`nrea ai scan` is a deterministic exposure oracle and does not run an LLM.
+This script is the separate real-model harness. It is NOT run automatically
+and never spends money on its own.
 It requires an explicit --confirm-spend flag and an API key in an environment variable.
 It supports OpenAI-compatible endpoints (Fireworks, OpenAI, DeepSeek, Qwen/GLM hosts,
 local vLLM/Ollama OpenAI-compatible servers), Anthropic Messages API, and Google

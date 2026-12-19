@@ -62,13 +62,14 @@ analysts can recover from first-party synthetic fixtures. See the [README](../RE
 
 ### How do I install NREA?
 
-Prebuilt x86_64 binaries are published for Windows, Linux, and macOS. The current release is
-`v1.0.0`; Windows and Linux (WSL2 Ubuntu 24.04) workflows are verified. macOS arm64 source builds pass
-the full `cargo test --workspace` suite and CLI smoke in CI, and the release workflow now cross-builds
-and architecture-asserts the x86_64 artifact; the published macOS x86_64 binaries (v0.9.0 and v1.0.0) have not been
-executed on an Intel Mac and its historical Mach-O architecture was not re-inspected offline. Prebuilt
-`arm64`/`aarch64` assets are not published; build from source instead. See [installing NREA](installation.md),
-[release verification](release-verification.md), and the [support matrix](support-matrix.md).
+Prebuilt binaries are published for Windows x86_64, Linux x86_64, and macOS x86_64. The release
+workflow also builds Linux aarch64 and macOS aarch64 assets; those appear on releases published
+after that workflow change. Until a tag includes them, aarch64 hosts should build from source.
+The current published release is `v1.0.0`. Windows and Linux (WSL2 Ubuntu 24.04) workflows are
+verified. macOS arm64 source builds pass the full `cargo test --workspace` suite and CLI smoke
+in CI. The published macOS x86_64 binaries (v0.9.0 and v1.0.0) have not been executed on an
+Intel Mac. See [installing NREA](installation.md), [release verification](release-verification.md),
+and the [support matrix](support-matrix.md).
 
 Installers verify the release SHA-256 before installing and do not edit `PATH` automatically:
 
@@ -369,7 +370,7 @@ NREA, and extremely large files are not content-scanned. See [architecture](arch
   [release candidate record](release-candidate.md).
 - Security assurance is an internal maintainer self-review plus tests, not an independent third-party
   audit; residual risks are documented across security review rounds. See
-  [security review](security-review.md) and [security review round 10](security-review-round10.md).
+  [security review](security-review.md) and [security review round 10](archive/security-review-round10.md).
 - Asset encryption at rest protects storage, not a client that legitimately decrypts the asset;
   decrypted runtime assets remain extractable, and rotation does not revoke the old key. See
   [asset protection](asset-protection.md) and [protection planner](protection-planner.md).

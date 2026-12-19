@@ -3,23 +3,27 @@ name = "nrea-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "NREA command-line interface: discover, analyze, protect, verify, benchmark, report."
+description = "NREA CLI: anti-reverse-engineering scan, VM virtualization, signed integrity, and verification."
+repository = "https://github.com/dolev159/Nrea"
+readme = "../../README.md"
+keywords = ["anti-reverse-engineering", "integrity", "games", "security"]
+categories = ["command-line-utilities", "development-tools"]
 
 [[bin]]
 name = "nrea"
 path = "src/main.rs"
 
 [dependencies]
-nrea-core = { path = "../nrea-core" }
-nrea-scan = { path = "../nrea-scan" }
-nrea-plan = { path = "../nrea-plan" }
-nrea-integrity = { path = "../nrea-integrity" }
-nrea-protect = { path = "../nrea-protect" }
-nrea-report = { path = "../nrea-report" }
-nrea-benchmark = { path = "../nrea-benchmark" }
-nrea-harden = { path = "../nrea-harden" }
-nrea-assets = { path = "../nrea-assets" }
-nrea-vm = { path = "../nrea-vm" }
+nrea-core = { path = "../nrea-core", version = "1.1.0" }
+nrea-scan = { path = "../nrea-scan", version = "1.1.0" }
+nrea-plan = { path = "../nrea-plan", version = "1.1.0" }
+nrea-integrity = { path = "../nrea-integrity", version = "1.1.0" }
+nrea-protect = { path = "../nrea-protect", version = "1.1.0" }
+nrea-report = { path = "../nrea-report", version = "1.1.0" }
+nrea-benchmark = { path = "../nrea-benchmark", version = "1.1.0" }
+nrea-harden = { path = "../nrea-harden", version = "1.1.0" }
+nrea-assets = { path = "../nrea-assets", version = "1.1.0" }
+nrea-vm = { path = "../nrea-vm", version = "1.1.0" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

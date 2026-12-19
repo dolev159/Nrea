@@ -40,15 +40,21 @@ $ProgressPreference = "SilentlyContinue"
 $Binaries = @(
     "nrea-windows-x86_64.exe",
     "nrea-linux-x86_64",
-    "nrea-macos-x86_64"
+    "nrea-linux-aarch64",
+    "nrea-macos-x86_64",
+    "nrea-macos-aarch64"
 )
 $ExpectedAssets = @(
     "nrea-windows-x86_64.exe",
     "nrea-windows-x86_64.exe.sha256",
     "nrea-linux-x86_64",
     "nrea-linux-x86_64.sha256",
+    "nrea-linux-aarch64",
+    "nrea-linux-aarch64.sha256",
     "nrea-macos-x86_64",
-    "nrea-macos-x86_64.sha256"
+    "nrea-macos-x86_64.sha256",
+    "nrea-macos-aarch64",
+    "nrea-macos-aarch64.sha256"
 )
 $HasGh = $null -ne (Get-Command gh -ErrorAction SilentlyContinue)
 

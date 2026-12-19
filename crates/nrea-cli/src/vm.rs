@@ -3,7 +3,9 @@
 use nrea_core::fsutil::WalkOptions;
 use nrea_core::policy::Policy;
 use nrea_core::METADATA_PREFIX;
-use nrea_integrity::{build_manifest, load_signing_key, sign_manifest, write_manifest, write_signature};
+use nrea_integrity::{
+    build_manifest, load_signing_key, sign_manifest, write_manifest, write_signature,
+};
 use nrea_vm::{
     compile_dsl, default_license_source, execute, open_module, seal_program, virtualize_directory,
     Value,
@@ -24,13 +26,9 @@ pub fn parse_arg(raw: &str) -> Value {
     Value::Str(raw.to_string())
 }
 
-pub fn cmd_compile(
-    source: &Path,
-    output: &Path,
-    sign_key: Option<&Path>,
-) -> Result<(), String> {
-    let text = fs::read_to_string(source)
-        .map_err(|e| format!("read source {}: {e}", source.display()))?;
+pub fn cmd_compile(source: &Path, output: &Path, sign_key: Option<&Path>) -> Result<(), String> {
+    let text =
+        fs::read_to_string(source).map_err(|e| format!("read source {}: {e}", source.display()))?;
     let program = if source
         .extension()
         .and_then(|e| e.to_str())
@@ -105,7 +103,8 @@ fn load_trusted_key(spec: &str) -> Result<[u8; 32], String> {
             .ok_or_else(|| "public key file has no public_key field".to_string())?
             .to_string()
     };
-    let bytes = hex::decode(hex_str.trim()).map_err(|_| "public key is not valid hex".to_string())?;
+    let bytes =
+        hex::decode(hex_str.trim()).map_err(|_| "public key is not valid hex".to_string())?;
     bytes
         .try_into()
         .map_err(|_| "ed25519 public key must be 32 bytes".to_string())
@@ -118,7 +117,9 @@ pub fn apply_vm_protect(
     dry_run: bool,
 ) -> Result<nrea_vm::VmProtectReport, String> {
     if dry_run {
-        println!("dry-run: --vm would compile .nrea/.nreasm sources into encrypted .nreavm modules");
+        println!(
+            "dry-run: --vm would compile .nrea/.nreasm sources into encrypted .nreavm modules"
+        );
         return Ok(nrea_vm::VmProtectReport {
             modules: Vec::new(),
             js_runtime: None,
@@ -172,6 +173,5 @@ pub fn write_default_source(path: &Path) -> Result<(), String> {
     if path.exists() {
         return Err(format!("refusing to overwrite {}", path.display()));
     }
-    fs::write(path, default_license_source())
-        .map_err(|e| format!("write {}: {e}", path.display()))
+    fs::write(path, default_license_source()).map_err(|e| format!("write {}: {e}", path.display()))
 }

@@ -3,11 +3,12 @@ name = "nrea-protect"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository = "https://github.com/dolev159/Nrea"
 description = "Staged, reversible release protection pipeline for NREA."
 
 [dependencies]
-nrea-core = { path = "../nrea-core" }
-nrea-scan = { path = "../nrea-scan" }
-nrea-integrity = { path = "../nrea-integrity" }
+nrea-core = { path = "../nrea-core", version = "1.1.0" }
+nrea-scan = { path = "../nrea-scan", version = "1.1.0" }
+nrea-integrity = { path = "../nrea-integrity", version = "1.1.0" }
 serde.workspace = true
 serde_json.workspace = true

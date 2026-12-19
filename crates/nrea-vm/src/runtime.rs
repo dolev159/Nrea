@@ -54,7 +54,9 @@ impl VmState {
 
 fn opaque_always_true(pc: usize, steps: u64) -> bool {
     // Depends on runtime state so a static folder cannot drop the branch.
-    let mix = std::hint::black_box((pc as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ steps.rotate_left(7));
+    let mix = std::hint::black_box(
+        (pc as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ steps.rotate_left(7),
+    );
     mix.wrapping_add(1) != mix
 }
 
@@ -137,7 +139,11 @@ fn run_loop(state: &mut VmState, module: &VmModule, map: &OpcodeMap) -> Result<(
                 if state.steps > MAX_STEPS {
                     return Err("VM step limit exceeded".into());
                 }
-                block = if state.halt { Block::Halt } else { Block::Fetch };
+                block = if state.halt {
+                    Block::Halt
+                } else {
+                    Block::Fetch
+                };
             }
             Block::Halt => break,
         }

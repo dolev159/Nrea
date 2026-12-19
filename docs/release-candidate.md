@@ -29,7 +29,7 @@ Do not substitute the commit's GitHub signature or checksums from an earlier tag
 | Evidence | What it establishes |
 |---|---|
 | [CI](https://github.com/dolev159/Nrea/actions/runs/50296989992) and [publication](https://github.com/dolev159/Nrea/actions/runs/50296989901) | MEASURED: both workflows succeeded for the tagged commit. |
-| [Maintainer record](../STATUS.md) | MEASURED by the maintainer: `scripts/verify-release.ps1 -Version v1.0.0` verified checksums and ran Windows version, doctor and scan smoke checks. |
+| [Maintainer record](archive/STATUS.md) | MEASURED by the maintainer: `scripts/verify-release.ps1 -Version v1.0.0` verified checksums and ran Windows version, doctor and scan smoke checks. |
 | [Native validation](macos-verification.md) | NOT MEASURED: execution of this download on an Intel Mac and signed-install receipts for Windows x64 and Intel macOS. A cross-build is not a native run. |
 
 ## Historical status (2026-12-17 UTC)
@@ -197,8 +197,9 @@ Status labels match `docs/support-matrix.md`:
   source builds pass full `cargo test --workspace` and CLI smoke on `macos-26-arm64`
   (`docs/macos-verification.md`). The published v0.9.0 x86_64 artifact has not been executed on an
   Intel Mac and was not re-inspected offline.
-- **arm64/aarch64 — not published**: install scripts reject unsupported architectures; build from
-  source instead.
+- **Linux aarch64 and macOS aarch64**: the release workflow builds `nrea-linux-aarch64` and
+  `nrea-macos-aarch64`. CI smoke-tests those targets. Published tags that predate this workflow
+  do not include the aarch64 assets; build from source on those tags.
 - **Auditing coverage** (details and evidence in `docs/support-matrix.md`): generic release
   directories, .NET releases/MSBuild, JavaScript/TypeScript, Unity package/build hook (verified
   Unity 6000.7.0f1 batchmode, GUI not clicked interactively), Java/JAR + `javac -g:none`,
@@ -244,7 +245,7 @@ Status labels match `docs/support-matrix.md`:
 - **Provenance:** local signed in-toto/SLSA-style JSON with Ed25519; no transparency-log service
   or Cosign interoperability yet.
 - **Security assurance:** self-review + tests across rounds 1–6; not an external third-party audit.
-  Residual risks are documented in `docs/security-review-round9.md` (and earlier rounds).
+  Residual risks are documented in `docs/archive/security-review-round9.md` (and earlier rounds).
 - **Peak memory:** MEASURED via `sysinfo` sampling when a command is provided; NOT MEASURED for
   non-executable fixtures such as `generic-release`.
 - **Install scripts default tag:** `scripts/install.ps1` and `scripts/install.sh` default to

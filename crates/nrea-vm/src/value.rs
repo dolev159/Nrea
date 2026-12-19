@@ -50,9 +50,7 @@ pub fn values_equal(a: &Value, b: &Value) -> bool {
         (Value::Int(x), Value::Int(y)) => x == y,
         (Value::Bool(x), Value::Bool(y)) => x == y,
         (Value::Str(x), Value::Str(y)) => x == y,
-        (Value::Int(x), Value::Bool(y)) | (Value::Bool(y), Value::Int(x)) => {
-            (*x != 0) == *y
-        }
+        (Value::Int(x), Value::Bool(y)) | (Value::Bool(y), Value::Int(x)) => (*x != 0) == *y,
         _ => false,
     }
 }

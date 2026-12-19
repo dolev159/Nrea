@@ -26,7 +26,9 @@ NATIVE = ROOT / 'fixtures/native-audit-demo/release/stripped'
 MACHO = ROOT / 'fixtures/macho-audit-demo/release/stripped/macho'
 BINARY_BYTES = {
     'nrea-linux-x86_64': (NATIVE / 'linux/native-audit-stripped.elf').read_bytes(),
+    'nrea-linux-aarch64': (ROOT / 'fixtures/release-headers/linux-aarch64.elf').read_bytes(),
     'nrea-macos-x86_64': (MACHO / 'native-audit-stripped.macho').read_bytes(),
+    'nrea-macos-aarch64': (ROOT / 'fixtures/release-headers/macos-aarch64.macho').read_bytes(),
     'nrea-windows-x86_64.exe': (NATIVE / 'win/native-audit-stripped.exe').read_bytes(),
 }
 
@@ -180,7 +182,7 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
         self.assertFalse(out.exists())
 
     def test_collector_obeys_the_release_size_limit_before_copying(self):
-        name = 'nrea-linux-x86_64'
+        name = prep.BINARIES[0]
         for size in (0, 65):
             with self.subTest(size=size), mock.patch.object(rm, 'MAX_ASSET', 64):
                 root = self.root / str(size)
@@ -472,10 +474,11 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
     def build_receipts(self):
         folder = self.root / 'receipts'
         folder.mkdir()
-        for host, name in receipts.HOSTS.items():
-            data = BINARY_BYTES[name]
+        for name, data in BINARY_BYTES.items():
             (self.assets / name).write_bytes(data)
             (self.assets / (name + '.sha256')).write_bytes(sha_line(name, data))
+        for host, name in receipts.HOSTS.items():
+            data = BINARY_BYTES[name]
             receipt = {'host': host, 'arch': 'x86_64', 'version': '1.2.3',
                        'checkout_sha256': hashlib.sha256(data).hexdigest(), 'verified': 3,
                        'modified_rejected': True, 'installer': 'test-signed',
@@ -1087,7 +1090,13 @@ class ReleaseHandoffTests(unittest.TestCase):
         from test_signed_desktop import MACHO, PE
 
         root = self.root / tag
-        binaries = {release.LINUX: HEADER, release.MACOS: MACHO, release.WINDOWS: PE}
+        binaries = {
+            release.LINUX: HEADER,
+            release.LINUX_AARCH64: (ROOT / 'fixtures/release-headers/linux-aarch64.elf').read_bytes(),
+            release.MACOS: MACHO,
+            release.MACOS_AARCH64: (ROOT / 'fixtures/release-headers/macos-aarch64.macho').read_bytes(),
+            release.WINDOWS: PE,
+        }
         payloads = {name: header + tag.encode('ascii') for name, header in binaries.items()}
         assets = root / 'assets'
         prep.collect(write_dist(root, payloads, newline='\r\n'), assets)
@@ -1229,6 +1238,10 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
     def test_release_builds_are_locked(self):
         self.assertIn('cargo build --release --locked -p nrea-cli', self.text)
         self.assertIn('cargo build --release --locked --target x86_64-apple-darwin -p nrea-cli', self.text)
+        self.assertIn('aarch64-apple-darwin', self.text)
+        self.assertIn('aarch64-unknown-linux-gnu', self.text)
+        self.assertIn('nrea-linux-aarch64', self.text)
+        self.assertIn('nrea-macos-aarch64', self.text)
 
     def test_signing_is_owner_key_gated_and_protected(self):
         self.assertIn('environment: release-signing', self.text)

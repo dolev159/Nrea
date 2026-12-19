@@ -14,8 +14,10 @@ import release_metadata
 SCRIPT = Path(__file__).with_name('verify-release.sh').resolve()
 BASH = os.environ.get('NREA_TEST_BASH', 'bash')
 LINUX = 'nrea-linux-x86_64'
+LINUX_AARCH64 = 'nrea-linux-aarch64'
 WINDOWS = 'nrea-windows-x86_64.exe'
 MACOS = 'nrea-macos-x86_64'
+MACOS_AARCH64 = 'nrea-macos-aarch64'
 FAKE_CLI = b'''#!/bin/sh
 set -eu
 echo "$1" >> "$STUB/calls"
@@ -51,7 +53,7 @@ class ReleaseChecks(unittest.TestCase):
         self.calls = self.root / 'calls'
         self.downloads = self.root / 'downloads'
         self.metadata = {'tag_name': 'v0.9.0', 'draft': False, 'prerelease': False, 'assets': []}
-        for name, data in [(LINUX, FAKE_CLI), (WINDOWS, b'win'), (MACOS, b'mac')]:
+        for name, data in [(LINUX, FAKE_CLI), (LINUX_AARCH64, b'linux-arm'), (WINDOWS, b'win'), (MACOS, b'mac'), (MACOS_AARCH64, b'mac-arm')]:
             self.add_asset(name, data)
             self.add_asset(name + '.sha256', f'{digest(data).upper()}  {name}\r\n'.encode())
         tool = {'name': 'nrea', 'version': '0.9.0'}
@@ -98,9 +100,9 @@ class ReleaseChecks(unittest.TestCase):
         self.assertIn(f'RESULT: PASS - release {tag} ', out)
         help_text = subprocess.check_output([BASH, str(SCRIPT), '--help'], text=True, timeout=10)
         self.assertIn(f'default: {tag};', help_text)
-        self.assertIn(f'DEFAULT_VERSION="{tag}"', SCRIPT.with_name('install.sh').read_text())
-        for script in ('install.ps1', 'verify-release.ps1'):
-            self.assertIn(f'[string]$Version = "{tag}"', SCRIPT.with_name(script).read_text(encoding='utf-8'))
+        self.assertIn('DEFAULT_VERSION="latest"', SCRIPT.with_name('install.sh').read_text())
+        self.assertIn('[string]$Version = "latest"', SCRIPT.with_name('install.ps1').read_text(encoding='utf-8'))
+        self.assertIn(f'[string]$Version = "{tag}"', SCRIPT.with_name('verify-release.ps1').read_text(encoding='utf-8'))
 
     def test_valid_pin_smoke_and_extras(self):
         self.metadata['assets'].append({'name': 'unrelated'})
@@ -334,7 +336,8 @@ class ReleaseChecks(unittest.TestCase):
             'python3', '-I', SCRIPT.with_name('release_checks.py'), 'statement', self.root, 'v0.9.0',
         ], timeout=10)
         expected = 'nrea-release-v1\ndolev159/Nrea\nv0.9.0\n' + ''.join(
-            f'{digest((self.root / name).read_bytes())}  {name}\n' for name in (LINUX, MACOS, WINDOWS))
+            f'{digest((self.root / name).read_bytes())}  {name}\n'
+            for name in sorted((LINUX, LINUX_AARCH64, MACOS, MACOS_AARCH64, WINDOWS)))
         self.assertEqual(message, expected.encode('ascii'))
         signature.write_bytes(private.sign(message))
         policy = ['--publisher-key', str(public), '--signature', str(signature), '--minimum-tag', 'v0.9.0']
@@ -483,7 +486,7 @@ class ReleaseChecks(unittest.TestCase):
             serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
         signing_dir = self.root / 'metadata-assets'
         signing_dir.mkdir(exist_ok=True)
-        for asset in (LINUX, WINDOWS, MACOS):
+        for asset in (LINUX, LINUX_AARCH64, WINDOWS, MACOS, MACOS_AARCH64):
             for suffix in ('', '.sha256'):
                 source = self.root / (asset + suffix)
                 (signing_dir / (asset + suffix)).write_bytes(source.read_bytes())

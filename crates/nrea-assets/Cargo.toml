@@ -3,11 +3,12 @@ name = "nrea-assets"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository = "https://github.com/dolev159/Nrea"
 description = "Signed asset distribution metadata and verification for NREA."
 
 [dependencies]
-nrea-core = { path = "../nrea-core" }
-nrea-integrity = { path = "../nrea-integrity" }
+nrea-core = { path = "../nrea-core", version = "1.1.0" }
+nrea-integrity = { path = "../nrea-integrity", version = "1.1.0" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

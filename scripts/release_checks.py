@@ -10,9 +10,11 @@ from pathlib import Path
 
 
 LINUX = 'nrea-linux-x86_64'
+LINUX_AARCH64 = 'nrea-linux-aarch64'
 WINDOWS = 'nrea-windows-x86_64.exe'
 MACOS = 'nrea-macos-x86_64'
-BINARIES = (WINDOWS, LINUX, MACOS)
+MACOS_AARCH64 = 'nrea-macos-aarch64'
+BINARIES = (WINDOWS, LINUX, LINUX_AARCH64, MACOS, MACOS_AARCH64)
 ASSETS = tuple(name + suffix for name in BINARIES for suffix in ('', '.sha256'))
 MAX_JSON = 4 * 1024 * 1024
 MAX_BINARY = 128 * 1024 * 1024

@@ -31,10 +31,7 @@ use ed25519_dalek::SigningKey;
 use std::path::Path;
 
 /// Compile DSL source, seal it, and return module bytes.
-pub fn virtualize_dsl(
-    src: &str,
-    signing_key: Option<&SigningKey>,
-) -> Result<ModuleBytes, String> {
+pub fn virtualize_dsl(src: &str, signing_key: Option<&SigningKey>) -> Result<ModuleBytes, String> {
     let program = compile_dsl(src)?;
     seal_program(&program, signing_key, None)
 }
@@ -86,12 +83,7 @@ mod tests {
         assert_eq!(ok, oracle);
         let bad = execute(&module, "license_ok", &[Value::Str("nope".into())]).expect("exec");
         assert_eq!(bad, Value::Bool(false));
-        let game = execute(
-            &module,
-            "can_enter",
-            &[Value::Int(1000), Value::Int(2)],
-        )
-        .expect("game");
+        let game = execute(&module, "can_enter", &[Value::Int(1000), Value::Int(2)]).expect("game");
         assert_eq!(game, Value::Bool(true));
     }
 

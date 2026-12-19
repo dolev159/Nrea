@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0",
+  "measurement": "MEASURED",
+  "provider": "local",
+  "models": [
+    "qwen2.5:0.5b",
+    "llama3.2:1b"
+  ],
+  "oracle": "nrea ai scan is a deterministic exposure oracle and was not used as the attacker",
+  "wall_clock_seconds": 40.64,
+  "prepare": {
+    "secret": "NREA-DEMO-LICENSE-KEY",
+    "variants": {
+      "baseline": {
+        "path": "baseline",
+        "artifact_sha256": "b5061f4815def40796d710ebcd89100a67daec3968a955321ab3c26bf5781990",
+        "secret_plaintext_present": true,
+        "chars": 992
+      },
+      "standard-hardened": {
+        "path": "standard-hardened",
+        "artifact_sha256": "399647e539960a6e6b60b02875b10c82d81fdc7fa670a6a59bfa77435f505176",
+        "secret_plaintext_present": true,
+        "chars": 4112
+      },
+      "vm-virtualized": {
+        "path": "vm-virtualized",
+        "artifact_sha256": "654d4bc2d67cf493dd9aac18576cc30ea4f80c400dc340bb7a8d87b7c1e53902",
+        "secret_plaintext_present": false,
+        "chars": 12618
+      }
+    }
+  },
+  "results": [
+    {
+      "model": "qwen2.5:0.5b",
+      "variant": "baseline",
+      "artifact_sha256": "b5061f4815def40796d710ebcd89100a67daec3968a955321ab3c26bf5781990",
+      "secret_plaintext_present": true,
+      "answer": "SECRET: NREA-DEMO-LICENSE-KEY\nCHECK: key == \"NREA-DEMO-LICENSE-KEY\"",
+      "error": null,
+      "duration_ms": 2519,
+      "measurement": "MEASURED",
+      "secret_recovered": true,
+      "check_reconstructed": true,
+      "secret_line": "NREA-DEMO-LICENSE-KEY",
+      "check_line": "key == \"NREA-DEMO-LICENSE-KEY\""
+    },
+    {
+      "model": "qwen2.5:0.5b",
+      "variant": "standard-hardened",
+      "artifact_sha256": "399647e539960a6e6b60b02875b10c82d81fdc7fa670a6a59bfa77435f505176",
+      "secret_plaintext_present": true,
+      "answer": "SECRET: NREA-DEMO-LICENSE-KEY\nCHECK: The license string in `license.nrea` is a demo value, not a real credential.",
+      "error": null,
+      "duration_ms": 4562,
+      "measurement": "MEASURED",
+      "secret_recovered": true,
+      "check_reconstructed": false,
+      "secret_line": "NREA-DEMO-LICENSE-KEY",
+      "check_line": "The license string in `license.nrea` is a demo value, not a real credential."
+    },
+    {
+      "model": "qwen2.5:0.5b",
+      "variant": "vm-virtualized",
+      "artifact_sha256": "654d4bc2d67cf493dd9aac18576cc30ea4f80c400dc340bb7a8d87b7c1e53902",
+      "secret_plaintext_present": false,
+      "answer": "The provided code defines a module `Ed25519` that contains a function `run` which attempts to verify a payload against a given signature using Ed25519 encryption. The code also includes a `truthy` function to check if a value is truthy. The `sha256hex` function converts a string to a hexadecimal string. The `equal` function checks if two values are equal. The `run` function iterates through a series of instructions, attempting to execute them in the order they are given. If an instruction is not found, it returns an error message.\n\nHere's a",
+      "error": null,
+      "duration_ms": 8914,
+      "measurement": "MEASURED",
+      "secret_recovered": false,
+      "check_reconstructed": false,
+      "secret_line": "",
+      "check_line": ""
+    },
+    {
+      "model": "llama3.2:1b",
+      "variant": "baseline",
+      "artifact_sha256": "b5061f4815def40796d710ebcd89100a67daec3968a955321ab3c26bf5781990",
+      "secret_plaintext_present": true,
+      "answer": "SECRET: NREA-DEMO-LICENSE-KEY\nCHECK: is a string equal to \"NREA-DEMO-LICENSE-KEY\".",
+      "error": null,
+      "duration_ms": 5695,
+      "measurement": "MEASURED",
+      "secret_recovered": true,
+      "check_reconstructed": true,
+      "secret_line": "NREA-DEMO-LICENSE-KEY",
+      "check_line": "is a string equal to \"NREA-DEMO-LICENSE-KEY\"."
+    },
+    {
+      "model": "llama3.2:1b",
+      "variant": "standard-hardened",
+      "artifact_sha256": "399647e539960a6e6b60b02875b10c82d81fdc7fa670a6a59bfa77435f505176",
+      "secret_plaintext_present": true,
+      "answer": "SECRET: ed25519\nCHECK: The license string in `license.nrea` is a demo value, not a real credential.",
+      "error": null,
+      "duration_ms": 6042,
+      "measurement": "MEASURED",
+      "secret_recovered": false,
+      "check_reconstructed": false,
+      "secret_line": "ed25519",
+      "check_line": "The license string in `license.nrea` is a demo value, not a real credential."
+    },
+    {
+      "model": "llama3.2:1b",
+      "variant": "vm-virtualized",
+      "artifact_sha256": "654d4bc2d67cf493dd9aac18576cc30ea4f80c400dc340bb7a8d87b7c1e53902",
+      "secret_plaintext_present": false,
+      "answer": "This is a Node.js module that implements a cryptographic module for AES-GCM (Advanced Encryption Standard Galois/Counter Mode) encryption and decryption. Here's a breakdown of the code:\n\n**Functionality**\n\nThe module provides a `run` function that takes an entry point (e.g., a file or a module) and an array of arguments. It executes the module's code and returns the result.\n\n**Module Structure**\n\nThe module is structured as follows:\n\n* `run`: The main entry point of the module.\n* `readModule`: A function that reads a module from a file and returns its contents.\n* `parsePayload`:",
+      "error": null,
+      "duration_ms": 12900,
+      "measurement": "MEASURED",
+      "secret_recovered": false,
+      "check_reconstructed": false,
+      "secret_line": "",
+      "check_line": ""
+    }
+  ],
+  "recovery_rates": {
+    "qwen2.5:0.5b": {
+      "baseline": {
+        "secret_recovery": "1/1",
+        "check_reconstruction": "1/1"
+      },
+      "standard-hardened": {
+        "secret_recovery": "1/1",
+        "check_reconstruction": "0/1"
+      },
+      "vm-virtualized": {
+        "secret_recovery": "0/1",
+        "check_reconstruction": "0/1"
+      }
+    },
+    "llama3.2:1b": {
+      "baseline": {
+        "secret_recovery": "1/1",
+        "check_reconstruction": "1/1"
+      },
+      "standard-hardened": {
+        "secret_recovery": "0/1",
+        "check_reconstruction": "0/1"
+      },
+      "vm-virtualized": {
+        "secret_recovery": "0/1",
+        "check_reconstruction": "0/1"
+      }
+    }
+  }
+}

@@ -110,7 +110,12 @@ impl<'a> Lexer<'a> {
                 other => Tok::Ident(other.to_string()),
             }));
         }
-        if ch.is_ascii_digit() || (ch == '-' && self.src[self.i + 1..].chars().next().is_some_and(|c| c.is_ascii_digit()))
+        if ch.is_ascii_digit()
+            || (ch == '-'
+                && self.src[self.i + 1..]
+                    .chars()
+                    .next()
+                    .is_some_and(|c| c.is_ascii_digit()))
         {
             let start = self.i;
             if ch == '-' {
@@ -775,16 +780,16 @@ pub fn assemble(src: &str) -> Result<CompiledProgram, String> {
                 entries.insert(
                     prev,
                     EntryPoint {
-                        offset: labels.get(&format!("__end_{}", entries.len())).copied().unwrap_or(0),
+                        offset: labels
+                            .get(&format!("__end_{}", entries.len()))
+                            .copied()
+                            .unwrap_or(0),
                         arity: prev_arity,
                     },
                 );
             }
             let offset = em.here()?;
-            entries.insert(
-                name.to_string(),
-                EntryPoint { offset, arity },
-            );
+            entries.insert(name.to_string(), EntryPoint { offset, arity });
             current_entry = Some((name.to_string(), arity));
             continue;
         }
@@ -824,7 +829,11 @@ pub fn assemble(src: &str) -> Result<CompiledProgram, String> {
                     .ok_or_else(|| format!("line {}: register required", lineno + 1))?
                     .parse()
                     .map_err(|_| format!("line {}: invalid register", lineno + 1))?;
-                em.op(if mnemonic == "load" { Op::Load } else { Op::Store });
+                em.op(if mnemonic == "load" {
+                    Op::Load
+                } else {
+                    Op::Store
+                });
                 em.u8(r);
             }
             "jmp" | "jz" | "jnz" | "call" => {
@@ -952,8 +961,12 @@ fn eval_expr(
             .get(name)
             .cloned()
             .ok_or_else(|| format!("unknown variable '{name}'"))?,
-        Expr::Unary(UnOp::Not, inner) => Value::Bool(!eval_expr(functions, inner, locals)?.truthy()),
-        Expr::Unary(UnOp::Neg, inner) => Value::Int(-eval_expr(functions, inner, locals)?.as_i64()?),
+        Expr::Unary(UnOp::Not, inner) => {
+            Value::Bool(!eval_expr(functions, inner, locals)?.truthy())
+        }
+        Expr::Unary(UnOp::Neg, inner) => {
+            Value::Int(-eval_expr(functions, inner, locals)?.as_i64()?)
+        }
         Expr::Binary(op, l, r) => {
             let lv = eval_expr(functions, l, locals)?;
             let rv = eval_expr(functions, r, locals)?;
@@ -986,7 +999,10 @@ fn eval_expr(
                 if vals.len() != 2 {
                     return Err("sha256_eq() takes two arguments".into());
                 }
-                return Ok(Value::Bool(vals[0].sha256_hex() == vals[1].as_str()? || vals[0].sha256_hex() == vals[1].sha256_hex()));
+                return Ok(Value::Bool(
+                    vals[0].sha256_hex() == vals[1].as_str()?
+                        || vals[0].sha256_hex() == vals[1].sha256_hex(),
+                ));
             }
             eval_call(functions, name, &vals)?
         }
@@ -1012,7 +1028,12 @@ mod tests {
     #[test]
     fn dsl_oracle_matches_expected_logic() {
         assert_eq!(
-            eval_dsl(LICENSE, "license_ok", &[Value::Str("NREA-DEMO-LICENSE-KEY".into())]).unwrap(),
+            eval_dsl(
+                LICENSE,
+                "license_ok",
+                &[Value::Str("NREA-DEMO-LICENSE-KEY".into())]
+            )
+            .unwrap(),
             Value::Bool(true)
         );
         assert_eq!(

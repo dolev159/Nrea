@@ -51,8 +51,8 @@ const EXIT_INCOMPLETE: u8 = 3;
 #[command(
     name = "nrea",
     version,
-    about = "NREA — Protect. Verify. Prove. Open-source software protection for the AI era.",
-    long_about = "NREA audits release artifacts for intellectual-property exposure, stages reversible release hardening, writes and signs deterministic integrity manifests, verifies artifacts, and measures reconstruction resistance on first-party synthetic fixtures.\n\nExit codes: 0 ok, 1 policy/verification gate failed, 2 usage or IO error, 3 scan incomplete in strict mode (--fail-on-incomplete)."
+    about = "NREA — Open-source Anti-Reverse-Engineering & AI-Reconstruction Resistance for Games, Apps, and Software.",
+    long_about = "NREA strips release exposure, hardens staged copies, virtualizes critical logic into a custom bytecode VM, and verifies Ed25519-signed integrity. `nrea ai scan` is a deterministic exposure oracle and does not run an LLM.\n\nExit codes: 0 ok, 1 policy/verification gate failed, 2 usage or IO error, 3 scan incomplete in strict mode (--fail-on-incomplete)."
 )]
 struct Cli {
     /// Optional JSON config file (default: ./nrea.config.json if present)

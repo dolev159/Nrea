@@ -2,8 +2,8 @@
 //! and stripped recognizable strings / control flow versus a native stub.
 
 use nrea_vm::{
-    default_license_source, execute, module_contains_plaintext, open_module, tamper_ciphertext_byte,
-    virtualize_dsl, Value,
+    default_license_source, execute, module_contains_plaintext, open_module,
+    tamper_ciphertext_byte, virtualize_dsl, Value,
 };
 use std::fs;
 use std::process::Command;
@@ -94,11 +94,7 @@ fn native_stub_leaks_strings_that_the_vm_module_strips() {
     fs::write(&c_path, C_STUB).expect("write C stub");
     let cc = if cfg!(windows) { "gcc" } else { "cc" };
     let compiled = Command::new(cc)
-        .args([
-            c_path.to_str().unwrap(),
-            "-o",
-            bin_path.to_str().unwrap(),
-        ])
+        .args([c_path.to_str().unwrap(), "-o", bin_path.to_str().unwrap()])
         .status();
     let Ok(status) = compiled else {
         eprintln!("skip native disassembly comparison: no C compiler");

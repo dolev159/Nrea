@@ -95,7 +95,7 @@ tasks and pin the inputs separately; the generic flag does not restrict which fi
 python3 scripts/test_offline_eval.py ClientExposureRegression
 ```
 
-The [first-party fixture comparison](../EVIDENCE-INDEX.md) checks exact input hashes, one
+The [first-party fixture comparison](archive/EVIDENCE-INDEX.md) checks exact input hashes, one
 module per client, complete inventory, independent byte matches and the identities of exposed
 markers. The [CI patch](proposals/offline-client-replay.patch) is proposed, not installed.
 

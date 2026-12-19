@@ -8,13 +8,21 @@ missing, NREA reports them as `UNKNOWN` or `SKIPPED` (never as clean) and does n
 ## Supported release assets
 
 Prebuilt binaries are published on the
-[GitHub Releases page](https://github.com/dolev159/Nrea/releases) for x86_64 only:
+[GitHub Releases page](https://github.com/dolev159/Nrea/releases):
 
 | Platform | Asset | Checksum asset |
 |---|---|---|
 | Windows x86_64 | `nrea-windows-x86_64.exe` | `nrea-windows-x86_64.exe.sha256` |
 | Linux x86_64 | `nrea-linux-x86_64` | `nrea-linux-x86_64.sha256` |
+| Linux aarch64 | `nrea-linux-aarch64` | `nrea-linux-aarch64.sha256` |
 | macOS x86_64 | `nrea-macos-x86_64` | `nrea-macos-x86_64.sha256` |
+| macOS aarch64 | `nrea-macos-aarch64` | `nrea-macos-aarch64.sha256` |
+
+One-line install:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/dolev159/Nrea/main/install.sh | sh
+```
 
 Download URL pattern:
 
@@ -32,9 +40,9 @@ Windows and Linux (WSL2 Ubuntu 24.04) are verified. macOS
 arm64 source builds pass the full `cargo test --workspace` suite and CLI smoke in CI, and the
 release workflow cross-builds and architecture-asserts the x86_64 artifact; the published v1.0.0
 macOS x86_64 binary has not been executed on an Intel Mac and its historical Mach-O architecture was
-not re-inspected offline (`docs/macos-verification.md`). Prebuilt `arm64`/`aarch64` assets are not
-published; the install scripts reject unsupported platforms with a clear error. On an unsupported
-architecture, build from source instead.
+not re-inspected offline (`docs/macos-verification.md`). The release workflow also builds
+`nrea-linux-aarch64` and `nrea-macos-aarch64`. Those assets appear on releases published after
+that workflow change. Until then, aarch64 hosts should build from source.
 
 ## Windows
 
@@ -52,7 +60,7 @@ Options:
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `-Version` | `v1.0.0` | Release tag to download (with or without a leading `v`) |
+| `-Version` | `latest` | Release tag to download, or `latest` (with or without a leading `v`) |
 | `-InstallDir` | `$env:LOCALAPPDATA\Nrea\bin` | Destination directory |
 | `-Force` | off | Replace an existing `nrea.exe` in `-InstallDir` |
 | `-LocalBinary` | none | Install a local `.exe` instead of downloading |
@@ -269,9 +277,9 @@ Run the shell installer from the repository checkout:
 sh scripts/install.sh --version v1.0.0
 ```
 
-It detects Linux x86_64 (`nrea-linux-x86_64`) or macOS x86_64 (`nrea-macos-x86_64`), downloads the
-binary and `.sha256` with `curl` (falling back to `wget`), verifies with `sha256sum` on Linux or
-`shasum -a 256` on macOS and installs to `${NREA_INSTALL_DIR:-$HOME/.local/bin}/nrea`.
+It detects Linux or macOS on x86_64 and aarch64, downloads the matching binary and `.sha256`
+with `curl` (falling back to `wget`), verifies with `sha256sum` on Linux or `shasum -a 256` on
+macOS, and installs to `${NREA_INSTALL_DIR:-$HOME/.local/bin}/nrea`.
 The development installer tests `--version` on a temporary file in the destination directory
 and rechecks its bytes before replacing the previous executable. A failed smoke test leaves
 the previous installation in place. Use a trusted directory; links and non-file destinations
@@ -282,7 +290,7 @@ Options:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--version <tag>` | `v1.0.0` | Release tag to download (with or without a leading `v`) |
+| `--version <tag>` | `latest` | Release tag to download, or `latest` (with or without a leading `v`) |
 | `--install-dir <dir>` | `$NREA_INSTALL_DIR` or `$HOME/.local/bin` | Destination directory |
 | `--local-binary <path>` | none | Install a local Linux/macOS binary instead of downloading |
 | `--local-checksum <path>` | `<local-binary>.sha256` if present | Explicit `.sha256` file for `--local-binary` |
@@ -461,7 +469,7 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 
 | Symptom | Cause and fix |
 |---|---|
-| `unsupported architecture: arm64` / `aarch64` | Only x86_64 release binaries are published. Use an x86_64 machine or build from source. |
+| `unsupported architecture` | The installer supports x86_64 and aarch64 on Linux and macOS, and x86_64 on Windows. Other architectures should build from source. |
 | `SHA-256 mismatch ... Nothing was installed` | The download or local binary does not match the checksum file. Delete the download and retry from the official release, or point `-LocalChecksum`/`--local-checksum` at the checksum for the trusted build. Do not bypass verification. |
 | `nrea.exe already exists ... Re-run with -Force` | Windows installer refuses to overwrite by default. Add `-Force`. The shell installer replaces an existing `nrea` atomically. |
 | `Download failed` / TLS errors on Windows PowerShell 5 | The script enables TLS 1.2, but a proxy or firewall may still block GitHub. Check connectivity/proxy settings or install offline with `-LocalBinary`. |
@@ -471,7 +479,7 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 | `nrea scan` exits with code `1` | Policy findings met the gate (`fail_on`). This is expected for exposed releases; inspect the JSON report. Exit code `2` means a usage or I/O error. |
 | `nrea doctor` or reports show optional tools as `MISSING` / `UNKNOWN` / `SKIPPED` | Optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) are not installed. This is not an error and NREA works without them; missing tools are never reported as clean. |
 | `node` missing when benchmarking the JavaScript fixture | Node.js is only needed to execute the fixture's `app.js` as a benchmark command. NREA itself does not require Node.js. |
-| macOS x86_64 binary / arm64 host | The published v1.0.0 asset is x86_64; its historical Mach-O architecture was not re-inspected offline and it has not been runtime-verified on an Intel Mac. arm64 prebuilt assets are not published. macOS arm64 source builds pass CI tests/smoke, so build from source on arm64, or use Linux/Windows x86_64. |
+| macOS or Linux aarch64 | Releases published after the aarch64 workflow change include `nrea-macos-aarch64` and `nrea-linux-aarch64`. Until those assets exist on a given tag, build from source. The published v1.0.0 macOS asset is x86_64 and has not been runtime-verified on an Intel Mac. |
 
 ### Optional signed release metadata gate
 

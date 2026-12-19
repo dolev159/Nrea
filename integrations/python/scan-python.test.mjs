@@ -41,7 +41,16 @@ const REPO_ROOT = path.resolve(HERE, "..", "..");
 const FIXTURE_DIR = path.join(REPO_ROOT, "fixtures", "python-demo");
 const BUILD_SCRIPT = path.join(FIXTURE_DIR, "build_fixture.py");
 const SCAN_SCRIPT = path.join(HERE, "scan-python.mjs");
-const PYTHON = process.env.NREA_PYTHON || "python";
+function resolvePython() {
+  if (process.env.NREA_PYTHON) return process.env.NREA_PYTHON;
+  for (const candidate of ["python3", "python"]) {
+    const probe = spawnSync(candidate, ["--version"], { encoding: "utf8", windowsHide: true });
+    if (probe.status === 0) return candidate;
+  }
+  return "python3";
+}
+
+const PYTHON = resolvePython();
 const MARKER = "DEMO_ONLY_NOT_A_REAL_SECRET_2026";
 
 const TEMP_DIRS = [];

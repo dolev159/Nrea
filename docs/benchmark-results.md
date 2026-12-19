@@ -1,6 +1,6 @@
 # Benchmark results — 2026-12-16 (UTC), nrea 0.2.0
 
-For the separate development experiments on native and Python builds and paired client exposure, see the [evidence index](../EVIDENCE-INDEX.md). The historical results below were not rerun as part of those experiments.
+For the separate development experiments on native and Python builds and paired client exposure, see the [evidence index](archive/EVIDENCE-INDEX.md). The historical results below were not rerun as part of those experiments.
 
 Reproduced by `powershell -ExecutionPolicy Bypass -File scripts/run-benchmarks.ps1` and
 `scripts/unity-e2e.ps1` on Windows 11, Rust 1.100.0, .NET SDK 10.0.300, Node v24.14.1,

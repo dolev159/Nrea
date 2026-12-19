@@ -86,7 +86,11 @@ fn vm_compile_exec_matches_license_logic_and_fails_closed_on_tamper() {
         "--arg",
         "NREA-DEMO-LICENSE-KEY",
     ]);
-    assert!(ok.status.success(), "{}", String::from_utf8_lossy(&ok.stderr));
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
     assert_eq!(String::from_utf8_lossy(&ok.stdout).trim(), "true");
 
     let bad = run(&[
@@ -124,10 +128,7 @@ fn protect_vm_strips_plaintext_source_and_verify_detects_tamper() {
     let tmp = TempDir::new("protect");
     let release = tmp.path.join("release");
     let output = tmp.path.join("protected");
-    write_file(
-        &release.join("license.nrea"),
-        nrea_vm_sample(),
-    );
+    write_file(&release.join("license.nrea"), nrea_vm_sample());
     write_file(&release.join("app.js"), "console.log('ok');\n");
     write_file(&release.join("README.txt"), "quickstart sample\n");
 
@@ -228,7 +229,9 @@ fn env_example_is_not_a_scan_finding() {
         "template .env.example must not be a finding: {paths:?}"
     );
     assert!(
-        paths.iter().any(|p| p.ends_with(".env") && !p.ends_with(".env.example")),
+        paths
+            .iter()
+            .any(|p| p.ends_with(".env") && !p.ends_with(".env.example")),
         "live .env must still be flagged: {paths:?}"
     );
 }

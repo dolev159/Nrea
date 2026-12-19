@@ -148,7 +148,13 @@ fn remap_code(code: &[u8], map: &OpcodeMap) -> Result<Vec<u8>, String> {
     Ok(out)
 }
 
-type DecodedProgram = (OpcodeMap, Vec<Value>, Vec<String>, Vec<u8>, Vec<(String, u16, u8)>);
+type DecodedProgram = (
+    OpcodeMap,
+    Vec<Value>,
+    Vec<String>,
+    Vec<u8>,
+    Vec<(String, u16, u8)>,
+);
 
 fn decode_program(plain: &[u8]) -> Result<DecodedProgram, String> {
     if plain.len() < 256 + 2 {
@@ -330,7 +336,7 @@ fn verify_checksum(bytes: &[u8]) -> Result<(usize, [u8; 32]), String> {
         if bytes.len() < 1 + 64 + 32 + 1 + 32 {
             return Err("truncated signed module".into());
         }
-        // last byte is sigflag=1, before that signature 64, pubkey 32? 
+        // last byte is sigflag=1, before that signature 64, pubkey 32?
         // We wrote: checksum, then sigflag, pubkey, signature.
         // So the last byte is NOT the flag. Recalculate from the start instead.
         return verify_checksum_from_start(bytes);
@@ -465,7 +471,8 @@ pub fn open_module(
         return Err("module is unsigned and a signature is required".into());
     }
     if let (Some(pk), Some(sig)) = (parsed.public_key, parsed.signature) {
-        let verifying = VerifyingKey::from_bytes(&pk).map_err(|e| format!("invalid module public key: {e}"))?;
+        let verifying =
+            VerifyingKey::from_bytes(&pk).map_err(|e| format!("invalid module public key: {e}"))?;
         let signature = Signature::from_bytes(&sig);
         verifying
             .verify(&parsed.checksum, &signature)

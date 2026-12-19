@@ -1,3 +1,10 @@
+//! Deterministic exposure oracle for AI Shield.
+//!
+//! `nrea ai scan` and the functions in this module never call an LLM. They
+//! measure whether known first-party markers, sources, and constants are still
+//! present in a release artifact. Real model reconstruction runs belong in
+//! `scripts/run-ai-benchmark.py` and `scripts/run-ai-reconstruction.py`.
+
 use crate::bench::aggregate_sha256;
 use nrea_core::fsutil::{path_label, read_text_bounded, sha256_bytes, utc_now, walk, WalkOptions};
 use nrea_core::glob::{any_glob, path_has_extension};

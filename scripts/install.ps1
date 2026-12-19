@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -LocalBinary .\target\release\nrea.exe
 [CmdletBinding()]
 param(
-    [string]$Version = "v1.0.0",
+    [string]$Version = "latest",
     [string]$InstallDir = "",
     [switch]$Force,
     [string]$LocalBinary = "",
@@ -85,9 +85,11 @@ if ($LocalBinary) {
         Fail "-Version must not be empty."
     }
     if ($Version -notmatch '^[0-9A-Za-z._-]+$') {
-        Fail "Invalid -Version '$Version'. Use a release tag such as v1.0.0."
+        Fail "Invalid -Version '$Version'. Use a release tag such as v1.1.0, or latest."
     }
-    if ($Version -match '^[vV]') {
+    if ($Version -match '^(latest|LATEST)$') {
+        $Version = "latest"
+    } elseif ($Version -match '^[vV]') {
         $Version = "v" + $Version.Substring(1)
     } else {
         $Version = "v$Version"
@@ -116,7 +118,11 @@ try {
         Write-Host "Using local binary: $LocalBinary"
     } else {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-        $baseUrl = "https://github.com/dolev159/Nrea/releases/download/$Version"
+        if ($Version -eq "latest") {
+            $baseUrl = "https://github.com/dolev159/Nrea/releases/latest/download"
+        } else {
+            $baseUrl = "https://github.com/dolev159/Nrea/releases/download/$Version"
+        }
         $asset = "nrea-windows-x86_64.exe"
         $binaryUrl = "$baseUrl/$asset"
         $checksumUrl = "$baseUrl/$asset.sha256"

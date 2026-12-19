@@ -244,7 +244,7 @@ Recommended complementary combinations:
 - **Supply-chain integration is partial.** Only Gitleaks was live-tested; Syft/OSV/Trivy/Cosign were
   not installed here. NREA provenance is local signed JSON, with no transparency log, key
   revocation, OIDC, or full SLSA compliance (`docs/provenance.md`, `docs/external-tools.md`).
-- **Security/engineering residuals.** `docs/security-review.md` and `docs/security-review-round5.md`
+- **Security/engineering residuals.** `docs/security-review.md` and `docs/archive/security-review-round5.md`
   record residual local TOCTOU/cleanup issues, descendant-process cleanup limits, dry-run side
   effects from external adapters/version probes, and historical evidence path mentions. No
   independent external security audit or coverage-guided fuzzing campaign has been performed
@@ -309,7 +309,7 @@ not independent test reports.
 **NREA repository sources**
 
 `docs/support-matrix.md`, `docs/benchmark-results.md`, `docs/protection-research.md`,
-`docs/protection-audit.md`, `docs/security-review.md`, `docs/security-review-round5.md`,
+`docs/protection-audit.md`, `docs/security-review.md`, `docs/archive/security-review-round5.md`,
 `docs/ai-shield-reconstruction.md`, `docs/js-large-benchmark.md`, `docs/dotnet-reconstruction.md`,
 `docs/wasm-protection.md`, `docs/java-hardening.md`, `docs/asset-protection.md`,
 `docs/provenance.md`, `docs/external-tools.md`, `docs/server-isolation.md`, and

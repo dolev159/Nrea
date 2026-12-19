@@ -22,7 +22,11 @@ fn generated_js_runtime_matches_native_license_check() {
     let module = dir.join("license.nreavm");
     fs::write(&module, &sealed.bytes).expect("write module");
     let runtime = dir.join("nrea-vm-runtime.js");
-    fs::write(&runtime, emit_js_runtime(module.to_str().expect("utf8 path"))).expect("write js");
+    fs::write(
+        &runtime,
+        emit_js_runtime(module.to_str().expect("utf8 path")),
+    )
+    .expect("write js");
 
     let ok = Command::new("node")
         .args([

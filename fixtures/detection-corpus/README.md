@@ -85,7 +85,7 @@ Explicit micro/macro flags override the convenience aliases. A `.py` path passed
 to `--nrea` is run with the current Python interpreter; this exists for the
 hermetic fake-CLI unit tests.
 
-## Corpus (135 files, 54 expected findings, 5,443 bytes)
+## Corpus (135 files, 53 expected findings, 5,443 bytes)
 
 Fingerprint from the script's `corpus.sha256`:
 `80afdf9680443475b9ded06a9b7e78db695b04b15255d912107ef5f02b1c00db`.
