@@ -1,15 +1,16 @@
 use ed25519_dalek::SigningKey;
+use getrandom::SysRng;
 use nrea_core::json::parse_unique_json_bytes;
 use nrea_core::model::{Manifest, SignatureEnvelope};
 use nrea_integrity::{canonical_manifest_bytes, sign_manifest, verify_manifest_bytes};
-use rand_core::OsRng;
+use rand_core::UnwrapErr;
 
 const INVENTORY: &[u8] = include_bytes!("../../../fixtures/archive-contract/nrea-manifest.json");
 
 #[test]
 fn publisher_rollover_binds_key_signature_and_archive_paths() {
     let mut manifest: Manifest = parse_unique_json_bytes(INVENTORY).unwrap();
-    let keys = [(); 2].map(|_| SigningKey::generate(&mut OsRng));
+    let keys = [(); 2].map(|_| SigningKey::generate(&mut UnwrapErr(SysRng)));
     let pins = keys.each_ref().map(SigningKey::verifying_key);
     assert_ne!(pins[0], pins[1]);
     let envelopes = keys

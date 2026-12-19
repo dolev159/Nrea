@@ -25,6 +25,12 @@ use std::collections::HashSet;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
+use std::sync::OnceLock;
+
+fn cached_secret_rules() -> &'static Vec<crate::scan::SecretRule> {
+    static RULES: OnceLock<Vec<crate::scan::SecretRule>> = OnceLock::new();
+    RULES.get_or_init(secret_rules)
+}
 
 /// Hard cap on the PCK file size, checked before parsing the directory.
 pub const MAX_ARCHIVE_BYTES: u64 = 64 * 1024 * 1024;
@@ -440,9 +446,9 @@ fn audit_pck(
     let mut v4_ranges: Vec<(u64, u64, String)> = Vec::new();
     let mut entry_findings: Vec<Finding> = Vec::new();
     let secrets = if policy.scan.secret_scan {
-        secret_rules()
+        cached_secret_rules().as_slice()
     } else {
-        Vec::new()
+        &[]
     };
 
     for i in 0..limit {
@@ -592,7 +598,7 @@ fn audit_pck(
                         audit.inspected_entries += 1;
                         let text = String::from_utf8_lossy(&data);
                         {
-                            for rule in &secrets {
+                            for rule in secrets {
                                 if let Some(m) = rule.regex.find(&text) {
                                     entry_findings.push(Finding {
                                         id: format!(

@@ -1,9 +1,10 @@
 use ed25519_dalek::SigningKey;
+use getrandom::SysRng;
 use nrea_core::fsutil::sha256_bytes;
 use nrea_core::json::parse_unique_json_bytes;
 use nrea_core::model::{FileRecord, Manifest, SignatureEnvelope};
 use nrea_integrity::{canonical_manifest_bytes, sign_manifest, verify_manifest_bytes};
-use rand_core::OsRng;
+use rand_core::UnwrapErr;
 
 fn inventory() -> Manifest {
     let files = [("\u{e000}.bin", &[0, 255][..]), ("🚀.txt", &[][..])]
@@ -40,7 +41,7 @@ fn encodings(value: serde_json::Value) -> [String; 3] {
 #[test]
 fn equivalent_json_encodings_keep_the_same_signed_bytes() {
     let mut manifest = inventory();
-    let key = SigningKey::generate(&mut OsRng);
+    let key = SigningKey::generate(&mut UnwrapErr(SysRng));
     let canonical = canonical_manifest_bytes(&manifest).unwrap();
     let signature = sign_manifest(&manifest, &key).unwrap();
     let mut envelope = serde_json::to_value(&signature).unwrap();

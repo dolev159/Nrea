@@ -9,15 +9,24 @@ use crate::opcode::OpcodeMap;
 use crate::runtime::{run_encoded, RunOptions};
 use crate::wasm::compile_wasm;
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
+use getrandom::SysRng;
 use nrea_assets::{decrypt_bytes, encrypt_bytes, generate_asset_key};
 use nrea_core::fsutil::sha256_bytes;
-use rand_core::{OsRng, RngCore};
+use nrea_core::json::parse_unique_json_bytes;
+use rand_core::{Rng, UnwrapErr};
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::Path;
 
 pub const MODULE_MAGIC: &[u8; 8] = b"NREAVM1\n";
 pub const MODULE_AAD: &[u8] = b"nrea-vm-module/v1";
+/// Hard cap on a virtualized module file, including envelope overhead.
+pub const MAX_MODULE_BYTES: u64 = 64 * 1024 * 1024;
+const MAX_FUNCTIONS: usize = 4096;
+const MAX_STRINGS: usize = 65_536;
+const MAX_DISPATCH_TABLES: usize = 4096;
+const MAX_FUNCTION_CODE_BYTES: usize = 1_048_576;
+const MAX_TOTAL_CODE_BYTES: usize = 16 * 1024 * 1024;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Payload {
@@ -103,7 +112,7 @@ pub fn seal_program(program: &Program, signing_key: &SigningKey) -> Result<Compi
 
     let aes_key = generate_asset_key();
     let mut wrap = [0u8; 32];
-    OsRng.fill_bytes(&mut wrap);
+    UnwrapErr(SysRng).fill_bytes(&mut wrap);
     let mut wrapped_key = [0u8; 32];
     for i in 0..32 {
         wrapped_key[i] = aes_key[i] ^ wrap[i];
@@ -133,6 +142,11 @@ pub fn open_module(
     trusted_key: Option<&VerifyingKey>,
 ) -> Result<EncodedProgram, String> {
     // magic8 + ver2 + wrap32 + wrapped_key32 + pk32 + len4 + env + sig64
+    if bytes.len() as u64 > MAX_MODULE_BYTES {
+        return Err(format!(
+            "virtualized module exceeds size limit ({MAX_MODULE_BYTES} bytes)"
+        ));
+    }
     if bytes.len() < 8 + 2 + 32 + 32 + 32 + 4 + 64 {
         return Err("truncated virtualized module".into());
     }
@@ -178,7 +192,7 @@ pub fn open_module(
     }
     let plaintext = decrypt_bytes(&bytes[env_start..env_end], &aes_key, MODULE_AAD)?;
     let payload: Payload =
-        serde_json::from_slice(&plaintext).map_err(|e| format!("invalid module payload: {e}"))?;
+        parse_unique_json_bytes(&plaintext).map_err(|e| format!("invalid module payload: {e}"))?;
     let recorded = payload.checksum.clone();
     let mut for_sum = payload.clone();
     for_sum.checksum.clear();
@@ -188,17 +202,51 @@ pub fn open_module(
 }
 
 fn encoded_from_payload(payload: &Payload) -> Result<EncodedProgram, String> {
+    if payload.functions.len() > MAX_FUNCTIONS {
+        return Err(format!(
+            "module declares {} functions (limit {MAX_FUNCTIONS})",
+            payload.functions.len()
+        ));
+    }
+    if payload.strings.len() > MAX_STRINGS {
+        return Err(format!(
+            "module declares {} strings (limit {MAX_STRINGS})",
+            payload.strings.len()
+        ));
+    }
+    if payload.dispatch_tables.len() > MAX_DISPATCH_TABLES {
+        return Err(format!(
+            "module declares {} dispatch tables (limit {MAX_DISPATCH_TABLES})",
+            payload.dispatch_tables.len()
+        ));
+    }
     let seed_bytes = hex::decode(&payload.seed_hex).map_err(|_| "invalid seed")?;
     let seed: [u8; 32] = seed_bytes.try_into().map_err(|_| "seed must be 32 bytes")?;
     let map_bytes = hex::decode(&payload.opcode_map_hex).map_err(|_| "invalid opcode map")?;
     let map = OpcodeMap::from_bytes(&map_bytes)?;
     let mut functions = Vec::new();
+    let mut total_code = 0usize;
     for f in &payload.functions {
+        let code = hex::decode(&f.code_hex).map_err(|_| "invalid function bytecode")?;
+        if code.len() > MAX_FUNCTION_CODE_BYTES {
+            return Err(format!(
+                "function '{}' bytecode exceeds limit ({MAX_FUNCTION_CODE_BYTES} bytes)",
+                f.name
+            ));
+        }
+        total_code = total_code
+            .checked_add(code.len())
+            .ok_or("module bytecode size overflow")?;
+        if total_code > MAX_TOTAL_CODE_BYTES {
+            return Err(format!(
+                "module bytecode exceeds total limit ({MAX_TOTAL_CODE_BYTES} bytes)"
+            ));
+        }
         functions.push(EncodedFunction {
             name: f.name.clone(),
             arity: f.arity,
             locals: f.locals,
-            code: hex::decode(&f.code_hex).map_err(|_| "invalid function bytecode")?,
+            code,
         });
     }
     Ok(EncodedProgram {

@@ -17,7 +17,6 @@ use nrea_core::glob::any_glob;
 use nrea_core::json::{parse_unique_json, parse_unique_json_bytes};
 use nrea_core::model::SignatureEnvelope;
 use nrea_core::policy::Policy;
-use nrea_core::METADATA_PREFIX;
 use nrea_integrity::verify_manifest_bytes;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -459,6 +458,23 @@ pub fn verify_asset_manifest(
     trusted_public_key: Option<&VerifyingKey>,
     require_signature: bool,
 ) -> Result<AssetVerification, String> {
+    verify_asset_manifest_with_policy(
+        root,
+        trusted_public_key,
+        require_signature,
+        &Policy::default(),
+    )
+}
+
+/// Verify an asset manifest using the same walk limits and excluded directories
+/// that `build_asset_manifest` used for the supplied policy.
+pub fn verify_asset_manifest_with_policy(
+    root: &Path,
+    trusted_public_key: Option<&VerifyingKey>,
+    require_signature: bool,
+    policy: &Policy,
+) -> Result<AssetVerification, String> {
+    policy.validate()?;
     let manifest_path = root.join(ASSET_MANIFEST_FILE);
     let sig_path = root.join(ASSET_SIGNATURE_FILE);
     let mut issues: Vec<String> = Vec::new();
@@ -468,8 +484,11 @@ pub fn verify_asset_manifest(
     let mut signature_trusted: Option<bool> = None;
 
     let walk_opts = WalkOptions {
+        max_depth: policy.limits.max_depth,
+        max_files: policy.limits.max_files,
+        max_total_bytes: policy.limits.max_total_bytes,
         compute_hashes: true,
-        ..WalkOptions::default()
+        exclude_dirs: policy.scan.excluded_dirs.clone(),
     };
     let walked = walk(root, &walk_opts)?;
     if walked.is_partial() {
@@ -690,7 +709,7 @@ pub fn verify_asset_manifest(
 
     let mut present_files: BTreeMap<String, (u64, String)> = BTreeMap::new();
     for f in &walked.files {
-        if is_metadata_file(&f.rel, METADATA_PREFIX) {
+        if is_metadata_file(&f.rel, &policy.protect.metadata_prefix) {
             continue;
         }
         let sha = match &f.sha256 {
@@ -2093,6 +2112,7 @@ pub fn rotate_file(
 mod tests {
     use super::*;
     use nrea_core::policy::Profile;
+    use nrea_core::METADATA_PREFIX;
     use std::path::PathBuf;
     use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -4004,5 +4024,27 @@ mod tests {
         let out2 = tmp.path.join("bad.out");
         let err = decrypt_file(&bad_path, &out2, &key, b"").unwrap_err();
         assert!(err.contains("not valid UTF-8"), "{err}");
+    }
+
+    #[test]
+    fn verify_uses_policy_excludes_and_limits() {
+        let (tmp, mut policy) = make_release("verify-policy");
+        write_file(&tmp.path.join("vendor/skip.dat"), "excluded vendor asset\n");
+        policy.scan.excluded_dirs.push("vendor".into());
+        let manifest = build_asset_manifest(&tmp.path, &policy, "nrea-").unwrap();
+        write_asset_manifest_to(&tmp.path.join(ASSET_MANIFEST_FILE), &manifest).unwrap();
+        let ok = verify_asset_manifest_with_policy(&tmp.path, None, false, &policy).unwrap();
+        assert!(ok.valid, "{:?}", ok.issues);
+        let default_verify = verify_asset_manifest(&tmp.path, None, false).unwrap();
+        assert!(
+            !default_verify.valid,
+            "default walk must see the excluded vendor file as unexpected"
+        );
+        policy.limits.max_files = 1;
+        let limited = verify_asset_manifest_with_policy(&tmp.path, None, false, &policy);
+        assert!(
+            limited.is_err() || limited.as_ref().map(|r| !r.valid).unwrap_or(false),
+            "truncated policy walk must fail closed: {limited:?}"
+        );
     }
 }

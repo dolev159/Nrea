@@ -5,6 +5,7 @@ edition.workspace = true
 license.workspace = true
 description = "Custom bytecode virtualizer and runtime protection for NREA: randomized opcodes, AES-GCM payloads, Ed25519 integrity."
 repository.workspace = true
+rust-version.workspace = true
 readme = "README.md"
 keywords = ["anti-reverse-engineering", "bytecode", "virtualization", "integrity"]
 categories = ["command-line-utilities", "cryptography"]
@@ -17,8 +18,9 @@ serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 hex.workspace = true
-ed25519-dalek.workspace = true
-rand_core = { version = "0.6", features = ["getrandom"] }
+ed25519-dalek = { workspace = true, features = ["rand_core"] }
+rand_core = "0.10"
+getrandom = { version = "0.4", features = ["sys_rng"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -31,4 +33,5 @@ windows-sys = { version = "0.59", features = [
 
 [dev-dependencies]
 ed25519-dalek.workspace = true
-rand_core = { version = "0.6", features = ["getrandom"] }
+rand_core = "0.10"
+getrandom = { version = "0.4", features = ["sys_rng"] }

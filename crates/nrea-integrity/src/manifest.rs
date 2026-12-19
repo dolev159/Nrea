@@ -1,4 +1,5 @@
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
+use getrandom::SysRng;
 use nrea_core::fsutil::{
     is_link_or_reparse, normalize_rel, path_label, reject_link_components, sha256_bytes,
     sha256_file, utc_now, validate_rel, walk, write_atomic, WalkOptions,
@@ -11,7 +12,7 @@ use nrea_core::{
     MANIFEST_FILE, MANIFEST_SCHEMA_VERSION, METADATA_PREFIX, REPORT_SCHEMA_VERSION, SIGNATURE_FILE,
     TOOL_NAME, TOOL_VERSION,
 };
-use rand_core::OsRng;
+use rand_core::UnwrapErr;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::Read;
@@ -129,7 +130,7 @@ pub struct KeyMaterial {
 }
 
 pub fn generate_keypair() -> KeyMaterial {
-    let signing = SigningKey::generate(&mut OsRng);
+    let signing = SigningKey::generate(&mut UnwrapErr(SysRng));
     KeyMaterial {
         public_key: hex::encode(signing.verifying_key().to_bytes()),
         private_key: hex::encode(signing.to_bytes()),
@@ -171,6 +172,22 @@ pub fn load_signing_key(path: &Path) -> Result<SigningKey, String> {
         .map_err(|_| format!("key file {} is not valid UTF-8", path.display()))?;
     let v: serde_json::Value =
         parse_unique_json(text).map_err(|e| format!("parse key {}: {e}", path.display()))?;
+    if let Some(schema) = v.get("schema_version").and_then(|x| x.as_str()) {
+        if schema != "1.0" {
+            return Err(format!(
+                "key file {} has unsupported schema_version '{schema}'",
+                path.display()
+            ));
+        }
+    }
+    if let Some(alg) = v.get("algorithm").and_then(|x| x.as_str()) {
+        if alg != "ed25519" {
+            return Err(format!(
+                "key file {} algorithm must be ed25519, got '{alg}'",
+                path.display()
+            ));
+        }
+    }
     let hexkey = v
         .get("private_key")
         .and_then(|x| x.as_str())
@@ -238,6 +255,7 @@ pub fn build_manifest(
             Some(h) => (h, f.size),
             None => sha256_file(&f.abs)?,
         };
+        validate_rel(&f.rel).map_err(|e| format!("unsafe path in manifest inventory: {e}"))?;
         files.push(FileRecord {
             path: f.rel,
             size,
@@ -666,5 +684,34 @@ mod tests {
         assert!(canonical_manifest_bytes(&manifest)
             .unwrap_err()
             .contains("total_bytes overflow"));
+    }
+
+    #[test]
+    fn load_signing_key_rejects_unsupported_schema_and_algorithm() {
+        let dir = std::env::temp_dir().join(format!(
+            "nrea-key-schema-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("bad.json");
+        std::fs::write(
+            &path,
+            r#"{"schema_version":"9.9","algorithm":"ed25519","private_key":"00"}"#,
+        )
+        .unwrap();
+        let err = load_signing_key(&path).unwrap_err();
+        assert!(err.contains("schema_version"), "{err}");
+        std::fs::write(
+            &path,
+            r#"{"schema_version":"1.0","algorithm":"rsa","private_key":"00"}"#,
+        )
+        .unwrap();
+        let err = load_signing_key(&path).unwrap_err();
+        assert!(err.contains("ed25519"), "{err}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

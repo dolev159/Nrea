@@ -2,7 +2,7 @@ use clap::{Parser, Subcommand};
 use nrea_assets::{
     asset_key_id, build_asset_manifest, canonical_asset_manifest_bytes, decrypt_file,
     decrypt_file_with_keyring, encrypt_file, generate_asset_key, load_asset_key, load_keyring,
-    rotate_file, save_asset_key, sign_asset_manifest, verify_asset_manifest,
+    rotate_file, save_asset_key, sign_asset_manifest, verify_asset_manifest_with_policy,
     write_asset_manifest_to, write_asset_signature_to, ASSET_MANIFEST_FILE, ASSET_SIGNATURE_FILE,
 };
 use nrea_benchmark::{
@@ -24,14 +24,14 @@ use nrea_integrity::{
     verify_provenance, write_manifest, write_provenance, write_signature, PROVENANCE_FILE,
 };
 use nrea_plan::{plan_from_json_str, render_markdown, PlanOptions, MAX_PLAN_INPUT_BYTES};
-use nrea_protect::{protect_release, ProtectOptions};
+use nrea_protect::{predicted_remaining_findings, protect_release, ProtectOptions};
 use nrea_report::{render_dashboard, to_sarif, DashboardExtras};
 use nrea_scan::scan_directory;
 use nrea_scan::tools::{find_tool, tool_version};
 use nrea_vm::{
     compile_file, find_virtualizable, format_value, module_contains, open_module, parse_arg,
     run_module, unprotected_eval, verify_native_release, virtualize_release, RunOptions,
-    NATIVE_MANIFEST_FILE,
+    MAX_MODULE_BYTES, NATIVE_MANIFEST_FILE,
 };
 use serde_json::json;
 use std::fs;
@@ -120,6 +120,12 @@ enum Commands {
         sarif: Option<PathBuf>,
         #[arg(long)]
         html: Option<PathBuf>,
+        /// Report format: json | sarif | html. Combine with --output, or omit --output to print JSON.
+        #[arg(long)]
+        format: Option<String>,
+        /// Output path for --format (required for sarif and html)
+        #[arg(long)]
+        output: Option<PathBuf>,
         #[arg(long)]
         fail_on: Option<String>,
         /// Exit 3 when the scan is incomplete (skipped, unreadable or partially inspected inputs)
@@ -162,6 +168,12 @@ enum Commands {
         html: Option<PathBuf>,
         #[arg(long)]
         sarif: Option<PathBuf>,
+        /// Report format: json | sarif | html. Combine with --format-output.
+        #[arg(long)]
+        format: Option<String>,
+        /// Output path for --format on protect (required for sarif and html)
+        #[arg(long = "format-output")]
+        format_output: Option<PathBuf>,
         /// Exit 3 when the before or after scan is incomplete
         #[arg(long, default_value_t = false)]
         fail_on_incomplete: bool,
@@ -257,7 +269,7 @@ enum Commands {
         /// Command used as a functional smoke test, e.g. "app.exe --self-test"
         #[arg(long)]
         command: Option<String>,
-        #[arg(long, default_value_t = 3)]
+        #[arg(long, default_value_t = 3, value_parser = parse_benchmark_runs)]
         runs: usize,
         /// Per-run timeout for --command in seconds (1-3600; default 30)
         #[arg(long, default_value_t = 30, value_parser = parse_timeout_secs)]
@@ -388,6 +400,10 @@ enum AssetsCommands {
         public_key: Option<String>,
         #[arg(long, default_value_t = false)]
         require_signature: bool,
+        #[arg(long)]
+        profile: Option<String>,
+        #[arg(long)]
+        policy: Option<PathBuf>,
         #[arg(long)]
         json: Option<PathBuf>,
     },
@@ -627,6 +643,53 @@ fn load_baseline_report(path: &Path) -> Result<ScanReport, String> {
     Ok(baseline)
 }
 
+type ScanFormatOutputs = (Option<PathBuf>, Option<PathBuf>, Option<PathBuf>, bool);
+
+#[allow(clippy::too_many_arguments)]
+fn apply_scan_format(
+    format: &Option<String>,
+    output: &Option<PathBuf>,
+    json_out: &Option<PathBuf>,
+    sarif_out: &Option<PathBuf>,
+    html_out: &Option<PathBuf>,
+) -> Result<ScanFormatOutputs, String> {
+    let mut json = json_out.clone();
+    let mut sarif = sarif_out.clone();
+    let mut html = html_out.clone();
+    let mut json_stdout = false;
+    if let Some(fmt) = format {
+        match fmt.as_str() {
+            "json" => {
+                if let Some(path) = output {
+                    json = Some(path.clone());
+                } else if json.is_none() {
+                    json_stdout = true;
+                }
+            }
+            "sarif" => {
+                let path = output.clone().or_else(|| sarif.clone()).ok_or_else(|| {
+                    "--format sarif requires --output PATH or --sarif PATH".to_string()
+                })?;
+                sarif = Some(path);
+            }
+            "html" => {
+                let path = output.clone().or_else(|| html.clone()).ok_or_else(|| {
+                    "--format html requires --output PATH or --html PATH".to_string()
+                })?;
+                html = Some(path);
+            }
+            other => {
+                return Err(format!(
+                    "unsupported scan format '{other}' (use json, sarif, html)"
+                ));
+            }
+        }
+    } else if output.is_some() {
+        return Err("--output requires --format".into());
+    }
+    Ok((json, sarif, html, json_stdout))
+}
+
 #[allow(clippy::too_many_arguments)]
 fn cmd_scan(
     dir: &Path,
@@ -636,10 +699,14 @@ fn cmd_scan(
     json_out: &Option<PathBuf>,
     sarif_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
+    format: &Option<String>,
+    format_output: &Option<PathBuf>,
     fail_on: &Option<String>,
     fail_on_incomplete: bool,
     config: Option<&Config>,
 ) -> Result<u8, String> {
+    let (json_out, sarif_out, html_out, json_stdout) =
+        apply_scan_format(format, format_output, json_out, sarif_out, html_out)?;
     let policy = resolve_policy(profile, policy_path, config)?;
     let strict_incomplete = fail_on_incomplete
         || config.and_then(Config::fail_on_incomplete).unwrap_or(false)
@@ -657,14 +724,17 @@ fn cmd_scan(
             report.findings.len()
         );
     }
-    if let Some(p) = json_out {
+    if json_stdout {
+        print_json(&report)?;
+    }
+    if let Some(p) = &json_out {
         write_json(p, &report)?;
     }
-    if let Some(p) = sarif_out {
+    if let Some(p) = &sarif_out {
         let sarif = to_sarif(&report);
         write_json(p, &sarif)?;
     }
-    if let Some(p) = html_out {
+    if let Some(p) = &html_out {
         let html = render_dashboard(
             &format!("NREA exposure report — {}", report.root_label),
             &report,
@@ -775,10 +845,14 @@ fn cmd_protect(
     json_out: &Option<PathBuf>,
     html_out: &Option<PathBuf>,
     sarif_out: &Option<PathBuf>,
+    format: &Option<String>,
+    format_output: &Option<PathBuf>,
     fail_on_incomplete: bool,
     vm: bool,
     config: Option<&Config>,
 ) -> Result<u8, String> {
+    let (json_out, sarif_out, html_out, json_stdout) =
+        apply_scan_format(format, format_output, json_out, sarif_out, html_out)?;
     let policy = resolve_policy(profile, policy_path, config)?;
     let strict_incomplete = fail_on_incomplete
         || config.and_then(Config::fail_on_incomplete).unwrap_or(false)
@@ -810,15 +884,34 @@ fn cmd_protect(
             );
         }
     }
-    if let Some(p) = json_out {
+    if json_stdout {
+        print_json(&outcome.report)?;
+    }
+    if let Some(p) = &json_out {
         write_json(p, &outcome.report)?;
     }
-    if let Some(p) = sarif_out {
-        let scan = outcome.after_scan.as_ref().unwrap_or(&outcome.before_scan);
+    let predicted_scan = if dry_run && outcome.after_scan.is_none() {
+        let mut scan = outcome.before_scan.clone();
+        scan.findings = predicted_remaining_findings(&outcome.before_scan, &outcome.report.actions);
+        scan.summary = nrea_core::model::SeverityCounts::from_findings(&scan.findings);
+        Some(scan)
+    } else {
+        None
+    };
+    if let Some(p) = &sarif_out {
+        let scan = outcome
+            .after_scan
+            .as_ref()
+            .or(predicted_scan.as_ref())
+            .unwrap_or(&outcome.before_scan);
         write_json(p, &to_sarif(scan))?;
     }
-    if let Some(p) = html_out {
-        let scan = outcome.after_scan.as_ref().unwrap_or(&outcome.before_scan);
+    if let Some(p) = &html_out {
+        let scan = outcome
+            .after_scan
+            .as_ref()
+            .or(predicted_scan.as_ref())
+            .unwrap_or(&outcome.before_scan);
         let extras = DashboardExtras {
             protect: Some(&outcome.report),
             ..DashboardExtras::default()
@@ -1105,8 +1198,12 @@ fn cmd_assets_verify(
     dir: &Path,
     public_key: &Option<String>,
     require_signature: bool,
+    profile: Option<&str>,
+    policy_path: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
+    config: Option<&Config>,
 ) -> Result<u8, String> {
+    let policy = resolve_policy(profile, policy_path, config)?;
     let mut key_error: Option<String> = None;
     let trusted = match public_key {
         Some(spec) => match load_public_key(spec) {
@@ -1118,7 +1215,8 @@ fn cmd_assets_verify(
         },
         None => None,
     };
-    let mut report = verify_asset_manifest(dir, trusted.as_ref(), require_signature)?;
+    let mut report =
+        verify_asset_manifest_with_policy(dir, trusted.as_ref(), require_signature, &policy)?;
     if let Some(e) = key_error {
         report.valid = false;
         report.signature_trusted = Some(false);
@@ -1359,6 +1457,33 @@ fn cmd_vm_compile(input: &Path, output: &Path, sign_key: &Path) -> Result<u8, St
     Ok(EXIT_OK)
 }
 
+fn read_module_bounded(path: &Path) -> Result<Vec<u8>, String> {
+    let meta = fs::symlink_metadata(path).map_err(|e| format!("stat {}: {e}", path.display()))?;
+    if meta.file_type().is_symlink() {
+        return Err(format!(
+            "refusing to read symlink module: {}",
+            path.display()
+        ));
+    }
+    if !meta.is_file() {
+        return Err(format!("module is not a regular file: {}", path.display()));
+    }
+    if meta.len() > MAX_MODULE_BYTES {
+        return Err(format!(
+            "virtualized module exceeds size limit ({MAX_MODULE_BYTES} bytes): {}",
+            path.display()
+        ));
+    }
+    let bytes = fs::read(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    if bytes.len() as u64 > MAX_MODULE_BYTES {
+        return Err(format!(
+            "virtualized module exceeds size limit ({MAX_MODULE_BYTES} bytes): {}",
+            path.display()
+        ));
+    }
+    Ok(bytes)
+}
+
 fn cmd_vm_run(
     module: &Path,
     func: &str,
@@ -1366,7 +1491,7 @@ fn cmd_vm_run(
     public_key: Option<&str>,
     strict_runtime: bool,
 ) -> Result<u8, String> {
-    let bytes = fs::read(module).map_err(|e| format!("read {}: {e}", module.display()))?;
+    let bytes = read_module_bounded(module)?;
     let trusted = match public_key {
         Some(spec) => Some(load_public_key(spec)?),
         None => None,
@@ -1391,7 +1516,7 @@ fn cmd_vm_eval(input: &Path, func: &str, args: &[String]) -> Result<u8, String> 
 }
 
 fn cmd_vm_inspect(module: &Path, public_key: Option<&str>) -> Result<u8, String> {
-    let bytes = fs::read(module).map_err(|e| format!("read {}: {e}", module.display()))?;
+    let bytes = read_module_bounded(module)?;
     let trusted = match public_key {
         Some(spec) => Some(load_public_key(spec)?),
         None => None,
@@ -1569,6 +1694,16 @@ fn cmd_compare(
     Ok(EXIT_OK)
 }
 
+fn parse_benchmark_runs(value: &str) -> Result<usize, String> {
+    let parsed: usize = value
+        .parse()
+        .map_err(|_| "runs must be an integer between 1 and 50".to_string())?;
+    if !(1..=50).contains(&parsed) {
+        return Err("runs must be between 1 and 50".to_string());
+    }
+    Ok(parsed)
+}
+
 fn parse_timeout_secs(value: &str) -> Result<u64, String> {
     let parsed: u64 = value
         .parse()
@@ -1672,19 +1807,24 @@ fn cmd_sbom(
         }));
     }
     let label = path_label(dir);
+    let mut metadata = json!({
+        "tools": { "components": [{ "type": "application", "name": "nrea", "version": TOOL_VERSION }] },
+        "component": { "type": "application", "name": label },
+        "properties": [
+            { "name": "nrea:note", "value": "Built-in file inventory SBOM. Dependency-level SBOM generation requires an external tool such as Syft (not installed = UNKNOWN/SKIPPED). Set SOURCE_DATE_EPOCH to emit a deterministic timestamp." }
+        ]
+    });
+    if let Ok(epoch) = std::env::var("SOURCE_DATE_EPOCH") {
+        if let Ok(secs) = epoch.parse::<u64>() {
+            metadata["timestamp"] = json!(nrea_core::fsutil::format_utc(secs));
+        }
+    }
     let sbom = json!({
         "bomFormat": "CycloneDX",
         "specVersion": "1.5",
         "serialNumber": format!("urn:uuid:nrea-{}", nrea_core::fsutil::sha256_bytes(label.as_bytes())),
         "version": 1,
-        "metadata": {
-            "timestamp": utc_now(),
-            "tools": { "components": [{ "type": "application", "name": "nrea", "version": TOOL_VERSION }] },
-            "component": { "type": "application", "name": label },
-            "properties": [
-                { "name": "nrea:note", "value": "Built-in file inventory SBOM. Dependency-level SBOM generation requires an external tool such as Syft (not installed = UNKNOWN/SKIPPED)." }
-            ]
-        },
+        "metadata": metadata,
         "components": components
     });
     match output {
@@ -1768,6 +1908,12 @@ fn cmd_report(
     llm_protected: &Option<PathBuf>,
 ) -> Result<u8, String> {
     let scan: ScanReport = load_json(input)?;
+    if scan.schema_version != REPORT_SCHEMA_VERSION {
+        return Err(format!(
+            "scan report schema_version '{}' is not supported (expected {REPORT_SCHEMA_VERSION})",
+            scan.schema_version
+        ));
+    }
     let protect_r: Option<ProtectReport> = match protect {
         Some(p) => Some(load_json(p)?),
         None => None,
@@ -2216,7 +2362,7 @@ fn command_uses_config(command: &Commands) -> bool {
             | Commands::Benchmark { .. }
             | Commands::Sbom { .. }
             | Commands::Assets {
-                command: AssetsCommands::Manifest { .. }
+                command: AssetsCommands::Manifest { .. } | AssetsCommands::Verify { .. }
             }
             | Commands::Ai {
                 command: AiCommands::Scan { .. }
@@ -2266,6 +2412,8 @@ fn run(cli: Cli) -> Result<u8, String> {
             json,
             sarif,
             html,
+            format,
+            output,
             fail_on,
             fail_on_incomplete,
         } => cmd_scan(
@@ -2276,6 +2424,8 @@ fn run(cli: Cli) -> Result<u8, String> {
             &json,
             &sarif,
             &html,
+            &format,
+            &output,
             &fail_on,
             fail_on_incomplete,
             config_ref,
@@ -2305,6 +2455,8 @@ fn run(cli: Cli) -> Result<u8, String> {
             json,
             html,
             sarif,
+            format,
+            format_output,
             fail_on_incomplete,
             vm,
         } => cmd_protect(
@@ -2318,6 +2470,8 @@ fn run(cli: Cli) -> Result<u8, String> {
             &json,
             &html,
             &sarif,
+            &format,
+            &format_output,
             fail_on_incomplete,
             vm,
             config_ref,
@@ -2387,8 +2541,18 @@ fn run(cli: Cli) -> Result<u8, String> {
                 dir,
                 public_key,
                 require_signature,
+                profile,
+                policy,
                 json,
-            } => cmd_assets_verify(&dir, &public_key, require_signature, &json),
+            } => cmd_assets_verify(
+                &dir,
+                &public_key,
+                require_signature,
+                profile.as_deref(),
+                &policy,
+                &json,
+                config_ref,
+            ),
             AssetsCommands::Keygen { out } => cmd_assets_keygen(&out),
             AssetsCommands::Encrypt {
                 input,

@@ -1186,6 +1186,11 @@ fn scan_pak_file_with_limits(rel: &str, abs: &Path, limits: PakTextLimits) -> Pa
             audit.text_skipped_read_error
         ));
     }
+    if audit.entries_uninspected > 0 || audit.entries_read_errors > 0 || skipped_total > 0 {
+        // Compressed or encrypted entries were not content-inspected. Path rules
+        // still apply, but the pak audit is incomplete rather than silently clean.
+        audit.incomplete = true;
+    }
     audit
 }
 
@@ -1487,8 +1492,16 @@ mod tests {
             let path = dir.join("v10.pak");
             std::fs::write(&path, build_v10_pak(version)).unwrap();
             let audit = scan_pak_file("v10.pak", &path);
-            assert!(!audit.incomplete, "version {version}: {:?}", audit.notes);
+            // The synthetic v10/v11 fixture encodes the index but omits entry
+            // payload bytes, so content inspection is incomplete even though
+            // the path finding is still reported.
+            assert!(audit.incomplete, "version {version}: {:?}", audit.notes);
             assert_eq!(audit.entries, 1);
+            assert_eq!(
+                audit.entries_read_errors, 1,
+                "version {version}: {:?}",
+                audit.notes
+            );
             assert_eq!(
                 audit.findings.len(),
                 1,
@@ -1787,6 +1800,7 @@ mod tests {
             1
         );
         assert!(by_files.notes.iter().any(|n| n.contains("file_budget=3")));
+        assert!(by_files.incomplete);
 
         let by_size = scan_pak_file_with_limits(
             "limits.pak",
@@ -1799,6 +1813,7 @@ mod tests {
         assert_eq!(by_size.text_files_scanned, 0);
         assert_eq!(by_size.text_skipped_size_limit, 4);
         assert!(!by_size.findings.iter().any(|f| f.rule_id == "NREA-PAK-010"));
+        assert!(by_size.incomplete);
 
         let by_total = scan_pak_file_with_limits(
             "limits.pak",
@@ -1820,6 +1835,7 @@ mod tests {
             2
         );
         assert!(by_total.notes.iter().any(|n| n.contains("byte_budget=2")));
+        assert!(by_total.incomplete);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1853,7 +1869,7 @@ mod tests {
         let path = dir.join("skip.pak");
         std::fs::write(&path, build_pak(8, FooterLayout::V8B, &specs)).unwrap();
         let audit = scan_pak_file("skip.pak", &path);
-        assert!(!audit.incomplete, "{:?}", audit.notes);
+        assert!(audit.incomplete, "{:?}", audit.notes);
         assert_eq!(audit.entries, 6);
         assert_eq!(audit.text_files_scanned, 1);
         assert_eq!(audit.entries_compressed, 1);
@@ -1917,7 +1933,11 @@ mod tests {
         let path = dir.join("encoded.pak");
         std::fs::write(&path, build_pak(10, FooterLayout::V8B, &specs)).unwrap();
         let audit = scan_pak_file("encoded.pak", &path);
-        assert!(!audit.incomplete, "{:?}", audit.notes);
+        assert!(
+            audit.incomplete,
+            "compressed or encrypted entries must mark the pak audit incomplete: {:?}",
+            audit.notes
+        );
         assert_eq!(audit.entries, 3);
         assert_eq!(audit.text_files_scanned, 1);
         assert_eq!(audit.text_bytes_scanned, marker.len() as u64);

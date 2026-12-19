@@ -1,12 +1,26 @@
 //! Canonical opcodes and per-build randomized wire maps.
 
-use rand_core::{OsRng, RngCore};
+use getrandom::SysRng;
+use rand_core::{Rng, UnwrapErr};
 
 pub const OP_COUNT: usize = 50;
 pub const DEFAULT_SCRATCH_BYTES: usize = 65_536;
 pub const MAX_SCRATCH_BYTES: usize = 16 * 1024 * 1024;
 pub const WASM_PAGE_BYTES: usize = 65_536;
 pub const MAX_CALL_DEPTH: usize = 256;
+/// Shared interpreter step budget for unprotected eval and protected run.
+pub const MAX_STEPS: usize = 1_000_000;
+
+/// Jump targets may land on `code_len` (function exit) but never past it.
+pub fn check_jump(target: usize, code_len: usize) -> Result<usize, String> {
+    if target > code_len {
+        Err(format!(
+            "jump target {target} out of range (code length {code_len})"
+        ))
+    } else {
+        Ok(target)
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
@@ -150,9 +164,10 @@ impl OpcodeMap {
 
     pub fn random() -> Self {
         let mut wires: Vec<u8> = (1u8..=254).collect();
-        // Fisher-Yates using OsRng.
+        // Fisher-Yates using the system CSPRNG.
+        let mut rng = UnwrapErr(SysRng);
         for i in (1..wires.len()).rev() {
-            let j = (OsRng.next_u32() as usize) % (i + 1);
+            let j = (rng.next_u32() as usize) % (i + 1);
             wires.swap(i, j);
         }
         let mut encode = [0u8; 256];
@@ -188,7 +203,34 @@ impl OpcodeMap {
         let mut decode = [0u8; 256];
         encode.copy_from_slice(&bytes[..256]);
         decode.copy_from_slice(&bytes[256..]);
-        Ok(Self { encode, decode })
+        let map = Self { encode, decode };
+        map.validate()?;
+        Ok(map)
+    }
+
+    /// Require a consistent encoding of the canonical opcode set.
+    pub fn validate(&self) -> Result<(), String> {
+        let mut seen = [false; 256];
+        for canon in 0..OP_COUNT {
+            let wire = self.encode[canon];
+            if canon == 0 {
+                if wire != 0 {
+                    return Err("opcode map trap encoding must stay 0".into());
+                }
+                continue;
+            }
+            if wire == 0 {
+                return Err(format!("opcode map canonical {canon} encodes to trap"));
+            }
+            if seen[wire as usize] {
+                return Err("opcode map is not bijective: duplicate wire byte".into());
+            }
+            seen[wire as usize] = true;
+            if self.decode[wire as usize] != canon as u8 {
+                return Err("opcode map encode/decode tables are not inverses".into());
+            }
+        }
+        Ok(())
     }
 }
 
@@ -203,4 +245,51 @@ pub fn imm_mask(seed: &[u8; 32], pc: usize) -> u64 {
 
 pub fn xor_imm64(value: u64, seed: &[u8; 32], pc: usize) -> u64 {
     value ^ imm_mask(seed, pc)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn identity_and_random_maps_round_trip() {
+        OpcodeMap::identity().validate().unwrap();
+        let random = OpcodeMap::random();
+        random.validate().unwrap();
+        let decoded = OpcodeMap::from_bytes(&random.to_bytes()).unwrap();
+        assert_eq!(decoded, random);
+    }
+
+    #[test]
+    fn from_bytes_rejects_non_bijective_maps() {
+        let mut bytes = OpcodeMap::identity().to_bytes();
+        bytes[1] = 1;
+        bytes[2] = 1;
+        let err = OpcodeMap::from_bytes(&bytes).unwrap_err();
+        assert!(
+            err.contains("bijective") || err.contains("inverses") || err.contains("trap"),
+            "{err}"
+        );
+        let err = OpcodeMap::from_bytes(&[0u8; 16]).unwrap_err();
+        assert!(err.contains("512"), "{err}");
+    }
+
+    #[test]
+    fn check_jump_allows_function_exit_and_rejects_past_end() {
+        assert_eq!(check_jump(4, 4).unwrap(), 4);
+        assert!(check_jump(5, 4).unwrap_err().contains("out of range"));
+    }
+
+    #[test]
+    fn opcode_map_property_random_maps_are_bijective() {
+        for _ in 0..32 {
+            let map = OpcodeMap::random();
+            map.validate().unwrap();
+            for canon in 1..OP_COUNT {
+                let wire = map.encode[canon];
+                assert_ne!(wire, 0);
+                assert_eq!(map.decode[wire as usize], canon as u8);
+            }
+        }
+    }
 }

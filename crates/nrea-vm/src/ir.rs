@@ -1,7 +1,10 @@
 //! Canonical IR, unprotected interpreter, and bytecode assembly.
 
 use crate::opcode::Op;
-use crate::opcode::{DEFAULT_SCRATCH_BYTES, MAX_CALL_DEPTH, MAX_SCRATCH_BYTES, WASM_PAGE_BYTES};
+use crate::opcode::{
+    check_jump, DEFAULT_SCRATCH_BYTES, MAX_CALL_DEPTH, MAX_SCRATCH_BYTES, MAX_STEPS,
+    WASM_PAGE_BYTES,
+};
 use std::collections::BTreeMap;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -215,7 +218,6 @@ pub fn eval_program(program: &Program, func: &str, args: &[Value]) -> Result<Val
     let mut frames = vec![make_frame(program, idx, args)?];
     let mut memory = initial_memory(program)?;
     let mut steps = 0usize;
-    const MAX_STEPS: usize = 1_000_000;
     loop {
         steps += 1;
         if steps > MAX_STEPS {
@@ -366,14 +368,16 @@ pub fn eval_program(program: &Program, func: &str, args: &[Value]) -> Result<Val
                 frames[frame_idx].stack.push(Value::I64(i64::from(r)));
                 frames[frame_idx].pc += 1;
             }
-            Inst::Jmp(t) => frames[frame_idx].pc = t,
+            Inst::Jmp(t) => {
+                frames[frame_idx].pc = check_jump(t, code_len)?;
+            }
             Inst::Jz(t) => {
                 let v = frames[frame_idx]
                     .stack
                     .pop()
                     .ok_or("stack underflow on jz")?;
                 if !v.truthy()? {
-                    frames[frame_idx].pc = t;
+                    frames[frame_idx].pc = check_jump(t, code_len)?;
                 } else {
                     frames[frame_idx].pc += 1;
                 }
@@ -384,7 +388,7 @@ pub fn eval_program(program: &Program, func: &str, args: &[Value]) -> Result<Val
                     .pop()
                     .ok_or("stack underflow on jnz")?;
                 if v.truthy()? {
-                    frames[frame_idx].pc = t;
+                    frames[frame_idx].pc = check_jump(t, code_len)?;
                 } else {
                     frames[frame_idx].pc += 1;
                 }
@@ -680,4 +684,42 @@ pub fn bind_names(program: &Program) -> BTreeMap<String, u16> {
         .enumerate()
         .map(|(i, f)| (f.name.clone(), i as u16))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn jump_past_end_is_an_error_not_a_return() {
+        let program = Program {
+            functions: vec![Function {
+                name: "main".into(),
+                arity: 0,
+                locals: 0,
+                code: vec![Inst::PushI64(1), Inst::Jmp(99)],
+            }],
+            strings: Vec::new(),
+            dispatch_tables: Vec::new(),
+            memory: Vec::new(),
+        };
+        let err = eval_program(&program, "main", &[]).unwrap_err();
+        assert!(err.contains("out of range"), "{err}");
+    }
+
+    #[test]
+    fn jump_to_code_len_returns_stack_value() {
+        let program = Program {
+            functions: vec![Function {
+                name: "main".into(),
+                arity: 0,
+                locals: 0,
+                code: vec![Inst::PushI64(7), Inst::Jmp(2)],
+            }],
+            strings: Vec::new(),
+            dispatch_tables: Vec::new(),
+            memory: Vec::new(),
+        };
+        assert_eq!(eval_program(&program, "main", &[]).unwrap(), Value::I64(7));
+    }
 }

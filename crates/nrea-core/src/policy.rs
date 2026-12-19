@@ -581,7 +581,11 @@ impl Policy {
     }
 
     pub fn to_pretty_json(&self) -> String {
-        serde_json::to_string_pretty(self).unwrap_or_else(|_| "{}".into())
+        serde_json::to_string_pretty(self).unwrap_or_else(|e| {
+            // Policy is a plain Serialize type; a failure here is an internal bug,
+            // not an empty document that callers could mistake for a valid policy.
+            format!("{{\"error\":\"policy serialization failed: {e}\"}}")
+        })
     }
 }
 
