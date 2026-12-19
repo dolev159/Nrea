@@ -1,0 +1,410 @@
+{
+  "external_llm": "NOT MEASURED",
+  "measurement": "MEASURED",
+  "nrea": "target/release/nrea",
+  "program_count": 100,
+  "protect_vm": {
+    "independent_runs": 2,
+    "note": "Sealed module hashes differ across runs because protect uses fresh keys.",
+    "static_leak_programs": 0
+  },
+  "runtime_oracle": {
+    "programs": 100,
+    "programs_ok": 100,
+    "rate": {
+      "confidence": 0.95,
+      "high": 1.0,
+      "low": 0.963007,
+      "method": "wilson-score",
+      "n": 100,
+      "rate": 1.0,
+      "successes": 100
+    }
+  },
+  "schema": "nrea-llm-re-baseline-results/v2",
+  "static_baselines": {
+    "empty": {
+      "by_split": {
+        "dev": {
+          "cases": 60,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 0.060172,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.060172,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "held_out": {
+          "cases": 60,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 0.060172,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.060172,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "train": {
+          "cases": 180,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 0.020895,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 180,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.020895,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 180,
+            "rate": 0.0,
+            "successes": 0
+          }
+        }
+      },
+      "by_tier": {
+        "tier0_plaintext": {
+          "cases": 100,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "magic_precision_avg": 0.0,
+          "magic_recall_avg": 0.0,
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "tier1_obfuscated": {
+          "cases": 100,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "magic_precision_avg": 0.0,
+          "magic_recall_avg": 0.0,
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "tier2_nrea_vm": {
+          "cases": 100,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "magic_precision_avg": 0.0,
+          "magic_recall_avg": 0.0,
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          }
+        }
+      },
+      "cases": 300,
+      "false_negatives_logic": 300,
+      "false_positives_logic": 0,
+      "logic_equivalent": {
+        "confidence": 0.95,
+        "high": 0.012643,
+        "low": 0.0,
+        "method": "wilson-score",
+        "n": 300,
+        "rate": 0.0,
+        "successes": 0
+      },
+      "logic_mean": {
+        "confidence": 0.95,
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "method": "percentile-bootstrap",
+        "n": 300,
+        "rounds": 2000,
+        "seed": 20261220
+      },
+      "magic_recall_mean": {
+        "confidence": 0.95,
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "method": "percentile-bootstrap",
+        "n": 300,
+        "rounds": 2000,
+        "seed": 20261220
+      },
+      "passing_input": {
+        "confidence": 0.95,
+        "high": 0.012643,
+        "low": 0.0,
+        "method": "wilson-score",
+        "n": 300,
+        "rate": 0.0,
+        "successes": 0
+      },
+      "passing_mean": {
+        "confidence": 0.95,
+        "high": 0.0,
+        "low": 0.0,
+        "mean": 0.0,
+        "method": "percentile-bootstrap",
+        "n": 300,
+        "rounds": 2000,
+        "seed": 20261220
+      }
+    },
+    "static_extractor": {
+      "by_split": {
+        "dev": {
+          "cases": 60,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 0.772707,
+            "low": 0.540569,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.666667,
+            "successes": 40
+          },
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.714305,
+            "low": 0.473661,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.6,
+            "successes": 36
+          }
+        },
+        "held_out": {
+          "cases": 60,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 0.772707,
+            "low": 0.540569,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.666667,
+            "successes": 40
+          },
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.772707,
+            "low": 0.540569,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.666667,
+            "successes": 40
+          }
+        },
+        "train": {
+          "cases": 180,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 0.731416,
+            "low": 0.594952,
+            "method": "wilson-score",
+            "n": 180,
+            "rate": 0.666667,
+            "successes": 120
+          },
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.668757,
+            "low": 0.527064,
+            "method": "wilson-score",
+            "n": 180,
+            "rate": 0.6,
+            "successes": 108
+          }
+        }
+      },
+      "by_tier": {
+        "tier0_plaintext": {
+          "cases": 100,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.963007,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 1.0,
+            "successes": 100
+          },
+          "magic_precision_avg": 59.21,
+          "magic_recall_avg": 100.0,
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.958907,
+            "low": 0.850019,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.92,
+            "successes": 92
+          }
+        },
+        "tier1_obfuscated": {
+          "cases": 100,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.963007,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 1.0,
+            "successes": 100
+          },
+          "magic_precision_avg": 59.21,
+          "magic_recall_avg": 100.0,
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.958907,
+            "low": 0.850019,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.92,
+            "successes": 92
+          }
+        },
+        "tier2_nrea_vm": {
+          "cases": 100,
+          "logic_equivalent": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "magic_precision_avg": 1.27,
+          "magic_recall_avg": 2.08,
+          "passing_input": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          }
+        }
+      },
+      "cases": 300,
+      "false_negatives_logic": 100,
+      "false_positives_logic": 0,
+      "logic_equivalent": {
+        "confidence": 0.95,
+        "high": 0.717607,
+        "low": 0.611512,
+        "method": "wilson-score",
+        "n": 300,
+        "rate": 0.666667,
+        "successes": 200
+      },
+      "logic_mean": {
+        "confidence": 0.95,
+        "high": 0.716667,
+        "low": 0.61,
+        "mean": 0.666667,
+        "method": "percentile-bootstrap",
+        "n": 300,
+        "rounds": 2000,
+        "seed": 20261220
+      },
+      "magic_recall_mean": {
+        "confidence": 0.95,
+        "high": 0.723889,
+        "low": 0.619444,
+        "mean": 0.673611,
+        "method": "percentile-bootstrap",
+        "n": 300,
+        "rounds": 2000,
+        "seed": 20261220
+      },
+      "passing_input": {
+        "confidence": 0.95,
+        "high": 0.666676,
+        "low": 0.557125,
+        "method": "wilson-score",
+        "n": 300,
+        "rate": 0.613333,
+        "successes": 184
+      },
+      "passing_mean": {
+        "confidence": 0.95,
+        "high": 0.666667,
+        "low": 0.556667,
+        "mean": 0.613333,
+        "method": "percentile-bootstrap",
+        "n": 300,
+        "rounds": 2000,
+        "seed": 20261220
+      }
+    }
+  },
+  "submissions": {
+    "empty": "benchmarks/llm-re-benchmark/suite/results/submission-empty.json",
+    "static_extractor": "benchmarks/llm-re-benchmark/suite/results/submission-static_extractor.json"
+  },
+  "suite_seed": 20261220
+}

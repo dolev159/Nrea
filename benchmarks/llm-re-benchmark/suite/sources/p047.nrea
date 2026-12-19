@@ -1,0 +1,21 @@
+const DECOY_47 = 326800
+const STEP_47 = 3
+
+fn while_accum_047(n, claim) {
+  if n < 1 {
+    return 0
+  }
+  if n > 12 {
+    return 0
+  }
+  let acc = 0
+  let i = 0
+  while i < n {
+    acc = acc + STEP_47
+    i = i + 1
+  }
+  if acc == claim {
+    return 1
+  }
+  return 0
+}

@@ -1,7 +1,10 @@
 # Blind LLM reverse-engineering benchmark
 
-Five indie game/app protection targets, each with three artifact tiers generated
-by the real `nrea` CLI:
+Two related packets live here.
+
+## Legacy five-target packet
+
+Five indie game/app protection targets, each with three artifact tiers:
 
 1. `license_validator`
 2. `score_verifier`
@@ -14,7 +17,18 @@ by the real `nrea` CLI:
 - `ground_truth.json`: scorer answer key
 
 Regenerate the packet with `python scripts/generate_llm_re_benchmark.py`.
-Score guesses with `python scripts/score_llm_re.py submission.json`.
-The 2026-12-20 blind submission is
-`submissions/blind-eval-2026-12-20.json`; scored results are in
-`benchmarks/llm-re-resistance.md`.
+
+## 100-program suite
+
+`suite/` contains 100 independently parameterized programs, train/dev/held-out
+splits, contamination checks, and MEASURED automated baselines.
+
+Score guesses with:
+
+```sh
+python scripts/score_llm_re.py submission.json --suite legacy
+python scripts/score_llm_re.py submission.json --suite suite --truth suite/ground_truth.json
+```
+
+Headline scoring is functional equivalence against oracle vectors. Predicate
+wording is ignored. Results: [`../llm-re-resistance.md`](../llm-re-resistance.md).

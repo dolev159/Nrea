@@ -1,0 +1,12 @@
+const DECOY_44 = 752451
+const A_44 = 42
+const B_44 = 23
+const C_44 = 79
+const MOD_44 = 4001
+
+fn checksum_triple_044(x, y, z, claim) {
+  if ((x * A_44) + (y * B_44) + (z * C_44)) % MOD_44 == claim {
+    return 1
+  }
+  return 0
+}

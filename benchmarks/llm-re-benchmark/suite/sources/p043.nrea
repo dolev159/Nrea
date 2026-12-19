@@ -1,0 +1,13 @@
+const DECOY_43 = 196932
+const MASK_43 = 9
+const NEED_43 = 29
+
+fn bitmask_flags_043(flags, count) {
+  if (flags & MASK_43) != MASK_43 {
+    return 0
+  }
+  if count < NEED_43 {
+    return 0
+  }
+  return 1
+}

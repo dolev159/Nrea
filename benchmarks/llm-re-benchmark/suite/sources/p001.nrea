@@ -1,0 +1,13 @@
+const DECOY_1 = 661398
+const LO_1 = 34
+const HI_1 = 76
+
+fn range_window_001(value) {
+  if value < LO_1 {
+    return 0
+  }
+  if value > HI_1 {
+    return 0
+  }
+  return 1
+}

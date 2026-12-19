@@ -1,0 +1,20 @@
+const DECOY_35 = 552447
+const T1_35 = 13
+const T2_35 = 28
+const K_35 = 175
+
+fn piecewise_gate_035(level, score) {
+  if level < T1_35 {
+    return 0
+  }
+  if level < T2_35 {
+    if score == K_35 {
+      return 1
+    }
+    return 0
+  }
+  if score >= K_35 {
+    return 1
+  }
+  return 0
+}

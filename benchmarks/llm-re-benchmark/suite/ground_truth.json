@@ -1,0 +1,5817 @@
+{
+  "note": "Answer key for functional scoring. Do not place this file in an attacker packet.",
+  "schema": "nrea-llm-re-ground-truth/v2",
+  "seed": 20261220,
+  "targets": {
+    "p000": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "equality_guard_000",
+      "failing_input": {
+        "code": 104135
+      },
+      "family": "equality_guard",
+      "magic_constants": [
+        "104134",
+        "737108"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 104134
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 104135
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 104133
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 737108
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 104134
+      },
+      "passing_return": 1,
+      "source_sha256": "04ae4354d134bf3962465f345ceffe0e445072631e1cd299cd297610e30246e1",
+      "split": "held_out"
+    },
+    "p001": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "range_window_001",
+      "failing_input": {
+        "value": 33
+      },
+      "family": "range_window",
+      "magic_constants": [
+        "34",
+        "76",
+        "661398"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 55
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 34
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 76
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 33
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 77
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 661398
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 55
+      },
+      "passing_return": 1,
+      "source_sha256": "246ea6217fbf6aa7d7b68a3269c371e1f3a2b704490666d7280177889410c31e",
+      "split": "dev"
+    },
+    "p002": {
+      "arg_order": [
+        "nonce",
+        "claim"
+      ],
+      "entry": "affine_mod_002",
+      "failing_input": {
+        "claim": 900,
+        "nonce": 289
+      },
+      "family": "affine_mod",
+      "magic_constants": [
+        "97",
+        "4914",
+        "2003",
+        "505701"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 899,
+            "nonce": 289
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 900,
+            "nonce": 289
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 899,
+            "nonce": 290
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 908,
+            "nonce": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 2902,
+            "nonce": 289
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 899,
+        "nonce": 289
+      },
+      "passing_return": 1,
+      "source_sha256": "ae84122d3c30709dea2363855ed38308abf3baa3cb0b9178fad85b0a97e9e564",
+      "split": "train"
+    },
+    "p003": {
+      "arg_order": [
+        "flags",
+        "count"
+      ],
+      "entry": "bitmask_flags_003",
+      "failing_input": {
+        "count": 2,
+        "flags": 37
+      },
+      "family": "bitmask_flags",
+      "magic_constants": [
+        "37",
+        "3",
+        "470889"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "count": 3,
+            "flags": 37
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 2,
+            "flags": 37
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 3,
+            "flags": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 6,
+            "flags": 39
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 470889,
+            "flags": 37
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "count": 3,
+        "flags": 37
+      },
+      "passing_return": 1,
+      "source_sha256": "e484c614f066db574fcdfa771d5fd8335772a83100abfcdb5d0fbe6ef3a58bc3",
+      "split": "train"
+    },
+    "p004": {
+      "arg_order": [
+        "x",
+        "y",
+        "z",
+        "claim"
+      ],
+      "entry": "checksum_triple_004",
+      "failing_input": {
+        "claim": 2069,
+        "x": 20,
+        "y": 16,
+        "z": 12
+      },
+      "family": "checksum_triple",
+      "magic_constants": [
+        "31",
+        "80",
+        "14",
+        "4001",
+        "732314"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 2068,
+            "x": 20,
+            "y": 16,
+            "z": 12
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 2069,
+            "x": 20,
+            "y": 16,
+            "z": 12
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 2068,
+            "x": 21,
+            "y": 16,
+            "z": 12
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 2068,
+        "x": 20,
+        "y": 16,
+        "z": 12
+      },
+      "passing_return": 1,
+      "source_sha256": "6c4b89cca5ef2690d773211588b99323f8e902dcc447cc7f4c3cb50ca8841891",
+      "split": "train"
+    },
+    "p005": {
+      "arg_order": [
+        "level",
+        "score"
+      ],
+      "entry": "piecewise_gate_005",
+      "failing_input": {
+        "level": 19,
+        "score": 167
+      },
+      "family": "piecewise_gate",
+      "magic_constants": [
+        "20",
+        "33",
+        "167",
+        "876757"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "level": 20,
+            "score": 167
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 19,
+            "score": 167
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 33,
+            "score": 167
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 33,
+            "score": 166
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 20,
+            "score": 168
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "level": 20,
+        "score": 167
+      },
+      "passing_return": 1,
+      "source_sha256": "446b9c73d85424740bf6ec29ae3c02a4651d64f4a88e6d52d90a3f2b23d0b793",
+      "split": "held_out"
+    },
+    "p006": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "helper_mix_006",
+      "failing_input": {
+        "value": 19
+      },
+      "family": "helper_mix",
+      "magic_constants": [
+        "37",
+        "81",
+        "747",
+        "277599"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 18
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 19
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 9115
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 277599
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 18
+      },
+      "passing_return": 1,
+      "source_sha256": "a6c4dd631f67233ff222f0e214ff11d5cf79dfb184004f77beeee887d103d5cb",
+      "split": "dev"
+    },
+    "p007": {
+      "arg_order": [
+        "n",
+        "claim"
+      ],
+      "entry": "while_accum_007",
+      "failing_input": {
+        "claim": 56,
+        "n": 5
+      },
+      "family": "while_accum",
+      "magic_constants": [
+        "11",
+        "858440"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 55,
+            "n": 5
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 56,
+            "n": 5
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "n": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 143,
+            "n": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 66,
+            "n": 6
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "claim": 55,
+        "n": 5
+      },
+      "passing_return": 1,
+      "source_sha256": "1d9d3d4fe3079f8fa46f853940df186ee95106b8e38e51399461a2a6e1659c0c",
+      "split": "train"
+    },
+    "p008": {
+      "arg_order": [
+        "word",
+        "tag"
+      ],
+      "entry": "xor_shift_008",
+      "failing_input": {
+        "tag": 177,
+        "word": 148
+      },
+      "family": "xor_shift",
+      "magic_constants": [
+        "9548",
+        "1",
+        "255",
+        "338529"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "tag": 176,
+            "word": 148
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "tag": 177,
+            "word": 148
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 176,
+            "word": 149
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 0,
+            "word": 0
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "tag": 176,
+        "word": 148
+      },
+      "passing_return": 1,
+      "source_sha256": "bef336820dfc02f882768c6f6e1af1895726b9b965158312619e38940b8f1a82",
+      "split": "train"
+    },
+    "p009": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "memory_table_009",
+      "failing_input": {
+        "code": 672
+      },
+      "family": "memory_table",
+      "magic_constants": [
+        "671",
+        "622470"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 671
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 672
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 622470
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 671
+      },
+      "passing_return": 1,
+      "source_sha256": "43c397ce66a3085a2c116b83e3cd1f859db3236014a01ede31a9b469e7bcce84",
+      "split": "train"
+    },
+    "p010": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "equality_guard_010",
+      "failing_input": {
+        "code": 67021
+      },
+      "family": "equality_guard",
+      "magic_constants": [
+        "67020",
+        "307270"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 67020
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 67021
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 67019
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 307270
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 67020
+      },
+      "passing_return": 1,
+      "source_sha256": "0c0af2d9288d0cfcc73570c8124a8190bc6bb25f4beef28f6f72bb7c2bdf4b06",
+      "split": "held_out"
+    },
+    "p011": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "range_window_011",
+      "failing_input": {
+        "value": 186
+      },
+      "family": "range_window",
+      "magic_constants": [
+        "187",
+        "209",
+        "794452"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 198
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 187
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 209
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 186
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 210
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 794452
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 198
+      },
+      "passing_return": 1,
+      "source_sha256": "6e8cb057774542d4d25922402da9f314ec31abaf9d04d42452fa6f5a5a311c48",
+      "split": "dev"
+    },
+    "p012": {
+      "arg_order": [
+        "nonce",
+        "claim"
+      ],
+      "entry": "affine_mod_012",
+      "failing_input": {
+        "claim": 3890,
+        "nonce": 104
+      },
+      "family": "affine_mod",
+      "magic_constants": [
+        "17",
+        "6122",
+        "4001",
+        "369477"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 3889,
+            "nonce": 104
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 3890,
+            "nonce": 104
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 3889,
+            "nonce": 105
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 2121,
+            "nonce": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 7890,
+            "nonce": 104
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 3889,
+        "nonce": 104
+      },
+      "passing_return": 1,
+      "source_sha256": "d639c7e3b5aaec41462114f603513cfdf8cdb7b2ab0438c0dd3aafcbe8c7634c",
+      "split": "train"
+    },
+    "p013": {
+      "arg_order": [
+        "flags",
+        "count"
+      ],
+      "entry": "bitmask_flags_013",
+      "failing_input": {
+        "count": 31,
+        "flags": 9
+      },
+      "family": "bitmask_flags",
+      "magic_constants": [
+        "9",
+        "32",
+        "438773"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "count": 32,
+            "flags": 9
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 31,
+            "flags": 9
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 32,
+            "flags": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 35,
+            "flags": 11
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 438773,
+            "flags": 9
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "count": 32,
+        "flags": 9
+      },
+      "passing_return": 1,
+      "source_sha256": "b665812908c4cd483e72eed0850f59e1fb1d7c12bfa502fa205ec0f48365a6eb",
+      "split": "train"
+    },
+    "p014": {
+      "arg_order": [
+        "x",
+        "y",
+        "z",
+        "claim"
+      ],
+      "entry": "checksum_triple_014",
+      "failing_input": {
+        "claim": 3018,
+        "x": 16,
+        "y": 29,
+        "z": 7
+      },
+      "family": "checksum_triple",
+      "magic_constants": [
+        "12",
+        "81",
+        "68",
+        "4001",
+        "924517"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 3017,
+            "x": 16,
+            "y": 29,
+            "z": 7
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 3018,
+            "x": 16,
+            "y": 29,
+            "z": 7
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 3017,
+            "x": 17,
+            "y": 29,
+            "z": 7
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 3017,
+        "x": 16,
+        "y": 29,
+        "z": 7
+      },
+      "passing_return": 1,
+      "source_sha256": "e2896b20df90109e37954839f186eda300aeb587a2f65f1d7fc873b1fdb1f648",
+      "split": "train"
+    },
+    "p015": {
+      "arg_order": [
+        "level",
+        "score"
+      ],
+      "entry": "piecewise_gate_015",
+      "failing_input": {
+        "level": 13,
+        "score": 140
+      },
+      "family": "piecewise_gate",
+      "magic_constants": [
+        "14",
+        "22",
+        "140",
+        "215798"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "level": 14,
+            "score": 140
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 13,
+            "score": 140
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 22,
+            "score": 140
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 22,
+            "score": 139
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 14,
+            "score": 141
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "level": 14,
+        "score": 140
+      },
+      "passing_return": 1,
+      "source_sha256": "2e8af8109dd47fb4779837a01339d278b394379252ad313a5e90b70a77809ec1",
+      "split": "held_out"
+    },
+    "p016": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "helper_mix_016",
+      "failing_input": {
+        "value": 63
+      },
+      "family": "helper_mix",
+      "magic_constants": [
+        "37",
+        "290",
+        "2584",
+        "930430"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 62
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 63
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 10866
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 930430
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 62
+      },
+      "passing_return": 1,
+      "source_sha256": "a16c36dd9adffedf3ac5252627ed90338cdbfe4ab40fbb1a86ab4d64b2766476",
+      "split": "dev"
+    },
+    "p017": {
+      "arg_order": [
+        "n",
+        "claim"
+      ],
+      "entry": "while_accum_017",
+      "failing_input": {
+        "claim": 49,
+        "n": 8
+      },
+      "family": "while_accum",
+      "magic_constants": [
+        "6",
+        "128083"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 48,
+            "n": 8
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 49,
+            "n": 8
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "n": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 78,
+            "n": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 54,
+            "n": 9
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "claim": 48,
+        "n": 8
+      },
+      "passing_return": 1,
+      "source_sha256": "70e8980d4fbe7b6afd7ea27d1372c2387114b5234011b766f915b0c22d8790e5",
+      "split": "train"
+    },
+    "p018": {
+      "arg_order": [
+        "word",
+        "tag"
+      ],
+      "entry": "xor_shift_018",
+      "failing_input": {
+        "tag": 857,
+        "word": 294
+      },
+      "family": "xor_shift",
+      "magic_constants": [
+        "35533",
+        "3",
+        "1023",
+        "245466"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "tag": 856,
+            "word": 294
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "tag": 857,
+            "word": 294
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 856,
+            "word": 295
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 0,
+            "word": 0
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "tag": 856,
+        "word": 294
+      },
+      "passing_return": 1,
+      "source_sha256": "02590931a8ca05e00d078da598120ffe3dffa36869eb0568295fdc87e0ba9edd",
+      "split": "train"
+    },
+    "p019": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "memory_table_019",
+      "failing_input": {
+        "code": 3033
+      },
+      "family": "memory_table",
+      "magic_constants": [
+        "3032",
+        "263882"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 3032
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 3033
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 263882
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 3032
+      },
+      "passing_return": 1,
+      "source_sha256": "5d670edce5f65c0ec46dc83b5eca014e66f14b6c97da5837b4013a7415f19f7b",
+      "split": "train"
+    },
+    "p020": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "equality_guard_020",
+      "failing_input": {
+        "code": 571195
+      },
+      "family": "equality_guard",
+      "magic_constants": [
+        "571194",
+        "208440"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 571194
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 571195
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 571193
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 208440
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 571194
+      },
+      "passing_return": 1,
+      "source_sha256": "1e4c86f437ab6bd2ed6fd5058d22d7d69d9b346a35c988f48227e809299bf757",
+      "split": "held_out"
+    },
+    "p021": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "range_window_021",
+      "failing_input": {
+        "value": 99
+      },
+      "family": "range_window",
+      "magic_constants": [
+        "100",
+        "177",
+        "275442"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 138
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 100
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 177
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 99
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 178
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 275442
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 138
+      },
+      "passing_return": 1,
+      "source_sha256": "6277f4187169f08f7eeb0c789141fbb7ee80e8c197494cdbffe82f79156de255",
+      "split": "dev"
+    },
+    "p022": {
+      "arg_order": [
+        "nonce",
+        "claim"
+      ],
+      "entry": "affine_mod_022",
+      "failing_input": {
+        "claim": 659,
+        "nonce": 103
+      },
+      "family": "affine_mod",
+      "magic_constants": [
+        "17",
+        "2913",
+        "2003",
+        "255153"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 658,
+            "nonce": 103
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 659,
+            "nonce": 103
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 658,
+            "nonce": 104
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 910,
+            "nonce": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 2661,
+            "nonce": 103
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 658,
+        "nonce": 103
+      },
+      "passing_return": 1,
+      "source_sha256": "6ca7863d25dfb72567e470927044d146dea484d4f92433cd7b8f94b54875fa9e",
+      "split": "train"
+    },
+    "p023": {
+      "arg_order": [
+        "flags",
+        "count"
+      ],
+      "entry": "bitmask_flags_023",
+      "failing_input": {
+        "count": 25,
+        "flags": 5
+      },
+      "family": "bitmask_flags",
+      "magic_constants": [
+        "5",
+        "26",
+        "864659"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "count": 26,
+            "flags": 5
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 25,
+            "flags": 5
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 26,
+            "flags": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 29,
+            "flags": 7
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 864659,
+            "flags": 5
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "count": 26,
+        "flags": 5
+      },
+      "passing_return": 1,
+      "source_sha256": "52608a0c2d6f45deb0e8aaadcfb6d5f88a86a9aa90d614cce13724e3c3fad2d4",
+      "split": "train"
+    },
+    "p024": {
+      "arg_order": [
+        "x",
+        "y",
+        "z",
+        "claim"
+      ],
+      "entry": "checksum_triple_024",
+      "failing_input": {
+        "claim": 3107,
+        "x": 12,
+        "y": 33,
+        "z": 20
+      },
+      "family": "checksum_triple",
+      "magic_constants": [
+        "28",
+        "70",
+        "23",
+        "4001",
+        "120413"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 3106,
+            "x": 12,
+            "y": 33,
+            "z": 20
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 3107,
+            "x": 12,
+            "y": 33,
+            "z": 20
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 3106,
+            "x": 13,
+            "y": 33,
+            "z": 20
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 3106,
+        "x": 12,
+        "y": 33,
+        "z": 20
+      },
+      "passing_return": 1,
+      "source_sha256": "09fc065c5f9c424a2c92e6b6201a87cee5ecc7fd49f1404d0765d9c192c69927",
+      "split": "train"
+    },
+    "p025": {
+      "arg_order": [
+        "level",
+        "score"
+      ],
+      "entry": "piecewise_gate_025",
+      "failing_input": {
+        "level": 13,
+        "score": 172
+      },
+      "family": "piecewise_gate",
+      "magic_constants": [
+        "14",
+        "33",
+        "172",
+        "217135"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "level": 14,
+            "score": 172
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 13,
+            "score": 172
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 33,
+            "score": 172
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 33,
+            "score": 171
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 14,
+            "score": 173
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "level": 14,
+        "score": 172
+      },
+      "passing_return": 1,
+      "source_sha256": "bd03640437b3f3b263d2f119d744a4db4100f16dff2c26384bc7393a09f9e18a",
+      "split": "held_out"
+    },
+    "p026": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "helper_mix_026",
+      "failing_input": {
+        "value": 59
+      },
+      "family": "helper_mix",
+      "magic_constants": [
+        "29",
+        "723",
+        "2405",
+        "398587"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 58
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 59
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 16369
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 398587
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 58
+      },
+      "passing_return": 1,
+      "source_sha256": "f969590cbb020067accd8c854c33bed750b0e11a40fa83e252adb44ea6361ec5",
+      "split": "dev"
+    },
+    "p027": {
+      "arg_order": [
+        "n",
+        "claim"
+      ],
+      "entry": "while_accum_027",
+      "failing_input": {
+        "claim": 23,
+        "n": 2
+      },
+      "family": "while_accum",
+      "magic_constants": [
+        "11",
+        "788668"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 22,
+            "n": 2
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 23,
+            "n": 2
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "n": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 143,
+            "n": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 33,
+            "n": 3
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "claim": 22,
+        "n": 2
+      },
+      "passing_return": 1,
+      "source_sha256": "455ad5ff7dd2f9d6844fe20c435845d6505d2b468159dcd1bbac0a15482484a5",
+      "split": "train"
+    },
+    "p028": {
+      "arg_order": [
+        "word",
+        "tag"
+      ],
+      "entry": "xor_shift_028",
+      "failing_input": {
+        "tag": 897,
+        "word": 42
+      },
+      "family": "xor_shift",
+      "magic_constants": [
+        "36690",
+        "4",
+        "1023",
+        "819273"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "tag": 896,
+            "word": 42
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "tag": 897,
+            "word": 42
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 896,
+            "word": 43
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 0,
+            "word": 0
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "tag": 896,
+        "word": 42
+      },
+      "passing_return": 1,
+      "source_sha256": "2c88ab9d7a0384230d019d79ebe5c8d1c42aef8b4dc66f427c8ea55c08539c62",
+      "split": "train"
+    },
+    "p029": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "memory_table_029",
+      "failing_input": {
+        "code": 4000
+      },
+      "family": "memory_table",
+      "magic_constants": [
+        "3999",
+        "423767"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 3999
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 4000
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 423767
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 3999
+      },
+      "passing_return": 1,
+      "source_sha256": "f8393de1af2d2a652c03ac9bf77d5692a9e36e427a3233fa55c708ad09015063",
+      "split": "train"
+    },
+    "p030": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "equality_guard_030",
+      "failing_input": {
+        "code": 481814
+      },
+      "family": "equality_guard",
+      "magic_constants": [
+        "481813",
+        "673406"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 481813
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 481814
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 481812
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 673406
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 481813
+      },
+      "passing_return": 1,
+      "source_sha256": "c0beb9fd10fdb17d22c55663d241fe18aa0ea063b6ca04fafca6ebbd9d0697bb",
+      "split": "held_out"
+    },
+    "p031": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "range_window_031",
+      "failing_input": {
+        "value": 28
+      },
+      "family": "range_window",
+      "magic_constants": [
+        "29",
+        "95",
+        "188436"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 62
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 29
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 95
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 28
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 96
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 188436
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 62
+      },
+      "passing_return": 1,
+      "source_sha256": "7ce5f77e3a38383b105f7ab56707ea5a3b0144da5ee22abd08d1423438690441",
+      "split": "dev"
+    },
+    "p032": {
+      "arg_order": [
+        "nonce",
+        "claim"
+      ],
+      "entry": "affine_mod_032",
+      "failing_input": {
+        "claim": 5391,
+        "nonce": 430
+      },
+      "family": "affine_mod",
+      "magic_constants": [
+        "31",
+        "2067",
+        "10007",
+        "729070"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 5390,
+            "nonce": 430
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 5391,
+            "nonce": 430
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 5390,
+            "nonce": 431
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 2067,
+            "nonce": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 15397,
+            "nonce": 430
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 5390,
+        "nonce": 430
+      },
+      "passing_return": 1,
+      "source_sha256": "cab7522c87a2195f9828994e8992b044f0ca6d178a97c4529412c395c5e43e13",
+      "split": "train"
+    },
+    "p033": {
+      "arg_order": [
+        "flags",
+        "count"
+      ],
+      "entry": "bitmask_flags_033",
+      "failing_input": {
+        "count": 24,
+        "flags": 9
+      },
+      "family": "bitmask_flags",
+      "magic_constants": [
+        "9",
+        "25",
+        "178336"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "count": 25,
+            "flags": 9
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 24,
+            "flags": 9
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 25,
+            "flags": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 28,
+            "flags": 11
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 178336,
+            "flags": 9
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "count": 25,
+        "flags": 9
+      },
+      "passing_return": 1,
+      "source_sha256": "b75b2d74731b6b210efec913806135e449c9f801d0ed66ad2b2a08470eed4e5c",
+      "split": "train"
+    },
+    "p034": {
+      "arg_order": [
+        "x",
+        "y",
+        "z",
+        "claim"
+      ],
+      "entry": "checksum_triple_034",
+      "failing_input": {
+        "claim": 279,
+        "x": 5,
+        "y": 38,
+        "z": 14
+      },
+      "family": "checksum_triple",
+      "magic_constants": [
+        "28",
+        "35",
+        "59",
+        "1009",
+        "215842"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 278,
+            "x": 5,
+            "y": 38,
+            "z": 14
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 279,
+            "x": 5,
+            "y": 38,
+            "z": 14
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 278,
+            "x": 6,
+            "y": 38,
+            "z": 14
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 278,
+        "x": 5,
+        "y": 38,
+        "z": 14
+      },
+      "passing_return": 1,
+      "source_sha256": "9277c90ba9cc04e1d1eda40fd740186ff0e07994b90077e24c55f96e67b0b14e",
+      "split": "train"
+    },
+    "p035": {
+      "arg_order": [
+        "level",
+        "score"
+      ],
+      "entry": "piecewise_gate_035",
+      "failing_input": {
+        "level": 12,
+        "score": 175
+      },
+      "family": "piecewise_gate",
+      "magic_constants": [
+        "13",
+        "28",
+        "175",
+        "552447"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "level": 13,
+            "score": 175
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 12,
+            "score": 175
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 28,
+            "score": 175
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 28,
+            "score": 174
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 13,
+            "score": 176
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "level": 13,
+        "score": 175
+      },
+      "passing_return": 1,
+      "source_sha256": "52e83687e9dfdebd6da9977c79c1c66b411010c0735ea0198111eaaa3a99451f",
+      "split": "held_out"
+    },
+    "p036": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "helper_mix_036",
+      "failing_input": {
+        "value": 76
+      },
+      "family": "helper_mix",
+      "magic_constants": [
+        "37",
+        "453",
+        "3228",
+        "842170"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 75
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 76
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 1562
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 842170
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 75
+      },
+      "passing_return": 1,
+      "source_sha256": "723b979a583c233ae88f9982ffce22d645f2e5b0212284c2b076b03eb82d3a1e",
+      "split": "dev"
+    },
+    "p037": {
+      "arg_order": [
+        "n",
+        "claim"
+      ],
+      "entry": "while_accum_037",
+      "failing_input": {
+        "claim": 22,
+        "n": 7
+      },
+      "family": "while_accum",
+      "magic_constants": [
+        "3",
+        "543473"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 21,
+            "n": 7
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 22,
+            "n": 7
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "n": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 39,
+            "n": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 24,
+            "n": 8
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "claim": 21,
+        "n": 7
+      },
+      "passing_return": 1,
+      "source_sha256": "91589768bcaf8ee69ab558f4775aa793f864dc749c66d2c70cd3d6526ac3e35f",
+      "split": "train"
+    },
+    "p038": {
+      "arg_order": [
+        "word",
+        "tag"
+      ],
+      "entry": "xor_shift_038",
+      "failing_input": {
+        "tag": 377,
+        "word": 89
+      },
+      "family": "xor_shift",
+      "magic_constants": [
+        "20726",
+        "3",
+        "1023",
+        "457823"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "tag": 376,
+            "word": 89
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "tag": 377,
+            "word": 89
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 376,
+            "word": 90
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 0,
+            "word": 0
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "tag": 376,
+        "word": 89
+      },
+      "passing_return": 1,
+      "source_sha256": "b9611ba9ae14d25893eba2490662de3a66ce19ba50b7649b6fec1532a23b1b8f",
+      "split": "train"
+    },
+    "p039": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "memory_table_039",
+      "failing_input": {
+        "code": 6980
+      },
+      "family": "memory_table",
+      "magic_constants": [
+        "6979",
+        "528199"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 6979
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 6980
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 528199
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 6979
+      },
+      "passing_return": 1,
+      "source_sha256": "29797de39eadc905d94f4146c638e0db74a8f968d18249d6aab10e7bc02aba99",
+      "split": "train"
+    },
+    "p040": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "equality_guard_040",
+      "failing_input": {
+        "code": 257166
+      },
+      "family": "equality_guard",
+      "magic_constants": [
+        "257165",
+        "200486"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 257165
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 257166
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 257164
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 200486
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 257165
+      },
+      "passing_return": 1,
+      "source_sha256": "1d4749fed438f0a95f5d7dd716fd27f490d9bd42fce049929a8f9bd722ecb6a8",
+      "split": "held_out"
+    },
+    "p041": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "range_window_041",
+      "failing_input": {
+        "value": 174
+      },
+      "family": "range_window",
+      "magic_constants": [
+        "175",
+        "192",
+        "764793"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 183
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 175
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 192
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 174
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 193
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 764793
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 183
+      },
+      "passing_return": 1,
+      "source_sha256": "09af16a8a100fde9f146b9d80e3a514a7e6f2f84bed49e434d6597f1de58b21e",
+      "split": "dev"
+    },
+    "p042": {
+      "arg_order": [
+        "nonce",
+        "claim"
+      ],
+      "entry": "affine_mod_042",
+      "failing_input": {
+        "claim": 3102,
+        "nonce": 315
+      },
+      "family": "affine_mod",
+      "magic_constants": [
+        "73",
+        "111",
+        "4001",
+        "726935"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 3101,
+            "nonce": 315
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 3102,
+            "nonce": 315
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 3101,
+            "nonce": 316
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 111,
+            "nonce": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 7102,
+            "nonce": 315
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 3101,
+        "nonce": 315
+      },
+      "passing_return": 1,
+      "source_sha256": "4250d6c58fcd78ac8216afa9c2a5a215ff0a3b1a4a127b44e92bf243d4cf7f9e",
+      "split": "train"
+    },
+    "p043": {
+      "arg_order": [
+        "flags",
+        "count"
+      ],
+      "entry": "bitmask_flags_043",
+      "failing_input": {
+        "count": 28,
+        "flags": 9
+      },
+      "family": "bitmask_flags",
+      "magic_constants": [
+        "9",
+        "29",
+        "196932"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "count": 29,
+            "flags": 9
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 28,
+            "flags": 9
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 29,
+            "flags": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 32,
+            "flags": 11
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 196932,
+            "flags": 9
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "count": 29,
+        "flags": 9
+      },
+      "passing_return": 1,
+      "source_sha256": "0f5a9b9df1bbe52fd15ea0682cb88c530b081739e2b980c51e0140f634e12288",
+      "split": "train"
+    },
+    "p044": {
+      "arg_order": [
+        "x",
+        "y",
+        "z",
+        "claim"
+      ],
+      "entry": "checksum_triple_044",
+      "failing_input": {
+        "claim": 1879,
+        "x": 21,
+        "y": 33,
+        "z": 3
+      },
+      "family": "checksum_triple",
+      "magic_constants": [
+        "42",
+        "23",
+        "79",
+        "4001",
+        "752451"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 1878,
+            "x": 21,
+            "y": 33,
+            "z": 3
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 1879,
+            "x": 21,
+            "y": 33,
+            "z": 3
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 1878,
+            "x": 22,
+            "y": 33,
+            "z": 3
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 1878,
+        "x": 21,
+        "y": 33,
+        "z": 3
+      },
+      "passing_return": 1,
+      "source_sha256": "70c319e27f1cdd3ed96c00ac09c080ce8217d86cbe692c9011e87e4af9de79ad",
+      "split": "train"
+    },
+    "p045": {
+      "arg_order": [
+        "level",
+        "score"
+      ],
+      "entry": "piecewise_gate_045",
+      "failing_input": {
+        "level": 10,
+        "score": 94
+      },
+      "family": "piecewise_gate",
+      "magic_constants": [
+        "11",
+        "18",
+        "94",
+        "995380"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "level": 11,
+            "score": 94
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 10,
+            "score": 94
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 18,
+            "score": 94
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 18,
+            "score": 93
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 11,
+            "score": 95
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "level": 11,
+        "score": 94
+      },
+      "passing_return": 1,
+      "source_sha256": "d899b5acc54ee33949a3eb25eaf8efcdc526e994aacd2386c69247414c46bb83",
+      "split": "held_out"
+    },
+    "p046": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "helper_mix_046",
+      "failing_input": {
+        "value": 67
+      },
+      "family": "helper_mix",
+      "magic_constants": [
+        "29",
+        "91",
+        "2005",
+        "369525"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 66
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 67
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 18377
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 369525
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 66
+      },
+      "passing_return": 1,
+      "source_sha256": "6b74c112f91c985ee55e42a4ad9769b057820c333d20d31d865925ec831f2392",
+      "split": "dev"
+    },
+    "p047": {
+      "arg_order": [
+        "n",
+        "claim"
+      ],
+      "entry": "while_accum_047",
+      "failing_input": {
+        "claim": 16,
+        "n": 5
+      },
+      "family": "while_accum",
+      "magic_constants": [
+        "3",
+        "326800"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 15,
+            "n": 5
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 16,
+            "n": 5
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "n": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 39,
+            "n": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 18,
+            "n": 6
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "claim": 15,
+        "n": 5
+      },
+      "passing_return": 1,
+      "source_sha256": "60b128662d300afe721c3239ca812e29c4c59ce11aa605135c45c393d7bae556",
+      "split": "train"
+    },
+    "p048": {
+      "arg_order": [
+        "word",
+        "tag"
+      ],
+      "entry": "xor_shift_048",
+      "failing_input": {
+        "tag": 41,
+        "word": 181
+      },
+      "family": "xor_shift",
+      "magic_constants": [
+        "46113",
+        "1",
+        "255",
+        "890451"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "tag": 40,
+            "word": 181
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "tag": 41,
+            "word": 181
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 40,
+            "word": 182
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 0,
+            "word": 0
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "tag": 40,
+        "word": 181
+      },
+      "passing_return": 1,
+      "source_sha256": "2b03cd66117a8454b0ecada5ab0f56deac7a9f278da14ddc40fa950466aa9594",
+      "split": "train"
+    },
+    "p049": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "memory_table_049",
+      "failing_input": {
+        "code": 2177
+      },
+      "family": "memory_table",
+      "magic_constants": [
+        "2176",
+        "927360"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 2176
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 2177
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 927360
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 2176
+      },
+      "passing_return": 1,
+      "source_sha256": "e9cd0f0300778112980aa86cc5f7a75e4add581f7355cd1389e8020674a76c1d",
+      "split": "train"
+    },
+    "p050": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "equality_guard_050",
+      "failing_input": {
+        "code": 34458
+      },
+      "family": "equality_guard",
+      "magic_constants": [
+        "34457",
+        "431487"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 34457
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 34458
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 34456
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 431487
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 34457
+      },
+      "passing_return": 1,
+      "source_sha256": "f3cce6b0e69c84a48512118e6cc9adf9acc4de51b5030cb5e5cf81eeb42c5b63",
+      "split": "held_out"
+    },
+    "p051": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "range_window_051",
+      "failing_input": {
+        "value": 182
+      },
+      "family": "range_window",
+      "magic_constants": [
+        "183",
+        "190",
+        "620154"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 186
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 183
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 190
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 182
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 191
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 620154
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 186
+      },
+      "passing_return": 1,
+      "source_sha256": "ed1e53913bb8d1021cfc6d23b9d9fd73cbf247251a9567a8a6f8368a0cdae417",
+      "split": "dev"
+    },
+    "p052": {
+      "arg_order": [
+        "nonce",
+        "claim"
+      ],
+      "entry": "affine_mod_052",
+      "failing_input": {
+        "claim": 1500,
+        "nonce": 372
+      },
+      "family": "affine_mod",
+      "magic_constants": [
+        "17",
+        "5182",
+        "10007",
+        "867900"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 1499,
+            "nonce": 372
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 1500,
+            "nonce": 372
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 1499,
+            "nonce": 373
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 5182,
+            "nonce": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 11506,
+            "nonce": 372
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 1499,
+        "nonce": 372
+      },
+      "passing_return": 1,
+      "source_sha256": "d1269016a0ab284b166fe621d031c71fc34e2c03ee4260c7e83bfc7296d1597c",
+      "split": "train"
+    },
+    "p053": {
+      "arg_order": [
+        "flags",
+        "count"
+      ],
+      "entry": "bitmask_flags_053",
+      "failing_input": {
+        "count": 28,
+        "flags": 37
+      },
+      "family": "bitmask_flags",
+      "magic_constants": [
+        "37",
+        "29",
+        "985934"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "count": 29,
+            "flags": 37
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 28,
+            "flags": 37
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 29,
+            "flags": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 32,
+            "flags": 39
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 985934,
+            "flags": 37
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "count": 29,
+        "flags": 37
+      },
+      "passing_return": 1,
+      "source_sha256": "2fb962c0f4cd6f82e1e6ac40eadb2261f4c90f369979a09b1b82d5abf804bd7c",
+      "split": "train"
+    },
+    "p054": {
+      "arg_order": [
+        "x",
+        "y",
+        "z",
+        "claim"
+      ],
+      "entry": "checksum_triple_054",
+      "failing_input": {
+        "claim": 2171,
+        "x": 25,
+        "y": 6,
+        "z": 38
+      },
+      "family": "checksum_triple",
+      "magic_constants": [
+        "24",
+        "97",
+        "26",
+        "4001",
+        "418727"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 2170,
+            "x": 25,
+            "y": 6,
+            "z": 38
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 2171,
+            "x": 25,
+            "y": 6,
+            "z": 38
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 2170,
+            "x": 26,
+            "y": 6,
+            "z": 38
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 2170,
+        "x": 25,
+        "y": 6,
+        "z": 38
+      },
+      "passing_return": 1,
+      "source_sha256": "46ef4dea5c2292b86797e2a218f1a84799cab3f98b51bacf522760735461fff5",
+      "split": "train"
+    },
+    "p055": {
+      "arg_order": [
+        "level",
+        "score"
+      ],
+      "entry": "piecewise_gate_055",
+      "failing_input": {
+        "level": 6,
+        "score": 168
+      },
+      "family": "piecewise_gate",
+      "magic_constants": [
+        "7",
+        "13",
+        "168",
+        "353382"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "level": 7,
+            "score": 168
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 6,
+            "score": 168
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 13,
+            "score": 168
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 13,
+            "score": 167
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 7,
+            "score": 169
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "level": 7,
+        "score": 168
+      },
+      "passing_return": 1,
+      "source_sha256": "027e69db916d6c76844d0ae80a942f32a5ecd8bf67e4d6938b34b0592220c77c",
+      "split": "held_out"
+    },
+    "p056": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "helper_mix_056",
+      "failing_input": {
+        "value": 31
+      },
+      "family": "helper_mix",
+      "magic_constants": [
+        "19",
+        "384",
+        "954",
+        "264610"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 30
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 31
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 3221
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 264610
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 30
+      },
+      "passing_return": 1,
+      "source_sha256": "d4f19d9c5886de934a0e4729736a8b6a166fb54aa837adbf7ed55a495a6c7c1b",
+      "split": "dev"
+    },
+    "p057": {
+      "arg_order": [
+        "n",
+        "claim"
+      ],
+      "entry": "while_accum_057",
+      "failing_input": {
+        "claim": 31,
+        "n": 3
+      },
+      "family": "while_accum",
+      "magic_constants": [
+        "10",
+        "744263"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 30,
+            "n": 3
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 31,
+            "n": 3
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "n": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 130,
+            "n": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 40,
+            "n": 4
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "claim": 30,
+        "n": 3
+      },
+      "passing_return": 1,
+      "source_sha256": "c07c892e8c75d536b224563c1654abb212f402069d013c0e5226dce498b5f00d",
+      "split": "train"
+    },
+    "p058": {
+      "arg_order": [
+        "word",
+        "tag"
+      ],
+      "entry": "xor_shift_058",
+      "failing_input": {
+        "tag": 165,
+        "word": 175
+      },
+      "family": "xor_shift",
+      "magic_constants": [
+        "39174",
+        "2",
+        "255",
+        "524103"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "tag": 164,
+            "word": 175
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "tag": 165,
+            "word": 175
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 164,
+            "word": 176
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 0,
+            "word": 0
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "tag": 164,
+        "word": 175
+      },
+      "passing_return": 1,
+      "source_sha256": "a67ff9732dbe3849e4bf758588affdfd7de9c28d6d71b233690f4820e8826d01",
+      "split": "train"
+    },
+    "p059": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "memory_table_059",
+      "failing_input": {
+        "code": 7694
+      },
+      "family": "memory_table",
+      "magic_constants": [
+        "7693",
+        "638766"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 7693
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 7694
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 638766
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 7693
+      },
+      "passing_return": 1,
+      "source_sha256": "a4c266e008f29664a655c16505cce17a7b2911face9305ac84ad8b2143474b63",
+      "split": "train"
+    },
+    "p060": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "equality_guard_060",
+      "failing_input": {
+        "code": 576956
+      },
+      "family": "equality_guard",
+      "magic_constants": [
+        "576955",
+        "705329"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 576955
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 576956
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 576954
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 705329
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 576955
+      },
+      "passing_return": 1,
+      "source_sha256": "6c4d651badd7417f1cfa2bbb3312725802ea63dc725100da4e2abee35a01d393",
+      "split": "held_out"
+    },
+    "p061": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "range_window_061",
+      "failing_input": {
+        "value": 86
+      },
+      "family": "range_window",
+      "magic_constants": [
+        "87",
+        "166",
+        "223952"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 126
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 87
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 166
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 86
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 167
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 223952
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 126
+      },
+      "passing_return": 1,
+      "source_sha256": "d32a5305e867389d4753bc65c99c63700bca687a2ce9f46ef41ab9ba4f46a36b",
+      "split": "dev"
+    },
+    "p062": {
+      "arg_order": [
+        "nonce",
+        "claim"
+      ],
+      "entry": "affine_mod_062",
+      "failing_input": {
+        "claim": 828,
+        "nonce": 135
+      },
+      "family": "affine_mod",
+      "magic_constants": [
+        "73",
+        "2975",
+        "4001",
+        "610278"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 827,
+            "nonce": 135
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 828,
+            "nonce": 135
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 827,
+            "nonce": 136
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 2975,
+            "nonce": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 4828,
+            "nonce": 135
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 827,
+        "nonce": 135
+      },
+      "passing_return": 1,
+      "source_sha256": "c66bae32e9faf642a6afd40c92e95a7d5c804debb3c95ec47a6b7348a2ef5c2f",
+      "split": "train"
+    },
+    "p063": {
+      "arg_order": [
+        "flags",
+        "count"
+      ],
+      "entry": "bitmask_flags_063",
+      "failing_input": {
+        "count": 31,
+        "flags": 13
+      },
+      "family": "bitmask_flags",
+      "magic_constants": [
+        "13",
+        "32",
+        "879191"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "count": 32,
+            "flags": 13
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 31,
+            "flags": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 32,
+            "flags": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 35,
+            "flags": 15
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 879191,
+            "flags": 13
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "count": 32,
+        "flags": 13
+      },
+      "passing_return": 1,
+      "source_sha256": "8fe44b96b1c1812d0f243d4d33147527f1f430df2a4d4407424ff004f6875c9e",
+      "split": "train"
+    },
+    "p064": {
+      "arg_order": [
+        "x",
+        "y",
+        "z",
+        "claim"
+      ],
+      "entry": "checksum_triple_064",
+      "failing_input": {
+        "claim": 573,
+        "x": 32,
+        "y": 8,
+        "z": 15
+      },
+      "family": "checksum_triple",
+      "magic_constants": [
+        "22",
+        "89",
+        "11",
+        "1009",
+        "987965"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 572,
+            "x": 32,
+            "y": 8,
+            "z": 15
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 573,
+            "x": 32,
+            "y": 8,
+            "z": 15
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 572,
+            "x": 33,
+            "y": 8,
+            "z": 15
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 572,
+        "x": 32,
+        "y": 8,
+        "z": 15
+      },
+      "passing_return": 1,
+      "source_sha256": "83419d191bee39a86eab1b315e5da9b2575b10fdd9508f177aa9de58ddcf60cb",
+      "split": "train"
+    },
+    "p065": {
+      "arg_order": [
+        "level",
+        "score"
+      ],
+      "entry": "piecewise_gate_065",
+      "failing_input": {
+        "level": 7,
+        "score": 368
+      },
+      "family": "piecewise_gate",
+      "magic_constants": [
+        "8",
+        "20",
+        "368",
+        "905217"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "level": 8,
+            "score": 368
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 7,
+            "score": 368
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 20,
+            "score": 368
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 20,
+            "score": 367
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 8,
+            "score": 369
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "level": 8,
+        "score": 368
+      },
+      "passing_return": 1,
+      "source_sha256": "498c587e8015e31a5b517fb83291767908811fa167900afd13c56338de298f17",
+      "split": "held_out"
+    },
+    "p066": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "helper_mix_066",
+      "failing_input": {
+        "value": 15
+      },
+      "family": "helper_mix",
+      "magic_constants": [
+        "19",
+        "712",
+        "978",
+        "913664"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 14
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 15
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 16151
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 913664
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 14
+      },
+      "passing_return": 1,
+      "source_sha256": "428816ca856a1d34b7a20733d72ab1473c726f197f7a5c6132bd13b67f6ba20a",
+      "split": "dev"
+    },
+    "p067": {
+      "arg_order": [
+        "n",
+        "claim"
+      ],
+      "entry": "while_accum_067",
+      "failing_input": {
+        "claim": 129,
+        "n": 8
+      },
+      "family": "while_accum",
+      "magic_constants": [
+        "16",
+        "844663"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 128,
+            "n": 8
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 129,
+            "n": 8
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "n": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 208,
+            "n": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 144,
+            "n": 9
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "claim": 128,
+        "n": 8
+      },
+      "passing_return": 1,
+      "source_sha256": "5a76c955fd948c6ebd9600e4ca823d3b3088b67e10d6c9e16c8c12fe12a8d756",
+      "split": "train"
+    },
+    "p068": {
+      "arg_order": [
+        "word",
+        "tag"
+      ],
+      "entry": "xor_shift_068",
+      "failing_input": {
+        "tag": 961,
+        "word": 59
+      },
+      "family": "xor_shift",
+      "magic_constants": [
+        "10951",
+        "4",
+        "1023",
+        "935943"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "tag": 960,
+            "word": 59
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "tag": 961,
+            "word": 59
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 960,
+            "word": 60
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 0,
+            "word": 0
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "tag": 960,
+        "word": 59
+      },
+      "passing_return": 1,
+      "source_sha256": "e20e1a6cc295221e7e6d7b515ea29eddca81ba8e7d59835f2629fceafc37ce06",
+      "split": "train"
+    },
+    "p069": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "memory_table_069",
+      "failing_input": {
+        "code": 5454
+      },
+      "family": "memory_table",
+      "magic_constants": [
+        "5453",
+        "349710"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 5453
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 5454
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 349710
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 5453
+      },
+      "passing_return": 1,
+      "source_sha256": "64745873aa8ae4eeb48e1daf41da2d3553eaf188bae42d500fcac6bfa3875a34",
+      "split": "train"
+    },
+    "p070": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "equality_guard_070",
+      "failing_input": {
+        "code": 884976
+      },
+      "family": "equality_guard",
+      "magic_constants": [
+        "884975",
+        "592429"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 884975
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 884976
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 884974
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 592429
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 884975
+      },
+      "passing_return": 1,
+      "source_sha256": "7b2fd72ce3320e8571a989ab76d9dbd606f601442697573175d865d83631c8ce",
+      "split": "held_out"
+    },
+    "p071": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "range_window_071",
+      "failing_input": {
+        "value": 174
+      },
+      "family": "range_window",
+      "magic_constants": [
+        "175",
+        "252",
+        "260349"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 213
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 175
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 252
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 174
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 253
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 260349
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 213
+      },
+      "passing_return": 1,
+      "source_sha256": "f95c4d3dd49826c7d599e54fc7ff8151f5c616241ed707434c4c0e84112339c9",
+      "split": "dev"
+    },
+    "p072": {
+      "arg_order": [
+        "nonce",
+        "claim"
+      ],
+      "entry": "affine_mod_072",
+      "failing_input": {
+        "claim": 2441,
+        "nonce": 291
+      },
+      "family": "affine_mod",
+      "magic_constants": [
+        "17",
+        "5495",
+        "4001",
+        "376901"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 2440,
+            "nonce": 291
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 2441,
+            "nonce": 291
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 2440,
+            "nonce": 292
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 1494,
+            "nonce": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 6441,
+            "nonce": 291
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 2440,
+        "nonce": 291
+      },
+      "passing_return": 1,
+      "source_sha256": "c67bf8c3cba7523450992fcc57a00abb505e762780e24aca4bd6dfe8f3a69156",
+      "split": "train"
+    },
+    "p073": {
+      "arg_order": [
+        "flags",
+        "count"
+      ],
+      "entry": "bitmask_flags_073",
+      "failing_input": {
+        "count": 35,
+        "flags": 9
+      },
+      "family": "bitmask_flags",
+      "magic_constants": [
+        "9",
+        "36",
+        "465742"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "count": 36,
+            "flags": 9
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 35,
+            "flags": 9
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 36,
+            "flags": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 39,
+            "flags": 11
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 465742,
+            "flags": 9
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "count": 36,
+        "flags": 9
+      },
+      "passing_return": 1,
+      "source_sha256": "7aec1ab461bfdfde74697e15db54243f6b56625a5b1ad735a7781924f6da734b",
+      "split": "train"
+    },
+    "p074": {
+      "arg_order": [
+        "x",
+        "y",
+        "z",
+        "claim"
+      ],
+      "entry": "checksum_triple_074",
+      "failing_input": {
+        "claim": 1741,
+        "x": 9,
+        "y": 38,
+        "z": 24
+      },
+      "family": "checksum_triple",
+      "magic_constants": [
+        "29",
+        "67",
+        "39",
+        "2003",
+        "434171"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 1740,
+            "x": 9,
+            "y": 38,
+            "z": 24
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 1741,
+            "x": 9,
+            "y": 38,
+            "z": 24
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 1740,
+            "x": 10,
+            "y": 38,
+            "z": 24
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 1740,
+        "x": 9,
+        "y": 38,
+        "z": 24
+      },
+      "passing_return": 1,
+      "source_sha256": "59433eae23f3757e0d16059f64f4c6d3737427b1097162953fab234ac59309f3",
+      "split": "train"
+    },
+    "p075": {
+      "arg_order": [
+        "level",
+        "score"
+      ],
+      "entry": "piecewise_gate_075",
+      "failing_input": {
+        "level": 8,
+        "score": 339
+      },
+      "family": "piecewise_gate",
+      "magic_constants": [
+        "9",
+        "20",
+        "339",
+        "755207"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "level": 9,
+            "score": 339
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 8,
+            "score": 339
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 20,
+            "score": 339
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 20,
+            "score": 338
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 9,
+            "score": 340
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "level": 9,
+        "score": 339
+      },
+      "passing_return": 1,
+      "source_sha256": "b0d6ee84b270a73aca10b28523d2006d603b17c0c3486f4df536c2f1218ff210",
+      "split": "held_out"
+    },
+    "p076": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "helper_mix_076",
+      "failing_input": {
+        "value": 23
+      },
+      "family": "helper_mix",
+      "magic_constants": [
+        "29",
+        "191",
+        "829",
+        "313950"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 22
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 23
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 14619
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 313950
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 22
+      },
+      "passing_return": 1,
+      "source_sha256": "5ab44aa2a9097ec68dcbcdfc8f3d062e8a8a9b7125355f1b7728a053ac5af6e8",
+      "split": "dev"
+    },
+    "p077": {
+      "arg_order": [
+        "n",
+        "claim"
+      ],
+      "entry": "while_accum_077",
+      "failing_input": {
+        "claim": 91,
+        "n": 9
+      },
+      "family": "while_accum",
+      "magic_constants": [
+        "10",
+        "636439"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 90,
+            "n": 9
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 91,
+            "n": 9
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "n": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 130,
+            "n": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 100,
+            "n": 10
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "claim": 90,
+        "n": 9
+      },
+      "passing_return": 1,
+      "source_sha256": "a1fd79da5c5928b33e95342a066ab44c23c4fd8f6d62fadacfb89cef2f00d08c",
+      "split": "train"
+    },
+    "p078": {
+      "arg_order": [
+        "word",
+        "tag"
+      ],
+      "entry": "xor_shift_078",
+      "failing_input": {
+        "tag": 267,
+        "word": 269
+      },
+      "family": "xor_shift",
+      "magic_constants": [
+        "20872",
+        "1",
+        "4095",
+        "264086"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "tag": 266,
+            "word": 269
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "tag": 267,
+            "word": 269
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 266,
+            "word": 270
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 0,
+            "word": 0
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "tag": 266,
+        "word": 269
+      },
+      "passing_return": 1,
+      "source_sha256": "d276b1317e11c6dbe0e2093cced2e9f51e8ff4737da38ced3f4dfb655049bb88",
+      "split": "train"
+    },
+    "p079": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "memory_table_079",
+      "failing_input": {
+        "code": 3816
+      },
+      "family": "memory_table",
+      "magic_constants": [
+        "3815",
+        "313276"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 3815
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 3816
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 313276
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 3815
+      },
+      "passing_return": 1,
+      "source_sha256": "9ea0ef2b8b4eaf5df41baff2f0914e2763611d88f8fbc74efe11e1283be10bd6",
+      "split": "train"
+    },
+    "p080": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "equality_guard_080",
+      "failing_input": {
+        "code": 506763
+      },
+      "family": "equality_guard",
+      "magic_constants": [
+        "506762",
+        "467489"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 506762
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 506763
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 506761
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 467489
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 506762
+      },
+      "passing_return": 1,
+      "source_sha256": "9a3ddd0946c92e1949f56d042d4a6e2d0661bbfe8cc44dfacae31e59d0203e99",
+      "split": "held_out"
+    },
+    "p081": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "range_window_081",
+      "failing_input": {
+        "value": 111
+      },
+      "family": "range_window",
+      "magic_constants": [
+        "112",
+        "153",
+        "332056"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 132
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 112
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 153
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 111
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 154
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 332056
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 132
+      },
+      "passing_return": 1,
+      "source_sha256": "5a6f1032709eabe1e4653859dcd1b9757bd6ad45d2ba7eb940a0133f1aac7d1a",
+      "split": "dev"
+    },
+    "p082": {
+      "arg_order": [
+        "nonce",
+        "claim"
+      ],
+      "entry": "affine_mod_082",
+      "failing_input": {
+        "claim": 5041,
+        "nonce": 192
+      },
+      "family": "affine_mod",
+      "magic_constants": [
+        "73",
+        "1031",
+        "10007",
+        "415618"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 5040,
+            "nonce": 192
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 5041,
+            "nonce": 192
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 5040,
+            "nonce": 193
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 1031,
+            "nonce": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 15047,
+            "nonce": 192
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 5040,
+        "nonce": 192
+      },
+      "passing_return": 1,
+      "source_sha256": "eb3e2f5cfc9088e610751bd3d9fdd6bded5141b0ebd0c1a94d950947c8c6afed",
+      "split": "train"
+    },
+    "p083": {
+      "arg_order": [
+        "flags",
+        "count"
+      ],
+      "entry": "bitmask_flags_083",
+      "failing_input": {
+        "count": 30,
+        "flags": 13
+      },
+      "family": "bitmask_flags",
+      "magic_constants": [
+        "13",
+        "31",
+        "621015"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "count": 31,
+            "flags": 13
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 30,
+            "flags": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 31,
+            "flags": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 34,
+            "flags": 15
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 621015,
+            "flags": 13
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "count": 31,
+        "flags": 13
+      },
+      "passing_return": 1,
+      "source_sha256": "0a921be1682e1b8afd1c992a0c7de9e7240f60af14bd5c4e470a94e3b4d0a223",
+      "split": "train"
+    },
+    "p084": {
+      "arg_order": [
+        "x",
+        "y",
+        "z",
+        "claim"
+      ],
+      "entry": "checksum_triple_084",
+      "failing_input": {
+        "claim": 3560,
+        "x": 5,
+        "y": 11,
+        "z": 30
+      },
+      "family": "checksum_triple",
+      "magic_constants": [
+        "41",
+        "54",
+        "92",
+        "4001",
+        "214496"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 3559,
+            "x": 5,
+            "y": 11,
+            "z": 30
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 3560,
+            "x": 5,
+            "y": 11,
+            "z": 30
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 3559,
+            "x": 6,
+            "y": 11,
+            "z": 30
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 3559,
+        "x": 5,
+        "y": 11,
+        "z": 30
+      },
+      "passing_return": 1,
+      "source_sha256": "9dfc8d79da138c63eec384e2762dc619c642e75c74038b0dcb375b1120163e4c",
+      "split": "train"
+    },
+    "p085": {
+      "arg_order": [
+        "level",
+        "score"
+      ],
+      "entry": "piecewise_gate_085",
+      "failing_input": {
+        "level": 14,
+        "score": 55
+      },
+      "family": "piecewise_gate",
+      "magic_constants": [
+        "15",
+        "35",
+        "55",
+        "967484"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "level": 15,
+            "score": 55
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 14,
+            "score": 55
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 35,
+            "score": 55
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 35,
+            "score": 54
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 15,
+            "score": 56
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "level": 15,
+        "score": 55
+      },
+      "passing_return": 1,
+      "source_sha256": "4e11f3d0993618da99ec936f788a8a07f463518808ca8ca5d4773e697a26443a",
+      "split": "held_out"
+    },
+    "p086": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "helper_mix_086",
+      "failing_input": {
+        "value": 37
+      },
+      "family": "helper_mix",
+      "magic_constants": [
+        "13",
+        "439",
+        "907",
+        "393423"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 36
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 37
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 4335
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 393423
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 36
+      },
+      "passing_return": 1,
+      "source_sha256": "e27daf58c7df15b56962a6dd65b3911d8aab18fb943f810f3501577c0d834939",
+      "split": "dev"
+    },
+    "p087": {
+      "arg_order": [
+        "n",
+        "claim"
+      ],
+      "entry": "while_accum_087",
+      "failing_input": {
+        "claim": 73,
+        "n": 8
+      },
+      "family": "while_accum",
+      "magic_constants": [
+        "9",
+        "263792"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 72,
+            "n": 8
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 73,
+            "n": 8
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "n": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 117,
+            "n": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 81,
+            "n": 9
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "claim": 72,
+        "n": 8
+      },
+      "passing_return": 1,
+      "source_sha256": "c4d75279f30c0b6f1cf1a6dbe2a6e1df11c1b131d7744344dacc24087333b6ca",
+      "split": "train"
+    },
+    "p088": {
+      "arg_order": [
+        "word",
+        "tag"
+      ],
+      "entry": "xor_shift_088",
+      "failing_input": {
+        "tag": 77,
+        "word": 55
+      },
+      "family": "xor_shift",
+      "magic_constants": [
+        "36836",
+        "2",
+        "255",
+        "268249"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "tag": 76,
+            "word": 55
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "tag": 77,
+            "word": 55
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 76,
+            "word": 56
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 0,
+            "word": 0
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "tag": 76,
+        "word": 55
+      },
+      "passing_return": 1,
+      "source_sha256": "ed5761b1d5fd75337067322c3985a589a96429f8db351e2d3a856e7ce8fcdd91",
+      "split": "train"
+    },
+    "p089": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "memory_table_089",
+      "failing_input": {
+        "code": 4160
+      },
+      "family": "memory_table",
+      "magic_constants": [
+        "4159",
+        "804095"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 4159
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 4160
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 804095
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 4159
+      },
+      "passing_return": 1,
+      "source_sha256": "49dd4f028a4594292e2227dc41501ef49cde82cc1d8938546cbe64806381c225",
+      "split": "train"
+    },
+    "p090": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "equality_guard_090",
+      "failing_input": {
+        "code": 586517
+      },
+      "family": "equality_guard",
+      "magic_constants": [
+        "586516",
+        "877792"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 586516
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 586517
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 586515
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 877792
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 586516
+      },
+      "passing_return": 1,
+      "source_sha256": "36dd2dea1c5f5b1e868bd32cde95e081ac4215864e3eba95bd47ba46393eeac2",
+      "split": "held_out"
+    },
+    "p091": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "range_window_091",
+      "failing_input": {
+        "value": 110
+      },
+      "family": "range_window",
+      "magic_constants": [
+        "111",
+        "171",
+        "751169"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 141
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 111
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 171
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 110
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 172
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 751169
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 141
+      },
+      "passing_return": 1,
+      "source_sha256": "7848dea3583e544cae91913b16f23df3ffc9fb8f95bbd667225a9ed777d76b7a",
+      "split": "dev"
+    },
+    "p092": {
+      "arg_order": [
+        "nonce",
+        "claim"
+      ],
+      "entry": "affine_mod_092",
+      "failing_input": {
+        "claim": 1016,
+        "nonce": 17
+      },
+      "family": "affine_mod",
+      "magic_constants": [
+        "17",
+        "2729",
+        "2003",
+        "822076"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 1015,
+            "nonce": 17
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 1016,
+            "nonce": 17
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 1015,
+            "nonce": 18
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 726,
+            "nonce": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 3018,
+            "nonce": 17
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 1015,
+        "nonce": 17
+      },
+      "passing_return": 1,
+      "source_sha256": "4ffe06958802b6f372416f0f0b346aae081b8bc93872f768b8a8fed84cb8873f",
+      "split": "train"
+    },
+    "p093": {
+      "arg_order": [
+        "flags",
+        "count"
+      ],
+      "entry": "bitmask_flags_093",
+      "failing_input": {
+        "count": 25,
+        "flags": 13
+      },
+      "family": "bitmask_flags",
+      "magic_constants": [
+        "13",
+        "26",
+        "639508"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "count": 26,
+            "flags": 13
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 25,
+            "flags": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 26,
+            "flags": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "count": 29,
+            "flags": 15
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "count": 639508,
+            "flags": 13
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "count": 26,
+        "flags": 13
+      },
+      "passing_return": 1,
+      "source_sha256": "ea4b22c258a6f985db99a66990f45c675b38ba97b311b0259077e478e926f604",
+      "split": "train"
+    },
+    "p094": {
+      "arg_order": [
+        "x",
+        "y",
+        "z",
+        "claim"
+      ],
+      "entry": "checksum_triple_094",
+      "failing_input": {
+        "claim": 702,
+        "x": 40,
+        "y": 38,
+        "z": 18
+      },
+      "family": "checksum_triple",
+      "magic_constants": [
+        "55",
+        "54",
+        "25",
+        "4001",
+        "290089"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 701,
+            "x": 40,
+            "y": 38,
+            "z": 18
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 702,
+            "x": 40,
+            "y": 38,
+            "z": 18
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 701,
+            "x": 41,
+            "y": 38,
+            "z": 18
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "claim": 701,
+        "x": 40,
+        "y": 38,
+        "z": 18
+      },
+      "passing_return": 1,
+      "source_sha256": "55a83ccb05677614a1b2db5b9530aa519c64271e5a390a4ca453735d40c6dd09",
+      "split": "train"
+    },
+    "p095": {
+      "arg_order": [
+        "level",
+        "score"
+      ],
+      "entry": "piecewise_gate_095",
+      "failing_input": {
+        "level": 12,
+        "score": 236
+      },
+      "family": "piecewise_gate",
+      "magic_constants": [
+        "13",
+        "21",
+        "236",
+        "583970"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "level": 13,
+            "score": 236
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 12,
+            "score": 236
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 21,
+            "score": 236
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "level": 21,
+            "score": 235
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "level": 13,
+            "score": 237
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "level": 13,
+        "score": 236
+      },
+      "passing_return": 1,
+      "source_sha256": "cb5b1ebd2ac8e34b5336ea01432b035434fc0018af20222d16aea54165da3459",
+      "split": "held_out"
+    },
+    "p096": {
+      "arg_order": [
+        "value"
+      ],
+      "entry": "helper_mix_096",
+      "failing_input": {
+        "value": 63
+      },
+      "family": "helper_mix",
+      "magic_constants": [
+        "29",
+        "504",
+        "2302",
+        "997418"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "value": 62
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "value": 63
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 1898
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "value": 997418
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "value": 62
+      },
+      "passing_return": 1,
+      "source_sha256": "618c4d9fc304622c2e539c456c3697e1fd7aba3e2f1ac0b7b5b4a7a3d3c0c58e",
+      "split": "dev"
+    },
+    "p097": {
+      "arg_order": [
+        "n",
+        "claim"
+      ],
+      "entry": "while_accum_097",
+      "failing_input": {
+        "claim": 25,
+        "n": 8
+      },
+      "family": "while_accum",
+      "magic_constants": [
+        "3",
+        "371678"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "claim": 24,
+            "n": 8
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "claim": 25,
+            "n": 8
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 0,
+            "n": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 39,
+            "n": 13
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "claim": 27,
+            "n": 9
+          },
+          "expect": 1
+        }
+      ],
+      "passing_input": {
+        "claim": 24,
+        "n": 8
+      },
+      "passing_return": 1,
+      "source_sha256": "c2bd5dc86fc942c717b17f400a656cff60a96407f6272d53c85a50f465f97b30",
+      "split": "train"
+    },
+    "p098": {
+      "arg_order": [
+        "word",
+        "tag"
+      ],
+      "entry": "xor_shift_098",
+      "failing_input": {
+        "tag": 145,
+        "word": 128
+      },
+      "family": "xor_shift",
+      "magic_constants": [
+        "46002",
+        "3",
+        "255",
+        "803360"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "tag": 144,
+            "word": 128
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "tag": 145,
+            "word": 128
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 144,
+            "word": 129
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "tag": 0,
+            "word": 0
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "tag": 144,
+        "word": 128
+      },
+      "passing_return": 1,
+      "source_sha256": "d75f9902ba85cb92a98397e31aaf1eb79494ae1252f0e2290240927f46ed114c",
+      "split": "train"
+    },
+    "p099": {
+      "arg_order": [
+        "code"
+      ],
+      "entry": "memory_table_099",
+      "failing_input": {
+        "code": 4353
+      },
+      "family": "memory_table",
+      "magic_constants": [
+        "4352",
+        "476850"
+      ],
+      "oracle_vectors": [
+        {
+          "args": {
+            "code": 4352
+          },
+          "expect": 1
+        },
+        {
+          "args": {
+            "code": 4353
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 0
+          },
+          "expect": 0
+        },
+        {
+          "args": {
+            "code": 476850
+          },
+          "expect": 0
+        }
+      ],
+      "passing_input": {
+        "code": 4352
+      },
+      "passing_return": 1,
+      "source_sha256": "6f4c1ce8f0623068033df4dc17f684dc3ece13d38dbf2f93252eb09f16f9bece",
+      "split": "train"
+    }
+  }
+}
