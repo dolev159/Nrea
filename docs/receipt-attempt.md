@@ -2,7 +2,7 @@
 
 Development only. This is an offline consistency check for the [proposed manual workflow](https://github.com/dolev159/Nrea/pull/105), not a deployment or an attestation. Do not use a release run ID. Review both native job logs, runner images and the exact workflow revision first. Require both jobs to have succeeded on the same attempt. If only a failed job was rerun, rerun the whole matrix instead of mixing artifacts.
 
-In a private directory use the GitHub CLI to save fresh API exports. Keep them private; they may contain account information. Supply the approved commit, collection run ID and attempt independently. Use a shell that preserves UTF-8 bytes:
+In a private directory use the GitHub CLI to save fresh API exports. Keep them private; they may contain account information. Supply the approved commit, collection run ID and attempt independently. For jobs review, artifact selection and intake, copy the run ID and attempt exactly: positive ASCII decimal numbers of at most 32 digits without leading zeros, signs, spaces or separators. Use a shell that preserves UTF-8 bytes:
 
 ```sh
 gh api "repos/dolev159/Nrea/actions/runs/${RUN_ID:?}" > run.json &&

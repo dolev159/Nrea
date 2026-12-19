@@ -18,6 +18,25 @@ import stage_receipt_pair
 
 
 class ApprovalOptions(unittest.TestCase):
+    def test_attempt_pins_are_canonical_before_reading_exports(self):
+        for module, paths in (
+            (receipt_jobs, ['jobs']),
+            (receipt_attempt, ['run', 'artifacts']),
+            (gate, ['exports', '--out', 'pair', '--windows-sha256', 'b' * 64, '--macos-sha256', 'c' * 64]),
+        ):
+            for flag in ('--run-id', '--attempt'):
+                for value in ('0', '-1', '+2', '01', '1_23', ' 2', '2\n', '１２', '1' * 33, 'private'):
+                    options = {'--commit': 'a' * 40, '--run-id': '123', '--attempt': '2', flag: value}
+                    args = paths + [f'{key}={item}' for key, item in options.items()]
+                    with self.subTest(command=module.__name__, flag=flag, value=value), \
+                            patch.object(module.metadata, 'load_json_object') as load, \
+                            contextlib.redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit) as exit_code:
+                        module.main(args)
+                    self.assertEqual(exit_code.exception.code, 2)
+                    self.assertIn('positive decimal', error.getvalue())
+                    self.assertNotIn('private', error.getvalue())
+                    load.assert_not_called()
+
     def test_no_last_value_wins_before_export_or_archive_access(self):
         identity = {'--commit': 'a' * 40, '--run-id': '123', '--attempt': '9876'}
         hashes = {'--windows-sha256': 'b' * 64, '--macos-sha256': 'c' * 64}
