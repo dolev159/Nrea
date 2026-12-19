@@ -8,6 +8,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_metadata as metadata
 import receipt_options
+from stage_receipt_pair import MAX_ARCHIVE
 
 
 REPO = 'dolev159/Nrea'
@@ -44,6 +45,10 @@ def select(run, listing, commit, run_id, attempt):
         if len(matches) != 1:
             raise ValueError('expected one artifact per host from this attempt')
         item = matches[0]
+        if 'size_in_bytes' in item:
+            size = item['size_in_bytes']
+            if not positive(size) or size > MAX_ARCHIVE:
+                raise ValueError('artifact size outside receipt staging limits')
         parent = item['workflow_run']
         if (not positive(item['id']) or item['expired'] is not False
                 or not positive(parent['id']) or parent['id'] != run_id or parent['head_sha'] != commit

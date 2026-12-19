@@ -34,6 +34,18 @@ class Attempt(unittest.TestCase):
         self.assertFalse(result['receipts_authenticated'])
         self.assertFalse(result['release_verified'])
 
+    def test_reported_zip_size_matches_staging_bounds_for_each_host(self):
+        expected = self.select()
+        for item in self.items:
+            for size in (1, review.MAX_ARCHIVE):
+                item['size_in_bytes'] = size
+                self.assertEqual(self.select(), expected)
+            for size in (0, -1, True, None, 1.0, '1', review.MAX_ARCHIVE + 1):
+                with self.subTest(host=item['name'], size=size), self.assertRaises(ValueError):
+                    item['size_in_bytes'] = size
+                    self.select()
+            del item['size_in_bytes']
+
     def test_selected_id_cannot_also_identify_another_artifact(self):
         self.listing['total_count'] = 3
         for selected in self.items.copy():
