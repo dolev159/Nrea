@@ -40,6 +40,14 @@ def requirements(raw, *, baseline=False):
     return versions
 
 
+def desktop_versions(path):
+    before = metadata.regular_file_info(path, 'desktop requirements')
+    if not 0 < before.st_size <= MAX_LOCK:
+        raise ValueError('invalid desktop requirements size')
+    raw = metadata.read_checked_input(path, before, MAX_LOCK, 'desktop requirements')
+    return requirements(raw, baseline=True)
+
+
 def approved_bytes(candidate, approved):
     if not re.fullmatch('[a-f0-9]{64}', approved):
         raise ValueError('require the independently approved lowercase SHA-256')
@@ -59,7 +67,7 @@ def snapshot_windows(candidate, approved, output):
 def check(candidate, approved, output):
     raw = approved_bytes(candidate, approved)
     versions = requirements(raw)
-    if versions != requirements(DESKTOP.read_bytes(), baseline=True):
+    if versions != desktop_versions(DESKTOP):
         raise ValueError('Intel versions differ from the desktop baseline; review both sets together')
     metadata.write_exclusive(output, raw, mode=0o600)
     return {'policy_checked': True, 'lock_sha256': approved, 'versions': versions,
