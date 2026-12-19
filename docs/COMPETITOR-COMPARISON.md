@@ -49,30 +49,40 @@ Finding counts on public trees are not accuracy scores.
 
 `scripts/compare_competitors.py` materializes a 14-file authorized tree:
 
-- 7 positives: `.map` with `sourcesContent`, inline map, `.pdb`, `.env`,
-  private-key file, `docs/SOLUTION.md`, `src/game.js`
-- 5 clean decoys, including `.env.example`
-- 2 ignored files
+- 8 positives: `.map` with `sourcesContent`, inline map, `.pdb`, `.env`,
+  private-key file, `docs/SOLUTION.md`, `src/game.js`, `config/dev.json`
+- 6 clean decoys, including `.env.example` and `dist/app.js`, which only
+  references a map
 
 This corpus was written by the NREA authors. Perfect scores on it are not an
-independent real-world precision estimate.
+independent real-world precision estimate. An earlier scoring pass marked
+`config/dev.json` and `dist/app.js` as ignored; that hid a real NREA
+development-config hit and a BLA map-reference advisory. Those files are now
+scored.
 
 ### MEASURED labeled results
 
 | Tool / scope | TP | FP | FN | TN | Precision | Recall | F1 | FPR | FNR |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| NREA, all labeled categories | 7 | 0 | 0 | 5 | 1.00 | 1.00 | 1.00 | 0.00 | 0.00 |
-| NREA, intersection | 6 | 0 | 0 | 6 | 1.00 | 1.00 | 1.00 | 0.00 | 0.00 |
-| BLA inspect-release + lint, intersection | 6 | 0 | 0 | 6 | 1.00 | 1.00 | 1.00 | 0.00 | 0.00 |
-| BLA inspect-release + lint, all labeled categories | 6 | 0 | 1 | 5 | 1.00 | 0.857 | 0.923 | 0.00 | 0.143 |
+| NREA, all labeled categories | 8 | 0 | 0 | 6 | 1.00 | 1.00 | 1.00 | 0.00 | 0.00 |
+| NREA, intersection | 6 | 0 | 0 | 8 | 1.00 | 1.00 | 1.00 | 0.00 | 0.00 |
+| BLA inspect-release + lint, intersection | 6 | 0 | 0 | 8 | 1.00 | 1.00 | 1.00 | 0.00 | 0.00 |
+| BLA inspect-release + lint, all labeled categories | 6 | 0 | 2 | 6 | 1.00 | 0.75 | 0.857 | 0.00 | 0.25 |
 
-BLA's single miss on the full labeled set is `src/game.js`. BLA
-`inspect-release` found the standalone and inline maps. BLA `lint` found the
-dotenv file, PDB, private key, and solution writeup. Neither BLA command
-flagged the shipped `src/` JavaScript file.
+BLA's misses on the full labeled set are `src/game.js` and `config/dev.json`.
+BLA `inspect-release` found the standalone and inline maps, and also emitted
+an `unverified-map-reference` on `dist/app.js`. That advisory is recorded and
+is not scored as a source-map hit or as a false positive. BLA `lint` found
+the dotenv file, PDB, private key, and solution writeup. Neither BLA command
+flagged the shipped `src/` JavaScript file or `config/dev.json`.
 
-NREA scan completeness on the labeled tree: complete. BLA inspect-release
-status: complete.
+NREA reported 9 findings on this tree: the 8 labeled exposures plus
+`NREA-INT-001` for the missing integrity manifest. The manifest finding is
+excluded from exposure scoring.
+
+NREA scan completeness on the labeled tree: complete, 0.0105 s, peak RSS
+0.20 MiB. BLA inspect-release status: complete, 0.1940 s, peak RSS 91.22 MiB.
+BLA lint: 0.1963 s, peak RSS 89.18 MiB, exit 2 because lint gates failed.
 
 ## Incomplete public scans
 
@@ -154,12 +164,19 @@ MEASURED, raised NREA limits unless noted.
 
 | Corpus | NREA findings | NREA complete | NREA time | NREA peak RSS | BLA inspect findings | BLA status | BLA time | BLA peak RSS |
 |---|---:|---|---:|---:|---:|---|---:|---:|
-| MDN WASM examples | 5 | false | 0.011 s | 0.02 MiB | 0 | complete | 0.183 s | 91.83 MiB |
-| Electron minimal repro | 2 | true | 0.011 s | 0.16 MiB | 0 | complete | 0.183 s | 87.96 MiB |
-| Phaser 3.80.1 | 2085 | true | 0.440 s | 152.31 MiB | 16 | partial | 0.366 s | 141.15 MiB |
-| Godot demo projects | 50 | true | 0.348 s | 12.90 MiB | 0 | complete | 0.296 s | 105.48 MiB |
+| MDN WASM examples | 5 | false | 0.0105 s | 0.10 MiB | 0 | complete | 0.1834 s | 92.14 MiB |
+| Electron minimal repro | 2 | true | 0.0106 s | 0.30 MiB | 0 | complete | 0.1738 s | 88.35 MiB |
+| Phaser 3.80.1 | 2085 | true | 0.4380 s | 158.81 MiB | 16 | partial | 0.3658 s | 134.16 MiB |
+| Godot demo projects | 50 | true | 0.3479 s | 13.14 MiB | 0 | complete | 0.2952 s | 104.35 MiB |
 
-Default-limit Phaser scan: 0.227 s, 22.78 MiB, incomplete, 28 skipped files.
+Default-limit Phaser scan: 0.2354 s, 24.73 MiB, incomplete, 28 skipped files.
+
+GitHub `codeload` zip SHA-256 values for MDN, Electron, and Godot did not
+match the earlier download pins. The extracted folder names still contain the
+pinned commits `49a0e4ce800c64f5365e56745b53163bc252c25a`,
+`0ad340c06a39e75ea804c7cdeb3e0c3d17f47ebd`, and
+`64e8cd6dd1495acf1dfa1461d632b9b18abeab0e`. The Phaser npm tarball matched
+its pin. GitHub zip bytes are not a stable content hash.
 
 These timings are one run on one machine. Small trees are dominated by
 process start. Peak RSS is sampled from `/proc` every 10 ms and can miss
@@ -222,6 +239,7 @@ Sources:
 
 - BLA matches NREA on the labeled intersection categories in this small
   corpus.
+- BLA missed the labeled development config and the shipped source file.
 - BLA inspect-release is narrower and completed the MDN tree that NREA marks
   incomplete because of one non-v1 WASM module.
 - BLA's documented mission is Counter-REA hardening, which NREA does not

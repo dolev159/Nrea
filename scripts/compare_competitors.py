@@ -67,7 +67,7 @@ NREA_RULE_CATEGORY = {
     "NREA-MAP-002": "inline-source-map",
     "NREA-DBG-001": "debug-symbols",
     "NREA-DBG-002": "debug-posture",
-    "NREA-CFG-001": "dotenv-secret",
+    "NREA-CFG-001": "dev-config",
     "NREA-DOC-001": "internal-doc",
     "NREA-SRC-001": "source-exposure",
     "NREA-SEC-001": "private-key",
@@ -88,7 +88,7 @@ BLA_KIND_CATEGORY = {
     "sources-content": "source-map",
     "source-map": "source-map",
     "inline-source-map": "inline-source-map",
-    "unverified-map-reference": "source-map",
+    "unverified-map-reference": "map-reference",
     "leaked-debug-symbols": "debug-symbols",
     "leaked-dotenv-secrets": "dotenv-secret",
     "leaked-private-key": "private-key",
@@ -220,7 +220,7 @@ def labeled_corpus() -> dict[str, tuple[bytes, str | None]]:
         }
     )
     files: dict[str, tuple[str | bytes, str | None]] = {
-        "dist/app.js": ("function boot(){return 1}\n//# sourceMappingURL=app.js.map\n", "ignore"),
+        "dist/app.js": ("function boot(){return 1}\n//# sourceMappingURL=app.js.map\n", None),
         "dist/app.js.map": (source_map, "source-map"),
         "dist/inline.js": (
             "function x(){return 2}\n//# sourceMappingURL=data:application/json;base64,"
@@ -233,7 +233,7 @@ def labeled_corpus() -> dict[str, tuple[bytes, str | None]]:
         "keys/server.key": (pem, "private-key"),
         "docs/SOLUTION.md": ("# Solution\nPatch the client check.\n", "internal-doc"),
         "src/game.js": ("export function tick(){ return 1 }\n", "source-exposure"),
-        "config/dev.json": ('{"debug": true, "note": "development config"}\n', "ignore"),
+        "config/dev.json": ('{"debug": true, "note": "development config"}\n', "dev-config"),
         "dist/clean.js": ("export function add(a,b){return a+b}\n", None),
         "README.md": ("# Demo release\nShip dist only.\n", None),
         ".env.example": ("GAME_API_TOKEN=\n", None),
@@ -282,12 +282,23 @@ def bla_lint(bla_cli: Path, target: Path) -> tuple[dict | None, dict]:
     return report, measured
 
 
+def nrea_category_for(finding: dict) -> str:
+    rule = finding.get("rule_id", "")
+    path = str(finding.get("path", "")).replace("\\", "/")
+    name = path.rsplit("/", 1)[-1].lower()
+    if rule == "NREA-CFG-001":
+        if name == ".env" or name == ".envrc" or name.endswith(".env"):
+            return "dotenv-secret"
+        return "dev-config"
+    return NREA_RULE_CATEGORY.get(rule, "other")
+
+
 def nrea_file_categories(report: dict) -> dict[str, set[str]]:
     hits: dict[str, set[str]] = {}
     for finding in report.get("findings") or []:
         if finding.get("origin") not in (None, "builtin-scanner"):
             continue
-        category = NREA_RULE_CATEGORY.get(finding.get("rule_id", ""), "other")
+        category = nrea_category_for(finding)
         hits.setdefault(finding.get("path", ""), set()).add(category)
     return hits
 
@@ -334,7 +345,9 @@ def score_labels(
             found = bool(found_cats & categories)
             relevant_positive = label in categories
         else:
-            found = bool(found_cats - {"missing-manifest", "metadata", "other", "bla-lint"})
+            found = bool(
+                found_cats - {"missing-manifest", "metadata", "other", "bla-lint", "map-reference"}
+            )
             relevant_positive = label is not None
         if relevant_positive and found:
             tp += 1
@@ -594,6 +607,8 @@ def main() -> int:
             "NREA-INT-001 missing-manifest findings are excluded from labeled exposure scoring.",
             "BLA inspect-release documents map/JS/TS/CSS scope; source-file and WASM coverage are NREA capabilities.",
             "Raised NREA limits are a documented comparison policy, not a scanner code change.",
+            "GitHub codeload zip SHA-256 values can differ across downloads; commit pins are checked via extracted folder names.",
+            "config/dev.json is a labeled development-config exposure. dist/app.js is a clean map-reference decoy.",
         ],
     }
     out_json = out_dir / "comparison.json"

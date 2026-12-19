@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
-  "generated_utc": "2026-12-19T23:48:22Z",
+  "generated_utc": "2026-12-19T23:52:46Z",
   "measurement": "MEASURED",
   "nrea": "target/release/nrea",
-  "bla_cli": "/tmp/bla-install/node_modules/bla-agents/dist/cli.js",
+  "bla_cli": "bla-agents",
   "policy": "benchmarks/competitor/scan-complete.policy.json",
   "results": [
     {
@@ -267,6 +267,7 @@
     "Godot demo projects are a public source tree, not a cooked player export.",
     "BLA inspect-release focuses on map/JS/TS/CSS exposure and does not score every NREA rule.",
     "Incomplete NREA scans are explained in nrea_skipped and nrea_completeness_notes.",
-    "Finding counts are not precision/recall; see docs/COMPETITOR-COMPARISON.md."
+    "Finding counts are not precision/recall; see docs/COMPETITOR-COMPARISON.md.",
+    "GitHub codeload zip SHA-256 values can differ across downloads even when the commit pin matches."
   ]
 }

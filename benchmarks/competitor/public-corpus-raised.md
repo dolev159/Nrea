@@ -1,6 +1,6 @@
 # Public corpus: NREA vs BLA (MEASURED)
 
-Generated 2026-12-19T23:48:22Z. Reproduce with `python scripts/compare_public_corpus.py`.
+Generated 2026-12-19T23:52:46Z. Reproduce with `python scripts/compare_public_corpus.py`.
 
 | Corpus | Kind | NREA findings | BLA inspect-release | NREA complete | BLA status |
 |---|---|---|---|---|---|

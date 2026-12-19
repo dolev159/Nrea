@@ -1,6 +1,6 @@
 {
   "schema": "nrea-competitor-comparison/v1",
-  "generated_utc": "2026-12-19T23:50:04Z",
+  "generated_utc": "2026-12-19T23:52:38Z",
   "measurement": "MEASURED",
   "host": {
     "os": "Linux-6.12.120+-x86_64-with-glibc2.39",
@@ -14,7 +14,7 @@
   "labeled": {
     "root": "benchmarks/raw/competitor/labeled-release",
     "labels": {
-      "dist/app.js": "ignore",
+      "dist/app.js": null,
       "dist/app.js.map": "source-map",
       "dist/inline.js": "inline-source-map",
       "bin/game.pdb": "debug-symbols",
@@ -22,7 +22,7 @@
       "keys/server.key": "private-key",
       "docs/SOLUTION.md": "internal-doc",
       "src/game.js": "source-exposure",
-      "config/dev.json": "ignore",
+      "config/dev.json": "dev-config",
       "dist/clean.js": null,
       "README.md": null,
       ".env.example": null,
@@ -31,10 +31,10 @@
     },
     "scores": {
       "nrea_all_labeled_categories": {
-        "tp": 7,
+        "tp": 8,
         "fp": 0,
         "fn": 0,
-        "tn": 5,
+        "tn": 6,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -74,6 +74,20 @@
               "debug-symbols"
             ],
             "verdict": "tp"
+          },
+          {
+            "path": "config/dev.json",
+            "label": "dev-config",
+            "found": [
+              "dev-config"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "path": "dist/app.js",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
           },
           {
             "path": "dist/app.js.map",
@@ -133,7 +147,7 @@
         "tp": 6,
         "fp": 0,
         "fn": 0,
-        "tn": 6,
+        "tn": 8,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -173,6 +187,20 @@
               "debug-symbols"
             ],
             "verdict": "tp"
+          },
+          {
+            "path": "config/dev.json",
+            "label": "dev-config",
+            "found": [
+              "dev-config"
+            ],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/app.js",
+            "label": null,
+            "found": [],
+            "verdict": "tn"
           },
           {
             "path": "dist/app.js.map",
@@ -232,7 +260,7 @@
         "tp": 6,
         "fp": 0,
         "fn": 0,
-        "tn": 6,
+        "tn": 8,
         "precision": 1.0,
         "recall": 1.0,
         "f1": 1.0,
@@ -272,6 +300,20 @@
               "debug-symbols"
             ],
             "verdict": "tp"
+          },
+          {
+            "path": "config/dev.json",
+            "label": "dev-config",
+            "found": [],
+            "verdict": "tn"
+          },
+          {
+            "path": "dist/app.js",
+            "label": null,
+            "found": [
+              "map-reference"
+            ],
+            "verdict": "tn"
           },
           {
             "path": "dist/app.js.map",
@@ -328,13 +370,13 @@
       "bla_all_labeled_categories": {
         "tp": 6,
         "fp": 0,
-        "fn": 1,
-        "tn": 5,
+        "fn": 2,
+        "tn": 6,
         "precision": 1.0,
-        "recall": 0.8571,
-        "f1": 0.9231,
+        "recall": 0.75,
+        "f1": 0.8571,
         "fpr": 0.0,
-        "fnr": 0.1429,
+        "fnr": 0.25,
         "details": [
           {
             "path": ".env",
@@ -369,6 +411,20 @@
               "debug-symbols"
             ],
             "verdict": "tp"
+          },
+          {
+            "path": "config/dev.json",
+            "label": "dev-config",
+            "found": [],
+            "verdict": "fn"
+          },
+          {
+            "path": "dist/app.js",
+            "label": null,
+            "found": [
+              "map-reference"
+            ],
+            "verdict": "tn"
           },
           {
             "path": "dist/app.js.map",
@@ -427,18 +483,18 @@
     "nrea_findings": 9,
     "nrea_perf": {
       "seconds": 0.0105,
-      "peak_rss_mib": 0.18,
+      "peak_rss_mib": 0.2,
       "exit": 1
     },
     "bla_inspect_status": "complete",
     "bla_inspect_findings": 3,
     "bla_inspect_perf": {
-      "seconds": 0.1842,
-      "peak_rss_mib": 93.48,
+      "seconds": 0.194,
+      "peak_rss_mib": 91.22,
       "exit": 0
     },
     "bla_lint_perf": {
-      "seconds": 0.204,
+      "seconds": 0.1963,
       "peak_rss_mib": 89.18,
       "exit": 2
     }
@@ -464,7 +520,7 @@
           "NREA-WASM-001": 1
         },
         "perf": {
-          "seconds": 0.0106,
+          "seconds": 0.0105,
           "peak_rss_mib": 0.2,
           "exit": 1
         }
@@ -485,7 +541,7 @@
         },
         "perf": {
           "seconds": 0.0105,
-          "peak_rss_mib": 0.2,
+          "peak_rss_mib": 0.1,
           "exit": 1
         }
       },
@@ -496,8 +552,8 @@
         "limitations": [],
         "scope": "local-map-and-js-ts-css-files-only",
         "perf": {
-          "seconds": 0.183,
-          "peak_rss_mib": 88.54,
+          "seconds": 0.1834,
+          "peak_rss_mib": 92.14,
           "exit": 0
         }
       },
@@ -691,8 +747,8 @@
           "NREA-META-001": 1
         },
         "perf": {
-          "seconds": 0.0105,
-          "peak_rss_mib": 0.2,
+          "seconds": 0.0104,
+          "peak_rss_mib": 0.18,
           "exit": 0
         }
       },
@@ -708,7 +764,7 @@
         },
         "perf": {
           "seconds": 0.0106,
-          "peak_rss_mib": 0.02,
+          "peak_rss_mib": 0.3,
           "exit": 0
         }
       },
@@ -719,8 +775,8 @@
         "limitations": [],
         "scope": "local-map-and-js-ts-css-files-only",
         "perf": {
-          "seconds": 0.1835,
-          "peak_rss_mib": 91.87,
+          "seconds": 0.1738,
+          "peak_rss_mib": 88.35,
           "exit": 0
         }
       }
@@ -857,8 +913,8 @@
           "NREA-INT-001": 1
         },
         "perf": {
-          "seconds": 0.216,
-          "peak_rss_mib": 27.4,
+          "seconds": 0.2354,
+          "peak_rss_mib": 24.73,
           "exit": 1
         }
       },
@@ -874,8 +930,8 @@
           "NREA-INT-001": 1
         },
         "perf": {
-          "seconds": 0.4284,
-          "peak_rss_mib": 146.8,
+          "seconds": 0.438,
+          "peak_rss_mib": 158.81,
           "exit": 1
         }
       },
@@ -1051,8 +1107,8 @@
         ],
         "scope": "local-map-and-js-ts-css-files-only",
         "perf": {
-          "seconds": 0.4066,
-          "peak_rss_mib": 138.1,
+          "seconds": 0.3658,
+          "peak_rss_mib": 134.16,
           "exit": 2
         }
       },
@@ -1355,8 +1411,8 @@
           "NREA-META-001": 15
         },
         "perf": {
-          "seconds": 0.3479,
-          "peak_rss_mib": 12.97,
+          "seconds": 0.3473,
+          "peak_rss_mib": 12.57,
           "exit": 1
         }
       },
@@ -1373,7 +1429,7 @@
         },
         "perf": {
           "seconds": 0.3479,
-          "peak_rss_mib": 12.61,
+          "peak_rss_mib": 13.14,
           "exit": 1
         }
       },
@@ -1384,8 +1440,8 @@
         "limitations": [],
         "scope": "local-map-and-js-ts-css-files-only",
         "perf": {
-          "seconds": 0.336,
-          "peak_rss_mib": 105.32,
+          "seconds": 0.2952,
+          "peak_rss_mib": 104.35,
           "exit": 0
         }
       }
@@ -1395,6 +1451,8 @@
     "Intersection scores use categories both tools can reasonably be asked to detect.",
     "NREA-INT-001 missing-manifest findings are excluded from labeled exposure scoring.",
     "BLA inspect-release documents map/JS/TS/CSS scope; source-file and WASM coverage are NREA capabilities.",
-    "Raised NREA limits are a documented comparison policy, not a scanner code change."
+    "Raised NREA limits are a documented comparison policy, not a scanner code change.",
+    "GitHub codeload zip SHA-256 values can differ across downloads; commit pins are checked via extracted folder names.",
+    "config/dev.json is a labeled development-config exposure. dist/app.js is a clean map-reference decoy."
   ]
 }

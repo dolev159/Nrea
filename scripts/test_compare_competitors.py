@@ -18,9 +18,11 @@ class CompareCompetitorTests(unittest.TestCase):
         labels = {path: label for path, (_data, label) in labeled_corpus().items()}
         positives = [path for path, label in labels.items() if label not in (None, "ignore")]
         decoys = [path for path, label in labels.items() if label is None]
-        self.assertGreaterEqual(len(positives), 6)
-        self.assertGreaterEqual(len(decoys), 4)
+        self.assertGreaterEqual(len(positives), 7)
+        self.assertGreaterEqual(len(decoys), 5)
         self.assertIn(".env.example", decoys)
+        self.assertEqual(labels["config/dev.json"], "dev-config")
+        self.assertIsNone(labels["dist/app.js"])
 
     def test_score_perfect_and_false_positive(self) -> None:
         labels = {"a.map": "source-map", "clean.js": None, "skip.js": "ignore"}
@@ -43,6 +45,17 @@ class CompareCompetitorTests(unittest.TestCase):
         hits = nrea_file_categories(report)
         self.assertEqual(hits["a.map"], {"source-map"})
         self.assertNotIn("x.js", hits)
+
+    def test_nrea_cfg_rule_splits_dotenv_from_dev_config(self) -> None:
+        report = {
+            "findings": [
+                {"rule_id": "NREA-CFG-001", "path": ".env", "origin": "builtin-scanner"},
+                {"rule_id": "NREA-CFG-001", "path": "config/dev.json", "origin": "builtin-scanner"},
+            ]
+        }
+        hits = nrea_file_categories(report)
+        self.assertEqual(hits[".env"], {"dotenv-secret"})
+        self.assertEqual(hits["config/dev.json"], {"dev-config"})
 
     def test_bla_inspect_and_lint_map_to_categories(self) -> None:
         inspect = {
@@ -71,6 +84,22 @@ class CompareCompetitorTests(unittest.TestCase):
         self.assertEqual(hits["dist/app.js.map"], {"source-map"})
         self.assertEqual(hits["dist/inline.js"], {"inline-source-map"})
         self.assertEqual(hits[".env"], {"dotenv-secret"})
+
+    def test_bla_map_reference_is_not_scored_as_a_source_map(self) -> None:
+        inspect = {
+            "findings": [
+                {
+                    "file": "dist/app.js",
+                    "kind": "unverified-map-reference",
+                    "representation": "reference",
+                }
+            ]
+        }
+        hits = bla_file_categories(inspect, None)
+        self.assertEqual(hits["dist/app.js"], {"map-reference"})
+        scored = score_labels({"dist/app.js": None}, hits, categories=None)
+        self.assertEqual(scored["fp"], 0)
+        self.assertEqual(scored["tn"], 1)
 
 
 if __name__ == "__main__":

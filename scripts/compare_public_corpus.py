@@ -174,7 +174,13 @@ def main() -> int:
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "measurement": "MEASURED",
         "nrea": str(nrea),
-        "bla_cli": args.bla_cli or None,
+        "bla_cli": None
+        if not args.bla_cli
+        else (
+            "bla-agents"
+            if Path(args.bla_cli).name in {"cli.js", "bla", "bla-agents"}
+            else Path(args.bla_cli).name
+        ),
         "policy": args.policy or None,
         "results": results,
         "notes": [
@@ -183,6 +189,7 @@ def main() -> int:
             "BLA inspect-release focuses on map/JS/TS/CSS exposure and does not score every NREA rule.",
             "Incomplete NREA scans are explained in nrea_skipped and nrea_completeness_notes.",
             "Finding counts are not precision/recall; see docs/COMPETITOR-COMPARISON.md.",
+            "GitHub codeload zip SHA-256 values can differ across downloads even when the commit pin matches.",
         ],
     }
     out = Path(args.out)
