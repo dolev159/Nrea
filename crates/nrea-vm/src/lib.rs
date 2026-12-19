@@ -11,6 +11,7 @@ pub mod guards;
 pub mod ir;
 pub mod js;
 pub mod module;
+pub mod native;
 pub mod opcode;
 pub mod release;
 pub mod runtime;
@@ -21,6 +22,9 @@ pub use ir::{eval_program, Program, Value};
 pub use module::{
     compile_file, compile_source, module_contains, module_sha256, open_module, run_module,
     seal_program, unprotected_eval, CompiledModule, MODULE_MAGIC,
+};
+pub use native::{
+    harden_native_release, verify_native_release, NativeIntegrityManifest, NATIVE_MANIFEST_FILE,
 };
 pub use release::{find_virtualizable, virtualize_release, VirtualizeReport, VirtualizedModule};
 pub use runtime::{run_encoded, RunOptions};

@@ -2,7 +2,11 @@
 
 use rand_core::{OsRng, RngCore};
 
-pub const OP_COUNT: usize = 32;
+pub const OP_COUNT: usize = 50;
+pub const DEFAULT_SCRATCH_BYTES: usize = 65_536;
+pub const MAX_SCRATCH_BYTES: usize = 16 * 1024 * 1024;
+pub const WASM_PAGE_BYTES: usize = 65_536;
+pub const MAX_CALL_DEPTH: usize = 256;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
@@ -39,6 +43,24 @@ pub enum Op {
     Dispatch = 29,
     HostCheck = 30,
     Swap = 31,
+    And = 32,
+    Or = 33,
+    Xor = 34,
+    Shl = 35,
+    ShrS = 36,
+    ShrU = 37,
+    Not = 38,
+    Load8 = 39,
+    Store8 = 40,
+    Load64 = 41,
+    Store64 = 42,
+    MemSize = 43,
+    MemGrow = 44,
+    MemCopy = 45,
+    MemFill = 46,
+    TruncI32 = 47,
+    Load32 = 48,
+    Store32 = 49,
 }
 
 impl Op {
@@ -76,6 +98,24 @@ impl Op {
             29 => Self::Dispatch,
             30 => Self::HostCheck,
             31 => Self::Swap,
+            32 => Self::And,
+            33 => Self::Or,
+            34 => Self::Xor,
+            35 => Self::Shl,
+            36 => Self::ShrS,
+            37 => Self::ShrU,
+            38 => Self::Not,
+            39 => Self::Load8,
+            40 => Self::Store8,
+            41 => Self::Load64,
+            42 => Self::Store64,
+            43 => Self::MemSize,
+            44 => Self::MemGrow,
+            45 => Self::MemCopy,
+            46 => Self::MemFill,
+            47 => Self::TruncI32,
+            48 => Self::Load32,
+            49 => Self::Store32,
             _ => return None,
         })
     }

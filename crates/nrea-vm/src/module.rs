@@ -27,6 +27,8 @@ struct Payload {
     strings: Vec<String>,
     functions: Vec<PayloadFunction>,
     dispatch_tables: Vec<Vec<(u64, u32)>>,
+    #[serde(default)]
+    memory_hex: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -86,6 +88,7 @@ fn payload_from_encoded(encoded: &EncodedProgram) -> Result<Payload, String> {
             })
             .collect(),
         dispatch_tables: encoded.dispatch_tables.clone(),
+        memory_hex: hex::encode(&encoded.memory),
     };
     let tmp = serde_json::to_vec(&payload).map_err(|e| e.to_string())?;
     payload.checksum = sha256_hex(&tmp);
@@ -204,6 +207,11 @@ fn encoded_from_payload(payload: &Payload) -> Result<EncodedProgram, String> {
         functions,
         strings: payload.strings.clone(),
         dispatch_tables: payload.dispatch_tables.clone(),
+        memory: if payload.memory_hex.is_empty() {
+            Vec::new()
+        } else {
+            hex::decode(&payload.memory_hex).map_err(|_| "invalid scratch memory")?
+        },
     })
 }
 

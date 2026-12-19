@@ -525,7 +525,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-assets"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "aes-gcm",
  "ed25519-dalek",
@@ -539,7 +539,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-benchmark"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "hex",
  "nrea-core",
@@ -552,7 +552,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-cli"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "clap",
  "hex",
@@ -573,7 +573,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-core"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "hex",
  "serde",
@@ -583,7 +583,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-harden"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "nrea-core",
  "nrea-integrity",
@@ -594,7 +594,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-integrity"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "ed25519-dalek",
  "hex",
@@ -607,7 +607,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-plan"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "hex",
  "nrea-core",
@@ -618,7 +618,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-protect"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "nrea-core",
  "nrea-integrity",
@@ -629,7 +629,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-report"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "nrea-core",
  "serde",
@@ -638,7 +638,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-scan"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "nrea-core",
  "regex",
@@ -650,7 +650,7 @@ dependencies = [
 
 [[package]]
 name = "nrea-vm"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "ed25519-dalek",
  "hex",

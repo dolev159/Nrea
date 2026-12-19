@@ -74,7 +74,15 @@ fn debugger_present_impl() -> bool {
 
 /// Integrity checks applied before a protected module runs.
 pub fn enforce_runtime(strict_debugger: bool) -> Result<(), String> {
-    if strict_debugger && debugger_present() {
+    enforce_runtime_checked(strict_debugger, debugger_present())
+}
+
+/// Testable fail-closed debugger gate. Production callers use [`enforce_runtime`].
+pub fn enforce_runtime_checked(
+    strict_debugger: bool,
+    debugger_is_present: bool,
+) -> Result<(), String> {
+    if strict_debugger && debugger_is_present {
         return Err("runtime integrity check failed: debugger attached".into());
     }
     Ok(())
