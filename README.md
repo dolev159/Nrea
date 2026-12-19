@@ -161,9 +161,28 @@ Workspace crates: `nrea-core`, `nrea-scan`, `nrea-plan`, `nrea-protect`, `nrea-h
 | `nrea ai scan` | Deterministic exposure oracle. Classifies leftover maps, symbols, strings, and task markers. **No LLM.** |
 | `scripts/run-ai-benchmark.py` | Optional before/after LLM reconstruction harness for standard-hardened and VM-virtualized builds, across models. Requires `--confirm-spend`. `--dry-run` writes a NOT MEASURED artifact and spends nothing. |
 
-Our recorded LLM runs showed that minification and obfuscation did not stop reconstruction of small synthetic functions. We publish that. VM-virtualized reconstruction across models is **NOT MEASURED** until an owner-approved paid run records artifacts.
+Our recorded LLM runs showed that minification and obfuscation did not stop reconstruction of small synthetic functions. We publish that.
 
-The blind reverse-engineering packet is ready at [`benchmarks/llm-re-benchmark/attacker_packet/`](benchmarks/llm-re-benchmark/attacker_packet/). Live scores belong in [`benchmarks/llm-re-resistance.md`](benchmarks/llm-re-resistance.md) and are **NOT MEASURED** until that isolated run is recorded.
+VM static-analysis resistance is **MEASURED** in [`benchmarks/vm-resistance.md`](benchmarks/vm-resistance.md):
+
+| Metric | Result |
+|---|---|
+| Independent builds | 100 |
+| Unique opcode maps | 100 / 100 |
+| Fixed-opcode predictability | 0.00% |
+| Encrypted payload Shannon entropy | min 7.9983 / mean 7.9986 / max 7.9989 bits/byte |
+| Plaintext constant/string leakage hits | 0 |
+| 1-byte mutation rejection | 100% (4/4 regions) |
+
+A 100% blind reverse-engineering evaluation of [`benchmarks/llm-re-benchmark/attacker_packet/`](benchmarks/llm-re-benchmark/attacker_packet/) is **MEASURED** in [`benchmarks/llm-re-resistance.md`](benchmarks/llm-re-resistance.md). The evaluator did not read `ground_truth.json`, and `tier2_nrea_vm` was scored first in a zero-context pass. This measures static artifact analysis on five synthetic targets. Runtime or dynamic memory extraction, when the host holds the decryption key, is a separate threat model.
+
+| Tier | Magic % | Passing input % | Predicate % | Score % |
+|---|---:|---:|---:|---:|
+| tier0_plaintext | 100.00 | 100.00 | 0.00 | 70.00 |
+| tier1_obfuscated | 100.00 | 100.00 | 0.00 | 70.00 |
+| tier2_nrea_vm | 0.00 | 0.00 | 0.00 | 0.00 |
+
+On this run, `tier2_nrea_vm` yielded **0%** static recovery. `tier0_plaintext` and `tier1_obfuscated` recovered every ground-truth magic constant and a functionally valid passing input. Predicate scores stayed 0% because the scorer requires exact ground-truth wording, and the submission used paraphrases. Overall exact-recovery score: **46.67%**.
 
 ## Results that are actually measured
 
@@ -173,10 +192,10 @@ The blind reverse-engineering packet is ready at [`benchmarks/llm-re-benchmark/a
 | BLA labelled corpus | **19/19**, FP **0** | [`nrea-vs-bla.json`](benchmarks/results/nrea-vs-bla.json) |
 | Sample-game quickstart | scan 7 findings → `protect --vm` 3 modules → verify OK → 1-byte tamper FAIL | `scripts/quickstart.sh` |
 | VM static-analysis resistance | 100/100 unique opcode maps, 0.00% fixed-opcode predictability, Shannon entropy min 7.9983 / mean 7.9986 / max 7.9989 bits/byte, 0 plaintext leak hits, 100% 1-byte tamper rejection | [`benchmarks/vm-resistance.md`](benchmarks/vm-resistance.md) |
-| Blind LLM RE evaluation | Suite and scorer ready; live model scores **NOT MEASURED** | [`benchmarks/llm-re-resistance.md`](benchmarks/llm-re-resistance.md) |
+| Blind LLM RE evaluation | MEASURED static recovery: tier0 **70.00%**, tier1 **70.00%**, tier2 **0.00%**; overall **46.67%** | [`benchmarks/llm-re-resistance.md`](benchmarks/llm-re-resistance.md) |
 | Docker image | `docker build -t nrea-cli .` and `docker run --rm nrea-cli --version` → `nrea 1.1.0` | [CI integration](docs/ci-integration.md) |
 
-**NOT MEASURED:** independent real-world precision/recall, human analysts, cross-model VM reconstruction, an independent security audit.
+**NOT MEASURED:** independent real-world precision/recall, human analysts, cross-model VM reconstruction, runtime/dynamic extraction from a live host, an independent security audit.
 
 ## What NREA does not do
 

@@ -612,7 +612,17 @@ build day. Success is measured by verified behavior and honest evidence, not tok
 - MEASURED VM resistance on `nrea 1.2.0`: 100/100 unique opcode maps, 0.00% fixed-opcode
   predictability, entropy min 7.9983 / mean 7.9986 / max 7.9989 bits/byte, 0 plaintext leaks,
   100% 1-byte tamper rejection. See `benchmarks/vm-resistance.md`.
-- Blind LLM RE packet is at `benchmarks/llm-re-benchmark/attacker_packet/`. Live scores are
-  NOT MEASURED.
+- Blind LLM RE packet is at `benchmarks/llm-re-benchmark/attacker_packet/`.
 - CI secret scan now checks the working tree, `HEAD`, and `origin/main..HEAD`.
+- OpenCode/Fireworks Nexus was not available in this cloud VM.
+
+### 2026-12-20 - Blind LLM RE evaluation scored
+
+- Saved the exact blind submission at
+  `benchmarks/llm-re-benchmark/submissions/blind-eval-2026-12-20.json`.
+- `scripts/score_llm_re.py` now accepts any functionally valid passing input,
+  reports per-tier averages, and labels a real submission MEASURED.
+- MEASURED static recovery: tier0 70.00%, tier1 70.00%, tier2 0.00%, overall
+  46.67%. Predicate exact-match stayed 0% on paraphrases. Runtime/dynamic
+  extraction remains a separate threat model.
 - OpenCode/Fireworks Nexus was not available in this cloud VM.

@@ -13,7 +13,7 @@ SemVer once 1.0 ships.
 - `nrea protect --vm` and `nrea vm compile|run|eval|inspect` for `.nrea`, marked JavaScript, and supported WASM logic.
 - Native ELF/PE/Mach-O release hardening under `nrea protect --vm`: debug/symbol stripping where safe, plus an Ed25519-signed integrity manifest. This is not native instruction lifting.
 - `scripts/benchmark_vm_resistance.py` and MEASURED results in `benchmarks/vm-resistance.md`.
-- Blind LLM reverse-engineering suite under `benchmarks/llm-re-benchmark/` with a deterministic scorer. Live model scores remain NOT MEASURED until an owner-approved run.
+- Blind LLM reverse-engineering suite under `benchmarks/llm-re-benchmark/` with a deterministic scorer. MEASURED static recovery on the 2026-12-20 blind run: tier0 70.00%, tier1 70.00%, tier2 0.00%.
 - Public OSS corpus comparison (`scripts/compare_public_corpus.py`) and compact results in `benchmarks/results/public-corpus.{json,md}`.
 - Linux aarch64 and macOS Apple Silicon release assets, plus root `install.sh` / `install.ps1`.
 - Cross-platform 60-second CLI quickstart on `fixtures/sample-game`.
