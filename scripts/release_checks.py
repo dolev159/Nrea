@@ -268,7 +268,8 @@ def verify_report(path, version, excluded_paths):
         if type(count) is not int or count < 11 or not isinstance(findings, list) or not findings:
             raise ValueError('expected at least 11 files and findings on the generic fixture')
         verify_fixture_findings(findings, report.get('summary'))
-        if any(root in json.dumps(report, ensure_ascii=False) for root in excluded_paths):
+        serialized = json.dumps(report, ensure_ascii=False)
+        if any(json.dumps(root, ensure_ascii=False)[1:-1] in serialized for root in excluded_paths):
             raise ValueError('local path in scan report')
         print(f'Scan: {count} files, {len(findings)} findings')
     else:

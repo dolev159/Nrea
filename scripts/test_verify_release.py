@@ -245,6 +245,22 @@ class ReleaseChecks(unittest.TestCase):
                     result = self.verify(calls=['--version', 'doctor'])
                     self.assertIn('Invalid doctor output', result)
 
+    def test_scan_privacy_checks_json_escaped_roots(self):
+        report = self.root / 'scan.json'
+        for root in ('/tmp/plain', '/tmp/a"b', '/tmp/a\\b', '/tmp/a\tb'):
+            command = ['python3', '-I', SCRIPT.with_name('release_checks.py'), 'smoke',
+                       report, '0.9.0', '/other', root]
+            for extra in ([{'note': f'found {root}/file'}], [{root: 'key'}], ['relative/file']):
+                with self.subTest(root=root, extra=extra):
+                    report.write_text(json.dumps(dict(self.scan, extra=extra)))
+                    result = subprocess.run(command, text=True, capture_output=True, timeout=10)
+                    if extra == ['relative/file']:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                    else:
+                        self.assertEqual(result.returncode, 1, result.stdout)
+                        self.assertIn('local path in scan report', result.stderr)
+                        self.assertNotIn(root, result.stderr)
+
     def test_scan_and_version_require_exact_values(self):
         self.verify(STUB_VERSION='0x8x0', calls=['--version'])
         valid = self.scan
