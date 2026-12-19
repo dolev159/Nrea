@@ -282,6 +282,11 @@ Options:
 | `--local-checksum <path>` | `<local-binary>.sha256` if present | Explicit `.sha256` file for `--local-binary` |
 | `-h`, `--help` | | Show usage |
 
+In the development shell installer, supply each option once, with a nonempty value.
+Both `--option value` and `--option=value` work. Omit an unused option entirely:
+an empty `--local-binary` must not start a download, and an empty `--local-checksum`
+must not silently fall back to automatic checksum discovery.
+
 Examples:
 
 ```sh

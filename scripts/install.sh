@@ -48,52 +48,35 @@ trap 'exit 129' 1
 trap 'exit 130' 2
 trap 'exit 143' 15
 
+seen_options=" "
 while [ "$#" -gt 0 ]; do
+    option=${1%%=*}
+    case "$1" in -h|--help) usage; exit 0 ;; esac
+    case "$option" in
+        --version|--install-dir|--local-binary|--local-checksum) ;;
+        *) die "unknown option: $1 (use --help)" ;;
+    esac
+    case "$seen_options" in
+        *" $option "*) die "duplicate option: $option" ;;
+    esac
+    seen_options="$seen_options$option "
     case "$1" in
-        --version)
-            [ "$#" -ge 2 ] || die "--version requires a value"
-            VERSION="$2"
-            shift 2
-            ;;
-        --version=*)
-            VERSION="${1#*=}"
-            shift
-            ;;
-        --install-dir)
-            [ "$#" -ge 2 ] || die "--install-dir requires a value"
-            INSTALL_DIR="$2"
-            shift 2
-            ;;
-        --install-dir=*)
-            INSTALL_DIR="${1#*=}"
-            shift
-            ;;
-        --local-binary)
-            [ "$#" -ge 2 ] || die "--local-binary requires a value"
-            LOCAL_BINARY="$2"
-            shift 2
-            ;;
-        --local-binary=*)
-            LOCAL_BINARY="${1#*=}"
-            shift
-            ;;
-        --local-checksum)
-            [ "$#" -ge 2 ] || die "--local-checksum requires a value"
-            LOCAL_CHECKSUM="$2"
-            shift 2
-            ;;
-        --local-checksum=*)
-            LOCAL_CHECKSUM="${1#*=}"
-            shift
-            ;;
-        -h|--help)
-            usage
-            exit 0
-            ;;
+        *=*) value=${1#*=} ;;
         *)
-            die "unknown option: $1 (use --help)"
+            [ "$#" -ge 2 ] || die "$option requires a value"
+            shift
+            case "$1" in --*|-h) die "$option requires a value" ;; esac
+            value=$1
             ;;
     esac
+    [ -n "$value" ] || die "$option requires a nonempty value"
+    case "$option" in
+        --version) VERSION=$value ;;
+        --install-dir) INSTALL_DIR=$value ;;
+        --local-binary) LOCAL_BINARY=$value ;;
+        --local-checksum) LOCAL_CHECKSUM=$value ;;
+    esac
+    shift
 done
 
 [ -n "$INSTALL_DIR" ] || die "install directory must not be empty"
