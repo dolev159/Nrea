@@ -1,5 +1,6 @@
 //! Benchmark harnesses: before/after comparison, functional + performance
-//! measurement, and the NREA AI Shield reconstruction-resistance oracle.
+//! measurement, and the NREA AI Shield deterministic exposure oracle.
+//! `nrea ai scan` does not call an LLM.
 
 pub mod ai;
 pub mod bench;

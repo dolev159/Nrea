@@ -1,5 +1,0 @@
-architecture-adapter (experimental): 2 file(s), 2 source file(s), 2 text file(s) (2148 bytes), 1 finding(s) [critical=0 high=0 medium=0 low=0 info=1]
-  - [info] NREA-ARCHA-006 server/quote-server.js: Server-authority component present alongside client code (positive architecture signal)
-  note: architecture: paired server-side component(s) detected (1 server source file(s)); client API-call markers: 4; server-side enforcement still requires separate verification
-  note: architecture: thin client delegates to API endpoints with no client-side sensitive authority markers
-report: <path>/benchmarks/raw/regression-benchmarks/secure-architecture/adapter-secure.json

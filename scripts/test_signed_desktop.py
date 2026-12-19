@@ -772,7 +772,7 @@ class DesktopCases(PublisherRollover):
         self.assertEqual(list(self.output.iterdir()), [])
 
     def test_unsupported_architecture(self):
-        with mock.patch.object(platform, 'machine', return_value='arm64'), self.assertRaisesRegex(ValueError, 'x86-64'):
+        with mock.patch.object(platform, 'machine', return_value='ppc64'), self.assertRaisesRegex(ValueError, 'aarch64|x86-64'):
             self.install()
         self.assertEqual(list(self.output.iterdir()), [])
 
@@ -864,7 +864,8 @@ class PowerShellVerifyRelease(unittest.TestCase):
         self.assets = self.root / 'release-assets'
         self.assets.mkdir()
         self.names = [
-            'nrea-windows-x86_64.exe', 'nrea-linux-x86_64', 'nrea-macos-x86_64',
+            'nrea-windows-x86_64.exe', 'nrea-linux-x86_64', 'nrea-linux-aarch64',
+            'nrea-macos-x86_64', 'nrea-macos-aarch64',
         ]
         self.expected = []
         for name in self.names:

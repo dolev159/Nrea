@@ -29,7 +29,7 @@ Do not substitute the commit's GitHub signature or checksums from an earlier tag
 | Evidence | What it establishes |
 |---|---|
 | [CI](https://github.com/dolev159/Nrea/actions/runs/50296989992) and [publication](https://github.com/dolev159/Nrea/actions/runs/50296989901) | MEASURED: both workflows succeeded for the tagged commit. |
-| [Maintainer record](../STATUS.md) | MEASURED by the maintainer: `scripts/verify-release.ps1 -Version v1.0.0` verified checksums and ran Windows version, doctor and scan smoke checks. |
+| [Maintainer record](archive/STATUS.md) | MEASURED by the maintainer: `scripts/verify-release.ps1 -Version v1.0.0` verified checksums and ran Windows version, doctor and scan smoke checks. |
 | [Native validation](macos-verification.md) | NOT MEASURED: execution of this download on an Intel Mac and signed-install receipts for Windows x64 and Intel macOS. A cross-build is not a native run. |
 
 ## Historical status (2026-12-17 UTC)
@@ -147,13 +147,15 @@ Windows and WSL Ubuntu 24.04.
 
 ## Release assets and checksum verification
 
-Every GitHub release provides x86_64 assets:
+The release workflow builds these assets:
 
 | Platform | Asset | Checksum asset |
 |---|---|---|
 | Windows x86_64 | `nrea-windows-x86_64.exe` | `nrea-windows-x86_64.exe.sha256` |
 | Linux x86_64 | `nrea-linux-x86_64` | `nrea-linux-x86_64.sha256` |
+| Linux aarch64 | `nrea-linux-aarch64` | `nrea-linux-aarch64.sha256` |
 | macOS x86_64 | `nrea-macos-x86_64` | `nrea-macos-x86_64.sha256` |
+| macOS Apple Silicon | `nrea-macos-aarch64` | `nrea-macos-aarch64.sha256` |
 
 Download URL pattern:
 `https://github.com/dolev159/Nrea/releases/download/<tag>/<asset>` (use the verified tag, e.g.

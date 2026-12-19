@@ -5,7 +5,7 @@ single-machine results for `nrea scan`, `nrea protect` (staged copy) and `nrea v
 deterministic 1 GiB (1,024 MiB) synthetic release tree, using
 [`scripts/large-build-benchmark.ps1`](../scripts/large-build-benchmark.ps1).
 
-Raw evidence: [`benchmarks/raw/large-build-1024mb/`](../benchmarks/raw/large-build-1024mb/)
+Raw evidence: [`benchmarks/raw/large-build-1024mb/`](../benchmarks/raw/README.md)
 
 ## 1. What this measures
 

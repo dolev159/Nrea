@@ -8,11 +8,11 @@ labels follow the [capability and platform support matrix](support-matrix.md). F
 
 ### What is NREA?
 
-NREA is an open-source, local-first, MIT-licensed release security toolkit written in Rust. It scans
-release artifacts, stages cleaner copies without modifying originals, verifies integrity and
-provenance, optionally hardens runtime code with established external tools, and measures what AI
-analysts can recover from first-party synthetic fixtures. See the [README](../README.md) and
-[architecture](architecture.md).
+NREA is open-source Anti-Reverse-Engineering & AI-Reconstruction Resistance for games, apps, and
+software. It is a local-first, MIT-licensed Rust CLI that scans release artifacts, stages cleaner
+copies without modifying originals, hardens selected code, virtualizes documented logic into a
+custom bytecode VM, verifies integrity and provenance, and measures reconstruction exposure with a
+deterministic oracle. See the [README](../README.md) and [architecture](architecture.md).
 
 ### What does NREA do?
 
@@ -43,16 +43,19 @@ analysts can recover from first-party synthetic fixtures. See the [README](../RE
 ### What does NREA not do?
 
 - It does **not** guarantee protection against decompilation, reverse engineering, or AI
-  reconstruction, and it does **not** rewrite or virtualize arbitrary binaries. See the
-  [README](../README.md) and [benchmark results](benchmark-results.md).
+  reconstruction, and it does **not** rewrite or virtualize arbitrary native binaries. Selected
+  `.nrea`, marked JavaScript, and documented WASM i32 logic can be virtualized with
+  `nrea protect --vm`. See the [README](../README.md), [VM docs](vm.md), and
+  [benchmark results](benchmark-results.md).
 - It does **not** hide secrets on an untrusted client; client-side protection is tamper evidence, not
   an unbypassable trust boundary. See [server isolation](server-isolation.md) and the
   [security review](security-review.md).
-- It does **not** implement malware concealment, antivirus/EDR evasion, anti-debug/anti-VM/sandbox
+- It does **not** implement malware concealment, antivirus/EDR evasion, anti-VM/sandbox
   detection, analyzer interference/exhaustion, hidden prompt injection, deceptive embedded
   instructions, credential theft, DRM/access-control bypass, exploit/cheat development, or
-  kernel/rootkit components. See the [support matrix](support-matrix.md),
-  [architecture](architecture.md), and [contributing guide](../CONTRIBUTING.md).
+  kernel/rootkit components. `nrea-vm` can fail closed on debugger presence and integrity
+  mismatch. See the [support matrix](support-matrix.md), [architecture](architecture.md),
+  [VM docs](vm.md), and [contributing guide](../CONTRIBUTING.md).
 - Its own measurements show that minification and obfuscation did not prevent functional
   reconstruction of small synthetic logic by a strong reasoning model; authoritative business logic
   and secrets belong server-side. See [benchmark results](benchmark-results.md) and
@@ -276,8 +279,9 @@ explicitly out of scope or not implemented. See the [support matrix](support-mat
   tested with real Godot editor/export output, and PCK decryption/extraction/repacking/rewriting are
   unsupported. See [Godot release auditing](godot-auditing.md).
 - **Planned:** Swift/Kotlin and other mobile frameworks beyond the IPA/APK adapters have no dedicated
-  adapter or acceptance test. **Unsupported:** binary rewriting/virtualization, packers, anti-debug/
-  anti-VM, prompt injection, DRM bypass, kernel components, and Sigstore transparency-log integration.
+  adapter or acceptance test. **Unsupported:** arbitrary native binary rewriting/packing, anti-VM,
+  prompt injection, DRM bypass, kernel components, and Sigstore transparency-log integration.
+  Documented `.nrea` / marked JS / WASM i32 virtualization is supported through `nrea-vm`.
   See the [support matrix](support-matrix.md) and [release candidate record](release-candidate.md).
 
 ### Are the experimental adapters tested on real projects?
@@ -369,7 +373,7 @@ NREA, and extremely large files are not content-scanned. See [architecture](arch
   [release candidate record](release-candidate.md).
 - Security assurance is an internal maintainer self-review plus tests, not an independent third-party
   audit; residual risks are documented across security review rounds. See
-  [security review](security-review.md) and [security review round 10](security-review-round10.md).
+  [security review](security-review.md) and [security review round 10](archive/security-review-round10.md).
 - Asset encryption at rest protects storage, not a client that legitimately decrypts the asset;
   decrypted runtime assets remain extractable, and rotation does not revoke the old key. See
   [asset protection](asset-protection.md) and [protection planner](protection-planner.md).

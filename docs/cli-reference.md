@@ -287,12 +287,14 @@ nrea completions powershell
 
 ## Covered subcommands
 
-Top level: `init`, `doctor`, `keygen`, `scan`, `plan`, `protect`, `harden`,
+Top level: `init`, `doctor`, `keygen`, `scan`, `plan`, `protect`, `vm`, `harden`,
 `assets`, `attest`, `verify`, `compare`, `benchmark`, `sbom`, `report`, `ai`,
 `completions`.
 
+- `protect --vm`: virtualize `.nrea`, `// nrea-vm` JavaScript, and supported `.wasm` logic into signed `.nreavm` modules. Requires `--sign-key`.
+- `vm`: `compile`, `run`, `eval`, `inspect`
 - `assets`: `manifest`, `verify`, `keygen`, `encrypt`, `decrypt`, `rotate`
-- `ai`: `scan`, `benchmark`, `compare`, `report`
+- `ai`: `scan`, `benchmark`, `compare`, `report` — `nrea ai scan` is a deterministic exposure oracle and does not run an LLM.
 
 ## Exit codes
 

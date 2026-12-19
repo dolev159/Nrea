@@ -1,7 +1,0 @@
-nrea scan fixtures/js-protect-demo-wasm/baseline --json scan-js-baseline.json
-nrea scan fixtures/js-protect-demo-wasm/release --json scan-wasm.json
-node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/baseline
-node fixtures/js-protect-demo-wasm/test.js fixtures/js-protect-demo-wasm/release
-nrea protect fixtures/js-protect-demo-wasm/release --output <WORK>/wasm-protected --json protect.json
-nrea verify <WORK>/wasm-protected --json verify-wasm-protected.json
-nrea compare fixtures/js-protect-demo-wasm/release <WORK>/wasm-protected --json compare-wasm-protected.json

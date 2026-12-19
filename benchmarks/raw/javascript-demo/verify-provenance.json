@@ -1,9 +1,0 @@
-{
-  "present": true,
-  "valid": true,
-  "signature_valid": true,
-  "signature_trusted": true,
-  "subject_digest_matches_manifest": true,
-  "issues": [],
-  "notes": []
-}

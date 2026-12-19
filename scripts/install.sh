@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installs the NREA CLI on Linux x86_64 or macOS x86_64 with SHA-256 verification.
+# Installs the NREA CLI on Linux/macOS x86_64 or aarch64 with SHA-256 verification.
 set -eu
 
 DEFAULT_VERSION="v1.0.0"
@@ -13,7 +13,7 @@ VERIFIED_DIGEST=""
 
 usage() {
     cat <<'EOF'
-Install the NREA CLI on Linux x86_64 or macOS x86_64.
+Install the NREA CLI on Linux or macOS (x86_64 or aarch64).
 
 Usage:
   install.sh [--version <tag>] [--install-dir <dir>] [--local-binary <path>] [--local-checksum <path>]
@@ -100,19 +100,20 @@ ARCH_NAME=$(uname -m)
 case "$OS_NAME" in
     Linux) OS="linux" ;;
     Darwin) OS="macos" ;;
-    *) die "unsupported operating system: $OS_NAME (supported: Linux x86_64, macOS x86_64)" ;;
+    *) die "unsupported operating system: $OS_NAME (supported: Linux, macOS)" ;;
 esac
 case "$ARCH_NAME" in
     x86_64|amd64) ARCH="x86_64" ;;
-    *) die "unsupported architecture: $ARCH_NAME on $OS_NAME (supported: x86_64 only; arm64/aarch64 prebuilt binaries are not published)" ;;
+    aarch64|arm64) ARCH="aarch64" ;;
+    *) die "unsupported architecture: $ARCH_NAME on $OS_NAME (supported: x86_64, aarch64)" ;;
 esac
 
 if [ "$OS" = "linux" ]; then
-    ASSET="nrea-linux-x86_64"
+    ASSET="nrea-linux-$ARCH"
     HASH_TOOL="sha256sum"
     command -v sha256sum >/dev/null 2>&1 || die "sha256sum is required to verify the download"
 else
-    ASSET="nrea-macos-x86_64"
+    ASSET="nrea-macos-$ARCH"
     HASH_TOOL="shasum"
     command -v shasum >/dev/null 2>&1 || die "shasum is required to verify the download"
 fi

@@ -51,7 +51,8 @@ class ReleaseChecks(unittest.TestCase):
         self.calls = self.root / 'calls'
         self.downloads = self.root / 'downloads'
         self.metadata = {'tag_name': 'v0.9.0', 'draft': False, 'prerelease': False, 'assets': []}
-        for name, data in [(LINUX, FAKE_CLI), (WINDOWS, b'win'), (MACOS, b'mac')]:
+        for name, data in [(LINUX, FAKE_CLI), (WINDOWS, b'win'), (MACOS, b'mac'),
+                           ('nrea-linux-aarch64', b'linux-arm'), ('nrea-macos-aarch64', b'mac-arm')]:
             self.add_asset(name, data)
             self.add_asset(name + '.sha256', f'{digest(data).upper()}  {name}\r\n'.encode())
         tool = {'name': 'nrea', 'version': '0.9.0'}
@@ -233,7 +234,7 @@ class ReleaseChecks(unittest.TestCase):
             self.verify()
 
     def test_doctor_requires_linux_target_before_scan(self):
-        for field, wrong in [('os', 'windows'), ('arch', 'aarch64'), ('schema_version', '2.0')]:
+        for field, wrong in [('os', 'windows'), ('arch', 'ppc64le'), ('schema_version', '2.0')]:
             for value in (None, wrong, [self.doctor[field]], ''):
                 with self.subTest(field=field, value=value):
                     report = self.doctor.copy()
@@ -334,7 +335,8 @@ class ReleaseChecks(unittest.TestCase):
             'python3', '-I', SCRIPT.with_name('release_checks.py'), 'statement', self.root, 'v0.9.0',
         ], timeout=10)
         expected = 'nrea-release-v1\ndolev159/Nrea\nv0.9.0\n' + ''.join(
-            f'{digest((self.root / name).read_bytes())}  {name}\n' for name in (LINUX, MACOS, WINDOWS))
+            f'{digest((self.root / name).read_bytes())}  {name}\n'
+            for name in sorted((LINUX, 'nrea-linux-aarch64', MACOS, 'nrea-macos-aarch64', WINDOWS)))
         self.assertEqual(message, expected.encode('ascii'))
         signature.write_bytes(private.sign(message))
         policy = ['--publisher-key', str(public), '--signature', str(signature), '--minimum-tag', 'v0.9.0']
@@ -483,7 +485,7 @@ class ReleaseChecks(unittest.TestCase):
             serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
         signing_dir = self.root / 'metadata-assets'
         signing_dir.mkdir(exist_ok=True)
-        for asset in (LINUX, WINDOWS, MACOS):
+        for asset in (LINUX, 'nrea-linux-aarch64', WINDOWS, MACOS, 'nrea-macos-aarch64'):
             for suffix in ('', '.sha256'):
                 source = self.root / (asset + suffix)
                 (signing_dir / (asset + suffix)).write_bytes(source.read_bytes())

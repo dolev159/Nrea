@@ -32,7 +32,16 @@ def fail(message: str) -> None:
 
 
 def read_committed(relative: str) -> str:
-    """Read evidence from the committed HEAD tree so dirty working files cannot skew the card."""
+    """Read evidence from the committed HEAD tree so dirty working files cannot skew the card.
+
+    `--from-worktree` reads the working tree instead, so a card can be regenerated
+    in the same commit that updates the evidence it cites.
+    """
+    if "--from-worktree" in sys.argv[1:]:
+        try:
+            return (ROOT / relative).read_text(encoding="utf-8")
+        except FileNotFoundError:
+            fail(f"missing evidence file {relative}")
     try:
         proc = subprocess.run(
             ["git", "show", f"HEAD:{relative}"],
@@ -136,8 +145,8 @@ def collect_evidence() -> dict:
     }
     if detection != {
         "files": 135,
-        "expected": 54,
-        "tp": 54,
+        "expected": 53,
+        "tp": 53,
         "fp": 0,
         "fn": 0,
         "rules": 13,
@@ -591,7 +600,7 @@ def render(ev: dict) -> str:
 
 def main() -> int:
     check_only = "--check" in sys.argv[1:]
-    unknown = [arg for arg in sys.argv[1:] if arg != "--check"]
+    unknown = [arg for arg in sys.argv[1:] if arg not in ("--check", "--from-worktree")]
     if unknown:
         print(f"usage: {Path(__file__).name} [--check]", file=sys.stderr)
         return 2

@@ -8,7 +8,7 @@ large-tree policy [`benchmarks/policies/large-build.policy.json`](../benchmarks/
 (`max_files: 200000`, `max_total_bytes: 16 GiB`). Runs=1 at this scale; timings are a single
 MEASURED run, not a median of three.
 
-Raw evidence: [`benchmarks/raw/large-build-8192mb/`](../benchmarks/raw/large-build-8192mb/)
+Raw evidence: [`benchmarks/raw/large-build-8192mb/`](../benchmarks/raw/README.md)
 
 ## 1. Recorded run
 

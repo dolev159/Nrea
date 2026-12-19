@@ -1,2 +1,0 @@
-tree sha256: a5a6126fbc2a88c4fda9701bbef6ed8945a5a81ba778a6f71d4b4da44444a37a (rebuild idempotent)
-fixture architecture-demo: 6 files ready (synthetic placeholders only)

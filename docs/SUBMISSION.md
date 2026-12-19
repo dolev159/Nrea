@@ -534,8 +534,8 @@ project awards, earn no judging points and are NOT DONE; launch drafts in
   [`docs/human-benchmark.md`](human-benchmark.md),
   [`docs/statistical-methods.md`](statistical-methods.md)
 - **Support matrix and gates:** [`docs/support-matrix.md`](support-matrix.md),
-  [`RELEASE-GATES.md`](../RELEASE-GATES.md), [`STATUS.md`](../STATUS.md), [`TASKS.md`](../TASKS.md)
+  [`RELEASE-GATES.md`](archive/RELEASE-GATES.md), [`STATUS.md`](archive/STATUS.md), [`TASKS.md`](archive/TASKS.md)
 - **Security reviews:** [`docs/security-review.md`](security-review.md) through
-  [`docs/security-review-round10.md`](security-review-round10.md)
+  [`docs/security-review-round10.md`](archive/security-review-round10.md)
 - **Demo video script:** [`docs/demo-video-script.md`](demo-video-script.md)
 - **README:** [`README.md`](../README.md)

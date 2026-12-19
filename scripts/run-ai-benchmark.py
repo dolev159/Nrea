@@ -3,6 +3,11 @@
 
 This script is NOT run automatically and never spends money on its own.
 It requires an explicit --confirm-spend flag and an API key in an environment variable.
+`nrea ai scan` is a deterministic exposure oracle and does not call this harness.
+
+Use --compare-builds to evaluate a baseline release against standard-hardened and
+VM-virtualized copies. Use --models to run more than one model id. Use --dry-run
+to write a reproducible NOT MEASURED artifact without calling a provider.
 It supports OpenAI-compatible endpoints (Fireworks, OpenAI, DeepSeek, Qwen/GLM hosts,
 local vLLM/Ollama OpenAI-compatible servers), Anthropic Messages API, and Google
 Generative Language API. Only use it on first-party fixtures or software you own.
@@ -23,6 +28,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 import urllib.error
@@ -653,13 +659,103 @@ PROVIDERS = {
 }
 
 
+def write_dry_run(args):
+    if not args.out:
+        sys.exit("--out is required for --dry-run")
+    builds = []
+    if args.compare_builds:
+        for label, path in (
+            ("baseline", args.baseline),
+            ("hardened", args.hardened),
+            ("vm", args.vm_release),
+        ):
+            if path:
+                builds.append({"label": label, "path": Path(path).name})
+    elif args.release:
+        builds.append({"label": "release", "path": Path(args.release).name})
+    models = [m.strip() for m in (args.models or args.model or "").split(",") if m.strip()]
+    out = {
+        "schema_version": "1.0",
+        "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "measurement": "NOT MEASURED",
+        "oracle": "nrea ai scan is a deterministic exposure oracle and does not run an LLM",
+        "provider": args.provider,
+        "models": models,
+        "builds": builds,
+        "notes": [
+            "Dry run only. No provider was called and no money was spent.",
+            "Re-run with --confirm-spend and a provider API key to record MEASURED reconstruction results.",
+        ],
+    }
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote NOT MEASURED dry-run artifact to {out_path}")
+
+
+def run_matrix(args, models, builds):
+    out_path = Path(args.out)
+    out_dir = out_path if out_path.suffix == "" else out_path.parent
+    out_dir.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for label, release in builds:
+        for model in models:
+            dest = out_dir / f"{label}-{model.replace('/', '_')}.json"
+            cmd = [
+                sys.executable,
+                str(Path(__file__).resolve()),
+                "--provider",
+                args.provider,
+                "--model",
+                model,
+                "--release",
+                release,
+                "--tasks",
+                args.tasks,
+                "--out",
+                str(dest),
+                "--confirm-spend",
+                "--max-tokens",
+                str(args.max_tokens),
+                "--max-artifact-chars",
+                str(args.max_artifact_chars),
+            ]
+            if args.base_url:
+                cmd.extend(["--base-url", args.base_url])
+            proc = subprocess.run(cmd, check=False)
+            rows.append(
+                {
+                    "build": label,
+                    "model": model,
+                    "out": dest.name,
+                    "exit_code": proc.returncode,
+                }
+            )
+    summary = {
+        "schema_version": "1.0",
+        "generated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "measurement": "MEASURED",
+        "oracle_note": "LLM reconstruction harness; nrea ai scan remains a deterministic exposure oracle",
+        "runs": rows,
+    }
+    summary_path = out_dir / "reconstruction-summary.json"
+    summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    print(f"wrote matrix summary to {summary_path}")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--provider", required=True, choices=sorted(PROVIDERS) + ["local"])
-    ap.add_argument("--model", required=True)
-    ap.add_argument("--release", required=True)
-    ap.add_argument("--tasks", required=True)
-    ap.add_argument("--out", required=True)
+    ap.add_argument("--provider", choices=sorted(PROVIDERS) + ["local"])
+    ap.add_argument("--model")
+    ap.add_argument("--models", help="Comma-separated model ids for multi-model runs")
+    ap.add_argument("--release")
+    ap.add_argument("--baseline", help="Unprotected release directory for --compare-builds")
+    ap.add_argument("--hardened", help="Standard-hardened release directory")
+    ap.add_argument("--vm", dest="vm_release", help="VM-virtualized release directory")
+    ap.add_argument("--compare-builds", action="store_true")
+    ap.add_argument("--dry-run", action="store_true", help="Write NOT MEASURED artifacts without API calls")
+    ap.add_argument("--tasks")
+    ap.add_argument("--out")
     ap.add_argument("--base-url", default=None, help="For local/OpenAI-compatible servers")
     ap.add_argument("--max-tokens", type=int, default=4096)
     ap.add_argument(
@@ -671,8 +767,39 @@ def main():
     ap.add_argument("--confirm-spend", action="store_true", help="Required: acknowledges possible API cost")
     args = ap.parse_args()
 
+    if args.dry_run:
+        write_dry_run(args)
+        return
+
+    if not args.provider or not args.tasks or not args.out:
+        sys.exit("--provider, --tasks and --out are required unless --dry-run is set.")
+    if not args.model and not args.models:
+        sys.exit("--model or --models is required.")
+    if not args.compare_builds and not args.release:
+        sys.exit("--release is required unless --compare-builds is set.")
+
     if not args.confirm_spend:
         sys.exit("Refusing to run without --confirm-spend (may spend API credits).")
+
+    models = [m.strip() for m in (args.models or args.model).split(",") if m.strip()]
+    builds = []
+    if args.compare_builds:
+        if args.baseline:
+            builds.append(("baseline", args.baseline))
+        if args.hardened:
+            builds.append(("hardened", args.hardened))
+        if args.vm_release:
+            builds.append(("vm", args.vm_release))
+        if not builds:
+            sys.exit("--compare-builds requires --baseline, --hardened and/or --vm")
+    else:
+        builds.append(("release", args.release))
+
+    if len(models) > 1 or len(builds) > 1:
+        run_matrix(args, models, builds)
+        return
+    args.model = models[0]
+    args.release = builds[0][1]
 
     if args.provider == "local":
         api_key = "local"

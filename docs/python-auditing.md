@@ -38,7 +38,7 @@ or encrypted members. Limits: 32 MiB archive, 1 MiB each for inventory and centr
 4,096 entries, 16 MiB per file, 64 MiB expanded. Some valid applications will be rejected.
 
 **MEASURED** — `python scripts/python-zipapp-check.py` on CPython 3.12.16, Linux:
-[stored and deflated builds](../benchmarks/raw/python-demo/zipapp-replay.json) of the synthetic
+[stored and deflated builds](../benchmarks/raw/README.md) of the synthetic
 pricing module passed both fixture checks each. Changed bytes, an extra file and a missing
 file were separately rejected without launch. The replay only runs its own accepted builds.
 Hashes can vary with platform, ordering, file mode, timezone and compressor. Run the offline
@@ -77,7 +77,7 @@ adapter below; the two reports have different scopes.
 **Reproduce:** run the offline suite, then optionally build the repository's synthetic pricing
 module in fresh temporary directories. Only the opt-in replay runs code from its own generated
 baseline and matching rebuild, never a supplied wheel. Use a disposable environment outside the
-checkout with the versions in [the measured replay](../benchmarks/raw/python-demo/wheel-replay.json):
+checkout with the versions in [the measured replay](../benchmarks/raw/README.md):
 
 ```bash
 python integrations/python/test_verify_wheel.py

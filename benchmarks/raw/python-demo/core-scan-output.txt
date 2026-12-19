@@ -1,2 +1,0 @@
-scanned 12 files (7676 bytes) in 'release': 9 findings (critical 0, high 7, medium 1, low 1, info 0)
-policy gate: 7 finding(s) at or above 'high'

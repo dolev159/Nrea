@@ -5,6 +5,20 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
+### Added
+- `crates/nrea-vm`: custom bytecode virtualizer with per-build opcode maps, AES-256-GCM payloads, encrypted constant pools, opaque predicates, control-flow flattening, Ed25519 module signatures, runtime self-checksums, and Linux/macOS/Windows debugger checks.
+- `nrea protect --vm` and `nrea vm compile|run|eval|inspect` for `.nrea`, marked JavaScript, and supported WASM logic.
+- Public OSS corpus comparison (`scripts/compare_public_corpus.py`) and compact results in `benchmarks/results/public-corpus.{json,md}`.
+- Linux aarch64 and macOS Apple Silicon release assets, plus root `install.sh` / `install.ps1`.
+- Cross-platform 60-second CLI quickstart on `fixtures/sample-game`.
+
+### Fixed
+- `.env.example` and other env templates are hard negatives for `NREA-CFG-001`. MEASURED BLA comparison: NREA 19/19 exposures, 0 false positives.
+
+### Changed
+- `nrea ai scan` is documented everywhere as a deterministic exposure oracle; it does not run an LLM.
+- Internal worklogs and security-review rounds moved to `docs/archive/`. Regenerable `benchmarks/raw/` dumps are no longer tracked.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added

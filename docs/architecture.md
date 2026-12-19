@@ -16,7 +16,7 @@ and extended without pretending one implementation can safely transform every ex
   | nrea-scan  |         | nrea-protect |        | nrea-benchmark|
   | exposure   |<--------| dry-run plan |        | compare       |
   | assets     |  scan   | staging copy |        | functional/perf|
-  | tools      |         | archive/log  |        | AI Shield     |
+  | tools      |         | + nrea-vm    |        | exposure oracle|
   +-----+------+         +------+-------+        +------+-------+
         |                       |                       |
         |                +------v-------+               |
@@ -88,9 +88,12 @@ and extended without pretending one implementation can safely transform every ex
 
 ## Defensive boundaries (not flags)
 
-NREA does not implement malware concealment, AV/EDR evasion, anti-debug/anti-VM/sandbox detection,
+NREA does not implement malware concealment, AV/EDR evasion, anti-VM/sandbox detection,
 analyzer interference or exhaustion, hidden prompt injection, deceptive embedded instructions,
 credential theft, DRM/access-control bypass, exploit/cheat development, or kernel/rootkit components.
+`nrea-vm` may fail closed when a debugger is attached (`--strict-runtime`) and when a signed module
+or release manifest fails integrity checks. Those guards raise casual-analysis cost; they are not
+anti-cheat and they do not claim absolute protection.
 
 ## Provenance and external adapters (added in 0.1.0)
 

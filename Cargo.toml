@@ -10,6 +10,7 @@ members = [
   "crates/nrea-benchmark",
   "crates/nrea-harden",
   "crates/nrea-assets",
+  "crates/nrea-vm",
   "crates/nrea-cli",
 ]
 
@@ -17,6 +18,7 @@ members = [
 version = "1.1.0"
 edition = "2021"
 license = "MIT"
+repository = "https://github.com/dolev159/Nrea"
 
 [workspace.dependencies]
 serde = { version = "1", features = ["derive"] }

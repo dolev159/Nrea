@@ -1,5 +1,0 @@
-SYNTHETIC LOCAL DEMO ARTIFACT
-This file is a hand-written placeholder used only to exercise the
---artifacts hashing/metadata path of scripts/evaluate-offline.py.
-It is not decompiler output, not model output, and contains no real
-secrets, personal paths, or analysis of any real artifact.

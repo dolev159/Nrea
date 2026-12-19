@@ -1,8 +1,0 @@
-architecture-adapter (experimental): 4 file(s), 4 source file(s), 4 text file(s) (2696 bytes), 4 finding(s) [critical=0 high=4 medium=0 low=0 info=0]
-  - [high] NREA-ARCHA-003 client/config.js: Secret-like material embedded in client-side source (values redacted)
-  - [high] NREA-ARCHA-004 client/feature-gate.js: Client-side feature gating or role authorization check detected
-  - [high] NREA-ARCHA-002 client/licensing.js: Client-side licensing or entitlement authority detected
-  - [high] NREA-ARCHA-001 client/pricing.js: Client-side pricing or business calculation logic detected
-  note: architecture: sensitive client-side logic detected and no server/ or api/ source components found; authoritative decisions appear to live in client code only
-report: <path>/benchmarks/raw/regression-benchmarks/secure-architecture/adapter-insecure.json
-architecture-adapter: 4 finding(s) at or above severity "high"

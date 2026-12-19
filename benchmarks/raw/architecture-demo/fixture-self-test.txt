@@ -1,1 +1,0 @@
-fixture architecture-demo self-test: 9/9 checks passed

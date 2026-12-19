@@ -1,2 +1,0 @@
-scanned 3 files (5042 bytes) in 'protected': 7 findings (critical 0, high 4, medium 3, low 0, info 0)
-policy gate: 4 finding(s) at or above 'high'

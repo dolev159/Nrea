@@ -24,6 +24,17 @@ Expect `Original: PASS`, `Changed: REJECT`, `Restored: PASS` and a successful ex
 The signed inventory stays trusted while the file changes. This exercises the
 [JavaScript verifier](../integrations/javascript/README.md), not the Rust CLI.
 
+**60-second CLI demo** on the bundled sample game (Linux/macOS):
+
+```sh
+cargo build --release -p nrea-cli
+bash scripts/quickstart.sh ./target/release/nrea
+```
+
+Windows: `powershell -ExecutionPolicy Bypass -File scripts/quickstart.ps1`.
+The script runs `scan -> protect --vm -> verify -> tamper FAIL` and needs neither Node nor a
+PowerShell-only pipeline.
+
 **Try the CLI (stable Rust, Cargo and a platform linker).** Allow dependency
 downloads on the first build. Run the locked integration test:
 

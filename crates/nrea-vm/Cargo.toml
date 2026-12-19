@@ -1,0 +1,34 @@
+[package]
+name = "nrea-vm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Custom bytecode virtualizer and runtime protection for NREA: randomized opcodes, AES-GCM payloads, Ed25519 integrity."
+repository.workspace = true
+readme = "README.md"
+keywords = ["anti-reverse-engineering", "bytecode", "virtualization", "integrity"]
+categories = ["command-line-utilities", "cryptography"]
+
+[dependencies]
+nrea-assets = { path = "../nrea-assets", version = "1.1.0" }
+nrea-core = { path = "../nrea-core", version = "1.1.0" }
+nrea-integrity = { path = "../nrea-integrity", version = "1.1.0" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+ed25519-dalek.workspace = true
+rand_core = { version = "0.6", features = ["getrandom"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_System_Diagnostics_Debug",
+] }
+
+[dev-dependencies]
+ed25519-dalek.workspace = true
+rand_core = { version = "0.6", features = ["getrandom"] }

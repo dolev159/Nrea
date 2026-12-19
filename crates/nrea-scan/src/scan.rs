@@ -56,6 +56,17 @@ const TEXT_EXTENSIONS: &[&str] = &[
     ".npmrc",
 ];
 
+/// Template env files are meant to ship as documentation, not as live secrets.
+/// Secret-pattern rules still inspect their contents.
+pub fn is_env_template(path: &str) -> bool {
+    let lower = path.to_ascii_lowercase();
+    let name = lower.rsplit('/').next().unwrap_or(&lower);
+    matches!(
+        name,
+        ".env.example" | ".env.sample" | ".env.template" | ".env.dist" | ".env.defaults"
+    )
+}
+
 pub fn is_text_like(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
     if lower.ends_with(".env") || lower.contains("/.env") || lower.ends_with(".env.local") {
@@ -666,10 +677,11 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
 
     // Development configurations (generic policy globs plus Java/Spring-style
     // dev config names such as application-dev.properties or config/dev.properties).
-    if any_glob(&policy.scan.dev_config_globs, rel)
-        || lower.ends_with(".env")
-        || lower.ends_with(".envrc")
-        || crate::jar::is_java_dev_config(rel)
+    if !is_env_template(rel)
+        && (any_glob(&policy.scan.dev_config_globs, rel)
+            || lower.ends_with(".env")
+            || lower.ends_with(".envrc")
+            || crate::jar::is_java_dev_config(rel))
     {
         out.findings.push(Finding {
             id: format!("NREA-CFG-001:{rel}"),
@@ -1912,6 +1924,26 @@ mod tests {
             vec!["SOLUTION.md", "docs/Writeup.md"]
         );
         assert!(report.completeness.complete);
+    }
+
+    #[test]
+    fn env_templates_are_not_development_config_findings() {
+        let tmp = TempDir::new("env-template");
+        let policy = Policy::for_profile(Profile::Standard);
+        let rel = tmp.path.join("release");
+        write_file(&rel.join(".env.example"), "API_KEY=changeme\n");
+        write_file(&rel.join(".env.sample"), "TOKEN=\n");
+        write_file(&rel.join(".env"), "APP_MODE=dev\n");
+        write_file(&rel.join(".env.local"), "APP_MODE=dev\n");
+        let report = scan_normalized(&rel, &policy, Some(1));
+        let mut paths: Vec<_> = report
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-CFG-001")
+            .map(|f| f.path.clone())
+            .collect();
+        paths.sort();
+        assert_eq!(paths, vec![".env", ".env.local"]);
     }
 
     #[test]

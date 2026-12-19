@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-19T22:05:47Z",
+  "measurement": "MEASURED",
+  "nrea": "target/release/nrea",
+  "bla_cli": "/tmp/bla/node_modules/bla-agents/dist/cli.js",
+  "results": [
+    {
+      "id": "mdn-webassembly-examples",
+      "kind": "wasm",
+      "note": "Public MDN WebAssembly examples, including shipped .wasm modules.",
+      "url": "https://codeload.github.com/mdn/webassembly-examples/zip/49a0e4ce800c64f5365e56745b53163bc252c25a",
+      "sha256": "db1879c285018852a2c3fd2a7db1af21d58d26c50c20d0e4bdee6b8f988eba20",
+      "sha256_matched_pin": true,
+      "nrea_findings": 5,
+      "nrea_complete": false,
+      "nrea_rules": [
+        "NREA-INT-001",
+        "NREA-META-001",
+        "NREA-SRC-001",
+        "NREA-WASM-001"
+      ],
+      "bla_findings": 0,
+      "bla_status": "complete"
+    },
+    {
+      "id": "electron-minimal-repro",
+      "kind": "electron",
+      "note": "Public Electron application source tree used as a desktop-app baseline.",
+      "url": "https://codeload.github.com/electron/minimal-repro/zip/0ad340c06a39e75ea804c7cdeb3e0c3d17f47ebd",
+      "sha256": "90c8d267b839b41f7aed724ebd7e388e6f0687cc15e41f6ed2f916236c2f7cd6",
+      "sha256_matched_pin": true,
+      "nrea_findings": 2,
+      "nrea_complete": true,
+      "nrea_rules": [
+        "NREA-INT-001",
+        "NREA-META-001"
+      ],
+      "bla_findings": 0,
+      "bla_status": "complete"
+    },
+    {
+      "id": "phaser-3.80.1",
+      "kind": "javascript-game-engine",
+      "note": "Published Phaser npm package: a real shipped JavaScript game-engine build.",
+      "url": "https://registry.npmjs.org/phaser/-/phaser-3.80.1.tgz",
+      "sha256": "7900112897ec72041e6aa0c1bc2f55a7d76aee97ef9b27b1e1e6cebdf3afe858",
+      "sha256_matched_pin": true,
+      "nrea_findings": 2085,
+      "nrea_complete": false,
+      "nrea_rules": [
+        "NREA-INT-001",
+        "NREA-MAP-001",
+        "NREA-SRC-001"
+      ],
+      "bla_findings": 16,
+      "bla_status": "partial"
+    },
+    {
+      "id": "godot-demo-projects",
+      "kind": "godot",
+      "note": "Official Godot demo projects (public source tree, not a cooked player export).",
+      "url": "https://codeload.github.com/godotengine/godot-demo-projects/zip/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e",
+      "sha256": "f4812e991d265bc208545a04f4e903e25f9b7161506385409ba33073af2d74a5",
+      "sha256_matched_pin": true,
+      "nrea_findings": 50,
+      "nrea_complete": true,
+      "nrea_rules": [
+        "NREA-INT-001",
+        "NREA-META-001",
+        "NREA-SRC-001"
+      ],
+      "bla_findings": 0,
+      "bla_status": "complete"
+    }
+  ],
+  "notes": [
+    "NREA-INT-001 (missing integrity manifest) is expected on unsigned third-party trees.",
+    "Godot demo projects are a public source tree, not a cooked player export.",
+    "BLA inspect-release focuses on map/JS/TS/CSS exposure and does not score every NREA rule."
+  ]
+}

@@ -8,13 +8,18 @@ missing, NREA reports them as `UNKNOWN` or `SKIPPED` (never as clean) and does n
 ## Supported release assets
 
 Prebuilt binaries are published on the
-[GitHub Releases page](https://github.com/dolev159/Nrea/releases) for x86_64 only:
+[GitHub Releases page](https://github.com/dolev159/Nrea/releases):
 
 | Platform | Asset | Checksum asset |
 |---|---|---|
 | Windows x86_64 | `nrea-windows-x86_64.exe` | `nrea-windows-x86_64.exe.sha256` |
 | Linux x86_64 | `nrea-linux-x86_64` | `nrea-linux-x86_64.sha256` |
+| Linux aarch64 | `nrea-linux-aarch64` | `nrea-linux-aarch64.sha256` |
 | macOS x86_64 | `nrea-macos-x86_64` | `nrea-macos-x86_64.sha256` |
+| macOS Apple Silicon | `nrea-macos-aarch64` | `nrea-macos-aarch64.sha256` |
+
+Until the next tagged release publishes the aarch64 assets, install from source with
+`cargo install --git https://github.com/dolev159/Nrea --locked nrea-cli`.
 
 Download URL pattern:
 
@@ -32,9 +37,9 @@ Windows and Linux (WSL2 Ubuntu 24.04) are verified. macOS
 arm64 source builds pass the full `cargo test --workspace` suite and CLI smoke in CI, and the
 release workflow cross-builds and architecture-asserts the x86_64 artifact; the published v1.0.0
 macOS x86_64 binary has not been executed on an Intel Mac and its historical Mach-O architecture was
-not re-inspected offline (`docs/macos-verification.md`). Prebuilt `arm64`/`aarch64` assets are not
-published; the install scripts reject unsupported platforms with a clear error. On an unsupported
-architecture, build from source instead.
+not re-inspected offline (`docs/macos-verification.md`). The release workflow now also builds
+`nrea-linux-aarch64` and `nrea-macos-aarch64`. `install.sh` selects the matching asset and verifies
+its `.sha256` file. On an unsupported architecture, build from source instead.
 
 ## Windows
 

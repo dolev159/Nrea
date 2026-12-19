@@ -1,7 +1,8 @@
 # NREA documentation index
 
-NREA is an open-source, local-first release security toolkit for auditing release artifacts, staging
-cleaner copies, verifying integrity and provenance, and measuring what AI analysts can recover. This
+NREA is open-source Anti-Reverse-Engineering & AI-Reconstruction Resistance for games, apps, and
+software. It scans release artifacts, stages cleaner copies, virtualizes selected logic, verifies
+integrity and provenance, and measures reconstruction exposure with a deterministic oracle. This
 page is the navigation map for the repository documentation; it links only to existing files and
 evidence. For status definitions, see the [capability and platform support matrix](support-matrix.md).
 
@@ -21,6 +22,7 @@ evidence. For status definitions, see the [capability and platform support matri
   record.
 - [Architecture](architecture.md) — workspace layout, trust boundaries, data flow, and defensive
   boundaries.
+- [Custom bytecode VM](vm.md) — `nrea protect --vm` and `nrea vm`.
 - [Testing and verification](testing.md) — `verify-all` harnesses, individual suites, and evidence
   hygiene.
 - [Public roadmap](roadmap.md) — current priorities, research gaps, and non-goals.
@@ -121,61 +123,7 @@ evidence. For status definitions, see the [capability and platform support matri
 
 - [Security self-review record](security-review.md) — internal maintainer self-review; not an
   independent third-party audit.
-- [Security review round 2](security-review-round2.md)
-- [Security review round 3](security-review-round3.md)
-- [Security review round 4](security-review-round4.md)
-- [Security review round 5](security-review-round5.md)
-- [Security review round 6](security-review-round6.md)
-- [Security review round 7](security-review-round7.md)
-- [Security review round 8](security-review-round8.md)
-- [Security review round 9](security-review-round9.md)
-- [Security review round 10](security-review-round10.md)
-- [Security review round 11](security-review-round11.md)
-- [Security review round 12](security-review-round12.md)
-- [Security review round 13](security-review-round13.md)
-- [Security review round 14](security-review-round14.md)
-- [Security review round 15](security-review-round15.md)
-- [Security review round 16](security-review-round16.md)
-- [Security review round 17](security-review-round17.md)
-- [Security review round 18](security-review-round18.md)
-- [Security review round 19](security-review-round19.md)
-- [Security review round 20](security-review-round20.md)
-- [Security review round 21](security-review-round21.md)
-- [Security review round 22](security-review-round22.md)
-- [Security review round 23](security-review-round23.md)
-- [Security review round 24](security-review-round24.md)
-- [Security review round 25](security-review-round25.md)
-- [Security review round 26](security-review-round26.md)
-- [Security review round 27](security-review-round27.md)
-- [Security review round 28](security-review-round28.md)
-- [Security review round 29](security-review-round29.md)
-- [Security review round 30](security-review-round30.md)
-- [Security review round 31](security-review-round31.md)
-- [Security review round 32](security-review-round32.md)
-- [Security review round 33](security-review-round33.md)
-- [Security review round 34](security-review-round34.md)
-- [Security review round 35](security-review-round35.md)
-- [Security review round 36](security-review-round36.md)
-- [Security review round 37](security-review-round37.md)
-- [Security review round 38](security-review-round38.md)
-- [Security review round 39](security-review-round39.md)
-- [Security review round 40](security-review-round40.md)
-- [Security review round 41](security-review-round41.md)
-- [Security review round 42](security-review-round42.md)
-- [Security review round 43](security-review-round43.md)
-- [Security review round 44](security-review-round44.md)
-- [Security review round 45](security-review-round45.md)
-- [Security review round 46](security-review-round46.md)
-- [Security review round 47](security-review-round47.md)
-- [Security review round 48](security-review-round48.md)
-- [Security review round 49](security-review-round49.md)
-- [Security review round 50](security-review-round50.md)
-- [Security review round 51](security-review-round51.md)
-- [Security review round 52](security-review-round52.md)
-- [Security review round 53](security-review-round53.md)
-- [Security review round 54](security-review-round54.md)
-- [Security review round 55](security-review-round55.md)
-- [Security review round 56](security-review-round56.md)
+- [Archived security review rounds](archive/README.md) — historical maintainer self-reviews, not an independent audit.
 - [Release security audit (G2)](release-security-audit.md)
 - [macOS runtime verification](macos-verification.md)
 - [Supply-chain hardening](supply-chain-hardening.md) — pinned GitHub Actions, least-privilege
@@ -183,8 +131,8 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Protection audit](protection-audit.md) — protection claims and evidence audit.
 - [Competitive analysis](competitive-analysis.md) and [honest competitor comparison](competitor-comparison.md)
   — positioning with sources and limitations.
-- [Release gates](../RELEASE-GATES.md), [security policy](../SECURITY.md), and
-  [status](../STATUS.md).
+- [Release gates](archive/RELEASE-GATES.md), [security policy](../SECURITY.md), and
+  [status](archive/STATUS.md).
 
 ## Release, verification, and buildathon records
 

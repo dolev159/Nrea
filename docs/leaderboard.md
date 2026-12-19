@@ -26,9 +26,9 @@ files under [`benchmarks/raw/`](../benchmarks/raw/), and the generated evidence 
 ## 1. Release exposure reduction — MEASURED
 
 Ranked by deterministic oracle tasks removed (higher is better). The oracle measures information
-availability, not LLM or human success. Raw evidence: [`generic-release`](../benchmarks/raw/generic-release/),
-[`javascript-demo`](../benchmarks/raw/javascript-demo/), [`dotnet-demo`](../benchmarks/raw/dotnet-demo/),
-[`unity-demo`](../benchmarks/raw/unity-demo/), [`unity-demo-6000.6`](../benchmarks/raw/unity-demo-6000.6/).
+availability, not LLM or human success. Raw evidence: [`generic-release`](../benchmarks/raw/README.md),
+[`javascript-demo`](../benchmarks/raw/README.md), [`dotnet-demo`](../benchmarks/raw/README.md),
+[`unity-demo`](../benchmarks/raw/README.md), [`unity-demo-6000.6`](../benchmarks/raw/README.md).
 
 | Rank | Fixture | Findings | Oracle tasks exposed | Reduction | Runtime compatibility | Status |
 | ---: | --- | ---: | ---: | ---: | --- | --- |
@@ -47,7 +47,7 @@ files because the baseline only lacked a manifest. See
 Integrity, provenance, and tamper detection were also **MEASURED**: all five protected outputs
 verified OK; `nrea attest` + `nrea verify --provenance --public-key` passed for all three benchmark
 fixtures; controlled modification of one runtime file in a copy was detected in all five (exit code
-1, issue kind `modified`). See [`verify-tampered.json`](../benchmarks/raw/generic-release/verify-tampered.json)
+1, issue kind `modified`). See [`verify-tampered.json`](../benchmarks/raw/README.md)
 as one raw example and [benchmark results](benchmark-results.md#integrity-provenance-and-tamper-detection-measured).
 
 ## 2. LLM exposure classification — MEASURED
@@ -55,8 +55,8 @@ as one raw example and [benchmark results](benchmark-results.md#integrity-proven
 Fireworks Nexus Auto (`model: auto`), temperature 0, `max_tokens=4096`, explicit `--confirm-spend`,
 3 independent runs per variant, first-party synthetic fixtures only. This is PRESENT/ABSENT
 classification with evidence, not a reverse-engineering resistance rate. Raw evidence:
-[`generic-release`](../benchmarks/raw/generic-release/), [`javascript-demo`](../benchmarks/raw/javascript-demo/),
-[`dotnet-demo`](../benchmarks/raw/dotnet-demo/).
+[`generic-release`](../benchmarks/raw/README.md), [`javascript-demo`](../benchmarks/raw/README.md),
+[`dotnet-demo`](../benchmarks/raw/README.md).
 
 | Fixture | Variant | Run 1 | Run 2 | Run 3 | Mean rate | Stdev | Cost (3 runs, USD) | Status |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -94,25 +94,25 @@ and [benchmark results](benchmark-results.md#functional-reconstruction-benchmark
 
 | Target | Variant | Budget | Run 1 | Run 2 | Run 3 | Notes | Evidence |
 | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| Small JS (12 cases) | baseline | 16k | 3/3 | 3/3 | 3/3 | All cases computed | [`js-protect-demo`](../benchmarks/raw/js-protect-demo/) |
-| Small JS (12 cases) | Terser | 16k | 3/3 | 3/3 | 3/3 | All cases computed | [`js-protect-demo`](../benchmarks/raw/js-protect-demo/) |
-| Small JS (12 cases) | `js-obfuscator` default | 16k | 3/3 | 3/3 | 2/3 | One failure was reasoning-budget exhaustion; baseline/Terser/default reconstructed all 12 cases in 8/9 runs | [`js-protect-demo`](../benchmarks/raw/js-protect-demo/) |
-| Small JS (12 cases) | `strong2` | 16k | 2/3 | 3/3 | 2/3 | Failures were budget exhaustion | [`js-protect-demo`](../benchmarks/raw/js-protect-demo/) |
-| Large JS (16 cases) | baseline | 16k | 4/4 | 4/4 | 4/4 | All tasks computed | [`js-protect-demo-large`](../benchmarks/raw/js-protect-demo-large/) |
-| Large JS (16 cases) | Terser | 16k | 4/4 | 4/4 | 4/4 | All tasks computed | [`js-protect-demo-large`](../benchmarks/raw/js-protect-demo-large/) |
-| Large JS (16 cases) | `js-obfuscator` default | 16k | 1/4 | 1/4 | 1/4 | Mostly reasoning-budget exhaustion; some wrong/UNKNOWN answers | [`js-protect-demo-large`](../benchmarks/raw/js-protect-demo-large/) |
-| Large JS (16 cases) | `strong2` | 16k | 0/4 | 0/4 | 0/4 | Mostly reasoning-budget exhaustion and one read timeout | [`js-protect-demo-large`](../benchmarks/raw/js-protect-demo-large/) |
-| Large JS (16 cases) | baseline control | 32k | 4/4 | — | — | 1 run only | [`llm-budget-research`](../benchmarks/raw/llm-budget-research/) |
-| Large JS (16 cases) | `js-obfuscator` default | 32k | 2/4 | 4/4 | 4/4 | 10/12 task passes; earlier 16k failures were mostly budget-limited | [`llm-budget-research`](../benchmarks/raw/llm-budget-research/) |
-| Large JS (16 cases) | `strong2` | 32k | 0/4 | 0/4 | 0/4 | 0/12 strict; 5/12 budget-exhausted; 6 of 7 completed wrong answers numerically/structurally correct with lowercase currency codes or `same` vs `none`; F3/F4 unresolved between difficulty and budget | [`llm-budget-research`](../benchmarks/raw/llm-budget-research/) |
-| .NET decompiled (11 cases) | protected | 16k | 2/2 | 2/2 | 2/2 | Decompiled C# 6,876 bytes; 24/24 identifiers, 7/7 constants | [`dotnet-reconstruction`](../benchmarks/raw/dotnet-reconstruction/) |
-| .NET decompiled (11 cases) | Obfuscar-obfuscated | 16k | 2/2 | 2/2 | 2/2 | Decompiled C# 24,573 bytes; 0/24 identifiers, 0/7 constants, 5/5 mapping names present | [`dotnet-reconstruction`](../benchmarks/raw/dotnet-reconstruction/) |
-| Java (3 tasks / 14 cases) | source | 16k | 2/3 | 2/3 | 2/3 | 10/14 cases every run; F3 `licenseFingerprint` budget-exhausted in all 6 source+javap attempts | [`java-reconstruction`](../benchmarks/raw/java-reconstruction/) |
-| Java (3 tasks / 14 cases) | `javap` bytecode | 16k | 2/3 | 2/3 | 2/3 | 10/14 cases every run; `javap` is not a full decompiler | [`java-reconstruction`](../benchmarks/raw/java-reconstruction/) |
-| Java (3 tasks / 14 cases) | source | 32k | 3/3 | 3/3 | 3/3 | 9/9 tasks, 42/42 cases; F3 passed 6/6 combined runs using 17,898–27,682 output/reasoning tokens | [`higher-budget-sweep`](../benchmarks/raw/higher-budget-sweep/) |
-| Java (3 tasks / 14 cases) | `javap` bytecode | 32k | 3/3 | 3/3 | 3/3 | 9/9 tasks, 42/42 cases; 18/18 tasks and 84/84 cases combined; total cost $0.23624984 | [`higher-budget-sweep`](../benchmarks/raw/higher-budget-sweep/) |
-| WASM (3 tasks / 17 cases) | JS baseline source | 16k | 3/3 | 3/3 | 3/3 | All cases exact | [`js-protect-demo-wasm`](../benchmarks/raw/js-protect-demo-wasm/) |
-| WASM (3 tasks / 17 cases) | `app.wat` + loader | 16k | 3/3 | 3/3 | 2/3 | Run 3 had 4/5 wrong `discountBps` values (arithmetic error from WAT), not budget exhaustion | [`js-protect-demo-wasm`](../benchmarks/raw/js-protect-demo-wasm/) |
+| Small JS (12 cases) | baseline | 16k | 3/3 | 3/3 | 3/3 | All cases computed | [`js-protect-demo`](../benchmarks/raw/README.md) |
+| Small JS (12 cases) | Terser | 16k | 3/3 | 3/3 | 3/3 | All cases computed | [`js-protect-demo`](../benchmarks/raw/README.md) |
+| Small JS (12 cases) | `js-obfuscator` default | 16k | 3/3 | 3/3 | 2/3 | One failure was reasoning-budget exhaustion; baseline/Terser/default reconstructed all 12 cases in 8/9 runs | [`js-protect-demo`](../benchmarks/raw/README.md) |
+| Small JS (12 cases) | `strong2` | 16k | 2/3 | 3/3 | 2/3 | Failures were budget exhaustion | [`js-protect-demo`](../benchmarks/raw/README.md) |
+| Large JS (16 cases) | baseline | 16k | 4/4 | 4/4 | 4/4 | All tasks computed | [`js-protect-demo-large`](../benchmarks/raw/README.md) |
+| Large JS (16 cases) | Terser | 16k | 4/4 | 4/4 | 4/4 | All tasks computed | [`js-protect-demo-large`](../benchmarks/raw/README.md) |
+| Large JS (16 cases) | `js-obfuscator` default | 16k | 1/4 | 1/4 | 1/4 | Mostly reasoning-budget exhaustion; some wrong/UNKNOWN answers | [`js-protect-demo-large`](../benchmarks/raw/README.md) |
+| Large JS (16 cases) | `strong2` | 16k | 0/4 | 0/4 | 0/4 | Mostly reasoning-budget exhaustion and one read timeout | [`js-protect-demo-large`](../benchmarks/raw/README.md) |
+| Large JS (16 cases) | baseline control | 32k | 4/4 | — | — | 1 run only | [`llm-budget-research`](../benchmarks/raw/README.md) |
+| Large JS (16 cases) | `js-obfuscator` default | 32k | 2/4 | 4/4 | 4/4 | 10/12 task passes; earlier 16k failures were mostly budget-limited | [`llm-budget-research`](../benchmarks/raw/README.md) |
+| Large JS (16 cases) | `strong2` | 32k | 0/4 | 0/4 | 0/4 | 0/12 strict; 5/12 budget-exhausted; 6 of 7 completed wrong answers numerically/structurally correct with lowercase currency codes or `same` vs `none`; F3/F4 unresolved between difficulty and budget | [`llm-budget-research`](../benchmarks/raw/README.md) |
+| .NET decompiled (11 cases) | protected | 16k | 2/2 | 2/2 | 2/2 | Decompiled C# 6,876 bytes; 24/24 identifiers, 7/7 constants | [`dotnet-reconstruction`](../benchmarks/raw/README.md) |
+| .NET decompiled (11 cases) | Obfuscar-obfuscated | 16k | 2/2 | 2/2 | 2/2 | Decompiled C# 24,573 bytes; 0/24 identifiers, 0/7 constants, 5/5 mapping names present | [`dotnet-reconstruction`](../benchmarks/raw/README.md) |
+| Java (3 tasks / 14 cases) | source | 16k | 2/3 | 2/3 | 2/3 | 10/14 cases every run; F3 `licenseFingerprint` budget-exhausted in all 6 source+javap attempts | [`java-reconstruction`](../benchmarks/raw/README.md) |
+| Java (3 tasks / 14 cases) | `javap` bytecode | 16k | 2/3 | 2/3 | 2/3 | 10/14 cases every run; `javap` is not a full decompiler | [`java-reconstruction`](../benchmarks/raw/README.md) |
+| Java (3 tasks / 14 cases) | source | 32k | 3/3 | 3/3 | 3/3 | 9/9 tasks, 42/42 cases; F3 passed 6/6 combined runs using 17,898–27,682 output/reasoning tokens | [`higher-budget-sweep`](../benchmarks/raw/README.md) |
+| Java (3 tasks / 14 cases) | `javap` bytecode | 32k | 3/3 | 3/3 | 3/3 | 9/9 tasks, 42/42 cases; 18/18 tasks and 84/84 cases combined; total cost $0.23624984 | [`higher-budget-sweep`](../benchmarks/raw/README.md) |
+| WASM (3 tasks / 17 cases) | JS baseline source | 16k | 3/3 | 3/3 | 3/3 | All cases exact | [`js-protect-demo-wasm`](../benchmarks/raw/README.md) |
+| WASM (3 tasks / 17 cases) | `app.wat` + loader | 16k | 3/3 | 3/3 | 2/3 | Run 3 had 4/5 wrong `discountBps` values (arithmetic error from WAT), not budget exhaustion | [`js-protect-demo-wasm`](../benchmarks/raw/README.md) |
 
 Costs reported for these runs: large JS 16k total reported cost **$0.67963923**; large JS 32k
 follow-up **$0.82763174** across 7 runs; Java 16k **$0.17060089**; Java 32k **$0.23624984**. The
@@ -124,9 +124,9 @@ follow-up **$0.82763174** across 7 runs; Java 16k **$0.17060089**; Java 32k **$0
 
 Ranked by explicit size reduction where the source reports a percentage; these are different
 fixtures and formats, so rank only compares reported reduction within this table. Size reduction is
-not protection strength. Raw evidence: [`js-protect-demo`](../benchmarks/raw/js-protect-demo/),
-[`native-demo`](../benchmarks/raw/native-demo/), [`unity-demo-il2cpp`](../benchmarks/raw/unity-demo-il2cpp/),
-[`unity-demo-hardened`](../benchmarks/raw/unity-demo-hardened/), [`java-hardening`](../benchmarks/raw/java-hardening/).
+not protection strength. Raw evidence: [`js-protect-demo`](../benchmarks/raw/README.md),
+[`native-demo`](../benchmarks/raw/README.md), [`unity-demo-il2cpp`](../benchmarks/raw/README.md),
+[`unity-demo-hardened`](../benchmarks/raw/README.md), [`java-hardening`](../benchmarks/raw/README.md).
 
 | Rank | Transformation | Size result | Compatibility / other measured result | Status |
 | ---: | --- | --- | --- | --- |
@@ -157,9 +157,9 @@ numeric reconstruction at 32k tokens. See [benchmark results](benchmark-results.
 5 runs per fixture; peak memory sampled every 5 ms via `sysinfo` 0.40.5 during each functional run
 (max across runs). Protected artifacts contain byte-identical runtime files for the tested
 executables, so no runtime overhead is expected; observed differences are within noise on a 5-run
-sample. Raw evidence: [`dotnet-demo`](../benchmarks/raw/dotnet-demo/),
-[`javascript-demo`](../benchmarks/raw/javascript-demo/), [`unity-demo`](../benchmarks/raw/unity-demo/),
-[`unity-demo-6000.6`](../benchmarks/raw/unity-demo-6000.6/).
+sample. Raw evidence: [`dotnet-demo`](../benchmarks/raw/README.md),
+[`javascript-demo`](../benchmarks/raw/README.md), [`unity-demo`](../benchmarks/raw/README.md),
+[`unity-demo-6000.6`](../benchmarks/raw/README.md).
 
 | Fixture | Command | Baseline | Protected | Raw per-run ms (baseline → protected) | Peak memory KB (baseline → protected) | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -177,7 +177,7 @@ Recorded 2026-12-16T21:09:13Z with `nrea 0.8.0` built from this repository into 
 `target/` (`cargo build --release -p nrea-cli`) on Windows 10.0.19045, Node v24.14.1,
 Python 3.12.10, .NET 10.0.300, Terser 5.51.4, and javascript-obfuscator 5.12.0. No paid LLM or
 network calls were made. Raw evidence:
-[`benchmarks/raw/regression-benchmarks/summary.json`](../benchmarks/raw/regression-benchmarks/summary.json)
+[`benchmarks/raw/regression-benchmarks/summary.json`](../benchmarks/raw/README.md)
 and [dashboard](../benchmarks/results/regression-benchmarks-dashboard.html).
 
 | Metric | Result | Status |
@@ -214,15 +214,15 @@ layout) scan 71,235.682 ms (5,126 findings), protect 266,115.906 ms (5,126 -> 0,
 8,938,900,319 B), verify 9,622.424 ms, peak 81,988 / 115,080 / 86,544 KiB. Synthetic placeholders
 only, noisy single-machine wall-clock, memory sampled every 5 ms; real applications/file mixes
 **NOT MEASURED**. Evidence:
-[`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/),
-[`benchmarks/raw/large-build-128mb/`](../benchmarks/raw/large-build-128mb/),
-[`benchmarks/raw/large-build-256mb/`](../benchmarks/raw/large-build-256mb/),
-[`benchmarks/raw/large-build-512mb/`](../benchmarks/raw/large-build-512mb/),
-[`benchmarks/raw/large-build-1024mb/`](../benchmarks/raw/large-build-1024mb/),
-[`benchmarks/raw/large-build-2048mb/`](../benchmarks/raw/large-build-2048mb/),
-[`benchmarks/raw/large-build-4096mb/`](../benchmarks/raw/large-build-4096mb/),
-[`benchmarks/raw/large-build-8192mb/`](../benchmarks/raw/large-build-8192mb/),
-[`benchmarks/raw/large-build-10240mb/`](../benchmarks/raw/large-build-10240mb/), [large-build benchmark](large-build-benchmark.md),
+[`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/README.md),
+[`benchmarks/raw/large-build-128mb/`](../benchmarks/raw/README.md),
+[`benchmarks/raw/large-build-256mb/`](../benchmarks/raw/README.md),
+[`benchmarks/raw/large-build-512mb/`](../benchmarks/raw/README.md),
+[`benchmarks/raw/large-build-1024mb/`](../benchmarks/raw/README.md),
+[`benchmarks/raw/large-build-2048mb/`](../benchmarks/raw/README.md),
+[`benchmarks/raw/large-build-4096mb/`](../benchmarks/raw/README.md),
+[`benchmarks/raw/large-build-8192mb/`](../benchmarks/raw/README.md),
+[`benchmarks/raw/large-build-10240mb/`](../benchmarks/raw/README.md), [large-build benchmark](large-build-benchmark.md),
 [256 MiB](large-build-256mb.md), [512 MiB](large-build-512mb.md), [1 GiB](large-build-1024mb.md), [2 GiB](large-build-2048mb.md), [4 GiB](large-build-4096mb.md), [8 GiB](large-build-8192mb.md) and [10 GiB](large-build-10240mb.md).
 `python/protected` is functionally **NOT MEASURED** because `nrea protect` removed 7 files including
 `app.py`, leaving no runnable entry point; scan findings dropped 9 → 0 and verify was OK. See

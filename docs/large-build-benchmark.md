@@ -6,7 +6,7 @@ and `nrea verify` on a deterministic 64 MiB synthetic release tree. The recorded
 bounded parallel per-file inspection in `nrea-scan` (working-tree change on top of `88300f5`).
 
 Script: [`scripts/large-build-benchmark.ps1`](../scripts/large-build-benchmark.ps1)
-Raw evidence: [`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/large-build-benchmark/)
+Raw evidence: [`benchmarks/raw/large-build-benchmark/`](../benchmarks/raw/README.md)
 
 ## 1. What this measures
 

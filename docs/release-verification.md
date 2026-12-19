@@ -17,10 +17,15 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
    `prerelease: false` and a canonical stable tag before downloading any assets. For a
    deliberate preview checksum check, name the exact tag instead. This channel check
    does not authenticate the publisher or establish a rollback floor.
-2. **Asset set** - requires all six expected assets to be present with nonzero metadata size:
+2. **Asset set** - requires all ten expected assets to be present with nonzero metadata size:
    - `nrea-windows-x86_64.exe` and `nrea-windows-x86_64.exe.sha256`
    - `nrea-linux-x86_64` and `nrea-linux-x86_64.sha256`
+   - `nrea-linux-aarch64` and `nrea-linux-aarch64.sha256`
    - `nrea-macos-x86_64` and `nrea-macos-x86_64.sha256`
+   - `nrea-macos-aarch64` and `nrea-macos-aarch64.sha256`
+
+   Published `v1.1.0` still contains the original six checksum assets. The development verifier
+   expects the ten-asset set produced by the current release workflow.
 
    An optional `nrea-release-metadata.json` asset (produced only when the owner configures release
    signing secrets) is ignored with a warning by the default checksum-only path. The Bash verifier
@@ -41,7 +46,7 @@ Neither script modifies the repository. All downloads and JSON reports go to a t
      - `--version` must exit 0 and print `nrea <version>` (for example `nrea 0.2.0`).
      - `doctor --json <temp file>` must exit 0 and write JSON whose `tool.name` is `nrea` and `tool.version` matches the release version.
      - `scan fixtures/generic-release --json <temp file> --fail-on critical` (read-only against the repo fixture) must exit 0, report the matching tool version, scan at least one file, and contain no absolute local paths (temporary work directory, fixture path, or user profile path). The default policy gate on this fixture exits 1 because it contains 3 high findings; `--fail-on none` is not supported by the CLI (exit 2, unknown severity), so the smoke check uses `--fail-on critical` (0 critical findings) and still validates the parsed report.
-   - **Linux** (bash script on Linux/WSL): the same three checks against the downloaded `nrea-linux-x86_64` binary. Before running scan, the development Bash verifier requires the doctor report to identify `schema_version: "1.0"`, `os: "linux"` and `arch: "x86_64"`. This checks the reported target, not binary authenticity. The scan must report complete coverage (`completeness.complete: true`, `completeness.skipped: []`). It expects at least the [fixture's 11 files](fixtures-generic-release.md#contents) and high-severity findings for `app.js.map` (`NREA-MAP-001`), `src/main.c` (`NREA-SRC-001`) and `config/settings.Development.json` (`NREA-CFG-001`). It rejects critical findings despite a successful exit, malformed finding identities and missing controls. Each severity count and the total in `summary` must be JSON integers matching the findings. This checks selected detections, not the entire report schema. An older CLI without these fields cannot pass this smoke check. `--skip-smoke` checks downloads only, not scan coverage.
+   - **Linux** (bash script on Linux/WSL): the same three checks against the downloaded Linux binary for the host architecture (`nrea-linux-x86_64` or `nrea-linux-aarch64`). Before running scan, the development Bash verifier requires the doctor report to identify `schema_version: "1.0"`, `os: "linux"` and `arch` of `x86_64` or `aarch64`. This checks the reported target, not binary authenticity. The scan must report complete coverage (`completeness.complete: true`, `completeness.skipped: []`). It expects at least the [fixture's 11 files](fixtures-generic-release.md#contents) and high-severity findings for `app.js.map` (`NREA-MAP-001`), `src/main.c` (`NREA-SRC-001`) and `config/settings.Development.json` (`NREA-CFG-001`). It rejects critical findings despite a successful exit, malformed finding identities and missing controls. Each severity count and the total in `summary` must be JSON integers matching the findings. This checks selected detections, not the entire report schema. An older CLI without these fields cannot pass this smoke check. `--skip-smoke` checks downloads only, not scan coverage.
 
 
    - On any other host the smoke checks are skipped with a clear message and only checksums are verified.

@@ -40,10 +40,19 @@ jobs:
         include:
           - os: ubuntu-latest
             artifact: nrea-linux-x86_64
+            kind: linux
+          - os: ubuntu-24.04-arm
+            artifact: nrea-linux-aarch64
+            kind: linux
           - os: windows-latest
             artifact: nrea-windows-x86_64.exe
+            kind: windows
+          - os: macos-latest
+            artifact: nrea-macos-aarch64
+            kind: macos-native
           - os: macos-latest
             artifact: nrea-macos-x86_64
+            kind: macos-x86_64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -51,10 +60,10 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
       - name: Build release binary
-        if: runner.os != 'macOS'
+        if: matrix.kind == 'linux' || matrix.kind == 'windows' || matrix.kind == 'macos-native'
         run: cargo build --release --locked -p nrea-cli
       - name: Build release binary (macOS x86_64)
-        if: runner.os == 'macOS'
+        if: matrix.kind == 'macos-x86_64'
         run: |
           rustup target add x86_64-apple-darwin
           cargo build --release --locked --target x86_64-apple-darwin -p nrea-cli
@@ -62,14 +71,27 @@ jobs:
           echo "macOS Mach-O architectures: $arch"
           test "$arch" = "x86_64"
       - name: Package (Linux)
-        if: runner.os == 'Linux'
+        if: matrix.kind == 'linux'
         shell: bash
         run: |
           cp target/release/nrea "${{ matrix.artifact }}"
           chmod +x "${{ matrix.artifact }}"
+          file "${{ matrix.artifact }}"
+          "./${{ matrix.artifact }}" --version
           sha256sum "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
+      - name: Package (macOS native aarch64)
+        if: matrix.kind == 'macos-native'
+        shell: bash
+        run: |
+          cp target/release/nrea "${{ matrix.artifact }}"
+          chmod +x "${{ matrix.artifact }}"
+          arch="$(lipo -archs "${{ matrix.artifact }}")"
+          echo "Packaged macOS Mach-O architectures: $arch"
+          test "$arch" = "arm64"
+          "./${{ matrix.artifact }}" --version
+          shasum -a 256 "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
       - name: Package (macOS x86_64)
-        if: runner.os == 'macOS'
+        if: matrix.kind == 'macos-x86_64'
         shell: bash
         run: |
           cp target/x86_64-apple-darwin/release/nrea "${{ matrix.artifact }}"
@@ -79,10 +101,11 @@ jobs:
           test "$arch" = "x86_64"
           shasum -a 256 "${{ matrix.artifact }}" > "${{ matrix.artifact }}.sha256"
       - name: Package (windows)
-        if: runner.os == 'Windows'
+        if: matrix.kind == 'windows'
         shell: pwsh
         run: |
           Copy-Item target\release\nrea.exe "${{ matrix.artifact }}"
+          & ".\\${{ matrix.artifact }}" --version
           (Get-FileHash "${{ matrix.artifact }}" -Algorithm SHA256).Hash.ToLower() + "  ${{ matrix.artifact }}" | Set-Content "${{ matrix.artifact }}.sha256" -Encoding ascii
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
@@ -128,7 +151,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          notes="See CHANGELOG.md and RELEASE-GATES.md for verified capabilities and documented limitations. Binaries are built from this tag by GitHub Actions; local build evidence is in docs/release-candidate.md."
+          notes="See CHANGELOG.md and docs/archive/RELEASE-GATES.md for verified capabilities and documented limitations. Binaries are built from this tag by GitHub Actions; local build evidence is in docs/release-candidate.md."
           extra=()
           if [ ! -f nrea-release-metadata.json ]; then
             # Only pre-release tags reach this point unsigned; stable tags fail in the signing step.
@@ -144,8 +167,12 @@ jobs:
           assets=(
             release-assets/nrea-linux-x86_64
             release-assets/nrea-linux-x86_64.sha256
+            release-assets/nrea-linux-aarch64
+            release-assets/nrea-linux-aarch64.sha256
             release-assets/nrea-macos-x86_64
             release-assets/nrea-macos-x86_64.sha256
+            release-assets/nrea-macos-aarch64
+            release-assets/nrea-macos-aarch64.sha256
             release-assets/nrea-windows-x86_64.exe
             release-assets/nrea-windows-x86_64.exe.sha256
           )

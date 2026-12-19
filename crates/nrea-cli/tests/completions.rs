@@ -18,13 +18,14 @@ fn stdout(out: &Output) -> String {
 
 const SHELLS: [&str; 4] = ["bash", "zsh", "fish", "powershell"];
 
-const TOP_LEVEL_SUBCOMMANDS: [&str; 16] = [
+const TOP_LEVEL_SUBCOMMANDS: [&str; 17] = [
     "init",
     "doctor",
     "keygen",
     "scan",
     "plan",
     "protect",
+    "vm",
     "harden",
     "assets",
     "attest",
@@ -37,7 +38,7 @@ const TOP_LEVEL_SUBCOMMANDS: [&str; 16] = [
     "completions",
 ];
 
-const NESTED_SUBCOMMANDS: [&str; 10] = [
+const NESTED_SUBCOMMANDS: [&str; 14] = [
     "manifest",
     "verify",
     "keygen",
@@ -48,6 +49,10 @@ const NESTED_SUBCOMMANDS: [&str; 10] = [
     "benchmark",
     "compare",
     "report",
+    "compile",
+    "run",
+    "eval",
+    "inspect",
 ];
 
 const LONG_FLAGS: [&str; 48] = [

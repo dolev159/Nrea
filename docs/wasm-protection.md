@@ -36,7 +36,7 @@ npm ci --prefix "$work" --ignore-scripts --no-audit --no-fund
 node scripts/wasm-metadata-check.mjs "$work/node_modules/assemblyscript/bin/asc.js"
 ```
 
-The replay builds only the first-party fixture in temporary directories and compiles the actual Rust reader directly with `rustc`. It cross-checks names and references using Node's module API, compares the release bytes with the committed build and runs the fixture tests on each build. [Measured flags and hashes](../benchmarks/raw/js-protect-demo-wasm/metadata-replay.json). The Cargo tests separately exercise report integration, redaction, invalid framing and parser bounds.
+The replay builds only the first-party fixture in temporary directories and compiles the actual Rust reader directly with `rustc`. It cross-checks names and references using Node's module API, compares the release bytes with the committed build and runs the fixture tests on each build. [Measured flags and hashes](../benchmarks/raw/README.md). The Cargo tests separately exercise report integration, redaction, invalid framing and parser bounds.
 
 ## Architecture
 

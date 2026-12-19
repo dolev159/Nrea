@@ -10,9 +10,11 @@ from pathlib import Path
 
 
 LINUX = 'nrea-linux-x86_64'
+LINUX_ARM = 'nrea-linux-aarch64'
 WINDOWS = 'nrea-windows-x86_64.exe'
 MACOS = 'nrea-macos-x86_64'
-BINARIES = (WINDOWS, LINUX, MACOS)
+MACOS_ARM = 'nrea-macos-aarch64'
+BINARIES = (WINDOWS, LINUX, LINUX_ARM, MACOS, MACOS_ARM)
 ASSETS = tuple(name + suffix for name in BINARIES for suffix in ('', '.sha256'))
 MAX_JSON = 4 * 1024 * 1024
 MAX_BINARY = 128 * 1024 * 1024
@@ -275,8 +277,8 @@ def verify_report(path, version, excluded_paths):
     else:
         if report.get('schema_version') != '1.0':
             raise ValueError('unexpected doctor schema')
-        if report.get('os') != 'linux' or report.get('arch') != 'x86_64':
-            raise ValueError('expected a Linux x86_64 doctor report')
+        if report.get('os') != 'linux' or report.get('arch') not in ('x86_64', 'aarch64'):
+            raise ValueError('expected a Linux x86_64 or aarch64 doctor report')
 
 
 def main(mode, filename, version, *options):

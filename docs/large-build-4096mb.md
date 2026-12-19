@@ -7,7 +7,7 @@ deterministic 4 GiB (4,096 MiB) synthetic release tree, using
 large-tree policy [`benchmarks/policies/large-build.policy.json`](../benchmarks/policies/large-build.policy.json)
 (`max_files: 100000`, `max_total_bytes: 16 GiB`).
 
-Raw evidence: [`benchmarks/raw/large-build-4096mb/`](../benchmarks/raw/large-build-4096mb/)
+Raw evidence: [`benchmarks/raw/large-build-4096mb/`](../benchmarks/raw/README.md)
 
 ## 1. Recorded run
 

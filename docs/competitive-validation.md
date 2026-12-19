@@ -289,7 +289,7 @@ Raw evidence under `benchmarks/raw/`, harness `scripts/run-ai-benchmark.py`, sco
 `scripts/detection_metrics.py` runs two first-party corpora:
 
 - Synthetic controlled corpus (`fixtures/detection-corpus/`): 135 files, 54 positive labels, 66 hard
-  negatives, 13 scored built-in rules; measured TP 54 / FP 0 / FN 0, micro/macro precision and recall
+  negatives, 13 scored built-in rules; measured TP 53 / FP 0 / FN 0, micro/macro precision and recall
   1.0.
 - Repository-derived real-code corpus (`--corpus real-world-derived`): 37 tracked first-party
   repository files (source, configs, docs, manifests, source maps), 28 positive files / 33 expected
@@ -499,7 +499,7 @@ evidence before being marked done; paid model runs require owner approval.
 A reproducible preliminary run of the external `bla-agents` v3.10.13 CLI on the two first-party JS
 fixtures (`balanced` and `bankrupt`, seed `20261217`) is recorded in
 [bla-local-comparison.md](bla-local-comparison.md) and
-[`benchmarks/raw/bla-local-comparison/summary.json`](../benchmarks/raw/bla-local-comparison/summary.json).
+[`benchmarks/raw/bla-local-comparison/summary.json`](../benchmarks/raw/README.md).
 BLA preserved the fixture functional tests (11/11 and 23/23) while increasing `app.js` size
 (45.8x/89.2x small, 14.7x/33.4x large); NREA scan reported `NREA-EXT-GITLEAKS` findings on BLA's
 extra shield content. **This is not an LLM reconstruction comparison and does not declare a winner.**
@@ -509,7 +509,7 @@ extra shield content. **This is not an LLM reconstruction comparison and does no
 An equivalent-condition LLM comparison plan and zero-cost orchestrator are prepared in
 [bla-llm-comparison-protocol.md](bla-llm-comparison-protocol.md) and
 [`scripts/bla_llm_comparison.py`](../scripts/bla_llm_comparison.py) with plan
-[`benchmarks/raw/bla-llm-comparison/llm-plan.json`](../benchmarks/raw/bla-llm-comparison/llm-plan.json).
+[`benchmarks/raw/bla-llm-comparison/llm-plan.json`](../benchmarks/raw/README.md).
 It uses the same task suites, model, budget and run count for baseline and BLA variants; execution
 requires `--execute --confirm-spend` and explicit owner spend approval. **No LLM comparison results
 exist yet; this remains NOT MEASURED.**
