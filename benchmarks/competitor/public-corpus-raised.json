@@ -1,0 +1,272 @@
+{
+  "schema_version": "1.0",
+  "generated_utc": "2026-12-19T23:48:22Z",
+  "measurement": "MEASURED",
+  "nrea": "target/release/nrea",
+  "bla_cli": "/tmp/bla-install/node_modules/bla-agents/dist/cli.js",
+  "policy": "benchmarks/competitor/scan-complete.policy.json",
+  "results": [
+    {
+      "id": "mdn-webassembly-examples",
+      "kind": "wasm",
+      "note": "Public MDN WebAssembly examples, including shipped .wasm modules.",
+      "url": "https://codeload.github.com/mdn/webassembly-examples/zip/49a0e4ce800c64f5365e56745b53163bc252c25a",
+      "sha256": "0d8e7be0928a1b4fb83a2b1902ec1218e3bb7e1497208620dc877ea42da92d78",
+      "sha256_matched_pin": false,
+      "nrea_findings": 5,
+      "nrea_complete": false,
+      "nrea_files_scanned": 109,
+      "nrea_skipped_count": 0,
+      "nrea_skipped": [],
+      "nrea_completeness_notes": [
+        "WebAssembly metadata incomplete for 'other-examples/simple.wasm': not a core WebAssembly version 1 module."
+      ],
+      "nrea_rules": [
+        "NREA-INT-001",
+        "NREA-META-001",
+        "NREA-SRC-001",
+        "NREA-WASM-001"
+      ],
+      "bla_findings": 0,
+      "bla_status": "complete",
+      "bla_limitations": []
+    },
+    {
+      "id": "electron-minimal-repro",
+      "kind": "electron",
+      "note": "Public Electron application source tree used as a desktop-app baseline.",
+      "url": "https://codeload.github.com/electron/minimal-repro/zip/0ad340c06a39e75ea804c7cdeb3e0c3d17f47ebd",
+      "sha256": "6fe584827acaef877f380e48e98d2fc91a062caa2ffcd5b70f9bed0a33674d4f",
+      "sha256_matched_pin": false,
+      "nrea_findings": 2,
+      "nrea_complete": true,
+      "nrea_files_scanned": 13,
+      "nrea_skipped_count": 0,
+      "nrea_skipped": [],
+      "nrea_completeness_notes": [],
+      "nrea_rules": [
+        "NREA-INT-001",
+        "NREA-META-001"
+      ],
+      "bla_findings": 0,
+      "bla_status": "complete",
+      "bla_limitations": []
+    },
+    {
+      "id": "phaser-3.80.1",
+      "kind": "javascript-game-engine",
+      "note": "Published Phaser npm package: a real shipped JavaScript game-engine build.",
+      "url": "https://registry.npmjs.org/phaser/-/phaser-3.80.1.tgz",
+      "sha256": "7900112897ec72041e6aa0c1bc2f55a7d76aee97ef9b27b1e1e6cebdf3afe858",
+      "sha256_matched_pin": true,
+      "nrea_findings": 2085,
+      "nrea_complete": true,
+      "nrea_files_scanned": 2355,
+      "nrea_skipped_count": 0,
+      "nrea_skipped": [],
+      "nrea_completeness_notes": [],
+      "nrea_rules": [
+        "NREA-INT-001",
+        "NREA-MAP-001",
+        "NREA-SRC-001"
+      ],
+      "bla_findings": 16,
+      "bla_status": "partial",
+      "bla_limitations": [
+        {
+          "file": "dist/phaser-arcade-physics.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "dist/phaser-ie9.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "dist/phaser.esm.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "dist/phaser.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/impact/DefaultDefs.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/impact/Factory.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/impact/GetVelocity.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/impact/ImpactBody.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/impact/ImpactImage.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/impact/Solver.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/impact/typedefs/WorldConfig.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/impact/UpdateMotion.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/impact/World.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine/dist/SpineCanvasPluginDebug.js.map",
+          "reason": "map-size-limit"
+        },
+        {
+          "file": "plugins/spine/dist/SpinePluginDebug.js.map",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine/dist/SpineWebGLPluginDebug.js.map",
+          "reason": "map-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpineCanvasPlugin.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpineCanvasPlugin.min.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpineCanvasPluginDebug.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpineCanvasPluginDebug.js.map",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpinePlugin.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpinePlugin.min.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpinePluginDebug.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpinePluginDebug.js.map",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpineWebGLPlugin.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpineWebGLPlugin.min.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpineWebGLPluginDebug.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/dist/SpineWebGLPluginDebug.js.map",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/src/runtimes/spine-both.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/src/runtimes/spine-both.js.map",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/src/runtimes/spine-canvas.js.map",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/src/runtimes/spine-webgl.js",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "plugins/spine4.1/src/runtimes/spine-webgl.js.map",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "types/matter.d.ts",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "types/phaser.d.ts",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "types/spine-canvas.d.ts",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "types/spine-webgl.d.ts",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "types/spine.d.ts",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "types/SpineContainer.d.ts",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "types/SpineGameObject.d.ts",
+          "reason": "read-size-limit"
+        },
+        {
+          "file": "types/SpinePlugin.d.ts",
+          "reason": "read-size-limit"
+        }
+      ]
+    },
+    {
+      "id": "godot-demo-projects",
+      "kind": "godot",
+      "note": "Official Godot demo projects (public source tree, not a cooked player export).",
+      "url": "https://codeload.github.com/godotengine/godot-demo-projects/zip/64e8cd6dd1495acf1dfa1461d632b9b18abeab0e",
+      "sha256": "3b4f05bf32e46bcb86fd1407f2ebc9143360b32a0f041a9014b31abd4ff6ca40",
+      "sha256_matched_pin": false,
+      "nrea_findings": 50,
+      "nrea_complete": true,
+      "nrea_files_scanned": 4104,
+      "nrea_skipped_count": 0,
+      "nrea_skipped": [],
+      "nrea_completeness_notes": [],
+      "nrea_rules": [
+        "NREA-INT-001",
+        "NREA-META-001",
+        "NREA-SRC-001"
+      ],
+      "bla_findings": 0,
+      "bla_status": "complete",
+      "bla_limitations": []
+    }
+  ],
+  "notes": [
+    "NREA-INT-001 (missing integrity manifest) is expected on unsigned third-party trees.",
+    "Godot demo projects are a public source tree, not a cooked player export.",
+    "BLA inspect-release focuses on map/JS/TS/CSS exposure and does not score every NREA rule.",
+    "Incomplete NREA scans are explained in nrea_skipped and nrea_completeness_notes.",
+    "Finding counts are not precision/recall; see docs/COMPETITOR-COMPARISON.md."
+  ]
+}
