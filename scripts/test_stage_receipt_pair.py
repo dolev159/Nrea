@@ -1,5 +1,5 @@
 """Transport-only tests with incomplete JSON markers, never native execution evidence."""
-from contextlib import redirect_stderr, redirect_stdout
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 import hashlib
 import io
 import json
@@ -161,6 +161,25 @@ class StagingTests(unittest.TestCase):
 
         with mock.patch.object(transport.metadata, 'regular_file_info', side_effect=replace_after_stat):
             with self.assertRaisesRegex(ValueError, 'artifact changed before open'):
+                transport.stage(self.inputs, self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_archive_replaced_after_read_never_stages_original_bytes(self):
+        path, _ = self.inputs['macos']
+        replacement = self.root / 'replacement.zip'
+        replacement.write_bytes(path.read_bytes())
+        fdopen = transport.os.fdopen
+
+        @contextmanager
+        def replace_on_close(descriptor, mode):
+            with fdopen(descriptor, mode) as stream:
+                selected = transport.os.path.samestat(path.stat(), transport.os.fstat(descriptor))
+                yield stream
+            if selected:
+                replacement.replace(path)
+
+        with mock.patch.object(transport.os, 'fdopen', side_effect=replace_on_close):
+            with self.assertRaisesRegex(ValueError, 'artifact changed during read'):
                 transport.stage(self.inputs, self.output)
         self.assertFalse(self.output.exists())
 
