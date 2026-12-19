@@ -267,11 +267,11 @@ class ReleaseJsonTests(unittest.TestCase):
     def test_excessive_nesting_is_a_validation_error(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / 'input.json'
-            depth = sys.getrecursionlimit() + 1
-            path.write_bytes(b'{"extra":' + b'[' * depth + b']' * depth + b'}')
-            for reader in (release.load_object, rm.load_json_object):
-                with self.subTest(reader=reader), self.assertRaisesRegex(ValueError, 'nesting is too deep'):
-                    reader(path)
+            path.write_bytes(b'{"extra":[[]]}')
+            with mock.patch.object(json, 'loads', side_effect=RecursionError):
+                for reader in (release.load_object, rm.load_json_object):
+                    with self.subTest(reader=reader), self.assertRaisesRegex(ValueError, 'nesting is too deep'):
+                        reader(path)
 
 
 class PolicyInputTests(unittest.TestCase):
