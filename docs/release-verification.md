@@ -136,6 +136,8 @@ The pin must be exactly 64 hex characters and cannot accompany `latest`. It appl
 
 Bash accepts version tags of the form `vMAJOR.MINOR.PATCH` with optional suffix, validates the top-level non-draft release and unique expected names in `assets`, and requires positive integer sizes. Limits: 4 MiB JSON, 128 MiB per binary, 256 bytes per checksum. Both LF and CRLF are accepted, as is a single record without a final newline. Use `--keep-downloads` to inspect the private directory after the run.
 
+On the development Bash verifier, `--version latest` requires `prerelease: false` (a JSON boolean) and a canonical stable tag before any asset download. Missing flags, leading zeros, preview tags and build suffixes fail closed. To inspect a preview, name its exact tag and use `--skip-smoke` without a stable-only signature policy. Neither a stable tag nor the API flags prove freshness or publisher identity.
+
 Syntax check without running: `bash -n scripts/verify-release.sh`.
 
 ## Publisher signature and rollback floor

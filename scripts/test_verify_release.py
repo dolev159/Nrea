@@ -139,6 +139,28 @@ class ReleaseChecks(unittest.TestCase):
         self.metadata['prerelease'] = True
         self.verify('--version', 'v0.9.0-rc.1', '--skip-smoke', success=True)
 
+
+    def test_latest_requires_explicit_stable_release_before_asset_download(self):
+        without_flag = self.metadata.copy()
+        del without_flag['prerelease']
+        for record in [without_flag, *(dict(self.metadata, prerelease=value)
+                                       for value in (True, None, 0, 'false'))]:
+            with self.subTest(record=record.get('prerelease', 'absent')):
+                output = self.verify('--version', 'latest', raw=json.dumps(record))
+                self.assertIn('latest requires an explicit non-prerelease', output)
+                self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+        for tag in ('v0.9.0-rc.1', 'v0.9.0+build', 'v0.09.0'):
+            with self.subTest(tag=tag):
+                output = self.verify('--version', 'latest', raw=json.dumps(dict(self.metadata, tag_name=tag)))
+                self.assertIn('canonical stable', output)
+                self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+
+    def test_explicit_prerelease_remains_inspectable(self):
+        tag = 'v0.9.0-rc.1'
+        self.metadata.update(tag_name=tag, prerelease=True)
+        (self.root / 'curl').write_text(FAKE_CURL.replace('/v0.9.0/', f'/{tag}/'), newline='\n')
+        self.verify('--version', tag, '--skip-smoke', success=True)
+
     def test_reject_missing_values_and_invalid_pins_before_network(self):
         for args in [('--repo',), ('--version',), ('--work-dir',), ('--linux-sha256',),
                      ('--linux-sha256', ''), ('--linux-sha256', 'z' * 64),

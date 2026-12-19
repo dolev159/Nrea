@@ -218,6 +218,8 @@ Everything runs **locally by default**. NREA does not need a cloud account for i
 
 The development [Linux smoke check](docs/release-verification.md#what-the-scripts-verify) rejects incomplete scans and requires the generic fixture’s source map, shipped source and development configuration findings. A nonempty findings list alone is not enough.
 
+In the development Bash verifier, `--version latest` requires a stable tag explicitly marked as a non-prerelease. To inspect a preview without running it, specify its exact tag and use `--skip-smoke`.
+
 ## Latest verified evidence
 
 All numbers below are **MEASURED** from committed evidence unless explicitly marked **NOT MEASURED**. Unless noted, fixtures are first-party synthetic fixtures and timings are single-machine wall-clock measurements. Full detail and caveats: [benchmark results](docs/benchmark-results.md), [leaderboard](docs/leaderboard.md), [methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md), [raw JSON](benchmarks/raw/) and [rendered dashboards](benchmarks/results/).
