@@ -89,6 +89,9 @@ pub fn is_godot_dev_config(path: &str) -> bool {
     if file.starts_with("application-dev.") || file.starts_with("application-development.") {
         return true;
     }
+    if nrea_core::glob::is_env_template(file) {
+        return false;
+    }
     file == ".env" || file.starts_with(".env.")
 }
 
@@ -1715,6 +1718,8 @@ mod tests {
             "data/catalog.json",
             "scripts/Main.gd",
             "application-prod.json",
+            ".env.example",
+            "config/.env.sample",
         ] {
             assert!(!is_godot_dev_config(no), "unexpected dev config: {no}");
         }

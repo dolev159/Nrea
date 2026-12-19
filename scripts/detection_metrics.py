@@ -175,9 +175,9 @@ CORPUS: tuple[CorpusFile, ...] = (
         "APP_MODE=development\n"
         "API_KEY=<set-at-runtime>\n"
         "PASSWORD=${PASSWORD}\n",
-        ("NREA-CFG-001",),
-        "positive",
-        "Hard negative for secret rules, but stock standard policy globs **/.env.* as NREA-CFG-001.",
+        (),
+        "hard-negative",
+        "Env template: documents required keys without shipping live credentials.",
     ),
     CorpusFile(
         "docs/design-notes.md",

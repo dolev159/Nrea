@@ -103,7 +103,7 @@ Fingerprint from the script's `corpus.sha256`:
 | `config/dev.json` | positive | `NREA-CFG-001` | Development configuration glob config/dev.json. |
 | `config/application-dev.properties` | positive | `NREA-CFG-001` | Java/Spring-style development config name. |
 | `config/.env` | positive | `NREA-CFG-001` | Dotenv file; placeholder value is not a secret match. |
-| `config/.env.example` | positive | `NREA-CFG-001` | Hard negative for secret rules, but stock standard policy globs **/.env.* as NREA-CFG-001. |
+| `config/.env.example` | hard-negative | — | Env template: documents required keys without shipping live credentials. |
 | `docs/design-notes.md` | positive | `NREA-DOC-001` | Internal documentation glob docs/design-notes.md. |
 | `web/.DS_Store` | positive | `NREA-META-001` | Sensitive metadata filename .DS_Store. |
 | `src/app.csproj.user` | positive | `NREA-META-001` | Developer artifact extension .user. |
@@ -247,10 +247,10 @@ python scripts/detection_metrics.py --nrea target/release/nrea.exe \
 Against `target/release/nrea.exe` (tool version `1.0.0`, development build 2026-12-19, profile `standard`,
 scan complete, 135 files scanned, scan exit code 1 because findings are present).
 
-- **MEASURED synthetic controlled corpus result**: TP 54, FP 0, FN 0; micro
+- **MEASURED synthetic controlled corpus result**: TP 53, FP 0, FN 0; micro
   precision/recall/F1 = 1.0/1.0/1.0; macro precision/recall/F1 = 1.0/1.0/1.0
   across 13 rules; passed = true; threshold failures = none.
-- Per-rule support: `NREA-CFG-001` 11; `NREA-MAP-001` 7; `NREA-SRC-001` 6;
+- Per-rule support: `NREA-CFG-001` 10; `NREA-MAP-001` 7; `NREA-SRC-001` 6;
   `NREA-DBG-001` 5; `NREA-ASSET-001` 4; `NREA-META-001` 4; `NREA-ARCH-001` 3;
   `NREA-DOC-001` 3; `NREA-SEC-004` 3; `NREA-SEC-001` 2; `NREA-SEC-002` 2;
   `NREA-SEC-003` 2; `NREA-SEC-005` 2.
@@ -270,10 +270,10 @@ recall, absence of false positives on other inputs, or protection.
 - Only built-in file-level rules in `SCORED_RULES` are measured; repository
   integrity (`NREA-INT-001`), external adapters, and binary/archive rules are
   excluded.
-- `.env.example` is intentionally a secret-rule hard negative but a
-  `NREA-CFG-001` positive because the stock policy treats all `.env.*` names as
-  development configuration; change the policy/labels deliberately if that
-  behavior changes.
+- `.env.example` is a hard negative: templates document required keys and are
+  not treated as shipped development configuration. Live files such as `.env`
+  and `.env.local` remain `NREA-CFG-001` positives. Secret rules still inspect
+  template contents.
 - `config/db-settings.json` is a hard negative because the stock `NREA-SEC-004`
   regex requires the secret-like key word directly followed by `:` or `=`;
   quoted JSON keys (`"password": "..."`) do not match, while the unquoted INI

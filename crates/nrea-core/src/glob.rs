@@ -87,6 +87,28 @@ pub fn path_has_extension(path: &str, extensions: &[String]) -> bool {
         .any(|ext| lower.ends_with(&ext.to_ascii_lowercase()))
 }
 
+/// True for dotenv *templates* that document required keys without shipping
+/// live credentials (`.env.example`, `.env.sample`, `.env.template`, `.env.dist`).
+/// Live files such as `.env`, `.env.local`, and `.env.production` stay flagged.
+pub fn is_env_template(path: &str) -> bool {
+    let normalized = path.replace('\\', "/");
+    let file = normalized
+        .rsplit('/')
+        .next()
+        .unwrap_or(normalized.as_str())
+        .to_ascii_lowercase();
+    matches!(
+        file.as_str(),
+        ".env.example"
+            | ".env.sample"
+            | ".env.template"
+            | ".env.dist"
+            | ".env.defaults"
+            | "env.example"
+            | "env.sample"
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -117,6 +139,11 @@ mod tests {
         assert!(!glob_match("*", "a/b"));
         assert!(!glob_match("*", ""));
         assert!(glob_match("", ""));
+        assert!(is_env_template(".env.example"));
+        assert!(is_env_template("config/.env.sample"));
+        assert!(!is_env_template(".env"));
+        assert!(!is_env_template(".env.local"));
+        assert!(!is_env_template(".env.production"));
         assert!(!glob_match("", "a"));
         assert!(glob_match("a//b", "a/b"));
         assert!(glob_match("a/*/b", "a/文件/b"));

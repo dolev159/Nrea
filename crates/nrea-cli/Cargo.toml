@@ -19,6 +19,7 @@ nrea-report = { path = "../nrea-report" }
 nrea-benchmark = { path = "../nrea-benchmark" }
 nrea-harden = { path = "../nrea-harden" }
 nrea-assets = { path = "../nrea-assets" }
+nrea-vm = { path = "../nrea-vm" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

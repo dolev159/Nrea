@@ -666,10 +666,11 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
 
     // Development configurations (generic policy globs plus Java/Spring-style
     // dev config names such as application-dev.properties or config/dev.properties).
-    if any_glob(&policy.scan.dev_config_globs, rel)
-        || lower.ends_with(".env")
-        || lower.ends_with(".envrc")
-        || crate::jar::is_java_dev_config(rel)
+    if !nrea_core::glob::is_env_template(rel)
+        && (any_glob(&policy.scan.dev_config_globs, rel)
+            || lower.ends_with(".env")
+            || lower.ends_with(".envrc")
+            || crate::jar::is_java_dev_config(rel))
     {
         out.findings.push(Finding {
             id: format!("NREA-CFG-001:{rel}"),

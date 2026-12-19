@@ -1,0 +1,21 @@
+[package]
+name = "nrea-vm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Custom bytecode virtualizer and runtime integrity guards for NREA."
+repository = "https://github.com/dolev159/Nrea"
+readme = "README.md"
+keywords = ["anti-reverse-engineering", "virtualization", "integrity", "bytecode"]
+categories = ["command-line-utilities", "cryptography"]
+
+[dependencies]
+nrea-core = { path = "../nrea-core" }
+nrea-assets = { path = "../nrea-assets" }
+nrea-integrity = { path = "../nrea-integrity" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+hex.workspace = true
+ed25519-dalek.workspace = true
+getrandom = "0.2"

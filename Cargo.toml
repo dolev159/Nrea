@@ -10,6 +10,7 @@ members = [
   "crates/nrea-benchmark",
   "crates/nrea-harden",
   "crates/nrea-assets",
+  "crates/nrea-vm",
   "crates/nrea-cli",
 ]
 
