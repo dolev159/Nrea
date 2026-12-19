@@ -194,10 +194,10 @@ class ReleaseChecks(unittest.TestCase):
         self.verify(raw='not JSON')
 
     def test_invalid_json_constants_stop_before_asset_downloads(self):
-        for token in ('NaN', 'Infinity', '-Infinity'):
+        for token in ('NaN', 'Infinity', '-Infinity', '1e309', '-1e309'):
             with self.subTest(token=token):
                 raw = '{"extra":[' + token + '],' + json.dumps(self.metadata)[1:]
-                self.assertIn('invalid JSON numeric constant', self.verify('--skip-smoke', raw=raw))
+                self.assertIn('non-finite JSON number', self.verify('--skip-smoke', raw=raw))
                 self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
         self.metadata['extra'] = ['NaN', 'Infinity', '-Infinity', 1.25]
         self.verify('--skip-smoke', success=True)
@@ -205,7 +205,11 @@ class ReleaseChecks(unittest.TestCase):
     def test_invalid_json_constant_in_doctor_stops_before_scan(self):
         self.doctor['notes'] = [float('nan')]
         (self.root / 'doctor.json').write_text(json.dumps(self.doctor))
-        self.assertIn('invalid JSON numeric constant', self.verify(calls=['--version', 'doctor']))
+        self.assertIn('non-finite JSON number', self.verify(calls=['--version', 'doctor']))
+
+    def test_invalid_json_constant_in_scan_blocks_success(self):
+        self.scan['extra'] = {'measurement': float('inf')}
+        self.assertIn('non-finite JSON number', self.verify(calls=['--version', 'doctor', 'scan']))
 
     def test_metadata_sizes_and_hashes_gate_the_whole_set(self):
         for item in self.metadata['assets']:
