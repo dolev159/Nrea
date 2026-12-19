@@ -1,4 +1,5 @@
 """Tests for the local signed append-only release transparency ledger."""
+import io
 import json
 from pathlib import Path
 import subprocess

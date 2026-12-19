@@ -31,6 +31,68 @@ class AssetDigestTests(unittest.TestCase):
         self.other = self.root / 'other'
         self.other.write_bytes(b'later')
 
+    @unittest.skipUnless(os.name == 'posix', 'FIFO and symlink controls')
+    def test_json_rejects_links_and_pipes_before_open(self):
+        self.asset.write_bytes(b'{}')
+        link = self.root / 'link'
+        link.symlink_to(self.asset)
+        pipe = self.root / 'pipe'
+        os.mkfifo(pipe)
+        for path in (link, pipe):
+            with self.subTest(name=path.name), mock.patch.object(os, 'open', side_effect=AssertionError), \
+                    mock.patch.object(Path, 'open', side_effect=AssertionError), self.assertRaisesRegex(ValueError, 'regular'):
+                release.load_object(path)
+
+    @unittest.skipUnless(os.name == 'posix', 'renaming an open file')
+    def test_json_rejects_same_bytes_replaced_during_read(self):
+        self.asset.write_bytes(b'{}')
+        self.other.write_bytes(b'{}')
+        original = os.fstat
+
+        def inspect(descriptor):
+            info = original(descriptor)
+            if self.other.exists():
+                self.other.replace(self.asset)
+            return info
+
+        with mock.patch.object(os, 'fstat', inspect), self.assertRaisesRegex(ValueError, 'changed'):
+            release.load_object(self.asset)
+
+    def test_json_rejects_parseable_short_read(self):
+        self.asset.write_bytes(b'{} trailing')
+        original = os.fdopen
+
+        @contextlib.contextmanager
+        def shortened(descriptor, mode):
+            with original(descriptor, mode) as stream:
+                partial = mock.Mock(wraps=stream)
+                partial.read.side_effect = lambda limit: stream.read(min(limit, 2))
+                yield partial
+
+        with mock.patch.object(os, 'fdopen', shortened), self.assertRaisesRegex(ValueError, 'changed during read'):
+            release.load_object(self.asset)
+
+    def test_json_rejects_timestamp_change_without_replacement(self):
+        self.asset.write_bytes(b'{}')
+        original = os.fstat
+        timestamp = self.asset.stat().st_mtime_ns - 10_000_000_000
+
+        def inspect(descriptor):
+            info = original(descriptor)
+            os.utime(self.asset, ns=(timestamp, timestamp))
+            return info
+
+        with mock.patch.object(os, 'fstat', inspect), self.assertRaisesRegex(ValueError, 'changed during read'):
+            release.load_object(self.asset)
+
+    def test_json_exact_bound_and_oversize(self):
+        with mock.patch.object(release, 'MAX_JSON', 8):
+            self.asset.write_bytes(b'{}      ')
+            self.assertEqual(release.load_object(self.asset), {})
+            self.asset.write_bytes(b'{}       ')
+            with self.assertRaisesRegex(ValueError, 'oversized'):
+                release.load_object(self.asset)
+
     def test_same_size_substitution_before_open(self):
         original = Path.stat
 

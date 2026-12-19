@@ -27,10 +27,7 @@ def unique_object(pairs):
 
 
 def load_object(path):
-    with path.open('rb') as stream:
-        raw = stream.read(MAX_JSON + 1)
-    if len(raw) > MAX_JSON:
-        raise ValueError('JSON exceeds size limit')
+    raw = read_policy_file(path, MAX_JSON, 'JSON')
     data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
     if not isinstance(data, dict):
         raise ValueError('expected a JSON object')
@@ -155,9 +152,11 @@ def read_policy_file(path, limit, label):
     before = path.lstat()
     if not regular_input(before):
         raise ValueError(f'expected a regular {label}')
-    raw = read_checked_input(path, before, limit, label)
-    if len(raw) > limit:
+    if before.st_size > limit:
         raise ValueError(f'oversized {label}')
+    raw = read_checked_input(path, before, limit, label)
+    if len(raw) != before.st_size:
+        raise ValueError(f'{label} changed during read')
     return raw
 
 

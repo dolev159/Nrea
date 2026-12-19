@@ -116,7 +116,7 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
 
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    option = partial(parser.add_argument, action=provenance.SingleValue)
+    option = partial(parser.add_argument, action=rm.SingleValue)
     option('--assets-dir', required=True, type=Path)
     option('--tag', required=True)
     option('--out', required=True, type=Path)

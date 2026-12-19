@@ -268,6 +268,11 @@ file before hashing, then checks its identity, size and modification time on the
 and path before returning a digest. If a check fails, stop the writer and verify a fresh,
 private copy. Run `python scripts/test_install_signed.py AssetDigestTests` for local controls.
 
+The development Python reader also checks release API JSON, smoke reports, detached keys,
+signatures and checksum sidecars before and after reading. Supply regular files directly,
+not symlinks, reparse points or pipes. A size or modification-time change during the read
+requires a fresh copy, even if a parse would otherwise succeed.
+
 This detects common file swaps, not every in-place write or a replacement after the final
 check. It is not a lock or an authenticated snapshot. Keep the directory private through use
 and verify the publisher independently.
