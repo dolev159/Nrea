@@ -55,7 +55,7 @@ const NESTED_SUBCOMMANDS: [&str; 14] = [
     "inspect",
 ];
 
-const LONG_FLAGS: [&str; 48] = [
+const LONG_FLAGS: [&str; 49] = [
     "--dir",
     "--profile",
     "--preset",
@@ -93,6 +93,7 @@ const LONG_FLAGS: [&str; 48] = [
     "--runs",
     "--input",
     "--format",
+    "--format-output",
     "--protect",
     "--compare",
     "--verify",
