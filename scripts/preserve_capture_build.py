@@ -69,9 +69,20 @@ def preserve(args, work):
     validate(record, args.host, version, digest)
     check_checkout_bytes.compare(ROOT, args.commit)
     args.out.mkdir(mode=0o700)
-    metadata.write_exclusive(args.out / asset, binary, mode=0o600)
-    metadata.write_exclusive(args.out / receipt.name, raw, mode=0o600)
-    return {'asset': asset, 'sha256': digest, 'commit': args.commit, 'receipts_authenticated': False}
+    directory = metadata.real_directory(args.out)
+    exported = args.out / asset
+    record_path = args.out / receipt.name
+    metadata.write_exclusive(exported, binary, mode=0o600)
+    metadata.write_exclusive(record_path, raw, mode=0o600)
+    receipt_digest = hashlib.sha256(raw).hexdigest()
+    if (not os.path.samestat(directory, metadata.real_directory(args.out))
+            or release.binary_digest(exported, len(binary)) != digest
+            or release.binary_digest(record_path, len(raw)) != receipt_digest
+            or any(entry not in (exported, record_path) for entry in args.out.iterdir())
+            or not os.path.samestat(directory, metadata.real_directory(args.out))):
+        raise ValueError('preserved output changed during handoff')
+    return {'asset': asset, 'sha256': digest, 'receipt_sha256': receipt_digest,
+            'commit': args.commit, 'receipts_authenticated': False}
 
 
 def main(argv=None):
