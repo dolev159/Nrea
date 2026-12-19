@@ -84,7 +84,7 @@ node integrations/javascript/signed-demo.mjs
 
 It signs an inventory, tampers with a file, then restores it, and prints **PASS → REJECT → PASS**.
 
-**Download the CLI** from the [v1.0.0 release](https://github.com/dolev159/Nrea/releases/tag/v1.0.0) (x86-64 Windows, Linux and macOS), or build from source with stable Rust:
+**Download the CLI** from the [v1.1.0 release](https://github.com/dolev159/Nrea/releases/tag/v1.1.0) (x86-64 Windows, Linux and macOS), or build from source with stable Rust:
 
 ```bash
 git clone https://github.com/dolev159/Nrea.git
@@ -92,7 +92,7 @@ cd Nrea
 cargo build --locked --release -p nrea-cli   # binary: target/release/nrea
 ```
 
-> The features listed under [Since v1.0.0](#since-v100) are on `main` and are in a source build, not in the v1.0.0 download.
+> v1.1.0 is the first signed release: each binary has a `.sha256` file, and `nrea-release-metadata.json` plus `nrea-release-provenance.json` are Ed25519-signed by the release workflow (key id `f9d903fc805269a7`). See [release signing](docs/release-workflow-signing.md).
 
 **Run it on your own release directory:**
 
@@ -179,9 +179,9 @@ NREA was built during the [Fireworks Ultra-fast Buildathon](https://ultra-fast-b
 - **Other AI assistance is disclosed**, not mixed in: [AI assistance disclosure](docs/AI-DISCLOSURE.md).
 - **Evidence over claims:** [evidence index](EVIDENCE-INDEX.md), [release gates](RELEASE-GATES.md), [submission write-up](docs/SUBMISSION.md).
 
-## Since v1.0.0
+## New in v1.1.0
 
-On `main`, for the next release:
+Added since v1.0.0:
 
 - **Fail-closed scans:** `--fail-on-incomplete` (on by default in the hardened profile) exits with code 3 on any partial scan. See [strict completeness](docs/cli-reference.md).
 - **Fewer false positives:** the private-key rule now needs key material after the PEM header, so code that only mentions the header is not flagged (MEASURED on a 25,750-file npm tree: 3 → 0), while keys split across string literals are still caught. See the [changelog](CHANGELOG.md).
