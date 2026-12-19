@@ -19,6 +19,9 @@ fi
 
 SAMPLE="$ROOT/fixtures/sample-game"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/nrea-quickstart.XXXXXX")"
+# macOS TMPDIR is often /var/folders/..., and /var is a symlink to /private/var.
+# NREA rejects key paths whose ancestors are symlinks, so resolve the real path.
+WORK="$(cd -- "$WORK" && pwd -P)"
 cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT
 
