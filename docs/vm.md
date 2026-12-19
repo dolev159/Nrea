@@ -22,8 +22,8 @@ The interpreter fails closed when:
 - the Ed25519 signature does not match
 - AES-GCM authentication fails
 - the self-checksum does not match
-- `--strict-runtime` is set and a debugger is attached (Linux `TracerPid`, macOS `P_TRACED`,
-  Windows `IsDebuggerPresent`)
+- `--strict-runtime` is set and a debugger is attached (Linux `TracerPid`, macOS
+  `proc_pidinfo` / `PROC_FLAG_TRACED`, Windows `IsDebuggerPresent`)
 
 ## Commands
 

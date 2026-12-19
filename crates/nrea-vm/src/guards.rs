@@ -18,9 +18,9 @@ pub fn verify_checksum(bytes: &[u8], expected_hex: &str) -> Result<(), String> {
 
 /// Best-effort debugger presence check for the current process.
 ///
-/// Linux: `/proc/self/status` TracerPid. macOS: `P_TRACED`. Windows: `IsDebuggerPresent`.
-/// A true result means a debugger is attached; callers that request strict runtime
-/// refuse to execute the protected module.
+/// Linux: `/proc/self/status` TracerPid. macOS: `proc_pidinfo` `PROC_FLAG_TRACED`.
+/// Windows: `IsDebuggerPresent`. A true result means a debugger is attached; callers
+/// that request strict runtime refuse to execute the protected module.
 pub fn debugger_present() -> bool {
     debugger_present_impl()
 }
@@ -40,25 +40,26 @@ fn debugger_present_impl() -> bool {
 
 #[cfg(target_os = "macos")]
 fn debugger_present_impl() -> bool {
-    // CTL_KERN=1, KERN_PROC=14, KERN_PROC_PID=1
-    let mut info: libc::kinfo_proc = unsafe { std::mem::zeroed() };
-    let mut size = std::mem::size_of::<libc::kinfo_proc>();
+    // Apple sys/proc_info.h: PROC_FLAG_TRACED is bit 1 of proc_bsdinfo.pbi_flags.
+    // libc 0.2 no longer exports kinfo_proc / P_TRACED on Darwin, so use libproc.
+    const PROC_FLAG_TRACED: u32 = 0x0000_0002;
+    let mut info = std::mem::MaybeUninit::<libc::proc_bsdinfo>::zeroed();
+    let size = std::mem::size_of::<libc::proc_bsdinfo>() as libc::c_int;
     let pid = unsafe { libc::getpid() };
-    let mut mib = [libc::CTL_KERN, libc::KERN_PROC, libc::KERN_PROC_PID, pid];
     let rc = unsafe {
-        libc::sysctl(
-            mib.as_mut_ptr(),
-            4,
-            &mut info as *mut _ as *mut libc::c_void,
-            &mut size,
-            std::ptr::null_mut(),
+        libc::proc_pidinfo(
+            pid,
+            libc::PROC_PIDTBSDINFO,
             0,
+            info.as_mut_ptr() as *mut libc::c_void,
+            size,
         )
     };
-    if rc != 0 {
+    if rc != size {
         return false;
     }
-    (info.kp_proc.p_flag & libc::P_TRACED) != 0
+    let info = unsafe { info.assume_init() };
+    (info.pbi_flags & PROC_FLAG_TRACED) != 0
 }
 
 #[cfg(windows)]

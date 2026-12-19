@@ -194,6 +194,10 @@ fn compile_source_dispatches_by_extension() {
 
 #[test]
 fn debugger_guard_is_queryable() {
-    let _ = nrea_vm::debugger_present();
+    assert!(
+        !nrea_vm::debugger_present(),
+        "unit tests must run without an attached debugger"
+    );
     nrea_vm::enforce_runtime(false).unwrap();
+    nrea_vm::enforce_runtime(true).unwrap();
 }

@@ -101,7 +101,7 @@ The sample game ships exposures plus license, rules, and score logic. `protect -
 | 3. Custom bytecode VM | `nrea protect --vm` compiles `.nrea`, `// nrea-vm` JS, and a documented WASM i32 subset into AES-256-GCM modules with per-build opcode maps, encrypted pools, opaque predicates, and a flattened dispatcher | Selected logic only. Native engines, full JavaScript, and arbitrary WASM stay out of scope |
 | 4. Ed25519 integrity | Signed manifests, signed VM modules, runtime self-checksums, and fail-closed verify | Detects tampering. A determined analyst with the runtime can still study the interpreter |
 
-Runtime guards in `nrea-vm` check Ed25519 signatures, AES-GCM authentication, module self-checksums, and debugger presence on Linux (`TracerPid`), macOS (`P_TRACED`), and Windows (`IsDebuggerPresent`) when `--strict-runtime` is set. These checks raise casual-analysis cost. They are not anti-cheat, not anti-VM, and not a kernel component.
+Runtime guards in `nrea-vm` check Ed25519 signatures, AES-GCM authentication, module self-checksums, and debugger presence on Linux (`TracerPid`), macOS (`proc_pidinfo` / `PROC_FLAG_TRACED`), and Windows (`IsDebuggerPresent`) when `--strict-runtime` is set. These checks raise casual-analysis cost. They are not anti-cheat, not anti-VM, and not a kernel component.
 
 ## NREA vs BLA
 
