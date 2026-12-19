@@ -3,10 +3,11 @@ name = "nrea-integrity"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 description = "Deterministic SHA-256 manifests, Ed25519 signing, and integrity verification for NREA."
 
 [dependencies]
-nrea-core = { path = "../nrea-core" }
+nrea-core = { path = "../nrea-core", version = "1.1.0" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

@@ -11,8 +11,8 @@ import unittest
 SCRIPT = Path(__file__).resolve().with_name('install.sh')
 
 
-@unittest.skipUnless(platform.system() in ('Linux', 'Darwin') and platform.machine() in ('x86_64', 'amd64'),
-                     'installer supports only Linux and macOS x86_64')
+@unittest.skipUnless(platform.system() in ('Linux', 'Darwin') and platform.machine() in ('x86_64', 'amd64', 'aarch64', 'arm64'),
+                     'installer supports Linux and macOS x86_64 or aarch64')
 class ShellInstall(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()

@@ -180,7 +180,7 @@ Any feature request that requires one of the above is out of scope and should be
 | T9 Build substitution | Manifest + Ed25519 signature lets consumers verify the shipped tree matches what was signed; reproducible deterministic manifest enables diffing; MSBuild/Unity integration runs in the build | `nrea-integrity`, .NET MSBuild integration, Unity UPM package (experimental) | [Local attestation](provenance.md) binds a manifest, not independent proof of an honest builder; trust depends on key custody |
 | T10 Client-side trust violation | Architecture advisory recommends server-authoritative validation and keeping secrets server-side; integrity verification detects modified release files at rest | architecture advisory, `nrea-integrity` | Runtime patching/hooking/memory dumps are out of scope; client integrity is not player trust |
 | T11 Modified package distribution | Signed manifest verification by installer/launcher/CI; asset inventory and hash mismatch reporting | `nrea-integrity`, `nrea-report` | Consumers must actually verify; stores/installers outside NREA's control may not check |
-| T12 Analyzer / agent manipulation | Explicit non-goals prohibit prompt injection, analyzer disruption, exhaustion, and anti-debug; reports are structured (JSON/SARIF/HTML) for legitimate tooling | policy + all crates | Third-party tools may still misinterpret findings; NREA outputs should be treated as advisory evidence |
+| T12 Analyzer / agent manipulation | Explicit non-goals prohibit prompt injection, analyzer disruption, and exhaustion; reports are structured (JSON/SARIF/HTML) for legitimate tooling. `nrea-vm` may fail closed on debugger presence and integrity mismatch | policy + all crates | Third-party tools may still misinterpret findings; NREA outputs should be treated as advisory evidence |
 
 ---
 
@@ -200,9 +200,11 @@ Any feature request that requires one of the above is out of scope and should be
 
 ## 10. Out-of-scope environments and follow-ups
 
-- Runtime memory protection, native packing and virtualization (covered by other tool
-  categories; explicitly not NREA).
-- Kernel-level anti-cheat, anti-debug, or anti-VM (explicitly not NREA).
+- Runtime memory protection, native packing, and virtualization of arbitrary native binaries
+  (covered by other tool categories). Documented `.nrea`, marked JavaScript, and WASM i32
+  modules can be virtualized by `nrea-vm`.
+- Kernel-level anti-cheat and anti-VM (explicitly not NREA). User-mode debugger presence
+  checks in `nrea-vm` fail closed when `--strict-runtime` is set; they are not anti-cheat.
 - Hosted builder attestations and keyless signing (Cosign/Sigstore) are not implied by local Ed25519 provenance.
 - Threat model should be revisited whenever a new scanner rule category, integration, or report
   format is added.

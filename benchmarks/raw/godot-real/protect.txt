@@ -1,3 +1,0 @@
-protected 'export' -> 'protected': copied 1 files (3152 bytes), removed 0, archived 0, manifest written: true, signed: false
-findings: 8 -> 7 (critical 0, high 4, medium 3, low 0, info 0)
-policy gate: 4 finding(s) at or above 'high' remain in staged output

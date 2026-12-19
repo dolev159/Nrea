@@ -3,6 +3,7 @@ name = "nrea-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 description = "Core data model, policy, and bounded filesystem utilities for NREA."
 
 [dependencies]

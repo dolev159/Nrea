@@ -36,9 +36,9 @@ In the development Bash verifier, `--version latest` requires a stable tag expli
 
 Development checkout: [ledger rejection memory](release-ledger.md#rejection-memory-control) measures malformed inputs separately from successful signature verification.
 
-Development checkout: [Python manifest rejection cost](../EVIDENCE-INDEX.md#python-verifier-rejection-cost) compares diagnostic allocation before and after enforcing the file limit on the decoded array.
+Development checkout: [Python manifest rejection cost](archive/EVIDENCE-INDEX.md#python-verifier-rejection-cost) compares diagnostic allocation before and after enforcing the file limit on the decoded array.
 
-For the [desktop and writer replay](../EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt. The development [desktop intake tools](receipt-intake.md) support isolated Python (`-I`) and reject repeated approval options before reading exports or staging ZIPs.
+For the [desktop and writer replay](archive/EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt. The development [desktop intake tools](receipt-intake.md) support isolated Python (`-I`) and reject repeated approval options before reading exports or staging ZIPs.
 
 ## How NREA compares
 
@@ -102,7 +102,7 @@ Development [provenance commands](release-provenance.md#cli) reject repeated val
 
 Development only: [replay offline receipt intake](testing.md#offline-release-summary) with synthetic archives before collecting native evidence.
 
-For pending reviews, [replay installer and desktop checks together](../EVIDENCE-INDEX.md#installer-and-receipt-replay). These fixture checks do not certify native installations or change the released binaries.
+For pending reviews, [replay installer and desktop checks together](archive/EVIDENCE-INDEX.md#installer-and-receipt-replay). These fixture checks do not certify native installations or change the released binaries.
 
 Development only: [check Intel wheel payloads](intel-payload-review.md) before independent approval.
 

@@ -7,7 +7,7 @@ temporary copies of two first-party synthetic fixtures, with the same functional
 scanner applied to baseline and BLA-hardened directories.
 
 Reproduction script: [`scripts/bla_local_comparison.py`](../scripts/bla_local_comparison.py)
-Raw path-hygienic summary: [`benchmarks/raw/bla-local-comparison/summary.json`](../benchmarks/raw/bla-local-comparison/summary.json)
+Raw path-hygienic summary: [`benchmarks/raw/bla-local-comparison/summary.json`](../benchmarks/raw/README.md)
 Related analysis: [competitive validation](competitive-validation.md) and
 [competitive analysis](competitive-analysis.md).
 

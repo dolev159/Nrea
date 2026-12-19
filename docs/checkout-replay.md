@@ -25,7 +25,7 @@ exports (formerly 2,605 vs 2,693); `javascript-demo` totals 3,127 (formerly 3,12
 The hooks still need a Git installation configured to use them and `python` on PATH.
 File modes alone do not enable hooks. No Git settings changed.
 
-The [historical demo](../benchmarks/raw/offline-eval-demo/offline-demo.json) matches the old
+The [historical demo](../benchmarks/raw/README.md) matches the old
 CRLF input hashes, **not** the new LF inputs. Keep it as recorded. All exports scored the
 same synthetic 1/3: one correct, one wrong and one missing. This is a scorer control, not
 an AI protection measurement. Native Windows checkout behavior, build determinism, runtime

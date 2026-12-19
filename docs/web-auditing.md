@@ -401,7 +401,7 @@ enforcement. Recheck after any bundling or CDN transformations.
 **Replay:** run `npm test --prefix "$work"`, then with a trusted Vite installation run
 `python "$work/replay_vite.py" /path/to/vite/bin/vite.js`. The replay creates first-party input
 in temporary directories and checks both pins using Python's independent HTML parser and
-`hashlib`. [MEASURED on Linux](../benchmarks/raw/web-demo/sri-vite.json): Vite 7.3.8 and Node
+`hashlib`. [MEASURED on Linux](../benchmarks/raw/README.md): Vite 7.3.8 and Node
 24.22.3 produced matching stamped HTML in two builds, 203 bytes before and 371 after. In each
 build, changing either JS or CSS by one byte independently failed verification; restoring both
 passed. Browser runtime and network behavior: NOT MEASURED.
@@ -436,7 +436,7 @@ To replay on Linux with Node and npm, run from the checkout:
 
 Only this opt-in harness runs the generated first-party function. It compares executable text
 before the directive, checks the result and report redaction, then removes the temporary build.
-[Raw measurements](../benchmarks/raw/web-demo/esbuild.json) include full bundle hashes; byte sizes
+[Raw measurements](../benchmarks/raw/README.md) include full bundle hashes; byte sizes
 exclude sidecars. No browser execution, reconstruction score or runtime overhead claim.
 
 ## 6. Reproduction

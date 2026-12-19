@@ -2,8 +2,6 @@
 #
 # Multi-stage image for the NREA CLI.
 # Build context is limited by .dockerignore to Cargo.toml, Cargo.lock, and crates/.
-# Status: NOT BUILT / NOT TESTED locally (Docker was unavailable in the validation
-# environment); see docs/ci-integration.md.
 
 FROM rust:1-bookworm AS builder
 

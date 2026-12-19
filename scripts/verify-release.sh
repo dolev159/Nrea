@@ -288,10 +288,19 @@ fi
 
 if [ "$SKIP_SMOKE" -eq 1 ]; then
     SMOKE_SUMMARY="SKIPPED (--skip-smoke)"
-elif [ "$(uname -s)" != Linux ] || [ "$(uname -m)" != x86_64 ]; then
-    SMOKE_SUMMARY="SKIPPED (requires Linux x86_64)"
+elif [ "$(uname -s)" != Linux ]; then
+    SMOKE_SUMMARY="SKIPPED (requires Linux)"
 else
-    linux_bin="$DOWNLOAD_DIR/nrea-linux-x86_64"
+    case "$(uname -m)" in
+        x86_64|amd64) linux_bin="$DOWNLOAD_DIR/nrea-linux-x86_64" ;;
+        aarch64|arm64) linux_bin="$DOWNLOAD_DIR/nrea-linux-aarch64" ;;
+        *)
+            SMOKE_SUMMARY="SKIPPED (unsupported Linux architecture)"
+            linux_bin=""
+            ;;
+    esac
+fi
+if [ -n "${linux_bin:-}" ] && [ "$SKIP_SMOKE" -eq 0 ] && [ "$(uname -s)" = Linux ]; then
     version="${TAG#v}"
     fixture="$(cd -- "$SCRIPT_DIR/.." && pwd)/fixtures/generic-release"
     chmod +x -- "$linux_bin" || fail "Cannot make verified binary executable"

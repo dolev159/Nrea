@@ -2,7 +2,8 @@
 """Validate NREA JSON outputs against the versioned schemas in schemas/.
 
 Usage: python scripts/validate-schemas.py [paths...]
-If no paths are given, validates all raw reports under benchmarks/raw/.
+If no paths are given, validates remaining committed JSON under benchmarks/raw/
+and compact summaries under benchmarks/results/.
 Requires the `jsonschema` Python package.
 """
 import json
@@ -46,8 +47,11 @@ def main():
         targets = [Path(p) for p in sys.argv[1:]]
     else:
         raw = ROOT / "benchmarks" / "raw"
+        results = ROOT / "benchmarks" / "results"
         if raw.exists():
             targets = sorted(p for p in raw.rglob("*.json") if p.is_file())
+        if results.exists():
+            targets.extend(sorted(p for p in results.glob("*.json") if p.is_file()))
 
     def provenance_schema_kind(name):
         if not name.endswith(".json"):

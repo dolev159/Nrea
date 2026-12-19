@@ -26,7 +26,13 @@ FILES = [
     ROOT / "CONTRIBUTING.md",
     ROOT / "SECURITY.md",
 ]
-FILES.extend(sorted((ROOT / "docs").rglob("*.md")))
+FILES.extend(
+    sorted(
+        p
+        for p in (ROOT / "docs").rglob("*.md")
+        if "archive" not in p.relative_to(ROOT / "docs").parts
+    )
+)
 
 FENCE_RE = re.compile(r"^\s*(```|~~~)")
 BACKTICK_RUN_RE = re.compile(r"`+")

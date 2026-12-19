@@ -1,6 +1,6 @@
 # NREA capability and platform support matrix
 
-See the [development matrix](project/ENGINEERING-STATUS.md) for per-platform limits, runtime evidence and remaining tests. [Path remapping and client isolation](../EVIDENCE-INDEX.md) are fixture experiments, not new CLI transformations.
+See the [development matrix](project/ENGINEERING-STATUS.md) for per-platform limits, runtime evidence and remaining tests. [Path remapping and client isolation](archive/EVIDENCE-INDEX.md) are fixture experiments, not new CLI transformations.
 
 Status meanings: **Supported** (implemented + acceptance evidence), **Experimental** (implemented but
 not verified on the real target or with known gaps), **Planned** (design only), **Unsupported**
@@ -109,6 +109,8 @@ not verified on the real target or with known gaps), **Planned** (design only), 
 
 ## Explicitly unsupported defensive boundaries
 
-Malware concealment, antivirus/EDR evasion, anti-debug/anti-VM/sandbox detection, analyzer
+Malware concealment, antivirus/EDR evasion, anti-VM/sandbox detection, analyzer
 interference/exhaustion, hidden prompt injection, deceptive embedded instructions, credential theft,
 DRM/access-control bypass, exploit/cheat development, kernel components/rootkits.
+`nrea-vm` supports documented bytecode virtualization plus fail-closed debugger and integrity
+checks; see [vm.md](vm.md).

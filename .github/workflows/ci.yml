@@ -28,6 +28,7 @@ jobs:
           ./target/release/nrea doctor
           ./target/release/nrea scan fixtures/generic-release --json /tmp/scan.json || test $? -eq 1
           python3 -c "import json; r=json.load(open('/tmp/scan.json')); assert r['schema_version']=='1.0'; assert r['findings']"
+          bash scripts/quickstart.sh ./target/release/nrea
       - name: Incremental baseline smoke test
         run: |
           set +e
@@ -79,6 +80,7 @@ jobs:
           ./target/release/nrea keygen --out "$tmp/key.json" --public-out "$tmp/pub.json"
           ./target/release/nrea protect fixtures/javascript-demo --output "$tmp/out" --sign-key "$tmp/key.json"
           ./target/release/nrea verify "$tmp/out" --public-key "$tmp/pub.json" --require-signature
+          bash scripts/quickstart.sh ./target/release/nrea
   schemas-and-secrets:
     runs-on: ubuntu-latest
     steps:
@@ -111,3 +113,23 @@ jobs:
           python scripts/test_release_workflow.py
           python scripts/test_release_ledger.py
           python scripts/test_verify_release.py
+  linux-aarch64-smoke:
+    if: ${{ github.event_name != 'push' || (!startsWith(github.ref, 'refs/heads/agentrun/') && !startsWith(github.ref, 'refs/heads/nexus/')) }}
+    timeout-minutes: 30
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Tests
+        run: cargo test --workspace
+      - name: Build release
+        run: cargo build --release --locked -p nrea-cli
+      - name: CLI smoke test
+        run: |
+          uname -m | grep -Eq 'aarch64|arm64'
+          file ./target/release/nrea
+          ./target/release/nrea --version
+          ./target/release/nrea doctor
+          bash scripts/quickstart.sh ./target/release/nrea

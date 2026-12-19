@@ -1,8 +1,0 @@
-adapter functional checks (MEASURED, gate --fail-on high):
-  gate_exit: expected=1 actual=1 PASS
-  gate_findings_total: expected=8 actual=8 PASS
-  gate_findings_by_rule: expected={"NREA-EFUSE-001":1,"NREA-EFUSE-002":1,"NREA-EFUSE-003":1,"NREA-EFUSE-004":1,"NREA-EFUSE-005":1,"NREA-EFUSE-006":1,"NREA-EFUSE-007":1,"NREA-EFUSE-008":1} actual={"NREA-EFUSE-001":1,"NREA-EFUSE-002":1,"NREA-EFUSE-003":1,"NREA-EFUSE-004":1,"NREA-EFUSE-005":1,"NREA-EFUSE-006":1,"NREA-EFUSE-007":1,"NREA-EFUSE-008":1} PASS
-  benchmark_runs_passed: expected=10/10 actual=10/10 PASS
-  benchmark_report_findings_total: expected=8 actual=8 PASS
-  benchmark_report_findings_by_rule: expected={"NREA-EFUSE-001":1,"NREA-EFUSE-002":1,"NREA-EFUSE-003":1,"NREA-EFUSE-004":1,"NREA-EFUSE-005":1,"NREA-EFUSE-006":1,"NREA-EFUSE-007":1,"NREA-EFUSE-008":1} actual={"NREA-EFUSE-001":1,"NREA-EFUSE-002":1,"NREA-EFUSE-003":1,"NREA-EFUSE-004":1,"NREA-EFUSE-005":1,"NREA-EFUSE-006":1,"NREA-EFUSE-007":1,"NREA-EFUSE-008":1} PASS
-  benchmark runs: passed=10/10 failed=0; timing from nrea benchmark (wall-clock ms, peak working set sampled every 5 ms)

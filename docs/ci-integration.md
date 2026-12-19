@@ -41,11 +41,9 @@ Notes:
   mount a writable output directory or override `--user`.
 - The build uses `rust:1-bookworm` and `debian:bookworm-slim` tags. No image digest is
   pinned and no extra packages are installed in the runtime stage.
-- **Validation status: NOT BUILT / NOT TESTED locally.** Docker was not available in the
-  local validation environment, so neither the image build nor a container run was
-  executed. Only the Dockerfile/.dockerignore contents were reviewed and YAML/file checks
-  were run on the other integration files. Build the image in a Docker-capable
-  environment before relying on it in CI.
+- MEASURED on 2026-12-19 in this Linux environment: `docker build -t nrea-cli .` succeeded,
+  `docker run --rm nrea-cli --version` printed `nrea 1.1.0`, and a read-only sample-game scan
+  completed. The image contains only the `nrea` binary and runs as a non-root user.
 
 ## Pre-commit hook
 

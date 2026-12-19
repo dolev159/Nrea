@@ -1,8 +1,0 @@
-adapter functional checks (MEASURED, gate --fail-on high):
-  gate_exit: expected=1 actual=1 PASS
-  gate_findings_total: expected=21 actual=21 PASS
-  gate_findings_by_rule: expected={"NREA-WEB-001":1,"NREA-WEB-002":2,"NREA-WEB-003":2,"NREA-WEB-004":3,"NREA-WEB-005":1,"NREA-WEB-006":1,"NREA-WEB-007":1,"NREA-WEB-008":1,"NREA-WEB-009":1,"NREA-WEB-010":1,"NREA-WEB-011":1,"NREA-WEB-012":1,"NREA-WEB-013":1,"NREA-WEB-014":1,"NREA-WEB-015":1,"NREA-WEB-ARCH-001":2} actual={"NREA-WEB-004":3,"NREA-WEB-008":1,"NREA-WEB-015":1,"NREA-WEB-002":2,"NREA-WEB-012":1,"NREA-WEB-013":1,"NREA-WEB-ARCH-001":2,"NREA-WEB-001":1,"NREA-WEB-014":1,"NREA-WEB-007":1,"NREA-WEB-005":1,"NREA-WEB-009":1,"NREA-WEB-010":1,"NREA-WEB-011":1,"NREA-WEB-003":2,"NREA-WEB-006":1} PASS
-  benchmark_runs_passed: expected=10/10 actual=10/10 PASS
-  benchmark_report_findings_total: expected=21 actual=21 PASS
-  benchmark_report_findings_by_rule: expected={"NREA-WEB-001":1,"NREA-WEB-002":2,"NREA-WEB-003":2,"NREA-WEB-004":3,"NREA-WEB-005":1,"NREA-WEB-006":1,"NREA-WEB-007":1,"NREA-WEB-008":1,"NREA-WEB-009":1,"NREA-WEB-010":1,"NREA-WEB-011":1,"NREA-WEB-012":1,"NREA-WEB-013":1,"NREA-WEB-014":1,"NREA-WEB-015":1,"NREA-WEB-ARCH-001":2} actual={"NREA-WEB-004":3,"NREA-WEB-008":1,"NREA-WEB-015":1,"NREA-WEB-002":2,"NREA-WEB-012":1,"NREA-WEB-013":1,"NREA-WEB-ARCH-001":2,"NREA-WEB-001":1,"NREA-WEB-014":1,"NREA-WEB-007":1,"NREA-WEB-005":1,"NREA-WEB-009":1,"NREA-WEB-010":1,"NREA-WEB-011":1,"NREA-WEB-003":2,"NREA-WEB-006":1} PASS
-  benchmark runs: passed=10/10 failed=0; timing from nrea benchmark (wall-clock ms, peak working set sampled every 5 ms)

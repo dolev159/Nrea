@@ -146,7 +146,7 @@ python scripts/android-manifest-check.py
 The script builds a tiny first-party framework stub defining only the five attribute IDs
 used by the existing AXML reader. It links the same XML twice per configuration (ordinary
 and `--proto-format`), placing only the latter manifest into a synthetic bundle ZIP. It
-asserts parsed values, paths, exact rule sets and exit codes. [Results](../benchmarks/raw/android-demo/aapt2.json)
+asserts parsed values, paths, exact rule sets and exit codes. [Results](../benchmarks/raw/README.md)
 are manifest-level evidence only. Use `--aapt2` to select a local compiler.
 
 ### D8 and bundletool replay
@@ -158,7 +158,7 @@ compiler JARs. No `javap`, downloads, device, credentials or Gradle project are 
 python scripts/android-dex-check.py --ecj "$ECJ_JAR" --bundletool "$BUNDLETOOL_JAR"
 ```
 
-[MEASURED results and versions](../benchmarks/raw/android-demo/d8.json): Linux, ECJ 3.45.0
+[MEASURED results and versions](../benchmarks/raw/README.md): Linux, ECJ 3.45.0
 (target 17), Java 21.0.13.1, D8 3.3.28 from bundletool 1.18.3. The script also accepts
 `--d8-jar` if D8 is separate, or omit `--ecj` for `javac --release 17` (alternate toolchains
 NOT MEASURED). Rebuild from the first-party Java sources: this D8 version rejected the

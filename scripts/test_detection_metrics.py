@@ -157,7 +157,7 @@ class CorpusTests(unittest.TestCase):
 
     def test_every_scored_rule_has_positive_labels_and_hard_negatives_exist(self):
         expected = METRICS.expected_findings()
-        self.assertEqual(len(expected), 54)
+        self.assertEqual(len(expected), 53)
         self.assertEqual(set(METRICS.SCORED_RULES), {rule for rule, _ in expected})
         support = {
             rule: sum(1 for r, _ in expected if r == rule)
@@ -170,7 +170,7 @@ class CorpusTests(unittest.TestCase):
             {
                 "NREA-ARCH-001": 3,
                 "NREA-ASSET-001": 4,
-                "NREA-CFG-001": 11,
+                "NREA-CFG-001": 10,
                 "NREA-DBG-001": 5,
                 "NREA-DOC-001": 3,
                 "NREA-MAP-001": 7,
@@ -187,7 +187,7 @@ class CorpusTests(unittest.TestCase):
             kind: sum(1 for item in METRICS.CORPUS if item.kind == kind)
             for kind in ("positive", "negative", "hard-negative")
         }
-        self.assertEqual(kinds, {"positive": 54, "negative": 15, "hard-negative": 66})
+        self.assertEqual(kinds, {"positive": 53, "negative": 15, "hard-negative": 67})
 
         by_path = {item.path: item for item in METRICS.CORPUS}
         # Hard negative examples explicitly required by the benchmark scope.
@@ -197,9 +197,8 @@ class CorpusTests(unittest.TestCase):
         self.assertEqual(by_path["docs/env-placeholder.txt"].expected, ())
         self.assertEqual(by_path["README.md"].expected, ())
         self.assertEqual(by_path["dist/app.js"].expected, ())
-        # Stock standard policy intentionally globs **/.env.* as dev config;
-        # this placeholder remains a hard negative for secret rules only.
-        self.assertEqual(by_path["config/.env.example"].expected, ("NREA-CFG-001",))
+        # Env templates are hard negatives: they are meant to ship as docs.
+        self.assertEqual(by_path["config/.env.example"].expected, ())
 
         # All required positive categories are represented.
         for path in (
@@ -438,10 +437,10 @@ class MetricsTests(unittest.TestCase):
             self.assertTrue(result["passed"])
             self.assertEqual(result["threshold_failures"], [])
             self.assertEqual(result["corpus"]["files"], 135)
-            self.assertEqual(result["corpus"]["expected_findings"], 54)
-            self.assertEqual(result["corpus"]["positive_files"], 54)
-            self.assertEqual(result["corpus"]["negative_files"], 81)
-            self.assertEqual(result["corpus"]["hard_negative_files"], 66)
+            self.assertEqual(result["corpus"]["expected_findings"], 53)
+            self.assertEqual(result["corpus"]["positive_files"], 53)
+            self.assertEqual(result["corpus"]["negative_files"], 82)
+            self.assertEqual(result["corpus"]["hard_negative_files"], 67)
             self.assertEqual(result["scanner"]["name"], "fake-nrea")
             self.assertEqual(result["scanner"]["version"], "0.0-test")
             self.assertEqual(result["scanner"]["exit_code"], 1)
@@ -455,7 +454,7 @@ class MetricsTests(unittest.TestCase):
             self.assertEqual(result["duplicate_builtin_findings"], [])
             self.assertEqual(result["false_positives"], [])
             self.assertEqual(result["false_negatives"], [])
-            self.assertEqual(result["micro"]["tp"], 54)
+            self.assertEqual(result["micro"]["tp"], 53)
             self.assertEqual(result["micro"]["fp"], 0)
             self.assertEqual(result["micro"]["fn"], 0)
             self.assertEqual(result["micro"]["precision"], 1.0)
@@ -499,12 +498,12 @@ class MetricsTests(unittest.TestCase):
             self.assertFalse(result["passed"])
             self.assertIn("NREA-SEC-003 recall", stderr)
             self.assertIn("NREA-MAP-001 precision", stderr)
-            self.assertEqual(result["micro"]["tp"], 53)
+            self.assertEqual(result["micro"]["tp"], 52)
             self.assertEqual(result["micro"]["fp"], 1)
             self.assertEqual(result["micro"]["fn"], 1)
-            self.assertAlmostEqual(result["micro"]["precision"], 53 / 54)
-            self.assertAlmostEqual(result["micro"]["recall"], 53 / 54)
-            self.assertAlmostEqual(result["micro"]["f1"], 53 / 54)
+            self.assertAlmostEqual(result["micro"]["precision"], 52 / 53)
+            self.assertAlmostEqual(result["micro"]["recall"], 52 / 53)
+            self.assertAlmostEqual(result["micro"]["f1"], 52 / 53)
             self.assertEqual(result["rules"]["NREA-MAP-001"]["tp"], 7)
             self.assertEqual(result["rules"]["NREA-MAP-001"]["fp"], 1)
             self.assertEqual(result["rules"]["NREA-MAP-001"]["fn"], 0)
@@ -574,7 +573,7 @@ class MetricsTests(unittest.TestCase):
             strict = json.loads(stdout)
             self.assertEqual(
                 strict["threshold_failures"],
-                [f"micro_precision {53 / 54:.6f} < 0.9900"],
+                [f"micro_precision {52 / 53:.6f} < 0.9900"],
             )
 
     def test_duplicates_and_external_origin_findings_are_not_double_counted(self):
@@ -586,7 +585,7 @@ class MetricsTests(unittest.TestCase):
             fake = make_fake_cli(tmp_path, {"findings": findings})
             result = METRICS.run_benchmark(fake)
             self.assertTrue(result["passed"], result["threshold_failures"])
-            self.assertEqual(result["micro"]["tp"], 54)
+            self.assertEqual(result["micro"]["tp"], 53)
             self.assertEqual(result["micro"]["fp"], 0)
             self.assertEqual(result["micro"]["fn"], 0)
             self.assertEqual(

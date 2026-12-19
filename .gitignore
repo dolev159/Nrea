@@ -24,9 +24,32 @@ auth.json
 .codex/
 .config/
 
-# autopilot runtime
-autopilot/logs/
-autopilot/STOP
+# archived autopilot runtime
+docs/archive/autopilot/logs/
+docs/archive/autopilot/STOP
+# Regenerable raw scan dumps (keep compact summaries in benchmarks/results/)
+benchmarks/raw/**
+!benchmarks/raw/README.md
+!benchmarks/raw/generic-release/
+!benchmarks/raw/generic-release/scan-baseline.json
+!benchmarks/raw/generic-release/llm-*.json
+!benchmarks/raw/javascript-demo/
+!benchmarks/raw/javascript-demo/llm-*.json
+!benchmarks/raw/dotnet-demo/
+!benchmarks/raw/dotnet-demo/llm-*.json
+!benchmarks/raw/large-build-256mb/
+!benchmarks/raw/large-build-256mb/summary.json
+!benchmarks/raw/unity-il2cpp-real/
+!benchmarks/raw/unity-il2cpp-real/adapter-real-metadata-scan.json
+!benchmarks/raw/unity-assetbundle-real/
+!benchmarks/raw/unity-assetbundle-real/adapter-real-dir-scan.json
+!benchmarks/raw/server-isolation-demo/
+!benchmarks/raw/server-isolation-demo/markers/
+!benchmarks/raw/server-isolation-demo/markers/**
+!benchmarks/raw/native-demo/
+!benchmarks/raw/native-demo/path-remap/
+!benchmarks/raw/native-demo/path-remap/**
+
 # Unreal fixture binary intermediates must remain tracked and byte-stable
 !fixtures/unreal-demo/release/Game/Intermediate/Build/
 !fixtures/unreal-demo/release/Game/Intermediate/Build/Win64/Game.pch

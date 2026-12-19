@@ -1,4 +1,4 @@
-"""Install a local signed NREA release on x86-64 Linux, macOS or Windows without execution."""
+"""Install a local signed NREA release on Linux, macOS or Windows without execution."""
 import argparse
 from contextlib import contextmanager
 from functools import partial
@@ -101,23 +101,31 @@ def stage_release(assets, staged, selected):
     return hashes
 
 
-def check_elf(staged):
+def check_elf(staged, machine=b'\x3e\0', label='x86-64'):
     with staged.open('rb') as stream:
         header = stream.read(64)
     if (len(header) != 64 or header[:7] != b'\x7fELF\x02\x01\x01'
-            or header[16:18] not in (b'\x02\0', b'\x03\0') or header[18:20] != b'\x3e\0'):
-        raise ValueError('expected a little-endian x86-64 ELF executable or PIE header')
+            or header[16:18] not in (b'\x02\0', b'\x03\0') or header[18:20] != machine):
+        raise ValueError(f'expected a little-endian {label} ELF executable or PIE header')
 
 
-def check_macho(staged):
+def check_elf_aarch64(staged):
+    check_elf(staged, machine=b'\xb7\0', label='AArch64')
+
+
+def check_macho(staged, cpu=0x01000007, label='x86-64'):
     with staged.open('rb') as stream:
         header = stream.read(32)
     if len(header) == 32:
-        magic, cpu, _, kind, count, size = struct.unpack_from('<6I', header)
-        if (magic == 0xfeedfacf and cpu == 0x01000007 and kind == 2 and count > 0
+        magic, got_cpu, _, kind, count, size = struct.unpack_from('<6I', header)
+        if (magic == 0xfeedfacf and got_cpu == cpu and kind == 2 and count > 0
                 and count * 8 <= size <= staged.stat().st_size - 32 and size % 8 == 0):
             return
-    raise ValueError('expected a thin x86-64 Mach-O executable header')
+    raise ValueError(f'expected a thin {label} Mach-O executable header')
+
+
+def check_macho_arm64(staged):
+    check_macho(staged, cpu=0x0100000C, label='arm64')
 
 
 def check_pe(staged):
@@ -411,12 +419,15 @@ def snapshot_metadata(source, directory):
 def select_target():
     targets = {
         ('Linux', 'x86_64'): (release.LINUX, 'nrea', check_elf),
+        ('Linux', 'aarch64'): (release.LINUX_ARM, 'nrea', check_elf_aarch64),
         ('Darwin', 'x86_64'): (release.MACOS, 'nrea', check_macho),
+        ('Darwin', 'arm64'): (release.MACOS_ARM, 'nrea', check_macho_arm64),
+        ('Darwin', 'aarch64'): (release.MACOS_ARM, 'nrea', check_macho_arm64),
         ('Windows', 'amd64'): (release.WINDOWS, 'nrea.exe', check_pe),
     }
     host = platform.system(), platform.machine().lower()
     if host not in targets:
-        raise ValueError('signed installer requires x86-64 Linux, macOS or Windows')
+        raise ValueError('signed installer requires x86-64 or aarch64 Linux/macOS, or x86-64 Windows')
     return targets[host]
 
 

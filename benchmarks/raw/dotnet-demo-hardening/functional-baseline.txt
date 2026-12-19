@@ -1,1 +1,0 @@
-self-test: PASS (24 checks)

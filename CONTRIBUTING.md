@@ -5,9 +5,10 @@ Thanks for helping make NREA a trustworthy, evidence-driven software-protection 
 ## Ground rules
 
 - Only protect software you own or are explicitly authorized to test.
-- Defensive boundaries are architectural: no malware concealment, anti-debug/anti-VM, analyzer
-  disruption, hidden prompt injection, DRM/access-control bypass, exploit/cheat tooling, or kernel
-  components.
+- Defensive boundaries are architectural: no malware concealment, analyzer disruption, hidden
+  prompt injection, DRM/access-control bypass, exploit/cheat tooling, or kernel components.
+  Runtime integrity checks and fail-closed debugger detection in `nrea-vm` are allowed; they
+  raise the cost of casual analysis and do not claim absolute protection.
 - Never claim a capability without an acceptance test and honest documentation (Supported /
   Experimental / Planned / Unsupported).
 - Never fabricate benchmarks. Label every number MEASURED, MODELED, or NOT MEASURED.

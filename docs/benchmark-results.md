@@ -1,6 +1,6 @@
 # Benchmark results — 2026-12-16 (UTC), nrea 0.2.0
 
-For the separate development experiments on native and Python builds and paired client exposure, see the [evidence index](../EVIDENCE-INDEX.md). The historical results below were not rerun as part of those experiments.
+For the separate development experiments on native and Python builds and paired client exposure, see the [evidence index](archive/EVIDENCE-INDEX.md). The historical results below were not rerun as part of those experiments.
 
 Reproduced by `powershell -ExecutionPolicy Bypass -File scripts/run-benchmarks.ps1` and
 `scripts/unity-e2e.ps1` on Windows 11, Rust 1.100.0, .NET SDK 10.0.300, Node v24.14.1,
@@ -181,7 +181,7 @@ delta comes mainly from stripping, symbol visibility, and LTO. Documented in `do
 
 ### Go compile-path replay (development, MEASURED)
 
-`python scripts/go-build-check.py` with Go 1.26.6 on Linux amd64: 24 builds across Linux amd64, Windows amd64 and macOS arm64, four flag combinations, two checkout roots. With `-trimpath`, 6/6 pairs had identical SHA-256 and 0/12 binaries contained the absolute fixture source marker. Without it, 0/6 pairs matched and 12/12 contained the marker, including stripped binaries. The module marker remained in 24/24. Linux passed 72/72 functional checks. Other runtimes, performance and AI outcomes NOT MEASURED. [Raw evidence](../benchmarks/raw/go-build-demo/replay.json) · [Method and limits](../integrations/go-build/README.md).
+`python scripts/go-build-check.py` with Go 1.26.6 on Linux amd64: 24 builds across Linux amd64, Windows amd64 and macOS arm64, four flag combinations, two checkout roots. With `-trimpath`, 6/6 pairs had identical SHA-256 and 0/12 binaries contained the absolute fixture source marker. Without it, 0/6 pairs matched and 12/12 contained the marker, including stripped binaries. The module marker remained in 24/24. Linux passed 72/72 functional checks. Other runtimes, performance and AI outcomes NOT MEASURED. [Raw evidence](../benchmarks/raw/README.md) · [Method and limits](../integrations/go-build/README.md).
 
 ### Functional reconstruction benchmark (`function_io`, MEASURED, Nexus Auto)
 
@@ -300,7 +300,7 @@ native programs (78.8% with virtualization), reinforcing that obfuscation is cos
 
 ### WebAssembly metadata replay (development, MEASURED)
 
-[Reproduction](wasm-protection.md#built-in-metadata-check) · [Raw JSON](../benchmarks/raw/js-protect-demo-wasm/metadata-replay.json). Same AssemblyScript source and optimization: adding `--debug --sourceMap` produced a 519-byte module with one name section and one source map reference. The 393-byte release matched the checked-in module and had neither. Both passed 19/19 Node checks. This measures metadata, not resistance to reconstruction.
+[Reproduction](wasm-protection.md#built-in-metadata-check) · [Raw JSON](../benchmarks/raw/README.md). Same AssemblyScript source and optimization: adding `--debug --sourceMap` produced a 519-byte module with one name section and one source map reference. The 393-byte release matched the checked-in module and had neither. Both passed 19/19 Node checks. This measures metadata, not resistance to reconstruction.
 
 ### WebAssembly (WAT-disassembly) functional reconstruction (MEASURED, Nexus Auto)
 
@@ -428,7 +428,7 @@ extracted; no SerializedFile parsing; no rewriting; UnityFS encryption is not DR
 
 ### Rust shared library (development, MEASURED)
 
-`python3 scripts/rust-abi-check.py` on Linux x86_64: 7,184 → 1,864 → 1,672 bytes, 8 → 0 → 0 debug sections, 3 → 3 → 1 defined exports. All 13 quote cases passed in each variant. [Method and limitations](native-auditing.md#rust-shared-library-replay) · [Raw results](../benchmarks/raw/rust-abi-demo/replay.json).
+`python3 scripts/rust-abi-check.py` on Linux x86_64: 7,184 → 1,864 → 1,672 bytes, 8 → 0 → 0 debug sections, 3 → 3 → 1 defined exports. All 13 quote cases passed in each variant. [Method and limitations](native-auditing.md#rust-shared-library-replay) · [Raw results](../benchmarks/raw/README.md).
 
 ### Native export metadata auditing (MEASURED)
 
@@ -444,7 +444,7 @@ Mach-O export trie not parsed (documented).
 
 ### Mach-O object comparison (development, MEASURED)
 
-[Cross-build replay](native-auditing.md#macos-app-bundles) using Zig 0.17.1: `-g` → `-g0` removed 9 debug sections on each target. The symbol count stayed at 10 on arm64 and 3 on x86_64. [Object sizes, hashes and flags](../benchmarks/raw/macho-audit-demo/toolchain.json). This replay did not run the cross-built objects or the CLI.
+[Cross-build replay](native-auditing.md#macos-app-bundles) using Zig 0.17.1: `-g` → `-g0` removed 9 debug sections on each target. The symbol count stayed at 10 on arm64 and 3 on x86_64. [Object sizes, hashes and flags](../benchmarks/raw/README.md). This replay did not run the cross-built objects or the CLI.
 
 ### Native PE/ELF metadata auditing (MEASURED)
 
@@ -484,7 +484,7 @@ semantic proof; no rewriting; server-side isolation remains the real boundary.
 
 ### Inline map evidence (development)
 
-MEASURED on Linux, Node 24.22.3 and esbuild 0.28.2: [replay](web-auditing.md#inline-map-replay) and [raw results](../benchmarks/raw/web-demo/esbuild.json). One 90-byte TypeScript input, four configurations. Inline map: 1,017-byte bundle, 90 bytes of embedded source. Inline with source content disabled: 857 bytes, zero embedded source bytes; the inline reference still gates high. Both external builds produced identical 502-byte bundles; shipping the map exposed 90 source bytes and keeping it outside the distribution left no map finding. All four returned 42 on input 21. This measures disclosure of original source text, not secrecy of the compiled logic.
+MEASURED on Linux, Node 24.22.3 and esbuild 0.28.2: [replay](web-auditing.md#inline-map-replay) and [raw results](../benchmarks/raw/README.md). One 90-byte TypeScript input, four configurations. Inline map: 1,017-byte bundle, 90 bytes of embedded source. Inline with source content disabled: 857 bytes, zero embedded source bytes; the inline reference still gates high. Both external builds produced identical 502-byte bundles; shipping the map exposed 90 source bytes and keeping it outside the distribution left no map finding. All four returned 42 on input 21. This measures disclosure of original source text, not secrecy of the compiled logic.
 
 ### Android APK adapter (Experimental, MEASURED on synthetic fixture)
 
@@ -504,7 +504,7 @@ rewriting.
 
 ### Android compiler replay (development, MEASURED)
 
-`python scripts/android-manifest-check.py` with AAPT2 2.20-15009934 and Node 24.22.3: all four checks passed. Binary XML and protobuf XML each produced the same four expected rule IDs with explicit flags enabled (exit 1), none disabled (exit 0). [Raw manifest sizes, hashes and outcomes](../benchmarks/raw/android-demo/aapt2.json). Stub framework and synthetic bundle layout, not installable apps. Runtime compatibility NOT MEASURED.
+`python scripts/android-manifest-check.py` with AAPT2 2.20-15009934 and Node 24.22.3: all four checks passed. Binary XML and protobuf XML each produced the same four expected rule IDs with explicit flags enabled (exit 1), none disabled (exit 0). [Raw manifest sizes, hashes and outcomes](../benchmarks/raw/README.md). Stub framework and synthetic bundle layout, not installable apps. Runtime compatibility NOT MEASURED.
 
 ### Python release auditing (Experimental, MEASURED on synthetic fixture)
 
@@ -518,7 +518,7 @@ bytecode disassembly/decompilation; `.pyc` remains recoverable; no rewriting.
 
 ### Wheel replay (development)
 
-MEASURED: [recipe](python-auditing.md#wheel-record-verification) and [JSON](../benchmarks/raw/python-demo/wheel-replay.json). Two clean builds of the same first-party module yielded identical 1,785-byte wheels, each with 4 verified RECORD payloads and 2 passing pricing checks. A third build with a changed source label was internally consistent but failed the original archive pin. This is one Linux packaging configuration, not evidence of publisher identity or ecosystem-wide reproducibility.
+MEASURED: [recipe](python-auditing.md#wheel-record-verification) and [JSON](../benchmarks/raw/README.md). Two clean builds of the same first-party module yielded identical 1,785-byte wheels, each with 4 verified RECORD payloads and 2 passing pricing checks. A third build with a changed source label was internally consistent but failed the original archive pin. This is one Linux packaging configuration, not evidence of publisher identity or ecosystem-wide reproducibility.
 
 ### Unreal Engine adapter (Experimental, MEASURED on synthetic fixture)
 

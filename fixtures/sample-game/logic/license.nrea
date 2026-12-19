@@ -1,0 +1,18 @@
+const LICENSE_TOKEN = "NREA-DEMO-LICENSE-OK"
+
+fn check_license(code) {
+  if code == 424242 {
+    return 1
+  }
+  return 0
+}
+
+fn loot_tier(score) {
+  if score > 9000 {
+    return 3
+  }
+  if score > 100 {
+    return 2
+  }
+  return 1
+}

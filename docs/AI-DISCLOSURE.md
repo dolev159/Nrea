@@ -92,7 +92,7 @@ human trials or independent review. A proposed branch is not evidence that a cha
 | [Java runtime replay](https://github.com/dolev159/Nrea/pull/47) | Committed fixture answers replayed with a runtime only |
 | [Android D8 replay](https://github.com/dolev159/Nrea/pull/48) | D8 metadata checks in APKs and validated bundletool AABs |
 
-The [publisher replay](../EVIDENCE-INDEX.md#publisher-and-release-replay) includes separate
+The [publisher replay](archive/EVIDENCE-INDEX.md#publisher-and-release-replay) includes separate
 OpenAI-assisted development: [Java detached checks](https://github.com/dolev159/Nrea/pull/66),
 [Cargo SDK replay](https://github.com/dolev159/Nrea/pull/67),
 [.NET policy](https://github.com/dolev159/Nrea/pull/68),
@@ -105,7 +105,7 @@ private Nexus usage proof. See the [rules](https://ultra-fast-buildathon.firewor
 and [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit).
 
 AgentRun also checked the submission cutoff, release availability and disclosure wording.
-The [desktop review](../EVIDENCE-INDEX.md#signed-desktop-handoff) and [detached-input hardening](https://github.com/dolev159/Nrea/pull/101)
+The [desktop review](archive/EVIDENCE-INDEX.md#signed-desktop-handoff) and [detached-input hardening](https://github.com/dolev159/Nrea/pull/101)
 are separate AgentRun / OpenAI proposals. Disclose any included changes as non-Nexus work.
 
 Check which changes are in the submitted revision, including changes merged by squash. Use PR diffs
@@ -116,7 +116,7 @@ model route. The [private proof worksheet](nexus-dashboard-note.md) gives a spec
 ### Signed SDK review
 
 Separate AgentRun / OpenAI Codex contributions, **not Nexus work**. These review revisions were
-combined only for a [local replay](../EVIDENCE-INDEX.md#signed-sdk-integration). Check the actual
+combined only for a [local replay](archive/EVIDENCE-INDEX.md#signed-sdk-integration). Check the actual
 submitted revision before describing included work. The [event rules](https://ultra-fast-buildathon.fireworks.ai/rules)
 allow other AI coding tools with disclosure and require meaningful Nexus work. Keep the builders'
 redacted Nexus evidence separate, as specified in the [submission guide](https://ultra-fast-buildathon.fireworks.ai/what-to-submit).

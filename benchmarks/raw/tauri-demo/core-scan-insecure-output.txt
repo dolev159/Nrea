@@ -1,2 +1,0 @@
-scanned 18 files (5988 bytes) in 'tauri-insecure': 10 findings (critical 0, high 5, medium 3, low 2, info 0)
-policy gate: 5 finding(s) at or above 'high'

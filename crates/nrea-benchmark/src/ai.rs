@@ -1,3 +1,9 @@
+//! Deterministic exposure oracle used by `nrea ai scan`.
+//!
+//! This module classifies reconstruction *exposure* from files and markers.
+//! It does not call an LLM. Real model reconstruction is measured only by
+//! `scripts/run-ai-benchmark.py` with an explicit spend confirmation.
+
 use crate::bench::aggregate_sha256;
 use nrea_core::fsutil::{path_label, read_text_bounded, sha256_bytes, utc_now, walk, WalkOptions};
 use nrea_core::glob::{any_glob, path_has_extension};

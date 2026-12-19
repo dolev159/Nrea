@@ -19,15 +19,19 @@ use nrea_core::policy::{Policy, Preset, Profile};
 use nrea_core::{POLICY_FILE, REPORT_SCHEMA_VERSION, TOOL_NAME, TOOL_VERSION};
 use nrea_harden::{harden_release, HardenOptions};
 use nrea_integrity::{
-    create_statement, generate_keypair, load_public_key, load_signing_key, save_private_key,
-    save_public_key, sign_statement, verify_directory, verify_provenance, write_provenance,
-    PROVENANCE_FILE,
+    build_manifest, create_statement, generate_keypair, load_public_key, load_signing_key,
+    save_private_key, save_public_key, sign_manifest, sign_statement, verify_directory,
+    verify_provenance, write_manifest, write_provenance, write_signature, PROVENANCE_FILE,
 };
 use nrea_plan::{plan_from_json_str, render_markdown, PlanOptions, MAX_PLAN_INPUT_BYTES};
 use nrea_protect::{protect_release, ProtectOptions};
 use nrea_report::{render_dashboard, to_sarif, DashboardExtras};
 use nrea_scan::scan_directory;
 use nrea_scan::tools::{find_tool, tool_version};
+use nrea_vm::{
+    compile_file, find_virtualizable, format_value, module_contains, open_module, parse_arg,
+    run_module, unprotected_eval, virtualize_release, RunOptions,
+};
 use serde_json::json;
 use std::fs;
 use std::io::Read;
@@ -50,8 +54,8 @@ const EXIT_INCOMPLETE: u8 = 3;
 #[command(
     name = "nrea",
     version,
-    about = "NREA — Protect. Verify. Prove. Open-source software protection for the AI era.",
-    long_about = "NREA audits release artifacts for intellectual-property exposure, stages reversible release hardening, writes and signs deterministic integrity manifests, verifies artifacts, and measures reconstruction resistance on first-party synthetic fixtures.\n\nExit codes: 0 ok, 1 policy/verification gate failed, 2 usage or IO error, 3 scan incomplete in strict mode (--fail-on-incomplete)."
+    about = "NREA — Open-source Anti-Reverse-Engineering & AI-Reconstruction Resistance.",
+    long_about = "NREA audits release artifacts for exposure, stages reversible hardening, virtualizes critical logic into a custom bytecode VM, writes and signs Ed25519 integrity manifests, verifies artifacts, and measures reconstruction resistance with a deterministic exposure oracle.\n\nExit codes: 0 ok, 1 policy/verification gate failed, 2 usage or IO error, 3 scan incomplete in strict mode (--fail-on-incomplete)."
 )]
 struct Cli {
     /// Optional JSON config file (default: ./nrea.config.json if present)
@@ -160,6 +164,14 @@ enum Commands {
         /// Exit 3 when the before or after scan is incomplete
         #[arg(long, default_value_t = false)]
         fail_on_incomplete: bool,
+        /// Virtualize `.nrea`, `// nrea-vm` JavaScript, and supported `.wasm` logic into signed bytecode modules
+        #[arg(long, default_value_t = false)]
+        vm: bool,
+    },
+    /// Compile, inspect, and run custom bytecode virtualized modules
+    Vm {
+        #[command(subcommand)]
+        command: VmCommands,
     },
     /// Transform actual executable code in a staged copy (JS minify/obfuscate, .NET obfuscate)
     Harden {
@@ -292,7 +304,7 @@ enum Commands {
         #[arg(long)]
         llm_protected: Option<PathBuf>,
     },
-    /// NREA AI Shield: AI-oriented exposure assessment and reconstruction benchmarks
+    /// Deterministic exposure oracle (does not call an LLM). Optional LLM reconstruction uses scripts/run-ai-benchmark.py
     Ai {
         #[command(subcommand)]
         command: AiCommands,
@@ -302,6 +314,49 @@ enum Commands {
         /// Target shell: bash | zsh | fish | powershell
         #[arg(value_enum)]
         shell: completions::Shell,
+    },
+}
+
+#[derive(Subcommand)]
+enum VmCommands {
+    /// Compile a `.nrea`, marked `.js`, or supported `.wasm` file into a signed `.nreavm` module
+    Compile {
+        input: PathBuf,
+        #[arg(long)]
+        output: PathBuf,
+        /// Ed25519 private signing key JSON
+        #[arg(long)]
+        sign_key: PathBuf,
+    },
+    /// Execute a virtualized module with the runtime interpreter
+    Run {
+        module: PathBuf,
+        /// Function name to invoke
+        #[arg(long = "func")]
+        func: String,
+        /// Function argument (repeatable). Integers parse as i64; otherwise strings
+        #[arg(long = "arg")]
+        args: Vec<String>,
+        /// Trusted Ed25519 public key (hex or JSON file)
+        #[arg(long)]
+        public_key: Option<String>,
+        /// Fail closed if a debugger is attached
+        #[arg(long, default_value_t = false)]
+        strict_runtime: bool,
+    },
+    /// Evaluate unprotected source with the same semantics as the VM (oracle)
+    Eval {
+        input: PathBuf,
+        #[arg(long = "func")]
+        func: String,
+        #[arg(long = "arg")]
+        args: Vec<String>,
+    },
+    /// Inspect a module without printing decrypted strings or source
+    Inspect {
+        module: PathBuf,
+        #[arg(long)]
+        public_key: Option<String>,
     },
 }
 
@@ -402,7 +457,7 @@ enum AssetsCommands {
 
 #[derive(Subcommand)]
 enum AiCommands {
-    /// AI-oriented IP exposure assessment for a release directory
+    /// Deterministic exposure oracle for a release directory (does not run an LLM)
     Scan {
         dir: PathBuf,
         #[arg(long)]
@@ -421,7 +476,7 @@ enum AiCommands {
         #[arg(long)]
         fail_on: Option<String>,
     },
-    /// Deterministic baseline-vs-protected reconstruction-resistance benchmark
+    /// Deterministic exposure-oracle benchmark (does not run an LLM)
     Benchmark {
         dir: PathBuf,
         #[arg(long)]
@@ -720,6 +775,7 @@ fn cmd_protect(
     html_out: &Option<PathBuf>,
     sarif_out: &Option<PathBuf>,
     fail_on_incomplete: bool,
+    vm: bool,
     config: Option<&Config>,
 ) -> Result<u8, String> {
     let policy = resolve_policy(profile, policy_path, config)?;
@@ -732,7 +788,27 @@ fn cmd_protect(
         dry_run,
         sign_key: sign_key.clone(),
     };
-    let outcome = protect_release(dir, &policy, &opts)?;
+    let mut outcome = protect_release(dir, &policy, &opts)?;
+    if vm {
+        if dry_run {
+            let planned = find_virtualizable(dir)?;
+            println!(
+                "dry-run: would virtualize {} logic file(s) into signed .nreavm modules",
+                planned.len()
+            );
+        } else {
+            apply_vm_virtualization(dir, output, sign_key, &policy)?;
+            outcome.after_scan = Some(scan_directory(output, &policy)?);
+            outcome.report.after_findings = outcome
+                .after_scan
+                .as_ref()
+                .map(|s| s.summary.clone())
+                .unwrap_or(outcome.report.after_findings);
+            outcome.report.notes.push(
+                "Virtualized critical logic into signed .nreavm modules; plaintext sources were removed from the staged copy.".into(),
+            );
+        }
+    }
     if let Some(p) = json_out {
         write_json(p, &outcome.report)?;
     }
@@ -1224,6 +1300,115 @@ fn cmd_assets_rotate(
         }
         Err(e) => Err(e),
     }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn apply_vm_virtualization(
+    source: &Path,
+    output: &Path,
+    sign_key: &Option<PathBuf>,
+    policy: &Policy,
+) -> Result<(), String> {
+    let key_path = sign_key.as_ref().ok_or_else(|| {
+        "protect --vm requires --sign-key so virtualized modules and the release manifest are Ed25519-signed"
+            .to_string()
+    })?;
+    let signing = load_signing_key(key_path)?;
+    let report = virtualize_release(source, output, &signing)?;
+    println!(
+        "virtualized {} logic file(s) into signed bytecode modules",
+        report.modules.len()
+    );
+    for module in &report.modules {
+        println!("  {} -> {}", module.source, module.output);
+    }
+    let opts = WalkOptions {
+        max_depth: policy.limits.max_depth,
+        max_files: policy.limits.max_files,
+        max_total_bytes: policy.limits.max_total_bytes,
+        compute_hashes: true,
+        exclude_dirs: policy.scan.excluded_dirs.clone(),
+    };
+    let manifest = build_manifest(output, &policy.protect.metadata_prefix, &opts)?;
+    write_manifest(output, &manifest)?;
+    let env = sign_manifest(&manifest, &signing)?;
+    write_signature(output, &env)?;
+    Ok(())
+}
+
+fn parse_vm_args(args: &[String]) -> Vec<nrea_vm::Value> {
+    args.iter().map(|a| parse_arg(a)).collect()
+}
+
+fn cmd_vm_compile(input: &Path, output: &Path, sign_key: &Path) -> Result<u8, String> {
+    let signing = load_signing_key(sign_key)?;
+    let module = compile_file(input, output, &signing)?;
+    println!(
+        "compiled '{}' -> '{}' ({} bytes, pubkey {})",
+        path_label(input),
+        path_label(output),
+        module.bytes.len(),
+        module.public_key_hex
+    );
+    Ok(EXIT_OK)
+}
+
+fn cmd_vm_run(
+    module: &Path,
+    func: &str,
+    args: &[String],
+    public_key: Option<&str>,
+    strict_runtime: bool,
+) -> Result<u8, String> {
+    let bytes = fs::read(module).map_err(|e| format!("read {}: {e}", module.display()))?;
+    let trusted = match public_key {
+        Some(spec) => Some(load_public_key(spec)?),
+        None => None,
+    };
+    let value = run_module(
+        &bytes,
+        func,
+        &parse_vm_args(args),
+        trusted.as_ref(),
+        &RunOptions {
+            strict_debugger: strict_runtime,
+        },
+    )?;
+    println!("{}", format_value(&value));
+    Ok(EXIT_OK)
+}
+
+fn cmd_vm_eval(input: &Path, func: &str, args: &[String]) -> Result<u8, String> {
+    let value = unprotected_eval(input, func, &parse_vm_args(args))?;
+    println!("{}", format_value(&value));
+    Ok(EXIT_OK)
+}
+
+fn cmd_vm_inspect(module: &Path, public_key: Option<&str>) -> Result<u8, String> {
+    let bytes = fs::read(module).map_err(|e| format!("read {}: {e}", module.display()))?;
+    let trusted = match public_key {
+        Some(spec) => Some(load_public_key(spec)?),
+        None => None,
+    };
+    let program = open_module(&bytes, trusted.as_ref())?;
+    let leaked = ["NREA-DEMO-LICENSE-OK", "check_license", "fn "]
+        .iter()
+        .any(|s| module_contains(&bytes, s.as_bytes()));
+    println!("module: {}", path_label(module));
+    println!("functions: {}", program.functions.len());
+    println!("strings: {} (encrypted at rest)", program.strings.len());
+    println!(
+        "static inspection: {}",
+        if leaked {
+            "FAILED: recognizable source strings remain"
+        } else {
+            "no recognizable source strings in the sealed module"
+        }
+    );
+    if leaked {
+        return Ok(EXIT_GATE);
+    }
+    Ok(EXIT_OK)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1862,7 +2047,7 @@ fn cmd_ai_scan(
         write_text(p, &html)?;
     }
     println!(
-        "AI Shield scan '{}': {} findings, logic markers exposed {}/{}",
+        "AI Shield deterministic exposure oracle '{}': {} findings, logic markers exposed {}/{} (no LLM)",
         shield.root_label,
         shield.findings.len(),
         shield.summary["logic_markers_exposed"],
@@ -2098,6 +2283,7 @@ fn run(cli: Cli) -> Result<u8, String> {
             html,
             sarif,
             fail_on_incomplete,
+            vm,
         } => cmd_protect(
             &dir,
             &output,
@@ -2110,8 +2296,27 @@ fn run(cli: Cli) -> Result<u8, String> {
             &html,
             &sarif,
             fail_on_incomplete,
+            vm,
             config_ref,
         ),
+        Commands::Vm { command } => match command {
+            VmCommands::Compile {
+                input,
+                output,
+                sign_key,
+            } => cmd_vm_compile(&input, &output, &sign_key),
+            VmCommands::Run {
+                module,
+                func,
+                args,
+                public_key,
+                strict_runtime,
+            } => cmd_vm_run(&module, &func, &args, public_key.as_deref(), strict_runtime),
+            VmCommands::Eval { input, func, args } => cmd_vm_eval(&input, &func, &args),
+            VmCommands::Inspect { module, public_key } => {
+                cmd_vm_inspect(&module, public_key.as_deref())
+            }
+        },
         Commands::Harden {
             dir,
             output,

@@ -1,0 +1,1 @@
+{"version":3,"file":"app.js","sources":["../src/license.ts"],"sourcesContent":["export function checkLicense(code){return code===424242}"],"mappings":"AAAA"}

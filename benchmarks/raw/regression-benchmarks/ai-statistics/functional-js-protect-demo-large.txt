@@ -1,3 +1,0 @@
-operation=summarize-ai-runs.py (MEASURED): runs=10 exit0=10 checks=9/9
-check_names: exit_and_outputs, deterministic_hashes, runs_tasks_inputs, passed_failed, cases, task_ci_two_sided, task_ci_one_sided, case_ci_two_sided, required_trials
-deterministic_across_runs=True; json_sha256=6a5415033573ab6e67f96e826edb7efc80ccce18e360079611f9e2f29167dbd7; markdown_sha256=96f2af918f33cca82c2e4e1ed06cdcf92422b56529689de637cfc25ef5638c87

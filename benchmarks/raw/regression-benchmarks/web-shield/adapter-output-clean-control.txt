@@ -1,2 +1,0 @@
-web-release-adapter (experimental): 2 file(s), 1 JS bundle(s) (0 minified, 1 readable), 0/0 source map(s) inspected, 0 finding(s) [critical=0 high=0 medium=0 low=0 info=0]
-report: <path>/benchmarks/raw/regression-benchmarks/web-shield/adapter-clean-control.json

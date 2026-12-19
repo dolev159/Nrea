@@ -1,1 +1,0 @@
-SELF-TEST PASS checks=11 target=app.js

@@ -1,1 +1,0 @@
-fixture web-demo self-test: 12/12 checks passed

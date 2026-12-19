@@ -1,5 +1,0 @@
-Cross-language CLI matrix on shared signed fixture (throwaway key)
-verifiers: javascript (node), java (JDK 21), python (cryptography)
-javascript: PASS valid_exit=0 valid_ok=True valid_trusted=True tampered_exit=1 tampered_ok=False
-java: PASS valid_exit=0 valid_ok=True valid_trusted=True tampered_exit=1 tampered_ok=False
-python: PASS valid_exit=0 valid_ok=True valid_trusted=True tampered_exit=1 tampered_ok=False

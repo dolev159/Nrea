@@ -175,9 +175,9 @@ CORPUS: tuple[CorpusFile, ...] = (
         "APP_MODE=development\n"
         "API_KEY=<set-at-runtime>\n"
         "PASSWORD=${PASSWORD}\n",
-        ("NREA-CFG-001",),
-        "positive",
-        "Hard negative for secret rules, but stock standard policy globs **/.env.* as NREA-CFG-001.",
+        (),
+        "hard-negative",
+        "Env templates such as .env.example are documentation, not shipped development secrets.",
     ),
     CorpusFile(
         "docs/design-notes.md",
@@ -1181,7 +1181,7 @@ REAL_WORLD_CORPUS: tuple[CorpusFile, ...] = (
           "Real Electron fixture internal dev notes."),
     _real("package.json", "fixtures/electron-demo/app-src/package.json", (), "hard-negative",
           "Real Electron fixture package manifest; benign JSON."),
-    _real("docs/security-review.md", "docs/security-review-round56.md", (), "hard-negative",
+    _real("docs/security-review.md", "docs/archive/security-review-round56.md", (), "hard-negative",
           "Real repository security review documentation; prose with no secret assignment pattern."),
     _real("web/.gitignore", ".gitignore", ("NREA-META-001",), "positive",
           "Real repository .gitignore at a web/ path matches metadata glob."),
@@ -1203,7 +1203,7 @@ REAL_WORLD_CORPUS: tuple[CorpusFile, ...] = (
           "Real Unity Addressables fixture source map."),
     _real("docs/tauri-auditing.md", "docs/tauri-auditing.md", ("NREA-ARCH-001",), "positive",
           "Real repository Tauri auditing documentation with architecture keyword."),
-    _real("docs/security-review-round6.md", "docs/security-review-round6.md", ("NREA-ARCH-001",), "positive",
+    _real("docs/security-review-round6.md", "docs/archive/security-review-round6.md", ("NREA-ARCH-001",), "positive",
           "Real repository security review document with architecture keyword."),
     _real("tools/unity-addressables-test.js", "integrations/unity/scan-addressables.test.mjs", ("NREA-ARCH-001",), "positive",
           "Real Unity Addressables test source at tools/ path with architecture keyword."),

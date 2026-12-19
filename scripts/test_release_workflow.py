@@ -24,9 +24,25 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / '.github' / 'workflows' / 'release.yml'
 NATIVE = ROOT / 'fixtures/native-audit-demo/release/stripped'
 MACHO = ROOT / 'fixtures/macho-audit-demo/release/stripped/macho'
+def _with_elf_machine(data, machine):
+    buf = bytearray(data)
+    buf[18:20] = machine
+    return bytes(buf)
+
+
+def _with_macho_cpu(data, cpu):
+    buf = bytearray(data)
+    buf[4:8] = cpu.to_bytes(4, 'little')
+    return bytes(buf)
+
+
+_LINUX_X64 = (NATIVE / 'linux/native-audit-stripped.elf').read_bytes()
+_MACOS_X64 = (MACHO / 'native-audit-stripped.macho').read_bytes()
 BINARY_BYTES = {
-    'nrea-linux-x86_64': (NATIVE / 'linux/native-audit-stripped.elf').read_bytes(),
-    'nrea-macos-x86_64': (MACHO / 'native-audit-stripped.macho').read_bytes(),
+    'nrea-linux-x86_64': _LINUX_X64,
+    'nrea-linux-aarch64': _with_elf_machine(_LINUX_X64, b'\xb7\0'),
+    'nrea-macos-x86_64': _MACOS_X64,
+    'nrea-macos-aarch64': _with_macho_cpu(_MACOS_X64, 0x0100000C),
     'nrea-windows-x86_64.exe': (NATIVE / 'win/native-audit-stripped.exe').read_bytes(),
 }
 
@@ -188,7 +204,7 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
                 out = root / 'release-assets'
                 with self.assertRaisesRegex(ValueError, 'invalid asset size') as error:
                     prep.collect(dist, out)
-                self.assertIn(name, str(error.exception))
+                self.assertTrue(any(item in str(error.exception) for item in BINARY_BYTES))
                 self.assertFalse(out.exists())
 
     def test_exact_limit_is_allowed(self):
@@ -440,8 +456,9 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.root = Path(workspace.name)
         self.assets = self.root / 'assets'
         self.assets.mkdir()
-        (self.assets / 'nrea-linux-x86_64').write_bytes(b'linux')
-        (self.assets / 'nrea-linux-x86_64.sha256').write_bytes(b'x')
+        for name, data in BINARY_BYTES.items():
+            (self.assets / name).write_bytes(data)
+            (self.assets / (name + '.sha256')).write_bytes(sha_line(name, data))
         self.out = self.root / 'nrea-release-metadata.json'
         self.private_pem, self.public_pem = keypair()
         self.env = {
@@ -930,7 +947,7 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         metadata = rm.verify_metadata_file(self.out, self.assets, self.public_path, now=None)
         self.assertEqual(metadata['tag'], 'v1.2.3')
         self.assertEqual([a['name'] for a in metadata['assets']],
-                         ['nrea-linux-x86_64', 'nrea-linux-x86_64.sha256'])
+                         sorted(name + suffix for name in BINARY_BYTES for suffix in ('', '.sha256')))
         self.assertIn('Signed and verified', stdout)
 
     def test_changed_serialization_before_workflow_verification_is_rejected(self):
@@ -1087,7 +1104,15 @@ class ReleaseHandoffTests(unittest.TestCase):
         from test_signed_desktop import MACHO, PE
 
         root = self.root / tag
-        binaries = {release.LINUX: HEADER, release.MACOS: MACHO, release.WINDOWS: PE}
+        header_arm = HEADER[:18] + b'\xb7\0' + HEADER[20:]
+        macho_arm = MACHO[:4] + (0x0100000C).to_bytes(4, 'little') + MACHO[8:]
+        binaries = {
+            release.LINUX: HEADER,
+            release.LINUX_ARM: header_arm,
+            release.MACOS: MACHO,
+            release.MACOS_ARM: macho_arm,
+            release.WINDOWS: PE,
+        }
         payloads = {name: header + tag.encode('ascii') for name, header in binaries.items()}
         assets = root / 'assets'
         prep.collect(write_dist(root, payloads, newline='\r\n'), assets)

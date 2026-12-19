@@ -22,7 +22,9 @@ from release_checks import binary_digest
 
 HEADER_CHECKS = {
     release.LINUX: install_signed.check_elf,
+    release.LINUX_ARM: install_signed.check_elf_aarch64,
     release.MACOS: install_signed.check_macho,
+    release.MACOS_ARM: install_signed.check_macho_arm64,
     release.WINDOWS: install_signed.check_pe,
 }
 BINARIES = tuple(sorted(release.BINARIES))

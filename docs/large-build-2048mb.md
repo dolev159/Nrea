@@ -8,7 +8,7 @@ large-tree policy [`benchmarks/policies/large-build.policy.json`](../benchmarks/
 (`max_files: 100000`, `max_total_bytes: 16 GiB`; the default 20,000-file policy bound is intentionally
 lower and marks a 27,657-file tree incomplete).
 
-Raw evidence: [`benchmarks/raw/large-build-2048mb/`](../benchmarks/raw/large-build-2048mb/)
+Raw evidence: [`benchmarks/raw/large-build-2048mb/`](../benchmarks/raw/README.md)
 
 ## 1. Recorded run
 

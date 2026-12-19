@@ -1,5 +1,0 @@
-node --test fixtures/electron-demo/test-fixture.mjs  # run in temp copy with LF-normalized text fixtures
-node integrations/electron/scan-fuses.mjs <WORK>/electron-insecure/electron.exe --json adapter-default-insecure.json --fail-on high
-nrea benchmark <WORK>/electron-insecure --command "node integrations/electron/scan-fuses.mjs <WORK>/electron-insecure/electron.exe --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-default-insecure.json
-node integrations/electron/scan-fuses.mjs <WORK>/electron-hardened/electron-hardened.exe --json adapter-hardened.json --fail-on high
-nrea benchmark <WORK>/electron-hardened --command "node integrations/electron/scan-fuses.mjs <WORK>/electron-hardened/electron-hardened.exe --json <WORK>/bench-report.json --fail-on none" --runs 10 --json benchmark-hardened.json

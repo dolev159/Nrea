@@ -6,7 +6,7 @@ the baseline first-party JS fixtures and BLA-hardened variants, using NREA's exi
 harness. The plan is reproducible and spends no money until the owner explicitly approves and
 confirms spend.
 
-- Plan JSON: [`benchmarks/raw/bla-llm-comparison/llm-plan.json`](../benchmarks/raw/bla-llm-comparison/llm-plan.json)
+- Plan JSON: [`benchmarks/raw/bla-llm-comparison/llm-plan.json`](../benchmarks/raw/README.md)
 - Orchestrator: [`scripts/bla_llm_comparison.py`](../scripts/bla_llm_comparison.py)
 - Preliminary non-LLM artifact comparison: [bla-local-comparison.md](bla-local-comparison.md)
 - General competitive context: [competitive-validation.md](competitive-validation.md)

@@ -28,7 +28,7 @@ cargo test -p nrea-cli --test native_audit rust_cdylib
 
 The Python replay compiles the same [first-party source](../fixtures/rust-abi-demo/quote.rs) three times in temporary storage. Each build uses a fixed optimization level. The fixture is a small, allocation-free Rust library with a C calling convention. The replay checks the exact named exports using the fixture ELF reader, looks up the helpers via the dynamic loader, and calls `quote_cents` against fixed prices, discount thresholds, invalid tiers and seat limits. Only the replay executes freshly built fixture code; NREA never loads the scanned libraries.
 
-**MEASURED** ([raw flags, versions and hashes](../benchmarks/raw/rust-abi-demo/replay.json)): stripping removed the symbol table and debug sections but left all three public names. Omitting the helpers' `no_mangle` attributes left only the required entry point. A real consumer of either removed helper would break. Decide and test the public ABI **before** reducing exports. Pricing logic is still in every build. Performance, other targets and AI reconstruction are **NOT MEASURED**.
+**MEASURED** ([raw flags, versions and hashes](../benchmarks/raw/README.md)): stripping removed the symbol table and debug sections but left all three public names. Omitting the helpers' `no_mangle` attributes left only the required entry point. A real consumer of either removed helper would break. Decide and test the public ABI **before** reducing exports. Pricing logic is still in every build. Performance, other targets and AI reconstruction are **NOT MEASURED**.
 
 The separate Cargo regression compiles both stripped variants on x86_64 Linux GNU, scans the versioned files and checks that both retain a low-level export advisory (`NREA-NATIVE-007`), with the correct names and counts, and no debug/symbol-table findings. It does not compare toolchain-dependent hashes.
 
@@ -75,7 +75,7 @@ python scripts/macho-toolchain-check.py
 
 The portable layout test uses synthetic thin and universal modules plus negative controls. On macOS the same filter also runs a Clang test: compile the existing first-party C fixture with and without debug info, link the release object as a dotless app executable, scan, stage, verify and compare bytes. The test runs only its own compiled program before and after staging; the scanner never executes input. This is not a Finder launch or a signed app distribution test.
 
-The separate Python replay requires `zig` on PATH. It builds arm64 and x86_64 Mach-O objects from that C source and checks architecture, debug sections and symbol tables using the existing independent fixture reader. Pass `--nrea /path/to/nrea` to require matching CLI findings for both pairs. [Recorded cross-build](../benchmarks/raw/macho-audit-demo/toolchain.json) used the object reader only, without a CLI. `-g0` removes debug info, not the linker's symbols.
+The separate Python replay requires `zig` on PATH. It builds arm64 and x86_64 Mach-O objects from that C source and checks architecture, debug sections and symbol tables using the existing independent fixture reader. Pass `--nrea /path/to/nrea` to require matching CLI findings for both pairs. [Recorded cross-build](../benchmarks/raw/README.md) used the object reader only, without a CLI. `-g0` removes debug info, not the linker's symbols.
 
 ### Loose release-tree rules still apply
 

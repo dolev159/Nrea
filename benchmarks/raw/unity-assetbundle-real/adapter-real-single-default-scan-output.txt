@@ -1,5 +1,0 @@
-unity-assetbundle-adapter (experimental): 1/1 bundle(s), 1 finding(s) [critical=0 high=0 medium=1 low=0 info=0]
-  bundle nrea-demo-default.bundle: format=8 compression=lz4hc encryption=unencrypted blocks=1 nodes=2 complete metadata
-  - [medium] NREA-UNITYFS-001 nrea-demo-default.bundle: Unencrypted UnityFS AssetBundle metadata is readable
-report: <temp>/evidence/adapter-real-single-default-scan.json
-
