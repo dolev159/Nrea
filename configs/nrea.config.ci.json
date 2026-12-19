@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "profile": "standard",
+  "policy": "policies/game.policy.json",
+  "fail_on": "high",
+  "fail_on_incomplete": true
+}
