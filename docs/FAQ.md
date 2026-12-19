@@ -44,9 +44,9 @@ deterministic oracle. See the [README](../README.md) and [architecture](architec
 
 - It does **not** guarantee protection against decompilation, reverse engineering, or AI
   reconstruction, and it does **not** rewrite or virtualize arbitrary native binaries. Selected
-  `.nrea`, marked JavaScript, and documented WASM i32 logic can be virtualized with
-  `nrea protect --vm`. See the [README](../README.md), [VM docs](vm.md), and
-  [benchmark results](benchmark-results.md).
+  `.nrea`, marked JavaScript, and documented WASM i32/i64 logic can be virtualized with
+  `nrea protect --vm`. Native binaries are stripped and sealed, not lifted. See the
+  [README](../README.md), [VM docs](vm.md), and [benchmark results](benchmark-results.md).
 - It does **not** hide secrets on an untrusted client; client-side protection is tamper evidence, not
   an unbypassable trust boundary. See [server isolation](server-isolation.md) and the
   [security review](security-review.md).
@@ -281,7 +281,7 @@ explicitly out of scope or not implemented. See the [support matrix](support-mat
 - **Planned:** Swift/Kotlin and other mobile frameworks beyond the IPA/APK adapters have no dedicated
   adapter or acceptance test. **Unsupported:** arbitrary native binary rewriting/packing, anti-VM,
   prompt injection, DRM bypass, kernel components, and Sigstore transparency-log integration.
-  Documented `.nrea` / marked JS / WASM i32 virtualization is supported through `nrea-vm`.
+  Documented `.nrea` / marked JS / WASM i32/i64 virtualization is supported through `nrea-vm`.
   See the [support matrix](support-matrix.md) and [release candidate record](release-candidate.md).
 
 ### Are the experimental adapters tested on real projects?

@@ -5,15 +5,22 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
 ### Added
 - `crates/nrea-vm`: custom bytecode virtualizer with per-build opcode maps, AES-256-GCM payloads, encrypted constant pools, opaque predicates, control-flow flattening, Ed25519 module signatures, runtime self-checksums, and Linux/macOS/Windows debugger checks.
+- i64 arithmetic/bitwise/comparison, linear scratch memory, and multi-function call frames in the `.nrea` DSL and the documented WASM i32/i64 subset.
 - `nrea protect --vm` and `nrea vm compile|run|eval|inspect` for `.nrea`, marked JavaScript, and supported WASM logic.
+- Native ELF/PE/Mach-O release hardening under `nrea protect --vm`: debug/symbol stripping where safe, plus an Ed25519-signed integrity manifest. This is not native instruction lifting.
+- `scripts/benchmark_vm_resistance.py` and MEASURED results in `benchmarks/vm-resistance.md`.
+- Blind LLM reverse-engineering suite under `benchmarks/llm-re-benchmark/` with a deterministic scorer. Live model scores remain NOT MEASURED until an owner-approved run.
 - Public OSS corpus comparison (`scripts/compare_public_corpus.py`) and compact results in `benchmarks/results/public-corpus.{json,md}`.
 - Linux aarch64 and macOS Apple Silicon release assets, plus root `install.sh` / `install.ps1`.
 - Cross-platform 60-second CLI quickstart on `fixtures/sample-game`.
 
 ### Fixed
 - `.env.example` and other env templates are hard negatives for `NREA-CFG-001`. MEASURED BLA comparison: NREA 19/19 exposures, 0 false positives.
+- CI `scan` now checks the current branch history, `origin/main..HEAD`, and the working tree, so stale closed-PR remote branches cannot fail an otherwise clean checkout.
 
 ### Changed
 - `nrea ai scan` is documented everywhere as a deterministic exposure oracle; it does not run an LLM.
