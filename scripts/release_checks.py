@@ -1,6 +1,7 @@
 """Offline checks for verify-release.sh. Never execute release contents."""
 import hashlib
 import json
+import math
 import os
 import re
 import stat
@@ -26,9 +27,24 @@ def unique_object(pairs):
     return result
 
 
+def finite_number(token):
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError('non-finite JSON number is not allowed')
+    return value
+
+
+def decode_json(text, label):
+    try:
+        return json.loads(text, object_pairs_hook=unique_object, parse_float=finite_number,
+                          parse_constant=finite_number)
+    except RecursionError as exc:
+        raise ValueError(f'{label} nesting is too deep') from exc
+
+
 def load_object(path):
     raw = read_policy_file(path, MAX_JSON, 'JSON')
-    data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
+    data = decode_json(raw.decode('utf-8'), 'JSON')
     if not isinstance(data, dict):
         raise ValueError('expected a JSON object')
     return data
@@ -215,7 +231,8 @@ def display(assets, hashes):
         print(f"{name:30} {assets[name]['size']:8}  MATCH  {hashes[name]}")
 
 
-def verify_fixture_findings(findings):
+def verify_fixture_findings(findings, summary):
+    counts = dict(critical=0, high=0, medium=0, low=0, info=0, total=len(findings))
     required = {('NREA-MAP-001', 'app.js.map'), ('NREA-SRC-001', 'src/main.c'),
                 ('NREA-CFG-001', 'config/settings.Development.json')}
     for finding in findings:
@@ -224,10 +241,15 @@ def verify_fixture_findings(findings):
             raise ValueError('invalid fixture finding')
         if finding.get('severity') not in ('high', 'medium', 'low', 'info'):
             raise ValueError('unexpected severity for a successful fixture scan')
+        counts[finding['severity']] += 1
         if finding['severity'] == 'high':
             required.discard((finding['rule_id'], finding['path']))
     if required:
         raise ValueError('missing expected high-severity fixture detections')
+    if not isinstance(summary, dict) or any(
+            type(summary.get(field)) is not int or summary[field] != count
+            for field, count in counts.items()):
+        raise ValueError('fixture summary does not match findings')
 
 
 def verify_report(path, version, excluded_paths):
@@ -245,8 +267,9 @@ def verify_report(path, version, excluded_paths):
         findings = report.get('findings')
         if type(count) is not int or count < 11 or not isinstance(findings, list) or not findings:
             raise ValueError('expected at least 11 files and findings on the generic fixture')
-        verify_fixture_findings(findings)
-        if any(root in json.dumps(report, ensure_ascii=False) for root in excluded_paths):
+        verify_fixture_findings(findings, report.get('summary'))
+        serialized = json.dumps(report, ensure_ascii=False)
+        if any(json.dumps(root, ensure_ascii=False)[1:-1] in serialized for root in excluded_paths):
             raise ValueError('local path in scan report')
         print(f'Scan: {count} files, {len(findings)} findings')
     else:

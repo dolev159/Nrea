@@ -1,6 +1,6 @@
 # NREA v0.1.0 release acceptance gates
 
-Historical gates only. For the development checkout see [current blockers](ENGINEERING-STATUS.md) and the [owner checklist](docs/SUBMISSION-CHECKLIST.md). Do not transfer PASS labels to another commit.
+Historical gates only. For the development checkout see [current blockers](docs/project/ENGINEERING-STATUS.md) and the [owner checklist](docs/SUBMISSION-CHECKLIST.md). Do not transfer PASS labels to another commit.
 
 Release candidate: **0.1.0** (commit containing this file; evidence tied to 2026-12-16 runs).
 Never mark a gate PASS without evidence. Partial/NOT PASS is reported honestly.

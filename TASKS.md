@@ -1,7 +1,7 @@
 # NREA task queue (authoritative)
 
 States: TODO / IN_PROGRESS / BLOCKED / IMPLEMENTED / VERIFIED / DONE. **IMPLEMENTED is not DONE**;
-DONE requires acceptance evidence linked below. See the [current release queue](MASTER-ROADMAP.md) and [development evidence](EVIDENCE-INDEX.md) for work after this snapshot.
+DONE requires acceptance evidence linked below. See the [current release queue](docs/project/MASTER-ROADMAP.md) and [development evidence](EVIDENCE-INDEX.md) for work after this snapshot.
 
 | ID | Pri | Owner | Depends | Task | Acceptance criteria | Status | Evidence |
 |---|---|---|---|---|---|---|---|

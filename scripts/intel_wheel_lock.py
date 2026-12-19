@@ -14,11 +14,12 @@ import zipfile
 import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_intel_pins
 import receipt_options
 import release_metadata as metadata
 
 
-BASELINE = Path(__file__).with_name('signed-desktop-requirements.txt')
+BASELINE = check_intel_pins.DESKTOP
 CFFI = 'cffi==2.1.1 --hash=sha256:9d2055050ea716bd38b7f7f1579c275386646b4894c155a3e2f3cd62ed41b7c6'
 PARSER = 'pycparser==3.12 --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e'
 CRYPTO = 'cryptography==51.0.1'
@@ -82,9 +83,9 @@ def check_wheel(archive, filename):
 def candidate(wheel, approved):
     if not INTEL.fullmatch(wheel.name) or not re.fullmatch('[0-9a-f]{64}', approved):
         raise ValueError('require a reviewed Intel wheel and independent lowercase SHA-256')
-    pins = [line.split(' ', 1)[0] for line in BASELINE.read_text(encoding='ascii').splitlines()
-            if not line.startswith('pywin32==')]
-    if sorted(pins) != [CFFI.split()[0], CRYPTO, PARSER.split()[0]]:
+    versions = check_intel_pins.desktop_versions(BASELINE)
+    expected = dict(pin.split()[0].split('==') for pin in (CFFI, CRYPTO, PARSER))
+    if versions != expected:
         raise ValueError('desktop versions changed; review the Intel build and pins again')
     before = metadata.regular_file_info(wheel, 'wheel')
     flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)

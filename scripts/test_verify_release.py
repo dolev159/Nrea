@@ -193,6 +193,24 @@ class ReleaseChecks(unittest.TestCase):
         self.verify(raw='{"draft":true,' + json.dumps(self.metadata)[1:])
         self.verify(raw='not JSON')
 
+    def test_invalid_json_constants_stop_before_asset_downloads(self):
+        for token in ('NaN', 'Infinity', '-Infinity', '1e309', '-1e309'):
+            with self.subTest(token=token):
+                raw = '{"extra":[' + token + '],' + json.dumps(self.metadata)[1:]
+                self.assertIn('non-finite JSON number', self.verify('--skip-smoke', raw=raw))
+                self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+        self.metadata['extra'] = ['NaN', 'Infinity', '-Infinity', 1.25]
+        self.verify('--skip-smoke', success=True)
+
+    def test_invalid_json_constant_in_doctor_stops_before_scan(self):
+        self.doctor['notes'] = [float('nan')]
+        (self.root / 'doctor.json').write_text(json.dumps(self.doctor))
+        self.assertIn('non-finite JSON number', self.verify(calls=['--version', 'doctor']))
+
+    def test_invalid_json_constant_in_scan_blocks_success(self):
+        self.scan['extra'] = {'measurement': float('inf')}
+        self.assertIn('non-finite JSON number', self.verify(calls=['--version', 'doctor', 'scan']))
+
     def test_metadata_sizes_and_hashes_gate_the_whole_set(self):
         for item in self.metadata['assets']:
             for key, value in [('size', True), ('size', 0), ('size', item['size'] + 1),
@@ -227,6 +245,22 @@ class ReleaseChecks(unittest.TestCase):
                     result = self.verify(calls=['--version', 'doctor'])
                     self.assertIn('Invalid doctor output', result)
 
+    def test_scan_privacy_checks_json_escaped_roots(self):
+        report = self.root / 'scan.json'
+        for root in ('/tmp/plain', '/tmp/a"b', '/tmp/a\\b', '/tmp/a\tb'):
+            command = ['python3', '-I', SCRIPT.with_name('release_checks.py'), 'smoke',
+                       report, '0.9.0', '/other', root]
+            for extra in ([{'note': f'found {root}/file'}], [{root: 'key'}], ['relative/file']):
+                with self.subTest(root=root, extra=extra):
+                    report.write_text(json.dumps(dict(self.scan, extra=extra)))
+                    result = subprocess.run(command, text=True, capture_output=True, timeout=10)
+                    if extra == ['relative/file']:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                    else:
+                        self.assertEqual(result.returncode, 1, result.stdout)
+                        self.assertIn('local path in scan report', result.stderr)
+                        self.assertNotIn(root, result.stderr)
+
     def test_scan_and_version_require_exact_values(self):
         self.verify(STUB_VERSION='0x8x0', calls=['--version'])
         valid = self.scan
@@ -255,6 +289,20 @@ class ReleaseChecks(unittest.TestCase):
         self.verify(success=True, calls=calls)
         self.scan['files_scanned'] = 1
         self.verify(calls=calls)
+
+    def test_scan_smoke_reconciles_summary_with_findings(self):
+        calls = ['--version', 'doctor', 'scan']
+        summary = self.scan.pop('summary')
+        self.assertIn('fixture summary', self.verify(calls=calls))
+        for invalid in (None, [], {}, dict(summary, critical=False), dict(summary, high=float(summary['high'])),
+                        dict(summary, critical=1), dict(summary, high=summary['high'] - 1, medium=summary['medium'] + 1),
+                        dict(summary, total=summary['total'] + 1)):
+            with self.subTest(summary=invalid):
+                self.scan['summary'] = invalid
+                self.assertIn('fixture summary', self.verify(calls=calls))
+        self.scan['findings'].append(dict(self.scan['findings'][0], severity='info'))
+        self.scan['summary'] = dict(summary, info=summary['info'] + 1, total=summary['total'] + 1)
+        self.verify(success=True, calls=calls)
 
     def test_scan_smoke_requires_explicit_complete_coverage(self):
         del self.scan['completeness']

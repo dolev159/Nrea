@@ -1,6 +1,6 @@
 # NREA capability and platform support matrix
 
-See the [development matrix](../ENGINEERING-STATUS.md) for per-platform limits, runtime evidence and remaining tests. [Path remapping and client isolation](../EVIDENCE-INDEX.md) are fixture experiments, not new CLI transformations.
+See the [development matrix](project/ENGINEERING-STATUS.md) for per-platform limits, runtime evidence and remaining tests. [Path remapping and client isolation](../EVIDENCE-INDEX.md) are fixture experiments, not new CLI transformations.
 
 Status meanings: **Supported** (implemented + acceptance evidence), **Experimental** (implemented but
 not verified on the real target or with known gaps), **Planned** (design only), **Unsupported**

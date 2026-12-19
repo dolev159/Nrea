@@ -10,6 +10,11 @@ package metadata or build hooks to obtain an unreviewed archive.
 python3 -I -B scripts/intel_build_input.py "${ARCHIVE:?}" --out-dir "${PRIVATE:?}"
 ```
 
+Source staging, candidate lock generation and Intel lock review all require a complete
+[desktop baseline](../scripts/signed-desktop-requirements.txt) with exact versions,
+SHA-256 pins and the Windows marker. A matching cryptography version alone is not
+enough. If the baseline changes, review the whole file before continuing.
+
 Use an existing, trusted private directory outside the checkout. This command checks the
 desktop version, size and SHA-256, then writes the checked bytes once under their canonical
 name. It does not unpack, install, download, attest or execute anything from the archive.

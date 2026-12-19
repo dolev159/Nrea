@@ -96,10 +96,6 @@ def format_utc(value):
     return value.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 
 
-def _reject_constant(token):
-    raise ValueError(f'non-finite JSON number is not allowed: {token}')
-
-
 def decode_json_object(raw, max_bytes, label='JSON'):
     if len(raw) > max_bytes:
         raise ValueError(f'{label} exceeds size limit ({max_bytes} bytes)')
@@ -113,10 +109,7 @@ def decode_json_object(raw, max_bytes, label='JSON'):
         raise ValueError(f'{label} is not valid UTF-8') from exc
     if text.startswith('\ufeff'):
         raise ValueError(f'{label} UTF BOM is not allowed')
-    try:
-        data = json.loads(text, object_pairs_hook=release.unique_object, parse_constant=_reject_constant)
-    except RecursionError as exc:
-        raise ValueError(f'{label} nesting is too deep') from exc
+    data = release.decode_json(text, label)
     if not isinstance(data, dict):
         raise ValueError(f'{label} must be a JSON object')
     return data

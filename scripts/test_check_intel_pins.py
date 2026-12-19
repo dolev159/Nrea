@@ -29,6 +29,14 @@ class IntelPinTests(unittest.TestCase):
         self.assertIs(result['policy_checked'], success)
         return result
 
+    def test_baseline_size_checked_before_reading(self):
+        for raw in (b'', b'x' * (pins.MAX_LOCK + 1)):
+            self.candidate.write_bytes(raw)
+            with mock.patch.object(pins.metadata, 'read_checked_input') as read:
+                with self.assertRaisesRegex(ValueError, 'invalid desktop requirements size'):
+                    pins.desktop_versions(self.candidate)
+                read.assert_not_called()
+
     def test_exact_snapshot_not_an_install_claim(self):
         raw = ('\r\n'.join(self.lines) + '\r\n').encode()
         result = self.invoke(raw, success=True)
