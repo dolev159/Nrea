@@ -60,6 +60,50 @@ The [swap regression](scripts/test_release_ledger.py) replaces each inspected in
 with an identical copy before open. It checks rejection on verification and append,
 unchanged ledger bytes and writer lock cleanup. No native host result is implied.
 
+
+## Installer and receipt replay
+
+Development reviews only. This is a local patch replay, **not** a merge, a release or
+native execution. Start in a disposable clean checkout with the commits below available.
+Inspect the diffs before running tests. Use the [Linux requirements](scripts/signed-linux-requirements.txt)
+in a private virtual environment with `jsonschema` and `pip`. Keep build output outside the checkout.
+
+```bash
+set -euo pipefail
+base=e81147419afc444473d4c9a175a0cc5d6e829c5b
+test "$(git rev-parse HEAD)" = "$base"
+test -z "$(git status --porcelain)"
+heads=(
+  3e17f44dbc9ba53dc227e7dc50efa1b3b4753d9a  # PR 200 · unique-receipt-artifacts
+  bd63572556b3ceb6ba9a524c10309cc42dd8b2e3  # PR 201 · metadata-stable-reads
+  58721046ea1e0d2995bd8687ce5f0262d143a684  # PR 202 · receipt-zip-length
+  31260d57b5ff07ba3932c30cc0686b481c1245e7  # PR 203 · intel-review-payload
+  4ceded7e273f1eb24f81d030673fb90c8ae0fcb8  # PR 204 · desktop-wheel-approvals
+  85d17cc3ae47b6e03a560c78ab89c1f7354d41fc  # PR 205 · posix-install-preflight
+  6ab5f359d78ca6eb5b01b13a72a3c5d02524e807  # PR 206 · release-channel-check
+)
+for head in "${heads[@]}"; do
+  test "$(git rev-parse "$head^")" = "$base"
+  git diff --binary "$base" "$head" | git apply --index -
+done
+git diff --cached --check
+test "$(git write-tree)" = 2fc1bf106e8178f3e9ace34355933af17b1ad06d
+python scripts/check-docs-links.py
+python scripts/validate-schemas.py
+python -B -m unittest discover -v -s scripts -p 'test_*.py'
+```
+
+**MEASURED** on Linux with Python 3.12.16 using the commands above: 614 tests run,
+3 failures and 4 Windows PowerShell skips. **Not a green full run.** Both Java reconstruction
+checks needed `java`, `javac` and `javap`; the managed envelope check also needed `dotnet`.
+On the unmodified base, `PYTHONPATH=scripts python -B -m unittest test_java_reconstruct_prep test_managed_envelopes`
+reproduced the same 3 failures. Schema validation checked 193 reports with no failures;
+the docs check found no broken links. The recipe reproduced the tree in a separate worktree.
+
+**NOT MEASURED** on that combined tree: Rust gates (Cargo unavailable locally), Windows
+or Intel Mac installation, and production signing. Branch CI is separate. No release
+or Nexus usage is inferred from this AgentRun / OpenAI Codex replay.
+
 ## Post-release receipt review
 
 Development intake replay, **MEASURED** on Linux: 36 tests passed with

@@ -422,6 +422,9 @@ Maintainers: development-checkout and release-engineering procedures (signed des
 
 Development only: [replay offline receipt intake](docs/testing.md#offline-release-summary) with synthetic archives before collecting native evidence.
 
+
+For pending reviews, [replay installer and desktop checks together](EVIDENCE-INDEX.md#installer-and-receipt-replay). These fixture checks do not certify native installations or change the released binaries.
+
 Development only: [check Intel wheel payloads](docs/intel-payload-review.md) before independent approval.
 
 Development only: [retain the exact tested desktop build](docs/preserve-capture-build.md) for offline release review.

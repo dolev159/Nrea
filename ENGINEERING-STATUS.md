@@ -1,5 +1,11 @@
 # Engineering checkpoint · 2026-12-18
 
+## Installer and receipt candidates
+
+[Local integration replay](EVIDENCE-INDEX.md#installer-and-receipt-replay) covers pending
+reviews, not the published CLI. The remaining managed-runtime prerequisites also fail on
+the base checkout. Treat per-branch CI and the combined local tree as different evidence.
+
 ## Post-release baseline
 
 The [offline release summary](docs/testing.md#offline-release-summary) now includes intake
