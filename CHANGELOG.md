@@ -27,6 +27,11 @@ SemVer once 1.0 ships.
   `max_file_read_bytes` no longer leaves the scan marked complete. Manifest, asset manifest,
   harden, SBOM and benchmark walks now refuse partially unreadable trees as they already refused
   truncated ones.
+- `NREA-SEC-001` now needs key material after a PEM private-key header, so code that only
+  compares a string against the bare header is no longer reported. Keys split across string
+  literals or written with escaped line breaks are still reported. MEASURED on one local npm
+  tree (25,750 files, development build, 2026-12-19): SEC-001 hits 3 -> 0. The synthetic
+  corpus `.envrc` fixture is now a `NREA-CFG-001` positive (TP 54 / FP 0 / FN 0).
 
 ### Changed
 - Release workflow: stable `vMAJOR.MINOR.PATCH` tags now fail closed without the release metadata
