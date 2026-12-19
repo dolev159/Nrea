@@ -1,0 +1,6 @@
+fn unlock_gate(level) {
+  if level >= 5 {
+    return 1
+  }
+  return 0
+}

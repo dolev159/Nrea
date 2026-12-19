@@ -1,0 +1,6 @@
+fn unlock_gate(chapter) {
+  if chapter >= 2 {
+    return 1
+  }
+  return 0
+}

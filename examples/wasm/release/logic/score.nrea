@@ -1,0 +1,6 @@
+fn score_gate(score) {
+  if score == 7 {
+    return 1
+  }
+  return 0
+}

@@ -1,0 +1,9 @@
+{
+  "version": 3,
+  "file": "app.js",
+  "sourceRoot": "",
+  "sources": ["src/pricing.ts"],
+  "sourcesContent": ["export function quote(n) { return n * 250; }\n"],
+  "names": [],
+  "mappings": "AAAA"
+}

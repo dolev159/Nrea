@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "profile": "hardened",
+  "policy": "policies/strict.policy.json",
+  "fail_on": "medium",
+  "fail_on_incomplete": true
+}

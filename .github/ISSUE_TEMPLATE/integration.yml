@@ -1,0 +1,43 @@
+name: Platform integration
+description: Ask for or report a release-validation path for a game or app platform
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Unity
+        - Unreal Engine
+        - Godot
+        - Electron
+        - WebAssembly
+        - Rust
+        - .NET
+        - JavaScript / TypeScript
+        - Android
+        - Windows / Linux / macOS native
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: artifact
+    attributes:
+      label: Release artifact
+      description: What files ship? Include whether they are packed (.pck, .pak, .asar, .apk) or loose.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What NREA does today
+      description: Paste the scan summary and whether findings remain after protect.
+    validations:
+      required: true
+  - type: checkboxes
+    id: boundaries
+    attributes:
+      label: Scope
+      options:
+        - label: I will only attach authorized synthetic or public artifacts, and I understand NREA does not virtualize arbitrary native binaries.
+          required: true

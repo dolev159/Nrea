@@ -1,0 +1,9 @@
+{
+  "version": 3,
+  "file": "app.js",
+  "sourceRoot": "",
+  "sources": ["src/app.ts"],
+  "sourcesContent": ["export function quote(n, member) { return member ? n * 200 : n * 250; }\n"],
+  "names": [],
+  "mappings": "AAAA"
+}

@@ -1,53 +1,50 @@
 # Contributing to NREA
 
-Thanks for helping make NREA a trustworthy, evidence-driven software-protection platform.
+Thanks for helping NREA stay useful, reproducible, and honest.
 
 ## Ground rules
 
-- Only protect software you own or are explicitly authorized to test.
-- Defensive boundaries are architectural: no malware concealment, analyzer disruption, hidden
-  prompt injection, DRM/access-control bypass, exploit/cheat tooling, or kernel components.
-  Runtime integrity checks and fail-closed debugger detection in `nrea-vm` are allowed; they
-  raise the cost of casual analysis and do not claim absolute protection.
-- Never claim a capability without an acceptance test and honest documentation (Supported /
-  Experimental / Planned / Unsupported).
-- Never fabricate benchmarks. Label every number MEASURED, MODELED, or NOT MEASURED.
-- Never commit secrets, keys, `.env` files, or private paths. The repo is public; hooks and CI run
-  `tools/secret_scan.py`.
+- Only scan or protect software you own or are explicitly authorized to test.
+- Do not add malware concealment, analyzer disruption, hidden prompt injection, DRM bypass, exploit or cheat tooling, or kernel components.
+- `nrea-vm` may fail closed on a bad signature or, with `--strict-runtime`, when a debugger is attached. That is not a promise of absolute protection.
+- Do not claim a capability without a test and a status: Supported, Experimental, Planned, or Unsupported.
+- Label every number MEASURED, MODELED, or NOT MEASURED. Do not invent benchmark results.
+- Do not commit secrets, private keys, `.env` files, or personal paths. CI runs `python3 tools/secret_scan.py`.
 
 ## Development workflow
 
-```sh
+```bash
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-python tools/secret_scan.py --all
-python scripts/validate-schemas.py
+python3 tools/secret_scan.py --worktree
+python3 scripts/validate-schemas.py
+bash scripts/demo_60s.sh ./target/release/nrea
+bash examples/validate-all.sh
+python3 scripts/generate_charts.py
 ```
 
-The development secret scanner streams Git history. Exit `1` means blocked content;
-exit `2` means the scan could not complete (check the checkout and revision range).
-Only exit `0` is a clean result. Use a full checkout for `--all`: Git can only scan
-history available locally. Run `python tools/test_secret_scan.py` for regression checks.
+`tools/secret_scan.py` exit `1` means blocked content. Exit `2` means the scan could not complete. Only exit `0` is clean.
 
-- Add tests for every security-sensitive change (path traversal, symlinks/junctions, dry-run writes,
-  staging boundaries, manifest determinism, signature verification, tamper detection, HTML escaping,
-  bounded reads, timeouts, malformed inputs).
-- Keep changes small and reviewable.
-- Update `docs/support-matrix.md` and `docs/benchmark-results.md` when behavior or measurements change.
-- Run `python tools/evidence.py` after code changes and commit updated `docs/evidence/`.
+## What to update with a behavior change
+
+- Tests for security-sensitive changes: path traversal, symlinks, dry-run, staging boundaries, signature checks, tamper detection, malformed input.
+- [docs/PLATFORMS.md](docs/PLATFORMS.md) and [docs/support-matrix.md](docs/support-matrix.md) when support changes.
+- [docs/LIMITATIONS.md](docs/LIMITATIONS.md) when a claim gets narrower or a gap is found.
+- Example samples under `examples/` when a release format's developer path changes.
+- Charts via `python3 scripts/generate_charts.py` when the committed measured JSON changes. Do not hand-edit numbers in `docs/charts/`.
 
 ## Good first issues
 
-- Add a new policy rule with positive and negative fixtures (for example, detecting `.dSYM` bundles).
-- Add a real Unity build fixture and move Unity from Experimental to Supported with acceptance evidence.
-- Add a Linux/macOS end-to-end script mirroring `scripts/demo.ps1`.
-- Add a `--max-file-bytes` test matrix for bounded content scans.
-- Add a JSON Schema validation step for protect/verify/compare reports.
-- Add a parser for external `gitleaks`/`osv-scanner` JSON output (optional adapters).
-- Add cross-platform memory measurement for benchmarks (currently NOT MEASURED).
-- Improve HTML dashboard accessibility and print styles.
+- Add a policy rule with positive and negative fixtures.
+- Extend an example under `examples/` when a format's core scanner grows.
+- Improve HTML report accessibility.
+- Add a regression test for a documented troubleshooting case.
 
 ## License
 
 By contributing you agree that your contributions are licensed under the MIT License.
+
+## Conduct
+
+See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report security defects privately using [SECURITY.md](SECURITY.md).
