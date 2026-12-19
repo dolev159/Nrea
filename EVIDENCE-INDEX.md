@@ -2,6 +2,11 @@
 
 ## Post-release receipt review
 
+Development intake replay, **MEASURED** on Linux: 36 tests passed with
+`PYTHONPATH=scripts python3 -B -m unittest test_receipt_attempt test_receipt_jobs test_receipt_intake test_stage_receipt_pair`;
+7 reporting tests passed with `python3 scripts/test_offline_release_evidence.py`.
+The [isolated CLI replay](scripts/test_receipt_intake.py) uses synthetic archives, not native evidence.
+
 **MEASURED** on Linux at `1a0356c` (development): 81 tests passed with
 
 ```sh

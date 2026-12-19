@@ -230,7 +230,8 @@ Development checkout on Linux x86-64: use a Python 3.12 virtual environment with
 Run `python scripts/test_offline_release_evidence.py` to check the reporting logic, then
 `python scripts/offline_release_evidence.py > release.json`. Keep stderr for diagnostics.
 The latter includes the signed release CI suites plus release provenance and the native
-checkout **harness tests**. It does not fetch releases, run Windows or Intel Mac binaries
+checkout **harness tests**. It also exercises [offline intake](receipt-intake.md) from
+modeled run, job and artifact exports through isolated CLI staging of synthetic ZIPs. It does not fetch releases, run Windows or Intel Mac binaries
 or produce native receipts.
 
 Require zero exit and `complete: true`. Otherwise inspect `incomplete_suites` in execution
