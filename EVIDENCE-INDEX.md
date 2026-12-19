@@ -6,6 +6,47 @@
 passed both tests. The controls cover repeated signing and verification inputs before dispatch,
 including a requested floor update and JSON failure reporting. No release assets were signed.
 
+
+## Signing and receipt integration checkpoint
+
+**MEASURED** on Linux x86_64, Python 3.12.16, Git 2.47.3: 264 passed, 4 Windows
+PowerShell skips, no failures (268 tests). The disposable index combined PRs #190–#196
+in that order on `e81147419afc`. Tree: `b344cb309ac3355d167040d51713177a233b58f8`.
+This exercises the receipt handoff, rollback, signing, installer and export controls
+together. It does not mean those proposals were merged, shipped or tested on native desktops.
+
+Reproduce in a disposable full clone with the listed commits fetched. Review the inputs
+before running code. Stop if the merge conflicts or the tree differs. Use a virtual
+environment: isolated Python subprocesses cannot rely on user-site packages.
+
+```bash
+set -eu
+git switch --detach e81147419afc444473d4c9a175a0cc5d6e829c5b
+heads=(
+18767072c8cfd939badfdb0334e23c6f981014ad
+f0df3bad0d3ac13a65a6bb4c1694eb95ee3b90ec
+b91eb32db6e3403e1c11b0416d1a285eebac0ab7
+02a13d28329e27ff50655d01aa39536c60b21442
+8bde57ec13e21d7cca0a27318c24c22aba93edad
+9b1b748bec4ab0a66abcfa625e9fb36e4f08e36f
+8de22884c48a7636eb289653ad7bb79478b48d6b
+)
+git merge --no-commit --no-ff "${heads[@]}"
+test "$(git write-tree)" = b344cb309ac3355d167040d51713177a233b58f8
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes --only-binary=:all: -r scripts/signed-linux-requirements.txt
+python -m pip install jsonschema pyyaml
+PYTHONPATH=scripts python -B -m unittest -v test_receipt_attempt test_receipt_jobs \
+  test_receipt_intake test_stage_receipt_pair test_desktop_preflight test_release_workflow \
+  test_release_metadata test_install_signed test_signed_desktop test_preserve_capture_build
+git merge --abort
+```
+
+**NOT MEASURED**: production key handling, actual Windows x64 or Intel Mac installations,
+[matching native receipts](docs/native-receipts.md) or performance. Retest the final
+integration tree; do not reuse these results for the release tag or newer PR heads.
+
 ## Post-release receipt review
 
 Development intake replay, **MEASURED** on Linux: 36 tests passed with
