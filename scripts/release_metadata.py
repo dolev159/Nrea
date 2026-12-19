@@ -779,26 +779,48 @@ def verify_report(data, now=None, min_tag=None, revocation_checked=False, revoca
     return report
 
 
+def check_created_output(path, identity):
+    parent, opened = identity
+    if not os.path.samestat(parent, real_directory(path.parent, 'output directory')):
+        raise ValueError('output changed: parent replaced')
+    current = regular_file_info(path, 'output file')
+    if (not os.path.samestat(opened, current) or current.st_nlink != 1
+            or current.st_size != opened.st_size
+            or (os.name == 'posix' and current.st_ctime_ns != opened.st_ctime_ns)):
+        raise ValueError('output changed after creation')
+    return parent, current
+
+
+def remove_created_output(path, identity):
+    try:
+        check_created_output(path, identity)
+        path.unlink()
+    except (OSError, ValueError):
+        pass
+
+
 def write_exclusive(path, data, mode=0o644):
     path = Path(path)
     if path.exists() or path.is_symlink():
         raise ValueError(f'refusing to overwrite existing file: {path.name}')
-    parent = path.parent if str(path.parent) else Path('.')
-    real_directory(parent, 'output directory')
+    parent = real_directory(path.parent, 'output directory')
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
     if hasattr(os, 'O_NOFOLLOW'):
         flags |= os.O_NOFOLLOW
     fd = os.open(path, flags, mode)
+    identity = None
     try:
         with os.fdopen(fd, 'wb') as stream:
-            stream.write(data)
-            stream.flush()
+            try:
+                stream.write(data)
+                stream.flush()
+            finally:
+                identity = parent, os.fstat(stream.fileno())
             os.fsync(stream.fileno())
+        return check_created_output(path, identity)
     except BaseException:
-        try:
-            path.unlink()
-        except OSError:
-            pass
+        if identity is not None:
+            remove_created_output(path, identity)
         raise
 
 
@@ -987,19 +1009,18 @@ def run_keygen(args):
 
 
 def write_outputs(out_dir, files):
-    written = []
+    written = {}
     try:
         for name, data, mode in files:
-            write_exclusive(out_dir / name, data, mode)
-            written.append(name)
+            path = out_dir / name
+            written[path] = write_exclusive(path, data, mode)
+        for path, identity in written.items():
+            check_created_output(path, identity)
     except BaseException:
-        for name in written:
-            try:
-                (out_dir / name).unlink()
-            except OSError:
-                pass
+        for path, identity in written.items():
+            remove_created_output(path, identity)
         raise
-    return written
+    return [path.name for path in written]
 
 
 class SingleValue(argparse.Action):
