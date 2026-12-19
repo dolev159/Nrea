@@ -10,6 +10,10 @@ check, not a retest of the distributed binaries. The collection workflow is stil
 [proposal](docs/proposals/), not an installed workflow. Preserve the selected revision,
 run and attempt alongside both archives before making any desktop claim.
 
+Development [metadata CLI](docs/release-metadata.md#status-and-scope): repeated trust,
+policy and output values now stop processing before file access. Keyring construction
+still accepts multiple keys. This does not change the signed format or released tools.
+
 ## Native collection review · development only
 
 The [prior combined revision](https://github.com/dolev159/Nrea/actions/runs/50275538338/job/155068375172)

@@ -232,19 +232,11 @@ def run_verify(args):
               f'(run {report["run_id"]}, key_id {report["key_id"]})')
 
 
-class SingleValue(argparse.Action):
-    def __call__(self, parser, namespace, values, option_string=None):
-        if getattr(namespace, self.dest, None) is not None:
-            namespace.repeated_option = option_string
-        else:
-            setattr(namespace, self.dest, values)
-
-
 def build_parser():
     parser = argparse.ArgumentParser(prog='release_provenance.py', description=__doc__, allow_abbrev=False)
     commands = parser.add_subparsers(dest='command', required=True)
     sign = commands.add_parser('sign', help='sign release provenance for verified metadata and assets', allow_abbrev=False)
-    sign_option = partial(sign.add_argument, action=SingleValue)
+    sign_option = partial(sign.add_argument, action=rm.SingleValue)
     sign_option('--assets-dir', required=True, type=Path)
     sign_option('--tag', required=True)
     sign_option('--commit', required=True)
@@ -254,7 +246,7 @@ def build_parser():
     sign_option('--out', required=True, type=Path)
     sign_option('--issued-utc')
     verify = commands.add_parser('verify', help='verify release provenance, metadata and assets offline', allow_abbrev=False)
-    verify_option = partial(verify.add_argument, action=SingleValue)
+    verify_option = partial(verify.add_argument, action=rm.SingleValue)
     verify_option('--provenance', required=True, type=Path)
     verify_option('--metadata', required=True, type=Path)
     verify_option('--assets-dir', required=True, type=Path)
