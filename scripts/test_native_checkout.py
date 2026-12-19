@@ -280,19 +280,21 @@ class CheckoutTests(unittest.TestCase):
                 self.capture('windows', exercise)
             self.assertFalse((self.root / 'windows.json').exists())
 
-    def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64', clean_changes=None, **changes):
+    def replay(self, *, trusted=True, modified='app.js', status=1, arch='x86_64', clean_changes=None,
+               protect_changes=None, report_changes=None, **changes):
         def respond(args, **kwargs):
             command = args[2]
             code = 0
             if command == 'keygen':
                 return subprocess.CompletedProcess(args, code)
             if command == 'doctor':
-                data = {'arch': arch, 'os': 'windows', 'tool': {'version': '1.0.0'}}
+                data = {'arch': arch, 'os': 'windows'}
             elif command == 'protect':
                 stage = args[args.index('--output') + 1]
                 stage.mkdir()
                 (stage / 'app.js').write_bytes(b'original')
-                data = {}
+                data = {'dry_run': False, 'manifest_written': True, 'manifest_signed': True, 'files_copied': 1}
+                data.update(protect_changes or {})
             elif command == 'verify':
                 self.assertIn('--require-signature', args)
                 data = {'manifest_present': True, 'manifest_ok': True, 'signature_present': True,
@@ -308,11 +310,33 @@ class CheckoutTests(unittest.TestCase):
                     data.update(changes)
             else:
                 self.fail(command)
+            data.update(schema_version='1.0', tool={'name': 'nrea', 'version': '1.0.0'})
+            data.update((report_changes or {}).get((command, code), {}))
             args[-1].write_text(json.dumps(data), encoding='utf-8')
             return subprocess.CompletedProcess(args, code)
 
         with mock.patch.object(subprocess, 'run', side_effect=respond):
             return smoke.exercise(self.root / 'nrea.exe', self.root, 'windows', '1.0.0')
+
+    def test_each_native_report_requires_checkout_identity(self):
+        for phase in (('doctor', 0), ('protect', 0), ('verify', 0), ('verify', 1)):
+            for change in ({'schema_version': None}, {'tool': None},
+                           {'tool': {'name': 'other', 'version': '1.0.0'}},
+                           {'tool': {'name': 'nrea', 'version': '0.9.0'}}):
+                with self.subTest(phase=phase, change=change), self.assertRaisesRegex(RuntimeError, 'identity'):
+                    self.replay(report_changes={phase: change})
+                stage = self.root / 'staged copy'
+                if stage.exists():
+                    shutil.rmtree(stage)
+
+    def test_protection_must_sign_and_cover_the_verified_inventory(self):
+        for change in ({'dry_run': True}, {'dry_run': 0}, {'manifest_written': False},
+                       {'manifest_signed': 1}, {'files_copied': True}, {'files_copied': 0},
+                       {'files_copied': 1.0}, {'files_copied': 2}):
+            with self.subTest(change=change), self.assertRaises(RuntimeError):
+                self.replay(protect_changes=change)
+            self.assertEqual((self.root / 'staged copy/app.js').read_bytes(), b'original')
+            shutil.rmtree(self.root / 'staged copy')
 
     def test_contradictory_clean_report_stops_before_modification(self):
         for change in [{'files_modified': 1}, {'files_missing': 1}, {'files_unexpected': 1},

@@ -169,20 +169,29 @@ def exercise(binary, root, host, version):
                                 cwd=root, capture_output=True, timeout=90)
         if result.returncode != expected:
             raise RuntimeError(f'{command}: expected exit {expected}, got {result.returncode}')
-        return release.load_object(report)
+        data = release.load_object(report)
+        tool = data.get('tool')
+        if (data.get('schema_version') != '1.0' or not isinstance(tool, dict)
+                or tool.get('name') != 'nrea' or tool.get('version') != version):
+            raise RuntimeError(f'{command}: unexpected report identity or schema')
+        return data
 
     doctor = run('doctor')
-    if (doctor['os'], doctor['arch'], doctor['tool']['version']) != (host, 'x86_64', version):
-        raise RuntimeError('unexpected doctor platform or version')
+    if (doctor.get('os'), doctor.get('arch')) != (host, 'x86_64'):
+        raise RuntimeError('unexpected doctor platform')
     stage = root / 'staged copy'
     private, public = root / 'private.json', root / 'public.json'
     subprocess.run([binary, '--no-config', 'keygen', '--out', private, '--public-out', public],
                    cwd=root, check=True, capture_output=True, timeout=30)
-    run('protect', ROOT / 'fixtures/javascript-demo', '--output', stage, '--sign-key', private)
+    protected = run('protect', ROOT / 'fixtures/javascript-demo', '--output', stage, '--sign-key', private)
+    copied = protected.get('files_copied')
+    if (protected.get('dry_run') is not False or protected.get('manifest_written') is not True
+            or protected.get('manifest_signed') is not True or type(copied) is not int or copied <= 0):
+        raise RuntimeError('expected a signed, nonempty protection result')
     options = [stage, '--public-key', public, '--require-signature']
     clean = run('verify', *options)
     if (clean.get('ok') is not True or not signed_inventory(clean)
-            or clean['files_modified'] or clean['issues']):
+            or clean['files_expected'] != copied or clean['files_modified'] or clean['issues']):
         raise RuntimeError('incomplete or untrusted staged inventory')
     with (stage / 'app.js').open('ab') as stream:
         stream.write(b'\n')
