@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_intel_pins
 import compare_intel_builds
 import intel_wheel_lock as locks
+import private_stage
 import release_metadata as metadata
 from stage_windows_wheels import snapshot
 
@@ -34,9 +35,7 @@ def stage(first, second, wheel_digest, approved_lock, lock_digest, output):
     wheels = {first.name: snapshot(first, wheel_digest),
               CFFI: snapshot(first.parent / CFFI, locks.CFFI.split(':')[-1]),
               PARSER: snapshot(first.parent / PARSER, locks.PARSER.split(':')[-1])}
-    output.mkdir(mode=0o700)
-    for name, raw in wheels.items():
-        metadata.write_exclusive(output / name, raw, mode=0o600)
+    private_stage.write_set(output, wheels)
     return sorted(wheels)
 
 

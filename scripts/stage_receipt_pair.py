@@ -11,6 +11,7 @@ import sys
 import zipfile
 import zlib
 
+import private_stage
 import release_metadata as metadata
 import receipt_options
 
@@ -59,19 +60,7 @@ def receipt_bytes(archive, host):
 def stage(inputs, output):
     archives = {host: checked_archive(*inputs[host]) for host in HOSTS}
     records = {host: receipt_bytes(archives[host], host) for host in HOSTS}
-    metadata.real_directory(output.parent, 'output parent')
-    output.mkdir(mode=0o700)
-    written = []
-    try:
-        for host, data in records.items():
-            path = output / (host + '.json')
-            metadata.write_exclusive(path, data, mode=0o600)
-            written.append(path)
-    except BaseException:
-        for path in written:
-            path.unlink(missing_ok=True)
-        output.rmdir()
-        raise
+    private_stage.write_set(output, {host + '.json': data for host, data in records.items()})
     return {host: hashlib.sha256(data).hexdigest() for host, data in records.items()}
 
 

@@ -57,8 +57,10 @@ python3 -I -B scripts/stage_intel_wheels.py "${FIRST_WHEEL:?}" "${SECOND_WHEEL:?
 
 This checks both rebuilds, replays candidate generation and requires byte equality with
 the separately pinned lock. Extra hashes or changed line endings require fresh review.
-Only the verified wheel files are copied, never HTML indexes. Discard partial output on
-any failure. The tool cannot establish builder independence or grant approval. Keep pip
+Only the verified wheel files are copied, never HTML indexes. On a failed write the
+helper attempts to remove unchanged files it just staged, not unrelated entries or a
+replacement directory. Cleanup is best effort, not atomic. Inspect any leftovers in
+private and retry with a fresh path; never install from a failed staging attempt. The tool cannot establish builder independence or grant approval. Keep pip
 hash checks enabled and supply the same lock and lock digest to [offline capture](offline-desktop-capture.md).
 
 MEASURED: `python3 scripts/test_stage_intel_wheels.py` uses inert fixtures on Linux.
