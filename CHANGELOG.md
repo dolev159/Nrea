@@ -5,6 +5,8 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
 ### Added
 - Scan reads private key files (`.pem`, `.key`, `.ppk`, `id_rsa`, `id_ed25519`, ...) so
   `NREA-SEC-001` reports shipped PEM/OpenSSH private keys, treats `.envrc` as a development
