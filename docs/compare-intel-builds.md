@@ -24,7 +24,11 @@ Never pipe this result into [lock generation](https://github.com/dolev159/Nrea/p
 Use a dedicated Ed25519 reviewer key, not a builder or release key. Obtain the current
 public key and approved full checkout commit independently. Work offline in private,
 stable directories. Start with the [candidate lock](intel-wheel-lock.md) for the
-separately reviewed wheel. On the review machine:
+separately reviewed wheel. Both request creation and signature verification run the
+[wheel payload checks](intel-payload-review.md) on the common digest before using the
+lock. Matching builds alone are insufficient: a stale RECORD, unexpected library or
+incompatible deployment target stops review. Never install the candidate to perform
+these checks. On the review machine:
 
 ```sh
 python3 -I -B scripts/intel_review.py "${FIRST_WHEEL:?}" "${SECOND_WHEEL:?}" \
