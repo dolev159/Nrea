@@ -27,23 +27,6 @@ PRIVATE_ENV = 'NREA_RELEASE_METADATA_KEY_PEM'
 PUBLIC_ENV = 'NREA_RELEASE_METADATA_PUBLIC_KEY_PEM'
 
 
-def write_private_file(directory, name, data):
-    path = Path(directory) / name
-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
-    if hasattr(os, 'O_BINARY'):
-        flags |= os.O_BINARY
-    fd = os.open(path, flags, 0o600)
-    try:
-        with os.fdopen(fd, 'wb') as stream:
-            stream.write(data)
-    finally:
-        try:
-            os.chmod(path, 0o600)
-        except OSError:
-            pass
-    return path
-
-
 def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=None,
                  provenance_out=None, commit=None, run_id=None, *, require_signing=False):
     private_pem = env.get(PRIVATE_ENV, '')
@@ -76,13 +59,18 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
         rm.ensure_outside_assets(provenance_out, assets_dir)
         if Path(provenance_out).resolve() == Path(out_path).resolve():
             raise ValueError('metadata and provenance output paths must differ')
+    private_key = rm.parse_private_key(private_pem.encode('utf-8'))
+    public_key, _ = rm.parse_public_key(public_pem.encode('utf-8'))
+    from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
+    trusted = public_key.public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo)
+    if trusted != private_key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo):
+        raise ValueError('signing key does not match trusted public key (key_id mismatch)')
     assets = rm.scan_assets(assets_dir)
     issued = issued_utc or rm.format_utc(datetime.now(timezone.utc).replace(microsecond=0))
     written = []
     with tempfile.TemporaryDirectory(prefix='nrea-release-sign-') as temp:
-        key_path = write_private_file(temp, 'private.pem', private_pem.encode('utf-8'))
-        public_path = write_private_file(temp, 'public.pem', public_pem.encode('utf-8'))
-        private_key = rm.load_private_key(key_path)
+        public_path = Path(temp) / 'public.pem'
+        public_path.write_bytes(trusted)
         metadata = rm.build_metadata(assets, tag, private_key, issued, expires_utc)
         serialized = rm.serialize_metadata(metadata)
         rm.write_exclusive(out_path, serialized)

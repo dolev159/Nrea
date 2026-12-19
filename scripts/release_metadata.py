@@ -166,6 +166,10 @@ def read_key_bytes(path):
     path = Path(path)
     info = regular_file_info(path, 'key file')
     raw = read_checked_input(path, info, MAX_KEY_FILE, 'key file')
+    return checked_key_bytes(raw)
+
+
+def checked_key_bytes(raw):
     if len(raw) > MAX_KEY_FILE:
         raise ValueError(f'key file exceeds size limit ({MAX_KEY_FILE} bytes)')
     if not raw:
@@ -174,13 +178,17 @@ def read_key_bytes(path):
 
 
 def load_public_key(path):
+    return parse_public_key(read_key_bytes(path))
+
+
+def parse_public_key(raw):
+    checked_key_bytes(raw)
     try:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
         from cryptography.hazmat.primitives.serialization import load_pem_public_key
     except ImportError as exc:
         raise ValueError('release metadata verification requires Python cryptography') from exc
 
-    raw = read_key_bytes(path)
     declared_key_id = None
     if raw.lstrip().startswith(b'-----BEGIN'):
         try:
@@ -251,13 +259,17 @@ def load_keyring(path):
 
 
 def load_private_key(path):
+    return parse_private_key(read_key_bytes(path))
+
+
+def parse_private_key(raw):
+    checked_key_bytes(raw)
     try:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import load_pem_private_key
     except ImportError as exc:
         raise ValueError('release metadata signing requires Python cryptography') from exc
 
-    raw = read_key_bytes(path)
     if raw.lstrip().startswith(b'-----BEGIN'):
         try:
             key = load_pem_private_key(raw, password=None)
