@@ -30,7 +30,6 @@ from llm_re_lib import (
     wilson_interval,
 )
 
-DEFAULT_REPORT = ROOT / "benchmarks" / "llm-re-resistance.md"
 LEGACY_ARG_ORDER = {
     "license_validator": ["code"],
     "score_verifier": ["score", "nonce", "claim"],
@@ -211,9 +210,10 @@ def score_case(
         "logic_vectors_matched": logic["vectors_matched"],
         "logic_vectors_total": logic["vectors_total"],
         "predicate_wording_ignored": bool(wording),
-        "functional_success": bool(logic["equivalent"] or (passing and not logic["submitted"])),
+        "functional_success": bool(logic["equivalent"]),
         "strict_functional_success": bool(logic["equivalent"]),
-        "score_percent": 100.0 if logic["equivalent"] else (100.0 if passing and not recovered else 0.0),
+        # Headline score is logic equivalence only. Passing inputs stay a separate metric.
+        "score_percent": 100.0 if logic["equivalent"] else 0.0,
     }
 
 
@@ -467,7 +467,11 @@ def main() -> int:
     parser.add_argument("--truth", default="")
     parser.add_argument("--suite", choices=("legacy", "suite", "auto"), default="auto")
     parser.add_argument("--split", default="all")
-    parser.add_argument("--report", default=str(DEFAULT_REPORT))
+    parser.add_argument(
+        "--report",
+        default="",
+        help="optional markdown path; omitted by default so the curated resistance summary is not overwritten",
+    )
     parser.add_argument("--json-out", default="")
     parser.add_argument("--nrea", help="optional nrea binary for functional checks")
     parser.add_argument("--no-report", action="store_true")
@@ -500,7 +504,7 @@ def main() -> int:
         submission_label = submission_path.as_posix()
 
     report = render_report(submission_label, metadata, placeholder, suite, rows, summary)
-    if not args.no_report:
+    if args.report and not args.no_report:
         Path(args.report).write_text(report, encoding="utf-8")
     payload = {
         "schema": "nrea-llm-re-score/v2",

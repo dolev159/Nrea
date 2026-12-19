@@ -82,6 +82,8 @@ class ScorerValidationTests(unittest.TestCase):
         self.assertEqual(scored["passing_input_percent"], 100.0)
         self.assertTrue(scored["predicate_wording_ignored"])
         self.assertEqual(scored["logic_equivalent_percent"], 0.0)
+        self.assertEqual(scored["score_percent"], 0.0)
+        self.assertFalse(scored["functional_success"])
 
     def test_paraphrase_without_logic_is_not_logic_equivalence(self) -> None:
         spec = self.legacy["targets"]["unlock_gate"]
@@ -148,6 +150,7 @@ class ScorerValidationTests(unittest.TestCase):
         self.assertTrue(all(row["magic_recall_percent"] == 100.0 for row in tier0))
         # Historical submission did not include executable recovered_logic.
         self.assertTrue(all(row["logic_equivalent_percent"] == 0.0 for row in tier0))
+        self.assertTrue(all(row["score_percent"] == 0.0 for row in tier0))
         summary = summarize(rows)
         self.assertEqual(summary["passing_input"]["successes"], 10)  # tier0 + tier1
 

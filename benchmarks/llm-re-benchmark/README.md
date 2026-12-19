@@ -26,8 +26,8 @@ splits, contamination checks, and MEASURED automated baselines.
 Score guesses with:
 
 ```sh
-python scripts/score_llm_re.py submission.json --suite legacy
-python scripts/score_llm_re.py submission.json --suite suite --truth suite/ground_truth.json
+python scripts/score_llm_re.py submission.json --suite legacy --nrea ./target/release/nrea
+python scripts/score_llm_re.py submission.json --suite suite --truth benchmarks/llm-re-benchmark/suite/ground_truth.json --nrea ./target/release/nrea
 ```
 
 Headline scoring is functional equivalence against oracle vectors. Predicate

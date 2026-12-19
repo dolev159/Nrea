@@ -95,10 +95,12 @@ hiding and hex encoding are not comparable to VM sealing.
    false negatives against the ground-truth constant set.
 
 Headline recovery is logic equivalence. Magic-constant scores are not mixed
-into that headline.
+into that headline. The per-case `score_percent` field is 100 only when
+recovered logic matches every oracle vector.
 
 A correct paraphrase without executable recovered logic does not count as
-logic equivalence.
+logic equivalence. A valid passing input without recovered logic is reported
+only as passing-input recovery.
 
 ## Statistical reporting
 
@@ -129,7 +131,7 @@ cargo build --release --locked -p nrea-cli
 python scripts/generate_llm_re_suite.py --nrea ./target/release/nrea
 python scripts/test_score_llm_re.py
 python scripts/run_llm_re_baselines.py --nrea ./target/release/nrea --runs 2
-python scripts/score_llm_re.py benchmarks/llm-re-benchmark/submissions/blind-eval-2026-12-20.json --suite legacy --nrea ./target/release/nrea
+python scripts/score_llm_re.py benchmarks/llm-re-benchmark/submissions/blind-eval-2026-12-20.json --suite legacy --nrea ./target/release/nrea --json-out benchmarks/llm-re-benchmark/suite/results/legacy-blind-functional-rescore.json
 ```
 
 ### MEASURED static extractor on the 100-program suite
@@ -205,6 +207,7 @@ is 94.29% because one target listed extra constants.
 - legacy oracle vectors
 - alternate valid passing inputs
 - wording is ignored
+- a valid passing input without recovered logic does not set the headline score to 100
 - recovered source is accepted only when oracle vectors match
 - wrong logic fails even if wording is plausible
 - magic precision penalizes extra constants

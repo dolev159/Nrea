@@ -1,4 +1,5 @@
 {
+  "placeholder": false,
   "rows": [
     {
       "family": "equality_guard",
@@ -6001,6 +6002,9 @@
       "tier": "tier2_nrea_vm"
     }
   ],
+  "schema": "nrea-llm-re-score/v2",
+  "submission": "benchmarks/llm-re-benchmark/suite/results/submission-static_extractor.json",
+  "suite": "suite",
   "summary": {
     "by_split": {
       "dev": {
