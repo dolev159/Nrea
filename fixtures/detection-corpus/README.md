@@ -85,7 +85,7 @@ Explicit micro/macro flags override the convenience aliases. A `.py` path passed
 to `--nrea` is run with the current Python interpreter; this exists for the
 hermetic fake-CLI unit tests.
 
-## Corpus (135 files, 53 expected findings, 5,443 bytes)
+## Corpus (135 files, 54 expected findings, 5,443 bytes)
 
 Fingerprint from the script's `corpus.sha256`:
 `80afdf9680443475b9ded06a9b7e78db695b04b15255d912107ef5f02b1c00db`.
@@ -153,7 +153,7 @@ Fingerprint from the script's `corpus.sha256`:
 | `config/settings.example.json` | hard-negative | none | Benign example config, not a development config name. |
 | `config/prod.json` | negative | none | Production config name. |
 | `config/application-prod.properties` | negative | none | Production Java properties name. |
-| `.envrc` | hard-negative | none | Env-like shell file that does not match .env or .env.* policy globs. |
+| `.envrc` | positive | `NREA-CFG-001` | direnv file; shipped `.envrc` is development configuration (rule added in `04682f1`, relabelled 2026-12-19). |
 | `README.md` | negative | none | Benign root documentation. |
 | `docs/user-guide.md` | negative | none | Benign documentation with a non-internal filename. |
 | `docs/security-notes.txt` | hard-negative | none | Security guidance prose with no secret assignment pattern. |
@@ -244,13 +244,13 @@ python scripts/detection_metrics.py --nrea target/release/nrea.exe \
   --min-rule-precision 1.0 --min-rule-recall 1.0
 ```
 
-Against `target/release/nrea.exe` (tool version `0.9.0`, profile `standard`,
+Against `target/release/nrea.exe` (tool version `1.0.0`, development build 2026-12-19, profile `standard`,
 scan complete, 135 files scanned, scan exit code 1 because findings are present).
 
-- **MEASURED synthetic controlled corpus result**: TP 53, FP 0, FN 0; micro
+- **MEASURED synthetic controlled corpus result**: TP 54, FP 0, FN 0; micro
   precision/recall/F1 = 1.0/1.0/1.0; macro precision/recall/F1 = 1.0/1.0/1.0
   across 13 rules; passed = true; threshold failures = none.
-- Per-rule support: `NREA-CFG-001` 10; `NREA-MAP-001` 7; `NREA-SRC-001` 6;
+- Per-rule support: `NREA-CFG-001` 11; `NREA-MAP-001` 7; `NREA-SRC-001` 6;
   `NREA-DBG-001` 5; `NREA-ASSET-001` 4; `NREA-META-001` 4; `NREA-ARCH-001` 3;
   `NREA-DOC-001` 3; `NREA-SEC-004` 3; `NREA-SEC-001` 2; `NREA-SEC-002` 2;
   `NREA-SEC-003` 2; `NREA-SEC-005` 2.

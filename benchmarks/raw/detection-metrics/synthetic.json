@@ -3,12 +3,12 @@
   "claim": "MEASURED on a deterministic synthetic controlled corpus only; not evidence of real-world precision, recall, or protection.",
   "corpus": {
     "bytes": 5443,
-    "expected_findings": 53,
+    "expected_findings": 54,
     "files": 135,
-    "hard_negative_files": 67,
+    "hard_negative_files": 66,
     "name": "detection-corpus",
-    "negative_files": 82,
-    "positive_files": 53,
+    "negative_files": 81,
+    "positive_files": 54,
     "rules_with_support": 13,
     "sha256": "80afdf9680443475b9ded06a9b7e78db695b04b15255d912107ef5f02b1c00db"
   },
@@ -44,7 +44,7 @@
     "fp": 0,
     "precision": 1.0,
     "recall": 1.0,
-    "tp": 53
+    "tp": 54
   },
   "passed": true,
   "rules": {
@@ -73,10 +73,10 @@
       "fn": 0,
       "fp": 0,
       "precision": 1.0,
-      "predicted": 10,
+      "predicted": 11,
       "recall": 1.0,
-      "support": 10,
-      "tp": 10
+      "support": 11,
+      "tp": 11
     },
     "NREA-DBG-001": {
       "f1": 1.0,
@@ -186,7 +186,7 @@
     "files_scanned": 135,
     "name": "nrea",
     "profile": "standard",
-    "version": "0.9.0"
+    "version": "1.0.0"
   },
   "schema_version": "1.0",
   "scope": "synthetic-controlled-corpus",

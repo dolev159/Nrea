@@ -1,5 +1,9 @@
 # Engineering resource checkpoint
 
+The [installer and receipt replay](EVIDENCE-INDEX.md#installer-and-receipt-replay) used
+local fixtures and the repository's normal PR checks. AgentRun balance and runner charges:
+**NOT MEASURED**. No additional paid model benchmark or manual desktop dispatch was requested.
+
 [Post-release review](EVIDENCE-INDEX.md#post-release-receipt-review) reused local fixtures;
 no native runner was provisioned for that replay. Track real host time separately when
 collecting receipts. Test counts are not a measure of spend or remaining credit.

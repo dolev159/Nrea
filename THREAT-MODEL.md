@@ -1,5 +1,17 @@
 # Release review: trust boundaries
 
+**Ledger input identity.** A path can change between inspection and open. Compare the
+opened regular file with the inspected object for both verification and append. This
+[check](docs/release-ledger.md#artifact-snapshots) does not serialize unrelated writers;
+keep parent directories private and retain an independent head checkpoint.
+
+
+**Before activation.** A valid ZIP digest does not ensure the declared member length
+covers the whole receipt. A matching wheel digest does not validate its inventory. A
+matching binary checksum does not prove the program starts. The [pending reviews](EVIDENCE-INDEX.md#installer-and-receipt-replay)
+check those properties separately. Use trusted stationary directories: checking a file again
+is not a lock, and running a staged executable is not a sandbox.
+
 **Hosted job identity.** Match the source and head repository IDs on both the run and
 artifact records. Review the ordered job steps separately: the right repository can still
 run a different recipe. [Offline checks](EVIDENCE-INDEX.md#post-release-receipt-review)

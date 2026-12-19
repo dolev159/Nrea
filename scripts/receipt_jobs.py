@@ -1,9 +1,11 @@
 """Review a trusted desktop collection attempt's GitHub jobs export offline."""
 import argparse
 import json
+from pathlib import Path
 import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import release_metadata as metadata
 import receipt_options
 

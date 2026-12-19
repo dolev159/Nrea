@@ -12,3 +12,5 @@ fixtures/unreal-demo/release/Game/Content/Paks/*.utoc -text -eol
 fixtures/unreal-demo/release/Game/Content/Paks/*.pak -text -eol
 fixtures/unreal-demo/release/Game/Intermediate/Build/Win64/Game.pch -text -eol
 fixtures/electron-demo/resources/*.exe -text -eol
+scripts/signed-desktop-requirements.txt text eol=lf
+scripts/signed-intel-requirements.txt text eol=lf

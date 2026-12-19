@@ -50,14 +50,17 @@ class ReleaseChecks(unittest.TestCase):
         self.root = Path(workspace.name)
         self.calls = self.root / 'calls'
         self.downloads = self.root / 'downloads'
-        self.metadata = {'tag_name': 'v0.9.0', 'draft': False, 'assets': []}
+        self.metadata = {'tag_name': 'v0.9.0', 'draft': False, 'prerelease': False, 'assets': []}
         for name, data in [(LINUX, FAKE_CLI), (WINDOWS, b'win'), (MACOS, b'mac')]:
             self.add_asset(name, data)
             self.add_asset(name + '.sha256', f'{digest(data).upper()}  {name}\r\n'.encode())
         tool = {'name': 'nrea', 'version': '0.9.0'}
-        (self.root / 'doctor.json').write_text(json.dumps({'tool': tool}))
-        self.scan = {'schema_version': '1.0', 'tool': tool, 'files_scanned': 1, 'findings': [{'rule_id': 'test'}],
-                     'completeness': {'complete': True, 'skipped': [], 'notes': []}}
+        self.doctor = {'schema_version': '1.0', 'tool': tool, 'os': 'linux', 'arch': 'x86_64',
+                       'tools': [], 'notes': []}
+        (self.root / 'doctor.json').write_text(json.dumps(self.doctor))
+        baseline = SCRIPT.parents[1] / 'benchmarks/raw/generic-release/scan-baseline.json'
+        self.scan = json.loads(baseline.read_bytes())
+        self.scan['tool'] = tool
         for name, content in [('curl', FAKE_CURL), ('uname', '#!/bin/sh\nif [ "$1" = -s ]; then echo Linux; else echo x86_64; fi\n')]:
             path = self.root / name
             path.write_text(content, newline='\n')
@@ -110,6 +113,48 @@ class ReleaseChecks(unittest.TestCase):
             item.pop('digest')
         self.metadata['assets'][0]['digest'] = None
         self.verify('--version', 'latest', '--skip-smoke', success=True)
+
+    def test_latest_requires_explicit_stable_channel_before_asset_download(self):
+        for marker in (True, None, 0, 'false', 'missing'):
+            with self.subTest(marker=marker):
+                if marker == 'missing':
+                    self.metadata.pop('prerelease')
+                else:
+                    self.metadata['prerelease'] = marker
+                self.verify('--version', 'latest', '--skip-smoke')
+                self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+
+    def test_latest_requires_canonical_stable_tag_but_explicit_preview_is_allowed(self):
+        for tag in ('v00.9.0', 'v0.9.0+build', 'v0.9.0-rc.1'):
+            with self.subTest(tag=tag):
+                self.metadata['tag_name'] = tag
+                (self.root / 'curl').write_text(FAKE_CURL.replace('/v0.9.0/', f'/{tag}/'), newline='\n')
+                self.verify('--version', 'latest', '--skip-smoke')
+                self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+        self.metadata['prerelease'] = True
+        self.verify('--version', 'v0.9.0-rc.1', '--skip-smoke', success=True)
+
+
+    def test_latest_requires_explicit_stable_release_before_asset_download(self):
+        without_flag = self.metadata.copy()
+        del without_flag['prerelease']
+        for record in [without_flag, *(dict(self.metadata, prerelease=value)
+                                       for value in (True, None, 0, 'false'))]:
+            with self.subTest(record=record.get('prerelease', 'absent')):
+                output = self.verify('--version', 'latest', raw=json.dumps(record))
+                self.assertIn('latest requires an explicit non-prerelease', output)
+                self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+        for tag in ('v0.9.0-rc.1', 'v0.9.0+build', 'v0.09.0'):
+            with self.subTest(tag=tag):
+                output = self.verify('--version', 'latest', raw=json.dumps(dict(self.metadata, tag_name=tag)))
+                self.assertIn('canonical stable', output)
+                self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
+
+    def test_explicit_prerelease_remains_inspectable(self):
+        tag = 'v0.9.0-rc.1'
+        self.metadata.update(tag_name=tag, prerelease=True)
+        (self.root / 'curl').write_text(FAKE_CURL.replace('/v0.9.0/', f'/{tag}/'), newline='\n')
+        self.verify('--version', tag, '--skip-smoke', success=True)
 
     def test_reject_missing_values_and_invalid_pins_before_network(self):
         for args in [('--repo',), ('--version',), ('--work-dir',), ('--linux-sha256',),
@@ -169,6 +214,19 @@ class ReleaseChecks(unittest.TestCase):
             entry.update(size=len(bad), digest=None)
             self.verify()
 
+    def test_doctor_requires_linux_target_before_scan(self):
+        for field, wrong in [('os', 'windows'), ('arch', 'aarch64'), ('schema_version', '2.0')]:
+            for value in (None, wrong, [self.doctor[field]], ''):
+                with self.subTest(field=field, value=value):
+                    report = self.doctor.copy()
+                    if value is None:
+                        del report[field]
+                    else:
+                        report[field] = value
+                    (self.root / 'doctor.json').write_text(json.dumps(report))
+                    result = self.verify(calls=['--version', 'doctor'])
+                    self.assertIn('Invalid doctor output', result)
+
     def test_scan_and_version_require_exact_values(self):
         self.verify(STUB_VERSION='0x8x0', calls=['--version'])
         valid = self.scan
@@ -176,6 +234,27 @@ class ReleaseChecks(unittest.TestCase):
                        {'tool': {}, 'other': valid['tool']}]:
             self.scan = {**valid, **change}
             self.verify(calls=['--version', 'doctor', 'scan'])
+
+    def test_smoke_requires_known_fixture_detections(self):
+        findings = self.scan['findings']
+        calls = ['--version', 'doctor', 'scan']
+        for missing in ('NREA-MAP-001', 'NREA-CFG-001', 'NREA-SRC-001'):
+            with self.subTest(missing=missing):
+                self.scan['findings'] = [item for item in findings if item['rule_id'] != missing]
+                self.verify(calls=calls)
+        for extra in (None, {}, {'path': 'src/main.c', 'rule_id': [], 'severity': 'high'},
+                      dict(findings[0], severity='critical')):
+            with self.subTest(extra=extra):
+                self.scan['findings'] = [*findings, extra]
+                self.verify(calls=calls)
+        self.scan['findings'] = [dict(item, path='other') for item in findings]
+        self.verify(calls=calls)
+        self.scan['findings'] = [dict(item, severity='info') for item in findings]
+        self.verify(calls=calls)
+        self.scan['findings'] = list(reversed(findings))
+        self.verify(success=True, calls=calls)
+        self.scan['files_scanned'] = 1
+        self.verify(calls=calls)
 
     def test_scan_smoke_requires_explicit_complete_coverage(self):
         del self.scan['completeness']
@@ -483,7 +562,10 @@ class ReleaseChecks(unittest.TestCase):
                 '--metadata-now', '2026-12-15T00:00:00Z', '--metadata-ledger', str(ledger),
                 '--metadata-ledger-public-key', str(ledger_public),
                 '--metadata-ledger-require-latest']
-        out = self.verify(*args, '--skip-smoke', success=True)
+        startup = self.root / 'sitecustomize.py'
+        startup.write_text("from pathlib import Path\nPath('startup-ran').touch()\n")
+        out = self.verify(*args, '--skip-smoke', success=True, PYTHONPATH=str(self.root))
+        self.assertFalse((self.root / 'startup-ran').exists(), out)
         self.assertIn('Release metadata recorded in transparency ledger for v0.9.0', out)
         checkpoint = '--metadata-ledger-expected-head'
         snapshot = ledger.read_bytes()

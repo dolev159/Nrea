@@ -84,6 +84,10 @@ early; neither silently passes the tree. This is not a like-for-like speed compa
 README text that mentions a PEM header without key material. The tree has no `.pem`, `.key`,
 `.ppk`, `id_*` or `.envrc` files, so it did not exercise the rules added in `04682f1`.
 
+The development build after `8e223b0` requires key material after the header. MEASURED on a
+different local npm tree (25,750 files, 2026-12-19), its 3 header-only SEC-001 hits went to 0.
+The 15 hits above were not re-measured on the original tree.
+
 ## Reproduce
 
 ```bash

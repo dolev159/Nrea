@@ -15,11 +15,15 @@ bytes. Do not substitute the hash of a different build to make the check pass.
 3. From the repository root, with Python and `cryptography` available, run:
 
 ```sh
-python scripts/check_native_receipts.py --tag "$TAG" \
+python -I scripts/check_native_receipts.py --tag "$TAG" \
   --metadata "$WORK/nrea-release-metadata.json" --public-key "$TRUST/public.pem" \
   --assets-dir "$WORK/release-assets" --receipts-dir "$WORK/receipts" \
   --require-publisher-control
 ```
+
+Supply each value-taking option once. Repeating a release path, trust anchor, tag,
+commit or run ID is a usage error, even if both values are identical. If a wrapper
+already sets an approval, correct it there rather than appending an override.
 
 Strict mode requires every receipt to report the signed test installer and successful
 rejection of a different publisher. Older jobs without `wrong_publisher_rejected` cannot
@@ -33,6 +37,26 @@ Someone who can replace a receipt can fabricate a matching result. Check provena
 native execution independently. Use the normal release verifier for revocation and rollback
 policy. Synthetic controls in `python scripts/test_release_workflow.py` are not evidence
 of an actual Windows or Intel macOS run.
+
+## Require evidence in automation
+
+Development checkout only. Keep these flags **in the trusted command**, not in the
+optional argument group that supplies the files. Otherwise a wrapper that drops an
+entire group can silently request a less strict review.
+
+| Fixed flag | Inputs that must still be supplied and verified |
+| --- | --- |
+| `--require-signed-revocations` | Signed list and one trusted revocation key or keyring, in either mode |
+| `--require-release-build` | Signed desktop pair, provenance, approved release commit and release run ID |
+| `--require-receipt-pins` | Signed desktop pair and both retained JSON digests from intake |
+
+For a strict pair review, use the [pinned build command](#pin-the-release-build),
+add the [revocation inputs](#signed-revocations-during-matching) and
+[receipt digests](#pin-the-staged-receipt-bytes), and keep all three flags above.
+A missing group must fail even when the other groups verify. Stop on nonzero exit;
+check the returned build, digests and revocation status against the approved policy.
+These flags do not authenticate the runner. Without them, complete groups remain
+optional, and incomplete or invalid groups still fail.
 
 ## Signed revocations during matching
 
@@ -75,7 +99,7 @@ python3 scripts/native_checkout.py macos target/release --require-publisher > ma
    separately. From a trusted checkout, on stable local directories, run:
 
 ```sh
-python3 scripts/check_native_receipts.py --signed-desktop-pair \
+python3 -I scripts/check_native_receipts.py --signed-desktop-pair \
   --tag "${TAG:?}" --minimum-tag "${MINIMUM:?}" \
   --assets-dir "${WORK:?}/release-assets" --receipts-dir "$WORK/pair" \
   --metadata "$WORK/nrea-release-metadata.json" --public-key "${TRUST:?}/metadata.pem" \
@@ -84,6 +108,10 @@ python3 scripts/check_native_receipts.py --signed-desktop-pair \
 
 The command checks the complete signed release set, including Linux, parses every checksum,
 requires both test installers to have rejected the wrong publisher, and emits one JSON result.
+The pair checker compares the raw bytes it parses for each checksum with the signed
+metadata digest before checking the binary hash. Even a line-ending change after the
+signed asset scan invalidates the match. Keep the directory stable throughout review;
+this is not a lock on subsequent changes.
 Require zero exit, `matched: true`, `detached_signature_verified: true` and both host entries.
 The publisher signature authenticates release bytes, **not** test jobs. `receipts_authenticated`
 remains false. Test signing does not establish a production installation, Authenticode or
@@ -103,7 +131,7 @@ record, not by copying the values out of the file being verified. This is the re
 run ID, not either native job ID. On the review host use:
 
 ```sh
-python3 scripts/check_native_receipts.py --signed-desktop-pair \
+python3 -I scripts/check_native_receipts.py --signed-desktop-pair \
   --tag "${TAG:?}" --minimum-tag "${MINIMUM:?}" \
   --assets-dir "${WORK:?}/release-assets" --receipts-dir "$WORK/pair" \
   --metadata "$WORK/nrea-release-metadata.json" --public-key "${TRUST:?}/metadata.pem" \

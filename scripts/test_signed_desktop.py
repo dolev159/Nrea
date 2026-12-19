@@ -901,7 +901,7 @@ class PowerShellVerifyRelease(unittest.TestCase):
             '    sys.exit(0)\n'
             'sys.exit(1)\n', encoding='utf-8')
         (self.root / 'gh.cmd').write_text(
-            f'@echo off\r\n"{sys.executable}" "{self.fake}" %*\r\nexit /b %ERRORLEVEL%\r\n',
+            f'@echo off\r\n"{sys.executable}" -I "{self.fake}" %*\r\nexit /b %ERRORLEVEL%\r\n',
             encoding='ascii')
         from cryptography.hazmat.primitives import serialization
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -941,8 +941,8 @@ class PowerShellVerifyRelease(unittest.TestCase):
         self.other_ledger_public.write_bytes(other.public_key().public_bytes(
             serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo))
 
-    def run_ps(self, *args):
-        env = dict(os.environ)
+    def run_ps(self, *args, **settings):
+        env = {**os.environ, **settings}
         env['PATH'] = str(self.root) + os.pathsep + env.get('PATH', '')
         return subprocess.run(
             ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(self.script), *args],
@@ -979,13 +979,16 @@ class PowerShellVerifyRelease(unittest.TestCase):
         self.assertNotIn('Windows smoke checks', result.stdout)
 
     def test_metadata_ledger_gate(self):
+        startup = self.root / 'sitecustomize.py'
+        startup.write_text("from pathlib import Path\nPath(__file__).with_suffix('.ran').touch()\n")
         result = self.run_ps(
             '-Version', 'v0.9.0', '-SkipSmoke', '-Metadata', str(self.metadata),
             '-MetadataPublicKey', str(self.public), '-MetadataNow', '2026-12-15T00:00:00Z',
             '-MetadataLedger', str(self.ledger),
             '-MetadataLedgerPublicKey', str(self.ledger_public),
-            '-MetadataLedgerRequireLatest')
+            '-MetadataLedgerRequireLatest', PYTHONPATH=str(self.root))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertFalse(startup.with_suffix('.ran').exists())
         self.assertIn('Release metadata recorded in transparency ledger for v0.9.0', result.stdout)
         self.assertIn('RESULT: PASS', result.stdout)
         result = self.run_ps(

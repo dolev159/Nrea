@@ -27,10 +27,7 @@ def unique_object(pairs):
 
 
 def load_object(path):
-    with path.open('rb') as stream:
-        raw = stream.read(MAX_JSON + 1)
-    if len(raw) > MAX_JSON:
-        raise ValueError('JSON exceeds size limit')
+    raw = read_policy_file(path, MAX_JSON, 'JSON')
     data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
     if not isinstance(data, dict):
         raise ValueError('expected a JSON object')
@@ -42,7 +39,11 @@ def release_metadata(path, requested):
     tag = data.get('tag_name')
     if not isinstance(tag, str) or not re.fullmatch(r'v[0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?', tag):
         raise ValueError('invalid release tag')
-    if requested != 'latest' and requested != tag:
+    if requested == 'latest':
+        if data.get('prerelease') is not False:
+            raise ValueError('latest requires an explicit non-prerelease response')
+        stable_version(tag)
+    elif requested != tag:
         raise ValueError('release tag mismatch')
     if data.get('draft') is not False or not isinstance(data.get('assets'), list):
         raise ValueError('expected a non-draft release with assets')
@@ -77,19 +78,15 @@ def stable_version(tag):
 
 
 def binary_digest(path, size):
-    def regular(info):
-        return stat.S_ISREG(info.st_mode) and not (
-            getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
-
     def open_asset(name, flags):
         return os.open(name, flags | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
 
     before = path.lstat()
-    if not regular(before) or before.st_size != size:
+    if not regular_input(before) or before.st_size != size:
         raise ValueError(f'invalid file or size mismatch: {path.name}')
 
     def check_identity(info):
-        if (not regular(info) or not os.path.samestat(before, info) or info.st_size != size
+        if (not regular_input(info) or not os.path.samestat(before, info) or info.st_size != size
                 or info.st_mtime_ns != before.st_mtime_ns):
             raise ValueError(f'asset changed during verification: {path.name}')
 
@@ -128,19 +125,38 @@ def publisher_statement(directory, tag):
     return statement(tag, hashes)
 
 
+def regular_input(info):
+    return stat.S_ISREG(info.st_mode) and not (
+        getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
+def read_checked_input(path, before, limit, label):
+    def check(info, phase):
+        if (not regular_input(info) or not os.path.samestat(before, info)
+                or info.st_size != before.st_size or info.st_mtime_ns != before.st_mtime_ns):
+            raise ValueError(f'{label} changed {phase}')
+
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with os.fdopen(os.open(path, flags), 'rb') as stream:
+        check(os.fstat(stream.fileno()), 'before open')
+        raw = stream.read(limit + 1)
+        check(os.fstat(stream.fileno()), 'during read')
+        check(path.lstat(), 'during read')
+        if len(raw) != min(before.st_size, limit + 1):
+            raise ValueError(f'{label} changed during read')
+    return raw
+
+
 def read_policy_file(path, limit, label):
     path = Path(path)
     before = path.lstat()
-    if not stat.S_ISREG(before.st_mode) or getattr(before, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT:
+    if not regular_input(before):
         raise ValueError(f'expected a regular {label}')
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-    with os.fdopen(os.open(path, flags), 'rb') as stream:
-        opened = os.fstat(stream.fileno())
-        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
-            raise ValueError(f'{label} changed before open')
-        raw = stream.read(limit + 1)
-    if len(raw) > limit:
+    if before.st_size > limit:
         raise ValueError(f'oversized {label}')
+    raw = read_checked_input(path, before, limit, label)
+    if len(raw) != before.st_size:
+        raise ValueError(f'{label} changed during read')
     return raw
 
 
@@ -199,6 +215,21 @@ def display(assets, hashes):
         print(f"{name:30} {assets[name]['size']:8}  MATCH  {hashes[name]}")
 
 
+def verify_fixture_findings(findings):
+    required = {('NREA-MAP-001', 'app.js.map'), ('NREA-SRC-001', 'src/main.c'),
+                ('NREA-CFG-001', 'config/settings.Development.json')}
+    for finding in findings:
+        if not isinstance(finding, dict) or not all(
+                isinstance(finding.get(field), str) and finding[field].strip() for field in ('rule_id', 'path')):
+            raise ValueError('invalid fixture finding')
+        if finding.get('severity') not in ('high', 'medium', 'low', 'info'):
+            raise ValueError('unexpected severity for a successful fixture scan')
+        if finding['severity'] == 'high':
+            required.discard((finding['rule_id'], finding['path']))
+    if required:
+        raise ValueError('missing expected high-severity fixture detections')
+
+
 def verify_report(path, version, excluded_paths):
     report = load_object(path)
     tool = report.get('tool')
@@ -212,11 +243,17 @@ def verify_report(path, version, excluded_paths):
             raise ValueError('expected a complete fixture scan with no skipped items')
         count = report.get('files_scanned')
         findings = report.get('findings')
-        if type(count) is not int or count < 1 or not isinstance(findings, list) or not findings:
-            raise ValueError('expected files and findings on the generic fixture')
+        if type(count) is not int or count < 11 or not isinstance(findings, list) or not findings:
+            raise ValueError('expected at least 11 files and findings on the generic fixture')
+        verify_fixture_findings(findings)
         if any(root in json.dumps(report, ensure_ascii=False) for root in excluded_paths):
             raise ValueError('local path in scan report')
         print(f'Scan: {count} files, {len(findings)} findings')
+    else:
+        if report.get('schema_version') != '1.0':
+            raise ValueError('unexpected doctor schema')
+        if report.get('os') != 'linux' or report.get('arch') != 'x86_64':
+            raise ValueError('expected a Linux x86_64 doctor report')
 
 
 def main(mode, filename, version, *options):

@@ -1,5 +1,11 @@
 # Intel Mac: prepare a candidate dependency lock
 
+Supply each approval and output option once, including in wrapper scripts. Source staging,
+payload review, lock creation and checking, detached review and desktop wheel staging reject
+repeated options even when the values match. If a wrapper already supplied a digest or a
+reviewer key, correct the original invocation instead of appending an override.
+
+
 Development checkout only. **Do not dispatch receipt collection yet.** The desktop lock is
 for Windows x64 and Apple Silicon. The [pinned cryptography release](https://pypi.org/pypi/cryptography/51.0.1/json)
 has no Intel Mac wheel. Do not downgrade to the [older universal build](https://pypi.org/pypi/cryptography/48.0.1/json)
@@ -57,8 +63,10 @@ python3 -I -B scripts/stage_intel_wheels.py "${FIRST_WHEEL:?}" "${SECOND_WHEEL:?
 
 This checks both rebuilds, replays candidate generation and requires byte equality with
 the separately pinned lock. Extra hashes or changed line endings require fresh review.
-Only the verified wheel files are copied, never HTML indexes. Discard partial output on
-any failure. The tool cannot establish builder independence or grant approval. Keep pip
+Only the verified wheel files are copied, never HTML indexes. On a failed write the
+helper attempts to remove unchanged files it just staged, not unrelated entries or a
+replacement directory. Cleanup is best effort, not atomic. Inspect any leftovers in
+private and retry with a fresh path; never install from a failed staging attempt. The tool cannot establish builder independence or grant approval. Keep pip
 hash checks enabled and supply the same lock and lock digest to [offline capture](offline-desktop-capture.md).
 
 MEASURED: `python3 scripts/test_stage_intel_wheels.py` uses inert fixtures on Linux.

@@ -4,6 +4,11 @@ Rules reminder: the demo video must include a human speaker explaining the proje
 allowed. AI-generated voiceover is strictly prohibited. Record real terminal output only; do not edit
 metrics or use simulated screenshots.
 
+Before recording, show `git rev-parse HEAD` and run `--version` on the exact executable used.
+The [demo script](../scripts/demo.ps1) builds from source. Label that output as a checkout
+build, not a download test. Only claim the [released version](SUBMISSION.md) if the build
+and revision match. Use a clean copy with no private files on screen.
+
 ## 0:00–0:30 — Hook (speaker on camera or voice over screen recording)
 "This is NREA — Protect. Verify. Prove. It's an open-source, local-first toolkit for developers who
 ship software and games, built for the AI era. I'll show a real .NET release, find what it accidentally

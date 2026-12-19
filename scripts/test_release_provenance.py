@@ -152,6 +152,29 @@ class ReleaseProvenanceTests(unittest.TestCase):
             self.assertIs(json.loads(other.stdout)['valid'], False)
             self.assertIn('required release run', json.loads(other.stdout)['error'])
 
+    def test_run_identity_boundaries(self):
+        for value in ('1', '9' * 32):
+            with self.subTest(value=value):
+                self.sign(run_id=value)
+                report = self.verify(extra=('--require-run-id', value), as_json=True)
+                self.assertEqual(json.loads(report.stdout)['run_id'], value)
+                self.provenance.unlink()
+        for value in ('0', '00', '012345', '9' * 33, '1\n', '１'):
+            with self.subTest(value=value):
+                self.assertIn('run_id', self.sign(run_id=value, expected=1).stderr)
+                self.assertFalse(self.provenance.exists())
+
+    def test_valid_signature_cannot_authorize_noncanonical_run(self):
+        self.sign()
+        document = json.loads(self.provenance.read_bytes())
+        for value in ('0', '012345'):
+            with self.subTest(value=value):
+                document['run_id'] = value
+                document['signature'] = self.private.sign(prov.canonical_payload(document)).hex()
+                self.provenance.write_text(json.dumps(document), encoding='utf-8')
+                report = self.verify(as_json=True, expected=1)
+                self.assertIn('invalid run_id', json.loads(report.stdout)['error'])
+
     def test_run_pin_is_exact_and_unambiguous(self):
         self.sign()
         for value in ('', '012345', '12345 ', '12345\n', 'x', '9' * 33):
@@ -378,6 +401,9 @@ class ReleaseProvenanceTests(unittest.TestCase):
         self.sign()
         data = json.loads(self.provenance.read_text(encoding='utf-8'))
         self.assertTrue(validator.is_valid(data))
+        for value in ('1', '9' * 32, '0', '012345', '1\n', '１', '9' * 33, 1, None):
+            with self.subTest(run_id=value):
+                self.assertEqual(validator.is_valid(dict(data, run_id=value)), value in ('1', '9' * 32))
         for change in [
             lambda d: d.__setitem__('extra', True),
             lambda d: d.__setitem__('commit', 'A' * 40),

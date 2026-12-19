@@ -7,7 +7,9 @@ from pathlib import Path
 import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from prepare_release_assets import parse_sha_file
+import receipt_options
 import release_checks as release
 import release_metadata as metadata
 import release_provenance as provenance
@@ -52,7 +54,8 @@ def check(args):
     lists = args.revocation_list or []
     keys = args.revocation_public_key or []
     rings = args.revocation_keyring or []
-    if (lists or keys or rings) and not (len(lists) == 1 and len(keys) + len(rings) == 1):
+    if (args.require_signed_revocations or lists or keys or rings) and not (
+            len(lists) == 1 and len(keys) + len(rings) == 1):
         raise ReceiptError('require one signed revocation list and one trusted revocation key or keyring')
     listing = lists[0] if lists else None
     authority = keys[0] if keys else None
@@ -65,7 +68,7 @@ def check(args):
         raise ReceiptError('detached policy requires --signed-desktop-pair')
     supplied = {'windows': args.windows_receipt_sha256, 'macos': args.macos_receipt_sha256}
     receipt_pins = {}
-    if any(supplied.values()):
+    if args.require_receipt_pins or any(supplied.values()):
         if not args.signed_desktop_pair or not all(
                 values and len(values) == 1 and re.fullmatch('[0-9a-f]{64}', values[0])
                 for values in supplied.values()):
@@ -73,7 +76,7 @@ def check(args):
         receipt_pins = {host: values[0] for host, values in supplied.items()}
     build_policy = (args.provenance, args.require_commit, args.require_run_id)
     build = None
-    if any(value is not None for value in build_policy):
+    if args.require_release_build or any(value is not None for value in build_policy):
         if not args.signed_desktop_pair or not all(build_policy):
             raise ReceiptError('build pin requires --signed-desktop-pair, --provenance, --require-commit and --require-run-id')
         try:
@@ -96,7 +99,8 @@ def check(args):
         with redirect_stdout(sys.stderr):
             release.authenticate(document['tag'], hashes, args.publisher_key, args.signature, args.minimum_tag)
         for name in release.BINARIES:
-            if parse_sha_file(args.assets_dir / (name + '.sha256'), name) != hashes[name]:
+            sidecar = name + '.sha256'
+            if parse_sha_file(args.assets_dir / sidecar, name, signed_sha256=hashes[sidecar]) != hashes[name]:
                 raise ReceiptError('checksum differs from signed binary digest')
     metadata.real_directory(args.receipts_dir, 'receipts directory')
     if {path.name for path in args.receipts_dir.iterdir()} != {host + '.json' for host in hosts}:
@@ -119,26 +123,32 @@ def check(args):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--tag', required=True)
-    parser.add_argument('--metadata', required=True, type=Path)
-    parser.add_argument('--assets-dir', required=True, type=Path)
-    parser.add_argument('--public-key', required=True, type=Path)
+    parser.add_argument('--tag', action=receipt_options.Once, required=True)
+    parser.add_argument('--metadata', action=receipt_options.Once, required=True, type=Path)
+    parser.add_argument('--assets-dir', action=receipt_options.Once, required=True, type=Path)
+    parser.add_argument('--public-key', action=receipt_options.Once, required=True, type=Path)
     parser.add_argument('--revocation-list', type=Path, action='append', help='signed release revocations')
     parser.add_argument('--revocation-public-key', type=Path, action='append', help='trusted revocation signer')
     parser.add_argument('--revocation-keyring', type=Path, action='append', help='trusted revocation signer keyring')
-    parser.add_argument('--receipts-dir', required=True, type=Path)
+    parser.add_argument('--receipts-dir', action=receipt_options.Once, required=True, type=Path)
     parser.add_argument('--require-publisher-control', action='store_true')
+    parser.add_argument('--require-signed-revocations', action='store_true',
+                        help='fail without a signed revocation list and trusted authority')
+    parser.add_argument('--require-receipt-pins', action='store_true',
+                        help='require signed desktop pair mode and both retained receipt digests')
+    parser.add_argument('--require-release-build', action='store_true',
+                        help='require signed desktop pair mode, provenance, commit and release run ID')
     parser.add_argument('--signed-desktop-pair', action='store_true',
                         help='require only Windows and Intel macOS receipts, publisher controls and detached policy')
     for host in ('windows', 'macos'):
         parser.add_argument(f'--{host}-receipt-sha256', action='append', metavar='HEX',
                             help='retained digest of the original receipt JSON (both hosts required)')
-    parser.add_argument('--signature', type=Path)
-    parser.add_argument('--publisher-key', type=Path)
-    parser.add_argument('--minimum-tag')
-    parser.add_argument('--provenance', type=Path, help='signed release provenance for a pinned desktop pair')
-    parser.add_argument('--require-commit', help='independently approved full release commit SHA')
-    parser.add_argument('--require-run-id', help='independently approved release workflow run ID')
+    parser.add_argument('--signature', action=receipt_options.Once, type=Path)
+    parser.add_argument('--publisher-key', action=receipt_options.Once, type=Path)
+    parser.add_argument('--minimum-tag', action=receipt_options.Once)
+    parser.add_argument('--provenance', action=receipt_options.Once, type=Path, help='signed release provenance for a pinned desktop pair')
+    parser.add_argument('--require-commit', action=receipt_options.Once, help='independently approved full release commit SHA')
+    parser.add_argument('--require-run-id', action=receipt_options.Once, help='independently approved release workflow run ID')
     args = parser.parse_args(argv)
     try:
         result = check(args)

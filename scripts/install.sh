@@ -9,6 +9,7 @@ LOCAL_BINARY=""
 LOCAL_CHECKSUM=""
 WORK=""
 STAGE=""
+VERIFIED_DIGEST=""
 
 usage() {
     cat <<'EOF'
@@ -47,52 +48,35 @@ trap 'exit 129' 1
 trap 'exit 130' 2
 trap 'exit 143' 15
 
+seen_options=" "
 while [ "$#" -gt 0 ]; do
+    option=${1%%=*}
+    case "$1" in -h|--help) usage; exit 0 ;; esac
+    case "$option" in
+        --version|--install-dir|--local-binary|--local-checksum) ;;
+        *) die "unknown option: $1 (use --help)" ;;
+    esac
+    case "$seen_options" in
+        *" $option "*) die "duplicate option: $option" ;;
+    esac
+    seen_options="$seen_options$option "
     case "$1" in
-        --version)
-            [ "$#" -ge 2 ] || die "--version requires a value"
-            VERSION="$2"
-            shift 2
-            ;;
-        --version=*)
-            VERSION="${1#*=}"
-            shift
-            ;;
-        --install-dir)
-            [ "$#" -ge 2 ] || die "--install-dir requires a value"
-            INSTALL_DIR="$2"
-            shift 2
-            ;;
-        --install-dir=*)
-            INSTALL_DIR="${1#*=}"
-            shift
-            ;;
-        --local-binary)
-            [ "$#" -ge 2 ] || die "--local-binary requires a value"
-            LOCAL_BINARY="$2"
-            shift 2
-            ;;
-        --local-binary=*)
-            LOCAL_BINARY="${1#*=}"
-            shift
-            ;;
-        --local-checksum)
-            [ "$#" -ge 2 ] || die "--local-checksum requires a value"
-            LOCAL_CHECKSUM="$2"
-            shift 2
-            ;;
-        --local-checksum=*)
-            LOCAL_CHECKSUM="${1#*=}"
-            shift
-            ;;
-        -h|--help)
-            usage
-            exit 0
-            ;;
+        *=*) value=${1#*=} ;;
         *)
-            die "unknown option: $1 (use --help)"
+            [ "$#" -ge 2 ] || die "$option requires a value"
+            shift
+            case "$1" in --*|-h) die "$option requires a value" ;; esac
+            value=$1
             ;;
     esac
+    [ -n "$value" ] || die "$option requires a nonempty value"
+    case "$option" in
+        --version) VERSION=$value ;;
+        --install-dir) INSTALL_DIR=$value ;;
+        --local-binary) LOCAL_BINARY=$value ;;
+        --local-checksum) LOCAL_CHECKSUM=$value ;;
+    esac
+    shift
 done
 
 [ -n "$INSTALL_DIR" ] || die "install directory must not be empty"
@@ -145,7 +129,18 @@ verify_sha256() {
     verify_file=$1
     checksum_file=$2
     [ -f "$checksum_file" ] || die "checksum file not found: $checksum_file"
-    expected=$(awk 'NR == 1 { print $1 }' "$checksum_file" | tr -d '\r' | tr 'A-F' 'a-f')
+    if [ -n "${3:-}" ]; then
+        [ "$(wc -c < "$checksum_file")" -le 256 ] || die "oversized release checksum"
+        digest=$(LC_ALL=C awk 'NR == 1 { print substr($0, 1, 64) }' < "$checksum_file")
+        if ! printf '%s  %s\n' "$digest" "$3" | cmp -s - "$checksum_file" &&
+           ! printf '%s  %s\r\n' "$digest" "$3" | cmp -s - "$checksum_file" &&
+           ! printf '%s  %s' "$digest" "$3" | cmp -s - "$checksum_file"; then
+            die "expected one release checksum record for $3"
+        fi
+        expected=$(printf '%s' "$digest" | tr 'A-F' 'a-f')
+    else
+        expected=$(awk 'NR == 1 { print $1 }' "$checksum_file" | tr -d '\r' | tr 'A-F' 'a-f')
+    fi
     [ -n "$expected" ] || die "invalid SHA-256 checksum in $checksum_file"
     case "$expected" in
         *[!0-9a-f]*) die "invalid SHA-256 checksum in $checksum_file" ;;
@@ -155,6 +150,7 @@ verify_sha256() {
     if [ "$actual" != "$expected" ]; then
         die "SHA-256 mismatch for $(basename "$verify_file"): expected $expected, got $actual. Nothing was installed."
     fi
+    VERIFIED_DIGEST=$expected
     printf 'SHA-256 verified: %s\n' "$actual"
 }
 
@@ -195,7 +191,7 @@ else
     printf 'Downloading NREA %s (%s) from GitHub releases...\n' "$VERSION" "$ASSET"
     download "$BASE_URL/$ASSET" "$WORK/$ASSET" || die "failed to download $BASE_URL/$ASSET"
     download "$BASE_URL/$ASSET.sha256" "$WORK/$ASSET.sha256" || die "failed to download $BASE_URL/$ASSET.sha256"
-    verify_sha256 "$WORK/$ASSET" "$WORK/$ASSET.sha256"
+    verify_sha256 "$WORK/$ASSET" "$WORK/$ASSET.sha256" "$ASSET"
     mv "$WORK/$ASSET" "$WORK/nrea"
 fi
 
@@ -203,15 +199,36 @@ mkdir -p "$INSTALL_DIR" || die "failed to create install directory: $INSTALL_DIR
 [ -d "$INSTALL_DIR" ] || die "install path is not a directory: $INSTALL_DIR"
 [ -w "$INSTALL_DIR" ] || die "install directory is not writable: $INSTALL_DIR"
 
-STAGE="$INSTALL_DIR/.nrea.tmp.$$"
+destination="$INSTALL_DIR/nrea"
+check_destination() {
+    if [ -L "$destination" ] || { [ -e "$destination" ] && [ ! -f "$destination" ]; }; then
+        die "install destination must be a regular file or absent: $destination"
+    fi
+}
+
+check_candidate() {
+    [ -f "$STAGE" ] && [ ! -L "$STAGE" ] || die "invalid staged binary"
+    if [ -n "$VERIFIED_DIGEST" ]; then
+        staged_digest=$(compute_sha256 "$STAGE" | tr 'A-F' 'a-f')
+        [ "$staged_digest" = "$VERIFIED_DIGEST" ] || die "staged binary checksum changed"
+    else
+        cmp -s "$WORK/nrea" "$STAGE" || die "staged binary changed"
+    fi
+}
+
+check_destination
+STAGE=$(mktemp "$INSTALL_DIR/.nrea.tmp.XXXXXX") || die "failed to reserve staged binary"
 cp "$WORK/nrea" "$STAGE" || die "failed to stage binary in $INSTALL_DIR"
-chmod +x "$STAGE" || die "failed to make staged binary executable"
-mv -f "$STAGE" "$INSTALL_DIR/nrea" || die "failed to install binary to $INSTALL_DIR/nrea"
+chmod +rx "$STAGE" || die "failed to make staged binary executable"
+check_candidate
+version_output=$("$STAGE" --version) || die "staged binary failed to run (--version)"
+check_candidate
+check_destination
+mv -f "$STAGE" "$destination" || die "failed to install binary to $destination"
 STAGE=""
 
-printf 'Installed: %s\n' "$INSTALL_DIR/nrea"
-version_output=$("$INSTALL_DIR/nrea" --version) || die "installed binary failed to run (--version)"
-printf 'Verified installed binary: %s\n' "$version_output"
+printf 'Installed: %s\n' "$destination"
+printf 'Verified staged binary: %s\n' "$version_output"
 
 case ":${PATH:-}:" in
     *":$INSTALL_DIR:"*)

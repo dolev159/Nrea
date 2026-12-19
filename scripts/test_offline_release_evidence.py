@@ -18,7 +18,9 @@ class EvidenceTests(unittest.TestCase):
     def test_release_and_checkout_coverage(self):
         required = {'test_release_metadata', 'test_release_workflow', 'test_release_ledger',
                     'test_release_provenance', 'test_native_checkout', 'test_install_signed',
-                    'test_signed_desktop', 'test_verify_release'}
+                    'test_signed_desktop', 'test_verify_release', 'test_receipt_attempt',
+                    'test_receipt_jobs', 'test_stage_receipt_pair', 'test_receipt_intake'}
+        self.assertIn('not native receipts', runner.SUITES['test_receipt_intake'])
         self.assertTrue(required.issubset(runner.SUITES))
         self.assertIn('not native receipts', runner.SUITES['test_native_checkout'])
 

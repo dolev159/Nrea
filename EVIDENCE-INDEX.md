@@ -1,6 +1,115 @@
 # Release evidence: what actually changed?
 
+## Metadata argument regression
+
+**MEASURED** on Linux, development checkout: `python scripts/test_release_metadata.py SingleValueTests`
+passed both tests. The controls cover repeated signing and verification inputs before dispatch,
+including a requested floor update and JSON failure reporting. No release assets were signed.
+
+
+## Signing and receipt integration checkpoint
+
+**MEASURED** on Linux x86_64, Python 3.12.16, Git 2.47.3: 264 passed, 4 Windows
+PowerShell skips, no failures (268 tests). The disposable index combined PRs #190–#196
+in that order on `e81147419afc`. Tree: `b344cb309ac3355d167040d51713177a233b58f8`.
+This exercises the receipt handoff, rollback, signing, installer and export controls
+together. It does not mean those proposals were merged, shipped or tested on native desktops.
+
+Reproduce in a disposable full clone with the listed commits fetched. Review the inputs
+before running code. Stop if the merge conflicts or the tree differs. Use a virtual
+environment: isolated Python subprocesses cannot rely on user-site packages.
+
+```bash
+set -eu
+git switch --detach e81147419afc444473d4c9a175a0cc5d6e829c5b
+heads=(
+18767072c8cfd939badfdb0334e23c6f981014ad
+f0df3bad0d3ac13a65a6bb4c1694eb95ee3b90ec
+b91eb32db6e3403e1c11b0416d1a285eebac0ab7
+02a13d28329e27ff50655d01aa39536c60b21442
+8bde57ec13e21d7cca0a27318c24c22aba93edad
+9b1b748bec4ab0a66abcfa625e9fb36e4f08e36f
+8de22884c48a7636eb289653ad7bb79478b48d6b
+)
+git merge --no-commit --no-ff "${heads[@]}"
+test "$(git write-tree)" = b344cb309ac3355d167040d51713177a233b58f8
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --require-hashes --only-binary=:all: -r scripts/signed-linux-requirements.txt
+python -m pip install jsonschema pyyaml
+PYTHONPATH=scripts python -B -m unittest -v test_receipt_attempt test_receipt_jobs \
+  test_receipt_intake test_stage_receipt_pair test_desktop_preflight test_release_workflow \
+  test_release_metadata test_install_signed test_signed_desktop test_preserve_capture_build
+git merge --abort
+```
+
+**NOT MEASURED**: production key handling, actual Windows x64 or Intel Mac installations,
+[matching native receipts](docs/native-receipts.md) or performance. Retest the final
+integration tree; do not reuse these results for the release tag or newer PR heads.
+
+
+## Ledger input identity
+
+**MEASURED** on Linux, development tree based on `e811474`: 32 tests passed with
+
+```sh
+PYTHONPATH=scripts python -m unittest test_release_ledger test_verify_recorded_metadata test_verify_release.ReleaseChecks.test_metadata_ledger_integration
+```
+
+The [swap regression](scripts/test_release_ledger.py) replaces each inspected input
+with an identical copy before open. It checks rejection on verification and append,
+unchanged ledger bytes and writer lock cleanup. No native host result is implied.
+
+
+## Installer and receipt replay
+
+Development reviews only. This is a local patch replay, **not** a merge, a release or
+native execution. Start in a disposable clean checkout with the commits below available.
+Inspect the diffs before running tests. Use the [Linux requirements](scripts/signed-linux-requirements.txt)
+in a private virtual environment with `jsonschema` and `pip`. Keep build output outside the checkout.
+
+```bash
+set -euo pipefail
+base=e81147419afc444473d4c9a175a0cc5d6e829c5b
+test "$(git rev-parse HEAD)" = "$base"
+test -z "$(git status --porcelain)"
+heads=(
+  3e17f44dbc9ba53dc227e7dc50efa1b3b4753d9a  # PR 200 · unique-receipt-artifacts
+  bd63572556b3ceb6ba9a524c10309cc42dd8b2e3  # PR 201 · metadata-stable-reads
+  58721046ea1e0d2995bd8687ce5f0262d143a684  # PR 202 · receipt-zip-length
+  31260d57b5ff07ba3932c30cc0686b481c1245e7  # PR 203 · intel-review-payload
+  4ceded7e273f1eb24f81d030673fb90c8ae0fcb8  # PR 204 · desktop-wheel-approvals
+  85d17cc3ae47b6e03a560c78ab89c1f7354d41fc  # PR 205 · posix-install-preflight
+  6ab5f359d78ca6eb5b01b13a72a3c5d02524e807  # PR 206 · release-channel-check
+)
+for head in "${heads[@]}"; do
+  test "$(git rev-parse "$head^")" = "$base"
+  git diff --binary "$base" "$head" | git apply --index -
+done
+git diff --cached --check
+test "$(git write-tree)" = 2fc1bf106e8178f3e9ace34355933af17b1ad06d
+python scripts/check-docs-links.py
+python scripts/validate-schemas.py
+python -B -m unittest discover -v -s scripts -p 'test_*.py'
+```
+
+**MEASURED** on Linux with Python 3.12.16 using the commands above: 614 tests run,
+3 failures and 4 Windows PowerShell skips. **Not a green full run.** Both Java reconstruction
+checks needed `java`, `javac` and `javap`; the managed envelope check also needed `dotnet`.
+On the unmodified base, `PYTHONPATH=scripts python -B -m unittest test_java_reconstruct_prep test_managed_envelopes`
+reproduced the same 3 failures. Schema validation checked 193 reports with no failures;
+the docs check found no broken links. The recipe reproduced the tree in a separate worktree.
+
+**NOT MEASURED** on that combined tree: Rust gates (Cargo unavailable locally), Windows
+or Intel Mac installation, and production signing. Branch CI is separate. No release
+or Nexus usage is inferred from this AgentRun / OpenAI Codex replay.
+
 ## Post-release receipt review
+
+Development intake replay, **MEASURED** on Linux: 36 tests passed with
+`PYTHONPATH=scripts python3 -B -m unittest test_receipt_attempt test_receipt_jobs test_receipt_intake test_stage_receipt_pair`;
+7 reporting tests passed with `python3 scripts/test_offline_release_evidence.py`.
+The [isolated CLI replay](scripts/test_receipt_intake.py) uses synthetic archives, not native evidence.
 
 **MEASURED** on Linux at `1a0356c` (development): 81 tests passed with
 

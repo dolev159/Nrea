@@ -114,6 +114,12 @@ statement, not adjacent checksums. It checks the Linux ELF class, byte order, ma
 not loadability, ABI compatibility, program identity or behavior. A successful exit installs
 `nrea` with user-only permissions. To exercise the synthetic tests: `python3 scripts/test_install_signed.py`.
 
+The development signed installer rehashes the staged executable before activation, including
+on explicit rollback. It rejects linked files and checks the staged identity again before
+replacing the live binary. This adds one local read of the executable; it does not lock out
+other writers. Keep the installation directory private. If the version record advanced but
+replacement failed, retry the same approved release or a newer one; do not delete the record.
+
 **Preserve `.nrea-accepted`** alongside the binary. This record pins the highest accepted tag,
 the full statement hash, and (for records written by this version) the installed binary's
 SHA-256. Legacy two-field records (`<tag> <statement-sha256>`) are still accepted. Reinstalling
@@ -251,6 +257,12 @@ Policy, resolution and installation are distinct; none alone is a signed-install
 
 ## Linux and macOS
 
+The development shell installer requires a downloaded checksum to contain exactly
+one SHA-256 digest, two spaces and the selected asset name. It accepts LF, CRLF or
+no final newline. A different platform name, extra record or trailing data stops
+installation. Local checksum handling is unchanged. A same-channel checksum does
+not establish who published a binary.
+
 Run the shell installer from the repository checkout:
 
 ```sh
@@ -259,9 +271,12 @@ sh scripts/install.sh --version v1.0.0
 
 It detects Linux x86_64 (`nrea-linux-x86_64`) or macOS x86_64 (`nrea-macos-x86_64`), downloads the
 binary and `.sha256` with `curl` (falling back to `wget`), verifies with `sha256sum` on Linux or
-`shasum -a 256` on macOS, installs to `${NREA_INSTALL_DIR:-$HOME/.local/bin}/nrea`, marks it
-executable, runs `nrea --version`, and prints `PATH` instructions. It never runs the binary before
-the checksum matches.
+`shasum -a 256` on macOS and installs to `${NREA_INSTALL_DIR:-$HOME/.local/bin}/nrea`.
+The development installer tests `--version` on a temporary file in the destination directory
+and rechecks its bytes before replacing the previous executable. A failed smoke test leaves
+the previous installation in place. Use a trusted directory; links and non-file destinations
+are rejected. A checksum is not publisher authentication. Without a local checksum the
+installer warns and compares the staged copy to the supplied build; use only trusted inputs.
 
 Options:
 
@@ -272,6 +287,11 @@ Options:
 | `--local-binary <path>` | none | Install a local Linux/macOS binary instead of downloading |
 | `--local-checksum <path>` | `<local-binary>.sha256` if present | Explicit `.sha256` file for `--local-binary` |
 | `-h`, `--help` | | Show usage |
+
+In the development shell installer, supply each option once, with a nonempty value.
+Both `--option value` and `--option=value` work. Omit an unused option entirely:
+an empty `--local-binary` must not start a download, and an empty `--local-checksum`
+must not silently fall back to automatic checksum discovery.
 
 Examples:
 
@@ -306,14 +326,16 @@ Put that line in your shell profile (for example `~/.bashrc` or `~/.zshrc`) to m
 
 For the [manual receipt proposal](https://github.com/dolev159/Nrea/pull/105), confirm both native jobs ran successfully on the same reviewed revision, run and attempt. Save the job logs and original artifact ZIPs. Obtain each artifact SHA-256 from its trusted upload record, **not** by hashing an untrusted download. These are archive digests, not executable or JSON digests.
 
-From a trusted development checkout, use a private, stable parent and a new output directory:
+From a trusted development checkout, use a private, stable parent and a new output directory.
+Run Python in isolated mode so the artifact directory and `PYTHONPATH` cannot supply helper modules.
+For a complete set of API exports, [receipt intake](receipt-intake.md) also checks the jobs and attempt before staging:
 
 ```sh
-python3 scripts/stage_receipt_pair.py --windows windows.zip --windows-sha256 "${WIN_DIGEST:?}" \
+python3 -I scripts/stage_receipt_pair.py --windows windows.zip --windows-sha256 "${WIN_DIGEST:?}" \
   --macos macos.zip --macos-sha256 "${MAC_DIGEST:?}" --out "${WORK:?}/pair"
 ```
 
-Both pins are checked before parsing either ZIP. The helper copies the original JSON bytes without extraction by member path. It accepts only one host-named record per archive, with a 64 KiB archive and 4 KiB JSON limit. Require exit zero and `staged: true`. On failure discard partial output, not the original artifacts.
+Both pins are checked before parsing either ZIP. The helper copies the original JSON bytes without extraction by member path. It accepts only one host-named record per archive, with a 64 KiB archive and 4 KiB JSON limit. Require exit zero and `staged: true`. On a failed write the helper tries to remove only unchanged files it staged in the original directory. This is not atomic: keep the parent private and stable. On failure inspect leftovers, retain the original artifacts and retry with a fresh output path.
 
 Staging checks transport and host labels only. It does **not** qualify the JSON as a receipt, verify a publisher, or attest to a runner. Use the [signed pair checker](https://github.com/dolev159/Nrea/pull/95) with the [approved release build pins](https://github.com/dolev159/Nrea/pull/99) on that directory. Keep the release run ID distinct from the collection run ID. The workflow and review commands are separate proposals.
 
@@ -452,6 +474,11 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 | macOS x86_64 binary / arm64 host | The published v1.0.0 asset is x86_64; its historical Mach-O architecture was not re-inspected offline and it has not been runtime-verified on an Intel Mac. arm64 prebuilt assets are not published. macOS arm64 source builds pass CI tests/smoke, so build from source on arm64, or use Linux/Windows x86_64. |
 
 ### Optional signed release metadata gate
+
+In the development checkout, supply each installer value option only once. Repeating a
+publisher key, minimum version, destination or policy input is a usage error, even if the
+values match. Fix wrapper arguments instead of appending an override. For `--rollback`,
+omit release inputs entirely; an empty string still counts as a supplied value.
 
 The signed offline installer accepts `--metadata <nrea-release-metadata.json>` (and optional `--metadata-keyring <nrea-release-keyring-v1.json>` to trust one of several metadata signing keys, `--metadata-now <UTC>`, `--revocation-list` with `--revocation-public-key` or `--revocation-keyring` for signed `nrea-revocation-list-v2`, and `--metadata-floor <nrea-metadata-floor-v1.json>`, plus optional `--metadata-ledger <ledger.jsonl>` with `--metadata-ledger-public-key` or `--metadata-ledger-keyring` and `--metadata-ledger-require-latest` to require ledger membership) to verify an offline `nrea-release-metadata-v1` document with `--publisher-key` or `--metadata-keyring` before activation; wrong tag, expiry, revocation, freshness-floor regression, tampering or key mismatch fail closed. Supplying metadata/revocation/floor options without `--metadata`, `--revocation-public-key`/`--revocation-keyring` without `--revocation-list`, or both revocation trust anchors fails closed before activation. When a metadata floor is supplied the installer checks it before activation and records the accepted metadata after activation. This is optional and does not mean published releases are signed today.
 

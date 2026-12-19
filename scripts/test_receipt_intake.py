@@ -1,8 +1,10 @@
 """Check the boundary between offline review and staging without producing native receipts."""
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,6 +18,25 @@ import stage_receipt_pair
 
 
 class ApprovalOptions(unittest.TestCase):
+    def test_attempt_pins_are_canonical_before_reading_exports(self):
+        for module, paths in (
+            (receipt_jobs, ['jobs']),
+            (receipt_attempt, ['run', 'artifacts']),
+            (gate, ['exports', '--out', 'pair', '--windows-sha256', 'b' * 64, '--macos-sha256', 'c' * 64]),
+        ):
+            for flag in ('--run-id', '--attempt'):
+                for value in ('0', '-1', '+2', '01', '1_23', ' 2', '2\n', '１２', '1' * 33, 'private'):
+                    options = {'--commit': 'a' * 40, '--run-id': '123', '--attempt': '2', flag: value}
+                    args = paths + [f'{key}={item}' for key, item in options.items()]
+                    with self.subTest(command=module.__name__, flag=flag, value=value), \
+                            patch.object(module.metadata, 'load_json_object') as load, \
+                            contextlib.redirect_stderr(io.StringIO()) as error, self.assertRaises(SystemExit) as exit_code:
+                        module.main(args)
+                    self.assertEqual(exit_code.exception.code, 2)
+                    self.assertIn('positive decimal', error.getvalue())
+                    self.assertNotIn('private', error.getvalue())
+                    load.assert_not_called()
+
     def test_no_last_value_wins_before_export_or_archive_access(self):
         identity = {'--commit': 'a' * 40, '--run-id': '123', '--attempt': '9876'}
         hashes = {'--windows-sha256': 'b' * 64, '--macos-sha256': 'c' * 64}
@@ -34,6 +55,144 @@ class ApprovalOptions(unittest.TestCase):
                         self.assertEqual(exit_code.exception.code, 2)
                         self.assertIn(f'supply {flag} only once', error.getvalue())
                         self.assertNotIn(original, error.getvalue())
+
+
+class OfflineReplay(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        self.output = self.root / 'pair'
+        commit = 'ab' * 20
+        repository = dict(id=1499273379, full_name='dolev159/Nrea')
+        self.run_export = dict(id=123, run_attempt=2, head_sha=commit, event='workflow_dispatch',
+                               repository=repository, head_repository=repository,
+                               path='.github/workflows/desktop-receipts.yml',
+                               status='completed', conclusion='success', private='export-only')
+        self.command = [sys.executable, '-I', '-B', str(Path(gate.__file__).resolve()), '.',
+                        '--out', 'pair', '--commit', commit, '--run-id', '123', '--attempt', '2']
+        self.jobs, self.items, self.payloads = [], [], {}
+        for host, runner, number in [('windows', 'windows-2025', 81), ('macos', 'macos-15-intel', 37)]:
+            steps = [dict(number=index, name=name, status='completed', conclusion='success')
+                     for index, name in enumerate(receipt_jobs.STEPS, 1)]
+            job_id = number + 100
+            self.jobs.append(dict(id=job_id, run_id=123, run_attempt=2, head_sha=commit,
+                                  workflow_name='Desktop receipt collection', labels=[runner],
+                                  html_url=f'https://github.com/dolev159/Nrea/actions/runs/123/job/{job_id}',
+                                  status='completed', conclusion='success', steps=steps))
+            self.payloads[host] = (json.dumps({'host': host, 'fixture': 'synthetic-only'}) + '\r\n').encode()
+            archive = self.root / f'{number}.zip'
+            with zipfile.ZipFile(archive, 'w', compression=zipfile.ZIP_DEFLATED) as package:
+                package.writestr(host + '.json', self.payloads[host])
+            digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+            self.command.extend(['--' + host + '-sha256', digest])
+            self.items.append(dict(id=number, name=f'native-{host}-{commit}-123-2', expired=False,
+                                   digest='sha256:' + digest,
+                                   workflow_run=dict(id=123, head_sha=commit, repository_id=repository['id'],
+                                                     head_repository_id=repository['id'])))
+
+    def replay(self):
+        for name, data in [('run', self.run_export), ('jobs', dict(total_count=2, jobs=self.jobs)),
+                           ('artifacts', dict(total_count=2, artifacts=self.items[::-1]))]:
+            (self.root / (name + '.json')).write_text(json.dumps(data), encoding='utf-8')
+        result = subprocess.run(self.command, cwd=self.root, capture_output=True, text=True, timeout=20)
+        self.assertNotIn('export-only', result.stdout + result.stderr)
+        self.assertNotIn('synthetic-only', result.stdout + result.stderr)
+        return result
+
+    def reject(self):
+        result = self.replay()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Intake failed', result.stderr)
+        self.assertEqual(result.stdout, '')
+        self.assertFalse(self.output.exists())
+
+    def test_isolated_cli_stages_exact_bytes_without_authentication(self):
+        result = self.replay()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        record = json.loads(result.stdout)
+        self.assertTrue(record['staged'])
+        self.assertFalse(record['receipts_authenticated'])
+        self.assertFalse(record['release_verified'])
+        for host, item, job in zip(('windows', 'macos'), self.items, self.jobs):
+            self.assertEqual(record['jobs'][host]['job_url'], job['html_url'])
+            self.assertEqual(record['artifacts'][host], {'id': item['id'], 'digest': item['digest']})
+            self.assertEqual((self.output / (host + '.json')).read_bytes(), self.payloads[host])
+            self.assertEqual(record['receipt_sha256'][host], hashlib.sha256(self.payloads[host]).hexdigest())
+
+    def test_other_attempt_cannot_supply_run_job_or_artifact(self):
+        for export in (self.run_export, *self.jobs):
+            with patch.dict(export, run_attempt=1):
+                self.reject()
+        for item in self.items:
+            with patch.dict(item, name=item['name'][:-1] + '1'):
+                self.reject()
+
+    def test_changed_archive_or_listing_cannot_override_upload_pin(self):
+        for item in self.items:
+            path = self.root / f"{item['id']}.zip"
+            original = path.read_bytes()
+            path.write_bytes(original + b'changed')
+            self.reject()
+            with patch.dict(item, digest='sha256:' + hashlib.sha256(path.read_bytes()).hexdigest()):
+                self.reject()
+            path.write_bytes(original)
+class IsolatedReview(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory())).resolve()
+        for name in ('release_metadata', 'receipt_options', 'prepare_release_assets'):
+            (self.root / (name + '.py')).write_text('raise RuntimeError("untrusted import")')
+
+    def invoke(self, script, *args, status=0):
+        result = subprocess.run([sys.executable, '-I', gate.HERE / (script + '.py'), *args],
+                                cwd=self.root, capture_output=True, text=True, timeout=20)
+        self.assertEqual(result.returncode, status, result.stderr)
+        return result.stdout
+
+    def test_signed_checker_starts_outside_checkout(self):
+        self.assertIn('--signed-desktop-pair', self.invoke('check_native_receipts', '--help'))
+
+    def test_modeled_exports_through_original_zip_handoff(self):
+        commit = 'a' * 40
+        pins = ['--commit', commit, '--run-id', '123', '--attempt', '2']
+        repo = dict(id=receipt_attempt.REPO_ID, full_name=receipt_attempt.REPO)
+        success = dict(status='completed', conclusion='success')
+        run = dict(id=123, run_attempt=2, head_sha=commit, path=receipt_attempt.WORKFLOW,
+                   repository=repo, head_repository=repo, event='workflow_dispatch', **success)
+        jobs, artifacts, hashes, archives = [], [], [], []
+        records = {}
+        for number, (runner, host) in enumerate(receipt_jobs.RUNNERS.items(), 1):
+            steps = [dict(number=index, name=name, **success) for index, name in enumerate(receipt_jobs.STEPS, 1)]
+            jobs.append(dict(id=number, run_id=123, run_attempt=2, head_sha=commit, steps=steps,
+                             workflow_name='Desktop receipt collection', labels=[runner],
+                             html_url=f'https://github.com/dolev159/Nrea/actions/runs/123/job/{number}', **success))
+            archive = self.root / f'{number}.zip'
+            records[host] = json.dumps({'host': host, 'fixture': True}, indent=2).encode() + b'\n'
+            with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as package:
+                package.writestr(host + '.json', records[host])
+            digest = 'sha256:' + hashlib.sha256(archive.read_bytes()).hexdigest()
+            parent = dict(id=123, head_sha=commit, repository_id=repo['id'], head_repository_id=repo['id'])
+            artifacts.append(dict(id=number, name=f'native-{host}-{commit}-123-2', expired=False,
+                                  workflow_run=parent, digest=digest))
+            hashes.extend(['--' + host + '-sha256', digest])
+            archives.extend(['--' + host, archive.name])
+        for name, export in [('run', run), ('jobs', dict(total_count=2, jobs=jobs)),
+                             ('artifacts', dict(total_count=2, artifacts=artifacts))]:
+            (self.root / (name + '.json')).write_text(json.dumps(export), encoding='utf-8')
+        reviewed = json.loads(self.invoke('receipt_jobs', 'jobs.json', *pins))
+        selected = json.loads(self.invoke('receipt_attempt', 'run.json', 'artifacts.json', *pins))
+        staged = json.loads(self.invoke('stage_receipt_pair', *archives, *hashes, '--out', 'manual'))
+        result = json.loads(self.invoke('receipt_intake', '.', *pins, *hashes, '--out', 'pair'))
+        self.assertEqual(result['jobs'], reviewed['jobs'])
+        self.assertEqual(result['artifacts'], selected['artifacts'])
+        self.assertEqual(result['receipt_sha256'], staged['receipt_sha256'])
+        self.assertFalse(result['receipts_authenticated'])
+        self.assertFalse(result['release_verified'])
+        for host, raw in records.items():
+            self.assertEqual(result['receipt_sha256'][host], hashlib.sha256(raw).hexdigest())
+            for folder in ('manual', 'pair'):
+                self.assertEqual((self.root / folder / (host + '.json')).read_bytes(), raw)
+        archive.write_bytes(b'changed after review')
+        self.assertEqual(self.invoke('receipt_intake', '.', *pins, *hashes, '--out', 'bad', status=1), '')
+        self.assertFalse((self.root / 'bad').exists())
 
 
 class Intake(unittest.TestCase):

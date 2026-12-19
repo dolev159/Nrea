@@ -15,6 +15,7 @@ import re
 import stat
 import sys
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -152,20 +153,17 @@ def key_id_for(public_key):
 
 
 def read_checked_input(path, before, limit, label):
-    def open_input(name, flags):
-        return os.open(name, flags | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
-
-    with open(path, 'rb', opener=open_input) as stream:
-        opened = os.fstat(stream.fileno())
-        if is_reparse(opened) or not stat.S_ISREG(opened.st_mode) or not os.path.samestat(before, opened):
-            raise ValueError(f'{label} changed before open')
-        return stream.read(limit + 1)
+    return release.read_checked_input(path, before, limit, label)
 
 
 def read_key_bytes(path):
     path = Path(path)
     info = regular_file_info(path, 'key file')
     raw = read_checked_input(path, info, MAX_KEY_FILE, 'key file')
+    return checked_key_bytes(raw)
+
+
+def checked_key_bytes(raw):
     if len(raw) > MAX_KEY_FILE:
         raise ValueError(f'key file exceeds size limit ({MAX_KEY_FILE} bytes)')
     if not raw:
@@ -174,13 +172,17 @@ def read_key_bytes(path):
 
 
 def load_public_key(path):
+    return parse_public_key(read_key_bytes(path))
+
+
+def parse_public_key(raw):
+    checked_key_bytes(raw)
     try:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
         from cryptography.hazmat.primitives.serialization import load_pem_public_key
     except ImportError as exc:
         raise ValueError('release metadata verification requires Python cryptography') from exc
 
-    raw = read_key_bytes(path)
     declared_key_id = None
     if raw.lstrip().startswith(b'-----BEGIN'):
         try:
@@ -251,13 +253,17 @@ def load_keyring(path):
 
 
 def load_private_key(path):
+    return parse_private_key(read_key_bytes(path))
+
+
+def parse_private_key(raw):
+    checked_key_bytes(raw)
     try:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.serialization import load_pem_private_key
     except ImportError as exc:
         raise ValueError('release metadata signing requires Python cryptography') from exc
 
-    raw = read_key_bytes(path)
     if raw.lstrip().startswith(b'-----BEGIN'):
         try:
             key = load_pem_private_key(raw, password=None)
@@ -778,26 +784,48 @@ def verify_report(data, now=None, min_tag=None, revocation_checked=False, revoca
     return report
 
 
+def check_created_output(path, identity):
+    parent, opened = identity
+    if not os.path.samestat(parent, real_directory(path.parent, 'output directory')):
+        raise ValueError('output changed: parent replaced')
+    current = regular_file_info(path, 'output file')
+    if (not os.path.samestat(opened, current) or current.st_nlink != 1
+            or current.st_size != opened.st_size
+            or (os.name == 'posix' and current.st_ctime_ns != opened.st_ctime_ns)):
+        raise ValueError('output changed after creation')
+    return parent, current
+
+
+def remove_created_output(path, identity):
+    try:
+        check_created_output(path, identity)
+        path.unlink()
+    except (OSError, ValueError):
+        pass
+
+
 def write_exclusive(path, data, mode=0o644):
     path = Path(path)
     if path.exists() or path.is_symlink():
         raise ValueError(f'refusing to overwrite existing file: {path.name}')
-    parent = path.parent if str(path.parent) else Path('.')
-    real_directory(parent, 'output directory')
+    parent = real_directory(path.parent, 'output directory')
     flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_BINARY', 0)
     if hasattr(os, 'O_NOFOLLOW'):
         flags |= os.O_NOFOLLOW
     fd = os.open(path, flags, mode)
+    identity = None
     try:
         with os.fdopen(fd, 'wb') as stream:
-            stream.write(data)
-            stream.flush()
+            try:
+                stream.write(data)
+                stream.flush()
+            finally:
+                identity = parent, os.fstat(stream.fileno())
             os.fsync(stream.fileno())
+        return check_created_output(path, identity)
     except BaseException:
-        try:
-            path.unlink()
-        except OSError:
-            pass
+        if identity is not None:
+            remove_created_output(path, identity)
         raise
 
 
@@ -986,19 +1014,26 @@ def run_keygen(args):
 
 
 def write_outputs(out_dir, files):
-    written = []
+    written = {}
     try:
         for name, data, mode in files:
-            write_exclusive(out_dir / name, data, mode)
-            written.append(name)
+            path = out_dir / name
+            written[path] = write_exclusive(path, data, mode)
+        for path, identity in written.items():
+            check_created_output(path, identity)
     except BaseException:
-        for name in written:
-            try:
-                (out_dir / name).unlink()
-            except OSError:
-                pass
+        for path, identity in written.items():
+            remove_created_output(path, identity)
         raise
-    return written
+    return [path.name for path in written]
+
+
+class SingleValue(argparse.Action):
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None:
+            namespace.repeated_option = option_string
+        else:
+            setattr(namespace, self.dest, values)
 
 
 def build_parser():
@@ -1006,51 +1041,56 @@ def build_parser():
     commands = parser.add_subparsers(dest='command', required=True)
 
     sign = commands.add_parser('sign', help='sign release asset metadata', allow_abbrev=False)
-    sign.add_argument('--assets-dir', required=True, type=Path)
-    sign.add_argument('--tag', required=True)
-    sign.add_argument('--key', required=True, type=Path)
-    sign.add_argument('--issued-utc')
-    sign.add_argument('--expires-utc')
+    sign_option = partial(sign.add_argument, action=SingleValue)
+    sign_option('--assets-dir', required=True, type=Path)
+    sign_option('--tag', required=True)
+    sign_option('--key', required=True, type=Path)
+    sign_option('--issued-utc')
+    sign_option('--expires-utc')
     output = sign.add_mutually_exclusive_group(required=True)
-    output.add_argument('--out', type=Path)
-    output.add_argument('--bundle-dir', type=Path, help='empty output directory for metadata and release.sig')
+    output.add_argument('--out', action=SingleValue, type=Path)
+    output.add_argument('--bundle-dir', action=SingleValue, type=Path, help='empty output directory for metadata and release.sig')
 
     verify = commands.add_parser('verify', help='verify release asset metadata offline', allow_abbrev=False)
-    verify.add_argument('--metadata', required=True, type=Path)
-    verify.add_argument('--assets-dir', required=True, type=Path)
-    verify.add_argument('--public-key', type=Path)
-    verify.add_argument('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON with one or more metadata public keys')
-    verify.add_argument('--now')
-    verify.add_argument('--max-validity-days', type=validity_days, metavar='DAYS',
+    verify_option = partial(verify.add_argument, action=SingleValue)
+    verify_option('--metadata', required=True, type=Path)
+    verify_option('--assets-dir', required=True, type=Path)
+    verify_option('--public-key', type=Path)
+    verify_option('--keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON with one or more metadata public keys')
+    verify_option('--now')
+    verify_option('--max-validity-days', type=validity_days, metavar='DAYS',
                         help='require expiry and cap the signed metadata lifetime in whole days')
-    verify.add_argument('--min-tag')
-    verify.add_argument('--require-tag')
-    verify.add_argument('--revocation-list', type=Path)
-    verify.add_argument('--revocation-public-key', type=Path)
-    verify.add_argument('--revocation-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for signed revocation list signer rotation')
-    verify.add_argument('--floor-file', type=Path)
+    verify_option('--min-tag')
+    verify_option('--require-tag')
+    verify_option('--revocation-list', type=Path)
+    verify_option('--revocation-public-key', type=Path)
+    verify_option('--revocation-keyring', type=Path, help='trusted nrea-release-keyring-v1 JSON for signed revocation list signer rotation')
+    verify_option('--floor-file', type=Path)
     verify.add_argument('--update-floor', action='store_true')
     verify.add_argument('--json', action='store_true')
 
     sign_rev = commands.add_parser('sign-revocations', help='sign a revocation list (nrea-revocation-list-v2)', allow_abbrev=False)
-    sign_rev.add_argument('--revocations', required=True, type=Path)
-    sign_rev.add_argument('--key', required=True, type=Path)
-    sign_rev.add_argument('--issued-utc')
-    sign_rev.add_argument('--expires-utc')
-    sign_rev.add_argument('--out', required=True, type=Path)
+    sign_rev_option = partial(sign_rev.add_argument, action=SingleValue)
+    sign_rev_option('--revocations', required=True, type=Path)
+    sign_rev_option('--key', required=True, type=Path)
+    sign_rev_option('--issued-utc')
+    sign_rev_option('--expires-utc')
+    sign_rev_option('--out', required=True, type=Path)
 
     keyring = commands.add_parser('keyring', help='build a canonical nrea-release-keyring-v1 JSON from public keys', allow_abbrev=False)
     keyring.add_argument('--key', action='append', required=True, type=Path)
-    keyring.add_argument('--out', required=True, type=Path)
+    keyring.add_argument('--out', action=SingleValue, required=True, type=Path)
 
     keygen = commands.add_parser('keygen', help='generate a synthetic Ed25519 test key pair', allow_abbrev=False)
-    keygen.add_argument('--out-dir', required=True, type=Path)
+    keygen.add_argument('--out-dir', action=SingleValue, required=True, type=Path)
     return parser
 
 
 def main(argv=None):
     args = build_parser().parse_args(argv)
     try:
+        if hasattr(args, 'repeated_option'):
+            raise ValueError(f'provide exactly one value for {args.repeated_option}')
         if args.command == 'sign':
             run_sign(args)
             return 0

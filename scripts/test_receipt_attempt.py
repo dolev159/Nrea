@@ -46,6 +46,22 @@ class Attempt(unittest.TestCase):
                     self.select()
             del item['size_in_bytes']
 
+    def test_selected_id_cannot_also_identify_another_artifact(self):
+        self.listing['total_count'] = 3
+        for selected in self.items.copy():
+            for name in (selected['name'][:-1] + '1', 'unrelated'):
+                for position in (0, 2):
+                    with self.subTest(name=name, position=position, artifact=selected['id']):
+                        self.items.insert(position, dict(selected, name=name, digest='sha256:' + 'e' * 64))
+                        with self.assertRaisesRegex(ValueError, 'unique desktop artifact IDs'):
+                            self.select()
+                        self.items.pop(position)
+
+    def test_previous_attempt_may_have_identical_bytes_under_another_id(self):
+        self.listing['total_count'] = 3
+        self.items.append(dict(self.items[0], id=3, name=self.items[0]['name'][:-1] + '1'))
+        self.assertEqual(self.select()['artifacts']['windows']['id'], 1)
+
     def test_wrong_run_or_authority(self):
         for field, value in dict(id=124, run_attempt=1, head_sha='b' * 40, event='push', path='other',
                                  repository={'full_name': 'other'}, head_repository={'full_name': 'other'},

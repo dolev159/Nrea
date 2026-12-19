@@ -5,6 +5,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -75,12 +76,74 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
             self.assertEqual((out / name).read_bytes(), data)
             self.assertEqual((out / (name + '.sha256')).read_bytes(), sha_line(name, data))
 
+    def test_entry_limit_is_shared_by_all_artifact_directories(self):
+        dist = write_dist(self.root)
+        count = len(prep.EXPECTED_ASSETS) + len(BINARY_BYTES)
+        with mock.patch.object(prep, 'MAX_DIST_ENTRIES', count):
+            self.assertEqual(set(prep.scan_dist(dist)), set(prep.EXPECTED_ASSETS))
+            (dist / 'extra').mkdir()
+            with mock.patch.object(prep, 'binary_digest', side_effect=AssertionError), \
+                    self.assertRaisesRegex(ValueError, 'entry limit'):
+                prep.collect(dist, self.root / 'out')
+            self.assertFalse((self.root / 'out').exists())
+
+    def test_wide_directory_stops_at_first_excess_entry(self):
+        def entries():
+            for index in range(prep.MAX_DIST_ENTRIES + 1):
+                yield self.root / str(index)
+            self.fail('read past the first excess entry')
+
+        with mock.patch.object(os, 'scandir', return_value=contextlib.nullcontext(entries())), \
+                self.assertRaisesRegex(ValueError, 'entry limit'):
+            prep.scan_dist(self.root)
+
+    def test_depth_limit_includes_empty_directories(self):
+        dist = write_dist(self.root)
+        deepest = dist.joinpath(*(['nested'] * prep.MAX_DIST_DEPTH))
+        deepest.mkdir(parents=True)
+        self.assertEqual(set(prep.scan_dist(dist)), set(prep.EXPECTED_ASSETS))
+        (deepest / 'extra').mkdir()
+        with self.assertRaisesRegex(ValueError, 'depth limit'):
+            prep.collect(dist, self.root / 'out')
+        self.assertFalse((self.root / 'out').exists())
+
+    def test_queued_directory_replaced_before_descent(self):
+        dist = write_dist(self.root)
+        original = rm.real_directory
+
+        def replace(path, label):
+            if path.parent == dist:
+                path.rename(self.root / 'saved')
+                path.mkdir()
+            return original(path, label)
+
+        with mock.patch.object(rm, 'real_directory', replace), self.assertRaisesRegex(ValueError, 'directory changed'):
+            prep.collect(dist, self.root / 'out')
+        self.assertFalse((self.root / 'out').exists())
+
     def test_accepts_crlf_checksums(self):
         dist = write_dist(self.root, newline='\r\n')
         out = self.root / 'release-assets'
         prep.collect(dist, out)
         self.assertEqual((out / 'nrea-linux-x86_64.sha256').read_bytes(),
                          sha_line('nrea-linux-x86_64', BINARY_BYTES['nrea-linux-x86_64'], '\r\n'))
+
+    def test_checksum_replacement_between_inspection_and_open_fails(self):
+        name = prep.BINARIES[0]
+        path = self.root / (name + '.sha256')
+        path.write_bytes(sha_line(name, BINARY_BYTES[name]))
+        replacement = self.root / 'replacement'
+        replacement.write_bytes(path.read_bytes())
+        inspect = rm.regular_file_info
+
+        def replace_after_inspection(source, label):
+            before = inspect(source, label)
+            replacement.replace(source)
+            return before
+
+        with mock.patch.object(rm, 'regular_file_info', side_effect=replace_after_inspection):
+            with self.assertRaises(ValueError):
+                prep.parse_sha_file(path, name)
 
     def test_relabelled_binaries_with_matching_checksums_fail(self):
         for expected in BINARY_BYTES:
@@ -166,6 +229,135 @@ class PrepareReleaseAssetsTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'size changed during copy'):
                     prep.collect(dist, out)
                 self.assertFalse(out.exists())
+
+    def test_rollback_preserves_foreign_files_and_exclusive_create_collisions(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        original = Path.mkdir
+        collision = out / prep.EXPECTED_ASSETS[-1]
+
+        def populate(path, *args, **kwargs):
+            original(path, *args, **kwargs)
+            if path == out:
+                (out / 'unrelated').write_bytes(b'keep')
+                collision.write_bytes(b'not ours')
+
+        with mock.patch.object(Path, 'mkdir', populate), self.assertRaises(FileExistsError):
+            prep.collect(dist, out)
+        self.assertTrue(out.is_dir())
+        self.assertEqual({entry.name for entry in out.iterdir()}, {'unrelated', collision.name})
+        self.assertEqual(collision.read_bytes(), b'not ours')
+        self.assertEqual((out / 'unrelated').read_bytes(), b'keep')
+
+    def test_rollback_preserves_replaced_asset_and_original_failure(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        replacement = self.root / 'replacement'
+        replacement.write_bytes(b'keep')
+        binary = prep.BINARIES[0]
+
+        def replace_then_fail(path):
+            replacement.replace(path)
+            raise OSError('header read failed')
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {binary: replace_then_fail}):
+            with self.assertRaisesRegex(OSError, 'header read failed'):
+                prep.collect(dist, out)
+        self.assertTrue(out.is_dir())
+        self.assertEqual(list(out.iterdir()), [out / binary])
+        self.assertEqual((out / binary).read_bytes(), b'keep')
+
+    def test_rollback_does_not_enter_substituted_output_directory(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        binary = prep.BINARIES[0]
+
+        def swap_directory(path):
+            out.rename(self.root / 'moved')
+            out.mkdir()
+            path.write_bytes(b'keep')
+            raise KeyboardInterrupt
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {binary: swap_directory}), self.assertRaises(KeyboardInterrupt):
+            prep.collect(dist, out)
+        self.assertTrue((out / binary).is_file())
+        self.assertEqual((out / binary).read_bytes(), b'keep')
+
+    @unittest.skipIf(os.name == 'nt', 'symlink privilege is not assumed on Windows')
+    def test_rollback_ignores_redirected_output_and_keeps_original_error(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        elsewhere = self.root / 'elsewhere'
+        elsewhere.mkdir()
+        unrelated = elsewhere / prep.BINARIES[0]
+        unrelated.write_bytes(b'keep')
+
+        def redirect(path):
+            out.rename(self.root / 'moved')
+            out.symlink_to(elsewhere, target_is_directory=True)
+            raise OSError('stop collection')
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {prep.BINARIES[0]: redirect}):
+            with self.assertRaisesRegex(OSError, 'stop collection'):
+                prep.collect(dist, out)
+        self.assertTrue(out.is_symlink())
+        self.assertEqual(unrelated.read_bytes(), b'keep')
+
+    def test_changed_sidecar_after_validation_is_not_owned_for_cleanup(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        sidecar = out / (prep.BINARIES[0] + '.sha256')
+
+        def edit_after_review(path):
+            sidecar.write_bytes(b'changed')
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {prep.BINARIES[-1]: edit_after_review}):
+            with self.assertRaisesRegex(ValueError, 'output changed'):
+                prep.collect(dist, out)
+        self.assertEqual(list(out.iterdir()), [sidecar])
+        self.assertEqual(sidecar.read_bytes(), b'changed')
+
+    @unittest.skipUnless(os.name == 'posix', 'POSIX inode change time')
+    def test_same_size_edit_with_restored_mtime_is_not_removed(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+        sidecar = out / (prep.BINARIES[0] + '.sha256')
+        changed = b'x' * len(sha_line(prep.BINARIES[0], BINARY_BYTES[prep.BINARIES[0]]))
+
+        inspect = rm.regular_file_info
+
+        def changed_ctime(path, label):
+            current = inspect(path, label)
+            if path == sidecar and label == 'copied asset':
+                return mock.Mock(wraps=current, st_dev=current.st_dev, st_ino=current.st_ino,
+                                 st_nlink=current.st_nlink, st_mtime_ns=current.st_mtime_ns,
+                                 st_size=current.st_size, st_ctime_ns=current.st_ctime_ns + 1)
+            return current
+
+        def edit_after_review(path):
+            before = sidecar.stat()
+            sidecar.write_bytes(changed)
+            os.utime(sidecar, ns=(before.st_atime_ns, before.st_mtime_ns))
+            raise OSError('review stopped')
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {prep.BINARIES[-1]: edit_after_review}):
+            with mock.patch.object(rm, 'regular_file_info', changed_ctime), self.assertRaisesRegex(OSError, 'review stopped'):
+                prep.collect(dist, out)
+        self.assertTrue(sidecar.exists())
+        self.assertEqual(sidecar.read_bytes(), changed)
+
+    def test_late_extra_file_blocks_handoff_without_deleting_it(self):
+        dist = write_dist(self.root)
+        out = self.root / 'out'
+
+        def add_extra(path):
+            (path.parent / 'extra').write_bytes(b'keep')
+
+        with mock.patch.dict(prep.HEADER_CHECKS, {prep.BINARIES[-1]: add_extra}):
+            with self.assertRaisesRegex(ValueError, 'output changed'):
+                prep.collect(dist, out)
+        self.assertEqual(list(out.iterdir()), [out / 'extra'])
+        self.assertEqual((out / 'extra').read_bytes(), b'keep')
 
     def test_missing_asset_fails(self):
         dist = write_dist(self.root)
@@ -336,6 +528,24 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
                 self.assertEqual(self.match_receipts(1, *options)['error'], host + ' receipt rejected')
             path.write_bytes(original)
 
+    def test_receipt_matching_rejects_repeated_approvals_before_io(self):
+        required = ['--tag', '--metadata', '--assets-dir', '--public-key', '--receipts-dir']
+        optional = ['--signature', '--publisher-key', '--minimum-tag', '--provenance',
+                    '--require-commit', '--require-run-id']
+        base = [item for option in required for item in (option, 'first-input')]
+        for option in required + optional:
+            for repeated in ('first-input', 'other-input'):
+                args = base if option in required else [*base, option, 'first-input']
+                with self.subTest(option=option, repeated=repeated), mock.patch.object(receipts, 'check', return_value={}) as check:
+                    errors = io.StringIO()
+                    with contextlib.redirect_stderr(errors), self.assertRaises(SystemExit) as exit_code:
+                        receipts.main([*args, f'{option}={repeated}'])
+                    self.assertEqual(exit_code.exception.code, 2)
+                    self.assertIn(f'supply {option} only once', errors.getvalue())
+                    self.assertNotIn('first-input', errors.getvalue())
+                    self.assertNotIn('other-input', errors.getvalue())
+                    check.assert_not_called()
+
     def test_receipt_revocation_policy_is_unambiguous(self):
         listing = ['--revocation-list', 'private-list']
         key = ['--revocation-public-key', 'private-key-path']
@@ -477,6 +687,27 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         path.write_text(json.dumps(record), encoding='ascii')
         self.match_receipts(1, *options, *pin)
 
+    def test_pair_rejects_equivalent_checksum_substitution_after_authentication(self):
+        pair, build = self.pinned_pair()
+        authenticate = receipts.release.authenticate
+        for name in receipts.release.BINARIES:
+            path = self.assets / (name + '.sha256')
+            original = path.read_bytes()
+
+            def substitute(*args):
+                authenticate(*args)
+                path.write_bytes(sha_line(name, BINARY_BYTES[name], '\r\n'))
+
+            for mode in (pair, pair + build):
+                with self.subTest(name=name, mode=mode), mock.patch.object(
+                        receipts.release, 'authenticate', side_effect=substitute), mock.patch.object(
+                        receipts, 'check_receipt', wraps=receipts.check_receipt) as review:
+                    try:
+                        self.match_receipts(1, *mode)
+                        review.assert_not_called()
+                    finally:
+                        path.write_bytes(original)
+
     def test_build_pin_cannot_replace_receipt_or_detached_checks(self):
         options, pin = self.pinned_pair()
         receipt = self.root / 'receipts' / 'macos.json'
@@ -492,6 +723,45 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.out.write_bytes(self.out.read_bytes() + b' ')
         self.match_receipts(0, *options)
         self.match_receipts(1, *options, *pin)
+
+    def test_required_evidence_cannot_disappear_with_wrapper_arguments(self):
+        pair, build = self.pinned_pair()
+        self.match_receipts(0, *pair)
+        with mock.patch.object(rm, 'scan_assets') as scan:
+            for gate, reason in (('--require-release-build', 'build pin requires'),
+                                 ('--require-receipt-pins', 'one lowercase'),
+                                 ('--require-signed-revocations', 'one signed revocation list')):
+                for mode in ([], pair):
+                    with self.subTest(gate=gate, mode=mode):
+                        self.assertIn(reason, self.match_receipts(1, *mode, gate)['error'])
+            scan.assert_not_called()
+        self.assertIsNotNone(self.match_receipts(0, *pair, *build, '--require-release-build')['verified_release_build'])
+
+    def test_required_evidence_composes_and_still_verifies_inputs(self):
+        from cryptography.hazmat.primitives.serialization import load_pem_private_key
+
+        pair, build = self.pinned_pair()
+        folder = self.root / 'receipts'
+        hashes = {host: hashlib.sha256((folder / (host + '.json')).read_bytes()).hexdigest()
+                  for host in ('windows', 'macos')}
+        private, public = keypair()
+        authority = load_pem_private_key(private.encode('ascii'), password=None)
+        pem = self.root / 'authority.pem'
+        pem.write_text(public, encoding='ascii')
+        listing = self.root / 'revocations.json'
+        listing.write_text(json.dumps(rm.build_signed_revocation_list([], ['v1.0.0'], authority)))
+        gates = ['--require-signed-revocations', '--require-release-build', '--require-receipt-pins']
+        options = [*pair, *gates, '--revocation-list', str(listing), '--revocation-public-key', str(pem),
+                   '--windows-receipt-sha256', hashes['windows'], '--macos-receipt-sha256', hashes['macos']]
+        result = self.match_receipts(0, *options, *build)
+        self.assertTrue(result['signed_revocations_checked'])
+        self.assertEqual(result['verified_receipt_sha256'], hashes)
+        self.assertEqual(result['verified_release_build']['run_id'], build[-1])
+        self.assertFalse(result['receipts_authenticated'])
+        self.match_receipts(1, *options, *build[:-1], '54321')
+        self.match_receipts(1, *options[:-1], hashes['windows'], *build)
+        listing.write_text(json.dumps(rm.build_signed_revocation_list([], ['v1.2.3'], authority)))
+        self.match_receipts(1, *options, *build)
 
     def test_receipt_publisher_control_and_legacy_mode(self):
         folder = self.build_receipts()
@@ -599,6 +869,41 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual(code, 0, stderr)
         self.assertTrue(self.out.exists())
 
+    def test_unsigned_exception_requires_a_canonical_prerelease(self):
+        invalid = ('version', 'v1.2', 'v1.02.3', 'v1.2.3+build.7', 'v1.2.3+build-rc',
+                   'v1.2.3-', 'v1.2.3-rc..1', 'v1.2.3-rc.01', 'v1.2.3-rc+build+',
+                   'v1.2.3-rc.', 'v1.2.3-rc/1', 'v1.2.3-rc\n', 'v1000000000.0.0-rc')
+        for tag in invalid:
+            with self.subTest(tag=tag), mock.patch.object(signer, 'sign_release') as sign:
+                code, stdout, stderr = self.call_stable_policy(tag, {})
+                self.assertEqual(code, 1)
+                self.assertIn('invalid release tag', stderr)
+                self.assertEqual(stdout, '')
+                sign.assert_not_called()
+        for tag in ('v0.0.0-0', 'v1.2.3-alpha-beta.1+build.001', 'v1.2.3-preview.0'):
+            with self.subTest(tag=tag):
+                code, stdout, stderr = self.call_stable_policy(tag, {})
+                self.assertEqual(code, 0, stderr)
+                self.assertIn('release remains unsigned', stdout)
+                self.assertFalse(self.out.exists())
+        self.assertEqual(self.call_stable_policy('v1.2.3-rc.1', self.env)[0], 1)
+        self.assertEqual(self.call(tag='v1.2.3-rc.1', env={}, require_signing=True)[0], 1)
+
+    def test_repeated_signing_inputs_stop_before_key_or_file_access(self):
+        options = {'--tag': 'v1.2.3', '--assets-dir': 'input-folder', '--out': 'output.json',
+                   '--issued-utc': '2026-01-01T00:00:00Z', '--expires-utc': '2027-01-01T00:00:00Z',
+                   '--provenance-out': 'statement.json', '--commit': 'a' * 40, '--run-id': '123'}
+        args = ['--require-signing-for-stable', *(item for pair in options.items() for item in pair)]
+        for flag, first in options.items():
+            for second in (first, 'v1.2.3-rc.1'):
+                with self.subTest(flag=flag, second=second), mock.patch.object(signer, 'sign_release') as sign:
+                    with contextlib.redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit) as exit_code:
+                        signer.main([*args, f'{flag}={second}'], env={})
+                    self.assertEqual(exit_code.exception.code, 2)
+                    self.assertIn(flag + ' only once', errors.getvalue())
+                    self.assertNotIn(second, errors.getvalue())
+                    sign.assert_not_called()
+
     def test_required_signing_checks_both_outputs(self):
         import release_provenance as provenance
         destination = self.root / 'required-provenance.json'
@@ -633,7 +938,7 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         provenance = self.root / 'provenance.json'
 
         def change(path, payload):
-            write(path, payload + b' ' if path == self.out else payload)
+            return write(path, payload + b' ' if path == self.out else payload)
 
         with mock.patch.object(rm, 'write_exclusive', side_effect=change):
             code, _, error = self.call(provenance_out=provenance)
@@ -652,7 +957,7 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         write = rm.write_exclusive
 
         def replay(path, payload):
-            write(path, previous if path == destination else payload)
+            return write(path, previous if path == destination else payload)
 
         with mock.patch.object(rm, 'write_exclusive', side_effect=replay):
             code, stdout, error = self.call(provenance_out=destination, run_id='12345')
@@ -661,6 +966,54 @@ class ReleaseWorkflowSignTests(unittest.TestCase):
         self.assertEqual(stdout, '')
         self.assertFalse(self.out.exists())
         self.assertFalse(destination.exists())
+
+    def test_provenance_failure_keeps_replaced_metadata(self):
+        destination = self.root / 'provenance.json'
+        other = self.root / 'other'
+        other.write_bytes(b'keep')
+
+        def replace(*args, **kwargs):
+            other.replace(self.out)
+            raise ValueError('verification stopped')
+
+        with mock.patch.object(signer.provenance, 'verify_provenance_file', replace):
+            code, stdout, error = self.call(provenance_out=destination)
+        self.assertEqual(code, 1)
+        self.assertEqual(stdout, '')
+        self.assertIn('verification stopped', error)
+        self.assertFalse(destination.exists())
+        self.assertTrue(self.out.exists())
+        self.assertEqual(self.out.read_bytes(), b'keep')
+
+
+    def test_workflow_stages_only_the_normalized_public_key(self):
+        staging = self.root / 'signing'
+        staging.mkdir()
+        destination = self.root / 'provenance.json'
+        supplied = dict(self.env)
+        supplied[signer.PUBLIC_ENV] = self.public_pem.replace('\n', '\r\n')
+        with mock.patch.object(signer.tempfile, 'TemporaryDirectory', return_value=contextlib.nullcontext(staging)), \
+                mock.patch.object(rm, 'load_private_key', side_effect=AssertionError):
+            code, stdout, stderr = self.call(env=supplied, provenance_out=destination)
+        self.assertEqual(code, 0)
+        self.assertTrue(destination.is_file())
+        self.assertEqual([path.name for path in staging.iterdir()], ['public.pem'])
+        self.assertTrue((staging / 'public.pem').read_bytes() == self.public_pem.encode('ascii'))
+        self.assertFalse(self.private_pem in stdout + stderr)
+
+    def test_invalid_signing_material_never_reaches_staging(self):
+        _, other = keypair()
+        for name, value in ((signer.PUBLIC_ENV, other), (signer.PUBLIC_ENV, self.private_pem),
+                            (signer.PRIVATE_ENV, 'invalid private input'),
+                            (signer.PUBLIC_ENV, self.public_pem + ' ' * rm.MAX_KEY_FILE),
+                            (signer.PRIVATE_ENV, self.private_pem + ' ' * rm.MAX_KEY_FILE)):
+            with self.subTest(name=name), mock.patch.object(signer.tempfile, 'TemporaryDirectory', side_effect=AssertionError), \
+                    mock.patch.object(rm, 'write_exclusive', side_effect=AssertionError):
+                code, stdout, stderr = self.call(env={**self.env, name: value})
+                self.assertEqual(code, 1)
+                self.assertEqual(stdout, '')
+                self.assertFalse(value in stderr or self.private_pem in stderr)
+                self.assertFalse(self.out.exists())
 
     def test_wrong_public_key_fails_and_removes_metadata(self):
         _, wrong_public = keypair()
@@ -801,6 +1154,26 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn('prepare_release_assets.py --dist dist --out-dir release-assets', self.text)
         for name in prep.EXPECTED_ASSETS:
             self.assertIn(f'release-assets/{name}', self.text)
+
+    def test_publish_command_replays_unsigned_policy_without_secrets(self):
+        command = 'python3 scripts/release_workflow_sign.py '
+        self.assertEqual(self.text.count(command), 1)
+        block = self.text.split(command, 1)[1].split('\n      - name:', 1)[0]
+        options = shlex.split(block.replace('\\\n', ' '))
+        self.assertEqual(options.count('$TAG'), 1)
+        self.assertEqual(options.count('--require-signing-for-stable'), 1)
+        with tempfile.TemporaryDirectory() as temp:
+            for tag, status, message in [('v1.2.3', 1, 'signing is required'),
+                                         ('v1.2.3+build', 1, 'invalid release tag'),
+                                         ('v1.2.3-rc.1', 0, 'release remains unsigned')]:
+                with self.subTest(tag=tag):
+                    values = {'$TAG': tag, '$COMMIT': 'a' * 40, '$RUN_ID': '123'}
+                    args = [values.get(item, item) for item in options]
+                    result = subprocess.run([sys.executable, '-I', signer.__file__, *args], cwd=temp,
+                                            env={}, capture_output=True, text=True, timeout=15)
+                    self.assertEqual(result.returncode, status, result.stderr)
+                    self.assertIn(message, result.stderr if status else result.stdout)
+                    self.assertEqual(list(Path(temp).iterdir()), [])
 
     def test_stable_releases_fail_closed_without_signing(self):
         self.assertIn('--require-signing-for-stable', self.text)
