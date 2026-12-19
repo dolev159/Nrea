@@ -256,6 +256,20 @@ class ReleaseChecks(unittest.TestCase):
         self.scan['files_scanned'] = 1
         self.verify(calls=calls)
 
+    def test_scan_smoke_reconciles_summary_with_findings(self):
+        calls = ['--version', 'doctor', 'scan']
+        summary = self.scan.pop('summary')
+        self.assertIn('fixture summary', self.verify(calls=calls))
+        for invalid in (None, [], {}, dict(summary, critical=False), dict(summary, high=float(summary['high'])),
+                        dict(summary, critical=1), dict(summary, high=summary['high'] - 1, medium=summary['medium'] + 1),
+                        dict(summary, total=summary['total'] + 1)):
+            with self.subTest(summary=invalid):
+                self.scan['summary'] = invalid
+                self.assertIn('fixture summary', self.verify(calls=calls))
+        self.scan['findings'].append(dict(self.scan['findings'][0], severity='info'))
+        self.scan['summary'] = dict(summary, info=summary['info'] + 1, total=summary['total'] + 1)
+        self.verify(success=True, calls=calls)
+
     def test_scan_smoke_requires_explicit_complete_coverage(self):
         del self.scan['completeness']
         for coverage in (None, [], {}, {'complete': True}, {'complete': 1, 'skipped': []},
