@@ -10,7 +10,11 @@
 
 # NREA
 
-### $\color{#f97316}{\textsf{What can AI recover from the software you ship?}}$
+</div>
+
+$$\color{#f97316}{\Large\textsf{What can AI recover from the software you ship?}}$$
+
+<div align="center">
 
 **Protect what you ship. Verify what you protect. Prove what remains.**
 
