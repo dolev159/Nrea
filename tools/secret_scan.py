@@ -4,7 +4,9 @@
 Modes:
   python tools/secret_scan.py --staged        scan what is about to be committed (pre-commit hook)
   python tools/secret_scan.py --range A..B    scan commits about to be pushed (pre-push hook)
-  python tools/secret_scan.py --all           scan the whole history
+  python tools/secret_scan.py --all           scan the whole history of every local and remote-tracking ref
+  python tools/secret_scan.py --rev REV       scan the history reachable from REV
+  python tools/secret_scan.py --worktree      scan the current working tree files
 
 Exit code 1 and a report (file:line and rule, never the secret itself) when something is found.
 Private values that must never appear (an email, a home path) can be listed one per line in
@@ -92,13 +94,40 @@ def scan_diff(diff, rules):
     return hits
 
 
+def scan_worktree(rules):
+    hits = []
+    names = list(git_lines("ls-files"))
+    names += list(git_lines("ls-files", "--others", "--exclude-standard"))
+    for name in names:
+        if not name or name in ALLOW_FILES:
+            continue
+        hits += [f"{name}: blocked path ({why})" for pat, why in BAD_PATHS if re.search(pat, name)]
+        path = ROOT / name
+        if not path.is_file():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        for lineno, content in enumerate(text.splitlines(), 1):
+            hits += [f"{name}:{lineno}: {rule}" for rule, pat in rules if pat.search(content)]
+    return hits
+
+
 def scan(mode, revision):
     rules = [(name, re.compile(pattern)) for name, pattern in RULES + private_rules()]
+    if mode == "--worktree":
+        return scan_worktree(rules)
     if mode == "--staged":
         diff = git_lines("diff", "--cached", "-U0", "--no-color", "--no-ext-diff")
         names = git_lines("diff", "--cached", "--name-only", "--diff-filter=ACMR")
     else:
-        scope = revision if mode == "--range" else "--all"
+        if mode == "--range":
+            scope = revision
+        elif mode == "--rev":
+            scope = revision
+        else:
+            scope = "--all"
         diff = git_lines("log", "-p", "-U0", "--no-color", "--format=", scope, "--")
         names = git_lines("log", "--name-only", "--format=", scope, "--")
     hits = scan_diff(diff, rules)
@@ -110,12 +139,12 @@ def scan(mode, revision):
 def main():
     args = sys.argv[1:] or ["--staged"]
     mode = args[0]
-    if mode == "--range" and len(args) == 2 and args[1] and not args[1].startswith("-"):
+    if mode in ("--range", "--rev") and len(args) == 2 and args[1] and not args[1].startswith("-"):
         revision = args[1]
-    elif args in (["--staged"], ["--all"]):
+    elif args in (["--staged"], ["--all"], ["--worktree"]):
         revision = None
     else:
-        print("usage: secret_scan.py [--staged | --all | --range A..B]", file=sys.stderr)
+        print("usage: secret_scan.py [--staged | --all | --worktree | --rev REV | --range A..B]", file=sys.stderr)
         return 2
     try:
         hits = scan(mode, revision)
