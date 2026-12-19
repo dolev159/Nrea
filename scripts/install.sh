@@ -146,7 +146,18 @@ verify_sha256() {
     verify_file=$1
     checksum_file=$2
     [ -f "$checksum_file" ] || die "checksum file not found: $checksum_file"
-    expected=$(awk 'NR == 1 { print $1 }' "$checksum_file" | tr -d '\r' | tr 'A-F' 'a-f')
+    if [ -n "${3:-}" ]; then
+        [ "$(wc -c < "$checksum_file")" -le 256 ] || die "oversized release checksum"
+        digest=$(LC_ALL=C awk 'NR == 1 { print substr($0, 1, 64) }' < "$checksum_file")
+        if ! printf '%s  %s\n' "$digest" "$3" | cmp -s - "$checksum_file" &&
+           ! printf '%s  %s\r\n' "$digest" "$3" | cmp -s - "$checksum_file" &&
+           ! printf '%s  %s' "$digest" "$3" | cmp -s - "$checksum_file"; then
+            die "expected one release checksum record for $3"
+        fi
+        expected=$(printf '%s' "$digest" | tr 'A-F' 'a-f')
+    else
+        expected=$(awk 'NR == 1 { print $1 }' "$checksum_file" | tr -d '\r' | tr 'A-F' 'a-f')
+    fi
     [ -n "$expected" ] || die "invalid SHA-256 checksum in $checksum_file"
     case "$expected" in
         *[!0-9a-f]*) die "invalid SHA-256 checksum in $checksum_file" ;;
@@ -197,7 +208,7 @@ else
     printf 'Downloading NREA %s (%s) from GitHub releases...\n' "$VERSION" "$ASSET"
     download "$BASE_URL/$ASSET" "$WORK/$ASSET" || die "failed to download $BASE_URL/$ASSET"
     download "$BASE_URL/$ASSET.sha256" "$WORK/$ASSET.sha256" || die "failed to download $BASE_URL/$ASSET.sha256"
-    verify_sha256 "$WORK/$ASSET" "$WORK/$ASSET.sha256"
+    verify_sha256 "$WORK/$ASSET" "$WORK/$ASSET.sha256" "$ASSET"
     mv "$WORK/$ASSET" "$WORK/nrea"
 fi
 

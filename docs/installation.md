@@ -251,6 +251,12 @@ Policy, resolution and installation are distinct; none alone is a signed-install
 
 ## Linux and macOS
 
+The development shell installer requires a downloaded checksum to contain exactly
+one SHA-256 digest, two spaces and the selected asset name. It accepts LF, CRLF or
+no final newline. A different platform name, extra record or trailing data stops
+installation. Local checksum handling is unchanged. A same-channel checksum does
+not establish who published a binary.
+
 Run the shell installer from the repository checkout:
 
 ```sh
