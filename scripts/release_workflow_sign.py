@@ -12,9 +12,11 @@ verification key fails closed.
 import argparse
 import hashlib
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime, timezone
+from functools import partial
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -116,34 +118,47 @@ def sign_release(assets_dir, tag, out_path, env, issued_utc=None, expires_utc=No
 
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument('--assets-dir', required=True, type=Path)
-    parser.add_argument('--tag', required=True)
-    parser.add_argument('--out', required=True, type=Path)
+    option = partial(parser.add_argument, action=provenance.SingleValue)
+    option('--assets-dir', required=True, type=Path)
+    option('--tag', required=True)
+    option('--out', required=True, type=Path)
     parser.add_argument('--require-signing', action='store_true',
                         help='fail instead of skipping when the release signing key is missing')
     parser.add_argument('--require-signing-for-stable', action='store_true',
                         help='fail closed when a canonical stable tag has no signing key; '
                              'pre-release tags may stay unsigned')
-    parser.add_argument('--issued-utc')
-    parser.add_argument('--expires-utc')
-    parser.add_argument('--provenance-out', type=Path)
-    parser.add_argument('--commit')
-    parser.add_argument('--run-id')
+    option('--issued-utc')
+    option('--expires-utc')
+    option('--provenance-out', type=Path)
+    option('--commit')
+    option('--run-id')
     return parser
 
 
 def is_stable_tag(tag):
+    core, marker, suffix = tag.partition('-')
     try:
-        release.stable_version(tag)
-    except ValueError:
-        return False
-    return True
+        release.stable_version(core)
+    except ValueError as exc:
+        raise ValueError('invalid release tag: expected a canonical stable or pre-release tag') from exc
+    if not marker:
+        return True
+    prerelease, plus, build = suffix.partition('+')
+    identifiers = prerelease.split('.')
+    fields = identifiers + (build.split('.') if plus else [])
+    if (not all(re.fullmatch('[0-9A-Za-z-]+', field) for field in fields)
+            or any(field.isdigit() and len(field) > 1 and field.startswith('0') for field in identifiers)):
+        raise ValueError('invalid release tag: malformed pre-release suffix')
+    return False
 
 
 def main(argv=None, env=None):
-    args = build_parser().parse_args(argv)
-    require = args.require_signing or (args.require_signing_for_stable and is_stable_tag(args.tag))
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if hasattr(args, 'repeated_option'):
+        parser.error(f'supply {args.repeated_option} only once')
     try:
+        require = args.require_signing or (args.require_signing_for_stable and is_stable_tag(args.tag))
         sign_release(args.assets_dir, args.tag, args.out, os.environ if env is None else env,
                      args.issued_utc, args.expires_utc, args.provenance_out,
                      args.commit, args.run_id, require_signing=require)
