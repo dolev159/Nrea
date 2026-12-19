@@ -16,7 +16,7 @@ Each statement is strict JSON with exactly:
 - `repo`: `dolev159/Nrea`
 - `tag`: canonical stable `vMAJOR.MINOR.PATCH`
 - `commit`: 40 lowercase hex characters
-- `run_id`: 1-32 decimal digits
+- `run_id`: a positive decimal string of 1-32 ASCII digits, without leading zeros (development verifier)
 - `metadata_sha256`: SHA-256 of the raw `nrea-release-metadata.json` bytes
 - `key_id`: 16-hex fingerprint prefix of the Ed25519 signer public key (same key as metadata)
 - `issued_utc`: strict UTC timestamp. Development verification accepts the statement at
@@ -70,6 +70,9 @@ after transfer and before use.
 In development checkouts, `--require-run-id` compares one exact decimal string with the
 signed **release** workflow run ID. Obtain the value independently, not from the document being
 checked or a separate receipt collection job. Omission retains the previous report-only behavior.
+Signing and verification reject zero and padded IDs, even when a signature covers that
+exact spelling. Do not trim or edit signed evidence. If an older statement uses such an
+ID, independently check the original run and request a newly signed statement.
 The run ID does not distinguish reruns of that workflow run or prove builder identity. Use the
 real current time in production; the fixed time above is for fixture replay only.
 
