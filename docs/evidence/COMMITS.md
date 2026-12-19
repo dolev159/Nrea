@@ -1,9 +1,116 @@
 # Commits made with the coding agent
 
-659 of 681 commits carry a `Coding-Agent:` trailer.
+767 of 914 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|
+| `07ca678` | 2026-12-19 | test: exercise non-finite API, doctor and scan inputs end to end | Codex (AgentRun, GPT-6.3 Astra) |
+| `4eefdf2` | 2026-12-19 | fix: detect JSON-escaped local paths in scan smoke reports | Codex (AgentRun, GPT-6.3 Astra) |
+| `b74961a` | 2026-12-19 | fix: reject nonstandard JSON constants in release checks | Codex (AgentRun, GPT-6.3 Astra) |
+| `04083c7` | 2026-12-19 | fix: reconcile Linux release smoke severity counts with findings | Codex (AgentRun, GPT-6.3 Astra) |
+| `9749e88` | 2026-12-19 | test: exercise JSON recursion failure independent of interpreter depth | Codex (AgentRun, GPT-6.3 Astra) |
+| `fef46d2` | 2026-12-19 | fix: reject non-finite numbers across release JSON readers | Codex (AgentRun, GPT-6.3 Astra) |
+| `9b66965` | 2026-12-19 | fix: enforce the full desktop baseline before Intel staging or lock creation | Codex (AgentRun, GPT-6.3 Astra) |
+| `890cca9` | 2026-12-19 | docs: preserve the newly integrated Intel payload review instructions | Codex (AgentRun, GPT-6.3 Astra) |
+| `15fc0ea` | 2026-12-19 | fix: recheck both Intel wheel inputs after hashing the rebuild | Codex (AgentRun, GPT-6.3 Astra) |
+| `6bcf5f7` | 2026-12-19 | fix: reject unstable metadata before staging ledger evidence | Codex (AgentRun, GPT-6.3 Astra) |
+| `50f8826` | 2026-12-19 | fix: reject out-of-bounds desktop receipt sizes before download | Codex (AgentRun, GPT-6.3 Astra) |
+| `6c8358e` | 2026-12-19 | fix: reject receipt archive replacement during bounded staging reads | Codex (AgentRun, GPT-6.3 Astra) |
+| `fc68ce0` | 2026-12-19 | fix: recheck the staged executable before signed install and rollback | Codex (AgentRun, GPT-6.3 Astra) |
+| `3942515` | 2026-12-19 | fix: keep the workflow signing key off disk and preflight the public pin | Codex (AgentRun, GPT-6.3 Astra) |
+| `d6e8ccd` | 2026-12-19 | fix: bound artifact traversal before preparing release uploads | Codex (AgentRun, GPT-6.3 Astra) |
+| `bba5304` | 2026-12-19 | docs: explain the stable channel and explicit preview inspection | Codex (AgentRun, GPT-6.3 Astra) |
+| `0cc1eef` | 2026-12-19 | test: reject parseable short reads and timestamp-only changes in verifier JSON | Codex (AgentRun, GPT-6.3 Astra) |
+| `895a580` | 2026-12-19 | fix: require a stable non-prerelease before verifying latest in Bash | Codex (AgentRun, GPT-6.3 Astra) |
+| `50ee92b` | 2026-12-19 | fix: require canonical positive workflow ids in signed release provenance | Codex (AgentRun, GPT-6.3 Astra) |
+| `4e0efc4` | 2026-12-19 | fix: preserve pre-open checksum diagnostics separately from read failures | Codex (AgentRun, GPT-6.3 Astra) |
+| `887aba7` | 2026-12-19 | fix: check release JSON and policy input identity through the end of each read | Codex (AgentRun, GPT-6.3 Astra) |
+| `fc59c00` | 2026-12-19 | fix: reject noncanonical desktop run and attempt approvals before reading exports | Codex (AgentRun, GPT-6.3 Astra) |
+| `500dcd6` | 2026-12-19 | fix: cross-check signed protection and verification before native receipt capture | Codex (AgentRun, GPT-6.3 Astra) |
+| `127e1fa` | 2026-12-19 | fix: reject empty and repeated shell installer inputs before platform detection | Codex (AgentRun, GPT-6.3 Astra) |
+| `8a36986` | 2026-12-19 | fix: preserve the executable mode of the shell installer | Codex (AgentRun, GPT-6.3 Astra) |
+| `28d68ba` | 2026-12-19 | fix: require an exact platform checksum record for shell downloads | Codex (AgentRun, GPT-6.3 Astra) |
+| `501f4ba` | 2026-12-19 | fix: require known fixture detections in Linux release smoke checks | Codex (AgentRun, GPT-6.3 Astra) |
+| `6bd7697` | 2026-12-19 | fix: bind parsed desktop checksums to their signed bytes | Codex (AgentRun, GPT-6.3 Astra) |
+| `b33144f` | 2026-12-19 | docs: keep required receipt evidence independent of wrapper inputs | Codex (AgentRun, GPT-6.3 Astra) |
+| `bf31c92` | 2026-12-19 | feat: require explicit evidence gates for native receipt verification | Codex (AgentRun, GPT-6.3 Astra) |
+| `7116ebf` | 2026-12-19 | docs: pin the combined installer and receipt replay and its remaining gates | Codex (AgentRun, GPT-6.3 Astra) |
+| `6ab5f35` | 2026-12-19 | fix: require a stable channel before downloading latest release assets in Bash | Codex (AgentRun, GPT-6.3 Astra) |
+| `85d17cc` | 2026-12-19 | fix: check staged POSIX CLI before replacing an existing installation | Codex (AgentRun, GPT-6.3 Astra) |
+| `4ceded7` | 2026-12-19 | fix: reject repeated approval and destination flags across desktop wheel tools | Codex (AgentRun, GPT-6.3 Astra) |
+| `31260d5` | 2026-12-19 | fix: gate detached Intel reviews on wheel inventory and deployment checks | Codex (AgentRun, GPT-6.3 Astra) |
+| `5872104` | 2026-12-19 | fix: require complete ZIP members when staging desktop receipts | Codex (AgentRun, GPT-6.3 Astra) |
+| `bd63572` | 2026-12-19 | fix: recheck release policy inputs after bounded reads | Codex (AgentRun, GPT-6.3 Astra) |
+| `3e17f44` | 2026-12-18 | fix: reject desktop artifact IDs reused across attempts | Codex (AgentRun, GPT-6.3 Astra) |
+| `84dd674` | 2026-12-18 | fix: check opened ledger and artifact identities before reading | Codex (AgentRun, GPT-6.3 Astra) |
+| `16acccb` | 2026-12-18 | test: cover PowerShell policy isolation and document the trusted environment | Codex (AgentRun, GPT-6.3 Astra) |
+| `d16c9d4` | 2026-12-18 | fix: isolate signed release metadata and ledger verification in both shells | Codex (AgentRun, GPT-6.3 Astra) |
+| `2b70dcc` | 2026-12-18 | docs: replace pending weights with the official Indie judging rubric | Codex (AgentRun, GPT-6.3 Astra) |
+| `d9fa7be` | 2026-12-18 | docs: pin the combined signing and receipt replay tree | Codex (AgentRun, GPT-6.3 Astra) |
+| `8de2288` | 2026-12-18 | fix: verify preserved build and receipt digests after export | Codex (AgentRun, GPT-6.3 Astra) |
+| `b91eb32` | 2026-12-18 | test: replay workflow signing arguments without credentials or publication | Codex (AgentRun, GPT-6.3 Astra) |
+| `9b1b748` | 2026-12-18 | docs: bind release and AI disclosure evidence to the submitted tag | Codex (AgentRun, GPT-6.3 Astra) |
+| `8bde57e` | 2026-12-18 | fix: preserve replaced signing outputs when verification or sync fails | Codex (AgentRun, GPT-6.3 Astra) |
+| `f0df3ba` | 2026-12-18 | fix: preserve same-length edits with restored modification times on POSIX | Codex (AgentRun, GPT-6.3 Astra) |
+| `02a13d2` | 2026-12-18 | fix: reject duplicate signed installer policy and destination inputs | Codex (AgentRun, GPT-6.3 Astra) |
+| `642af0f` | 2026-12-18 | fix: restrict unsigned release exceptions to canonical prereleases | Codex (AgentRun, GPT-6.3 Astra) |
+| `89eb002` | 2026-12-18 | test: cover redirected rollback paths and modified checksum files | Codex (AgentRun, GPT-6.3 Astra) |
+| `1876707` | 2026-12-18 | docs: isolate manual ZIP staging and link the combined intake path | Codex (AgentRun, GPT-6.3 Astra) |
+| `b3145d5` | 2026-12-18 | fix: restrict release collection rollback to owned files | Codex (AgentRun, GPT-6.3 Astra) |
+| `7f02953` | 2026-12-18 | fix: run desktop receipt reviewers in isolated Python from any directory | Codex (AgentRun, GPT-6.3 Astra) |
+| `87e66d0` | 2026-12-18 | fix: reject repeated release metadata policy and output inputs before dispatch | Codex (AgentRun, GPT-6.3 Astra) |
+| `8d0770b` | 2026-12-18 | fix: verify desktop lock approvals before proposed receipt dispatch installs | Codex (AgentRun, GPT-6.3 Astra) |
+| `40938be` | 2026-12-18 | fix: reject duplicate release ledger inputs before reading keys or files | Codex (AgentRun, GPT-6.3 Astra) |
+| `ba72920` | 2026-12-18 | test: replay offline receipt intake through the isolated CLI and release summary | Codex (AgentRun, GPT-6.3 Astra) |
+| `8cadfaf` | 2026-12-18 | test: merge main into offline wheel isolation and retain lock drift coverage | Codex (AgentRun, GPT-6.3 Astra) |
+| `1d4a511` | 2026-12-18 | test: merge main into Windows rollback and retain both staging suites | Codex (AgentRun, GPT-6.3 Astra) |
+| `9439368` | 2026-12-18 | fix: share single-use approvals across native capture and build preservation | Codex (AgentRun, GPT-6.3 Astra) |
+| `a6716f7` | 2026-12-18 | fix: reject repeated trust and build inputs before matching native receipts | Codex (AgentRun, GPT-6.3 Astra) |
+| `03398f0` | 2026-12-18 | fix: roll back failed Intel wheel and desktop receipt-pair staging safely | Codex (AgentRun, GPT-6.3 Astra) |
+| `f3d6b09` | 2026-12-18 | fix: fail closed on incomplete Git secret scans and stream patches | Codex (AgentRun, GPT-6.3 Astra) |
+| `03ac7dd` | 2026-12-18 | fix: require Linux x86_64 doctor identity before release scan | Codex (AgentRun, GPT-6.3 Astra) |
+| `8b719c4` | 2026-12-18 | fix: clean up interrupted Windows wheel staging without recursive deletion | Codex (AgentRun, GPT-6.3 Astra) |
+| `f5404dc` | 2026-12-18 | fix: reject conflicting desktop intake approvals before staging | Codex (AgentRun, GPT-6.3 Astra) |
+| `b6ea991` | 2026-12-18 | fix: require complete Linux fixture coverage in release smoke checks | Codex (AgentRun, GPT-6.3 Astra) |
+| `b5cefe5` | 2026-12-18 | fix: reject ambiguous ledger staging paths before checkpoint review | Codex (AgentRun, GPT-6.3 Astra) |
+| `3b8d87a` | 2026-12-18 | fix: isolate offline capture from transfer directories and pip configuration | Codex (AgentRun, GPT-6.3 Astra) |
+| `055e294` | 2026-12-18 | feat: enforce signed release revocations during native receipt review | Codex (AgentRun, GPT-6.3 Astra) |
+| `db9c97c` | 2026-12-18 | fix: reject repeated signing and verification inputs for release provenance | Codex (AgentRun, GPT-6.3 Astra) |
+| `c48cf8a` | 2026-12-18 | feat: pin the approved ledger snapshot in release download checks | Codex (AgentRun, GPT-6.3 Astra) |
+| `b981da2` | 2026-12-18 | fix: verify POSIX owner execute bits before offline desktop capture | Codex (AgentRun, GPT-6.3 Astra) |
+| `c2534af` | 2026-12-18 | feat: require an approved ledger snapshot before signed activation when pinned | Codex (AgentRun, GPT-6.3 Astra) |
+| `784a08d` | 2026-12-18 | feat: check an approved ledger head under the append lock | Codex (AgentRun, GPT-6.3 Astra) |
+| `4db6dac` | 2026-12-18 | fix: check opened release JSON identity before decoding policy inputs | Codex (AgentRun, GPT-6.3 Astra) |
+| `3814687` | 2026-12-18 | feat: bind signed desktop review to the staged receipt bytes | Codex (AgentRun, GPT-6.3 Astra) |
+| `2b08a9f` | 2026-12-18 | fix: reject repeated Bash release verification options before download | Codex (AgentRun, GPT-6.3 Astra) |
+| `339e122` | 2026-12-18 | chore: sync main for hosted validation after macOS runner cancellation | Codex (AgentRun, GPT-6.3 Astra) |
+| `39abdc2` | 2026-12-18 | chore: sync main for hosted validation after macOS runner cancellation | Codex (AgentRun, GPT-6.3 Astra) |
+| `6edee01` | 2026-12-18 | docs: separate post-release review evidence from native qualification | Codex (AgentRun, GPT-6.3 Astra) |
+| `0d2e722` | 2026-12-18 | fix: refuse stale signing outputs before skipping unsigned publication | Codex (AgentRun, GPT-6.3 Astra) |
+| `96757a2` | 2026-12-18 | feat: check offline Intel wheel selection against an independently pinned lock | Codex (AgentRun, GPT-6.3 Astra) |
+| `3eca991` | 2026-12-18 | test: gate proposed desktop collection on native installer preflight | Codex (AgentRun, GPT-6.3 Astra) |
+| `1083c28` | 2026-12-18 | fix: require the requested run ID when verifying publish provenance | Codex (AgentRun, GPT-6.3 Astra) |
+| `a17c3bb` | 2026-12-18 | fix: recheck checksum file identity when parsing release sidecars | Codex (AgentRun, GPT-6.3 Astra) |
+| `eb4bcb3` | 2026-12-18 | test: bound all receipt intake exports before review and separate digests | Codex (AgentRun, GPT-6.3 Astra) |
+| `7faa294` | 2026-12-18 | test: bind Windows pins by package and preserve wheel snapshots | Codex (AgentRun, GPT-6.3 Astra) |
+| `28af030` | 2026-12-18 | test: verify wheel identity after pip success and isolate target errors | Codex (AgentRun, GPT-6.3 Astra) |
+| `c433bef` | 2026-12-18 | test: require exact Windows zone readback and clean up xattr timeouts | Codex (AgentRun, GPT-6.3 Astra) |
+| `e893365` | 2026-12-18 | test: check Intel lock isolation and stop capture on each phase timeout | Codex (AgentRun, GPT-6.3 Astra) |
+| `02c7d9c` | 2026-12-18 | test: preserve the ledger head on interrupted sync and size overflow | Codex (AgentRun, GPT-6.3 Astra) |
+| `508b56a` | 2026-12-18 | test: check exact staging limits and reject replaced receipt archives | Codex (AgentRun, GPT-6.3 Astra) |
+| `6c5d15d` | 2026-12-18 | fix(receipts): bind both desktop artifacts to the Nrea repository ID | Codex (AgentRun, GPT-6.3 Astra) |
+| `ef66131` | 2026-12-18 | fix: align both release verifiers with the stable installer defaults | Codex (AgentRun, GPT-6.3 Astra) |
+| `684b448` | 2026-12-18 | fix: require the reviewed action sequence for desktop receipt jobs | Codex (AgentRun, GPT-6.3 Astra) |
+| `07c24a4` | 2026-12-18 | docs: separate stable release verification from historical candidate results | Codex (AgentRun, GPT-6.3 Astra) |
+| `9001f91` | 2026-12-18 | docs: start from a clean checkout without installing the CLI | Codex (AgentRun, GPT-6.3 Astra) |
+| `4e3843a` | 2026-12-18 | docs: distinguish unsigned staging and offline AI scans in the release tour | Codex (AgentRun, GPT-6.3 Astra) |
+| `c59e08a` | 2026-12-18 | feat: verify detached Intel wheel review against both rebuilds and the lock | Codex (AgentRun, GPT-6.3 Astra) |
+| `f64b38a` | 2026-12-18 | feat: bind offline Intel staging to both reviewed wheel and lock digests | Codex (AgentRun, GPT-6.3 Astra) |
+| `191fc01` | 2026-12-18 | chore: reconcile desktop review guidance with the updated main branch | Codex (AgentRun, GPT-6.3 Astra) |
+| `b743332` | 2026-12-18 | chore: reconcile desktop review guidance with the updated main branch | Codex (AgentRun, GPT-6.3 Astra) |
+| `0a71dc9` | 2026-12-18 | feat: retain the exact offline desktop build alongside its original receipt | Codex (AgentRun, GPT-6.3 Astra) |
+| `ab07087` | 2026-12-18 | feat: check Intel wheel RECORD and Mach-O deployment before review | Codex (AgentRun, GPT-6.3 Astra) |
+| `9e8cccb` | 2026-12-18 | feat: stage a pinned Windows wheelhouse for offline capture | Codex (AgentRun, GPT-6.3 Astra) |
 | `8da57e9` | 2026-12-18 | feat: compare independent Intel wheel outputs without granting approval | Codex (AgentRun, GPT-6.3 Astra) |
 | `33b6b00` | 2026-12-18 | test: integrate signed release policies with snapshot verification and desktop gates | Codex (AgentRun, GPT-6.3 Astra) |
 | `4750e23` | 2026-12-18 | feat: enforce signed revocations during offline release provenance verification | Codex (AgentRun, GPT-6.3 Astra) |
@@ -311,6 +418,7 @@
 | `c9c653a` | 2026-12-17 | test: check a fixed archive corpus against signed release inventories (#45) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `92ae21d` | 2026-12-17 | test(java): replay committed fixture answers without javac or javap (#47) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `368af17` | 2026-12-17 | docs: separate candidate evidence, CI blockers and shipped capabilities (#46) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
+| `4af9e04` | 2026-12-17 | test(unreal): cover encoded v10/v11 pak indexes | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `02f6336` | 2026-12-17 | fix: give actionable config errors and test the documented example (#44) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `3180b87` | 2026-12-17 | test(android): verify D8 metadata in APKs and validated bundletool AABs (#48) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
 | `0f7cb28` | 2026-12-17 | feat(unreal): audit bounded pak path metadata in built-in scan (#49) | OpenCode (Fireworks Nexus, nexus-fireworks/auto) |
