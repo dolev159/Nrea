@@ -58,6 +58,33 @@ class AssetDigestTests(unittest.TestCase):
         with mock.patch.object(os, 'fstat', inspect), self.assertRaisesRegex(ValueError, 'changed'):
             release.load_object(self.asset)
 
+    def test_json_rejects_parseable_short_read(self):
+        self.asset.write_bytes(b'{} trailing')
+        original = os.fdopen
+
+        @contextlib.contextmanager
+        def shortened(descriptor, mode):
+            with original(descriptor, mode) as stream:
+                partial = mock.Mock(wraps=stream)
+                partial.read.side_effect = lambda limit: stream.read(min(limit, 2))
+                yield partial
+
+        with mock.patch.object(os, 'fdopen', shortened), self.assertRaisesRegex(ValueError, 'changed during read'):
+            release.load_object(self.asset)
+
+    def test_json_rejects_timestamp_change_without_replacement(self):
+        self.asset.write_bytes(b'{}')
+        original = os.fstat
+        timestamp = self.asset.stat().st_mtime_ns - 10_000_000_000
+
+        def inspect(descriptor):
+            info = original(descriptor)
+            os.utime(self.asset, ns=(timestamp, timestamp))
+            return info
+
+        with mock.patch.object(os, 'fstat', inspect), self.assertRaisesRegex(ValueError, 'changed during read'):
+            release.load_object(self.asset)
+
     def test_json_exact_bound_and_oversize(self):
         with mock.patch.object(release, 'MAX_JSON', 8):
             self.asset.write_bytes(b'{}      ')
