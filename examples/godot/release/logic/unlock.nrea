@@ -1,0 +1,6 @@
+fn unlock_gate(relics) {
+  if relics >= 4 {
+    return 1
+  }
+  return 0
+}

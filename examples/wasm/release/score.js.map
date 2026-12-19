@@ -1,0 +1,9 @@
+{
+  "version": 3,
+  "file": "score.js",
+  "sourceRoot": "",
+  "sources": ["src/score.ts"],
+  "sourcesContent": ["export function scoreGate(n) { return n === 7 ? 1 : 0; }\n"],
+  "names": [],
+  "mappings": "AAAA"
+}

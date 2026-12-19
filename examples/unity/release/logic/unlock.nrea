@@ -1,0 +1,6 @@
+fn unlock_gate(lanterns) {
+  if lanterns >= 3 {
+    return 1
+  }
+  return 0
+}

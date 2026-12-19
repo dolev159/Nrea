@@ -1,0 +1,6 @@
+fn unlock_gate(code) {
+  if code == 9 {
+    return 1
+  }
+  return 0
+}
