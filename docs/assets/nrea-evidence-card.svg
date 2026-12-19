@@ -4,13 +4,13 @@
 <desc id="card-desc">Deterministic summary of committed NREA evidence with explicit MEASURED and NOT MEASURED labels. No universal 99% claim.</desc>
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#0b1120"/>
-<stop offset="1" stop-color="#0f172a"/>
+<stop offset="0" stop-color="#0b0d12"/>
+<stop offset="1" stop-color="#11141b"/>
 </linearGradient>
 </defs>
 <rect width="1200" height="768" rx="18" fill="url(#bg)"/>
-<rect x="1" y="1" width="1198" height="766" rx="17" fill="none" stroke="#1e293b" stroke-width="2"/>
-<text x="32" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="28" font-weight="800" fill="#f8fafc" letter-spacing="0.5">NREA — MEASURED EVIDENCE CARD</text>
+<rect x="1" y="1" width="1198" height="766" rx="17" fill="none" stroke="#f97316" stroke-width="2"/>
+<text x="32" y="50" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="28" font-weight="800" fill="#f97316" letter-spacing="0.5">NREA — MEASURED EVIDENCE CARD</text>
 <text x="32" y="78" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="12.5" font-weight="400" fill="#94a3b8">Committed repository evidence, 2026-12-17 (UTC) · first-party synthetic fixtures unless noted · labels: MEASURED / NOT MEASURED</text>
 <rect x="840" y="27" width="328" height="42" rx="10" fill="#3b1219" stroke="#ef4444" stroke-width="1.5"/>
 <text x="1004" y="54" font-family="Segoe UI, Arial, Helvetica, sans-serif" font-size="16" font-weight="800" fill="#fecaca" letter-spacing="0.4">No universal 99% claim</text>
