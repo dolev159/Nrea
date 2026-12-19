@@ -17,6 +17,11 @@ empty private output directory and temporary workspace outside the checkout. No 
 (including bytecode caches) are allowed inside it. Record the machine, reviewed commit, tool
 versions and complete command results separately. Use the same approved commit on both machines.
 
+The collector and [build preservation wrapper](preserve-capture-build.md) accept each
+approval and path option only once, including when the values agree. A duplicate is a
+usage error before temporary directory creation, installation or build. Check any
+wrapper arguments instead of appending overrides.
+
 Windows x64 (PowerShell; set the environment variables first):
 
 ```powershell

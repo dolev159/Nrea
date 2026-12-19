@@ -1,13 +1,51 @@
 """Modeled sequencing only. No native programs or real receipts."""
 import argparse
+import contextlib
 import hashlib
+import io
 from pathlib import Path
 import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
+import offline_desktop_capture as capture
 import preserve_capture_build as keep
+
+
+class CaptureArguments(unittest.TestCase):
+    def test_conflicting_and_identical_inputs_stop_before_workspace_creation(self):
+        options = {'--commit': 'a' * 40, '--wheels': 'incoming', '--out': 'private-output',
+                   '--intel-lock': 'approved-lock', '--approved-sha256': 'b' * 64}
+        args = ['macos', *(item for pair in options.items() for item in pair)]
+        for module in (keep, capture):
+            for flag, original in options.items():
+                for value in (original, 'replacement'):
+                    with self.subTest(module=module.__name__, flag=flag, repeated=value == original):
+                        with patch.object(tempfile, 'TemporaryDirectory', side_effect=AssertionError('workspace created')):
+                            with contextlib.redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit) as exit_code:
+                                module.main([*args, f'{flag}={value}'])
+                        self.assertEqual(exit_code.exception.code, 2)
+                        self.assertIn(f'supply {flag} only once', errors.getvalue())
+                        self.assertNotIn(original, errors.getvalue())
+                        self.assertNotIn('replacement', errors.getvalue())
+
+    def test_both_commands_parse_the_same_host_policy(self):
+        for module, operation in ((keep, 'preserve'), (capture, 'collect')):
+            for host in ('windows', 'macos'):
+                args = [host, '--commit', 'a' * 40, '--out', 'private', '--wheels', 'offline']
+                if host == 'macos':
+                    args.extend(['--intel-lock', 'approved', '--approved-sha256', 'b' * 64])
+                with self.subTest(host=host, operation=operation), patch.object(module, operation, return_value={}) as run:
+                    with contextlib.redirect_stdout(io.StringIO()):
+                        self.assertEqual(module.main(args), 0)
+                    parsed = run.call_args.args[0]
+                    self.assertEqual(parsed.host, host)
+                    self.assertEqual(parsed.commit, 'a' * 40)
+                    self.assertEqual(parsed.wheels, Path('offline'))
+                    self.assertEqual(parsed.out, Path('private'))
+                    self.assertEqual(parsed.intel_lock, Path('approved') if host == 'macos' else None)
+                    self.assertEqual(parsed.approved_sha256, 'b' * 64 if host == 'macos' else None)
 
 
 class PreserveBuild(unittest.TestCase):

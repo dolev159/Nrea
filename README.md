@@ -478,7 +478,7 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmark
 - **No absolute protection.** Client-side programs remain observable and potentially analyzable. Keep secrets, licensing authority, game economy and sensitive business logic server-side. NREA includes no anti-debug, anti-VM, prompt injection, analyzer disruption, DRM bypass or kernel components.
 - **Not independently audited.** Security reviews in this repository are internal maintainer self-reviews; no third-party security or cryptographic audit is claimed.
 
-Before offline desktop capture, [check the reviewed checkout](docs/checkout-bytes.md) for tracked byte changes and, on POSIX, owner execute-bit changes.
+Before [offline desktop capture](docs/offline-desktop-capture.md), supply each approval and path only once and [check the reviewed checkout](docs/checkout-bytes.md) for tracked byte changes and, on POSIX, owner execute-bit changes.
 
 For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required. The [offline selector](docs/receipt-attempt.md) checks repository IDs on the run and both artifacts before reporting download IDs. For signed pair review, [pin both staged JSON digests](docs/native-receipts.md#pin-the-staged-receipt-bytes) separately from the release build.
 
