@@ -48,9 +48,14 @@ BAD_PATHS = [
 ALLOW_FILES = {"tools/secret_scan.py"}  # holds the patterns themselves
 
 
-def git(*args):
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace").stdout
+def git_lines(*args):
+    with subprocess.Popen(["git", *args], cwd=ROOT, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, text=True, encoding="utf-8",
+                          errors="replace") as process:
+        for line in process.stdout:
+            yield line.removesuffix("\n")
+        if process.wait():
+            raise RuntimeError("Git scan failed")
 
 
 def private_rules():
@@ -63,11 +68,16 @@ def private_rules():
 
 def scan_diff(diff, rules):
     hits, path, line = [], None, 0
-    for raw in diff.splitlines():
-        if raw.startswith("+++ "):
+    in_hunk = False
+    for raw in diff:
+        if raw.startswith("diff --git "):
+            path, in_hunk = None, False
+            continue
+        if not in_hunk and raw.startswith("+++ "):
             path = raw[6:] if raw.startswith("+++ b/") else None
             continue
         if raw.startswith("@@"):
+            in_hunk = True
             m = re.search(r"\+(\d+)", raw)
             line = int(m.group(1)) - 1 if m else 0
             continue
@@ -75,30 +85,43 @@ def scan_diff(diff, rules):
             line += 1
             if path in ALLOW_FILES:
                 continue
-            hits += [f"{path}:{line}: {name}" for name, pat in rules if re.search(pat, raw[1:])]
+            content = raw[1:]
+            hits += [f"{path}:{line}: {name}" for name, pat in rules if pat.search(content)]
         elif not raw.startswith("-"):
             line += 1
     return hits
 
 
-def main():
-    rules = RULES + private_rules()
-    mode = sys.argv[1] if len(sys.argv) > 1 else "--staged"
+def scan(mode, revision):
+    rules = [(name, re.compile(pattern)) for name, pattern in RULES + private_rules()]
     if mode == "--staged":
-        diff = git("diff", "--cached", "-U0", "--no-color", "--no-ext-diff")
-    elif mode == "--range":
-        diff = git("log", "-p", "-U0", "--no-color", "--format=", sys.argv[2])
+        diff = git_lines("diff", "--cached", "-U0", "--no-color", "--no-ext-diff")
+        names = git_lines("diff", "--cached", "--name-only", "--diff-filter=ACMR")
     else:
-        diff = git("log", "-p", "-U0", "--no-color", "--format=", "--all")
-    if mode == "--staged":
-        names = git("diff", "--cached", "--name-only", "--diff-filter=ACMR")
-    elif mode == "--range":
-        names = git("log", "--name-only", "--format=", sys.argv[2])
-    else:
-        names = git("log", "--name-only", "--format=", "--all")
+        scope = revision if mode == "--range" else "--all"
+        diff = git_lines("log", "-p", "-U0", "--no-color", "--format=", scope, "--")
+        names = git_lines("log", "--name-only", "--format=", scope, "--")
     hits = scan_diff(diff, rules)
-    for name in set(names.split("\n")) - {""}:
+    for name in set(names) - {""}:
         hits += [f"{name}: blocked path ({why})" for pat, why in BAD_PATHS if re.search(pat, name)]
+    return hits
+
+
+def main():
+    args = sys.argv[1:] or ["--staged"]
+    mode = args[0]
+    if mode == "--range" and len(args) == 2 and args[1] and not args[1].startswith("-"):
+        revision = args[1]
+    elif args in (["--staged"], ["--all"]):
+        revision = None
+    else:
+        print("usage: secret_scan.py [--staged | --all | --range A..B]", file=sys.stderr)
+        return 2
+    try:
+        hits = scan(mode, revision)
+    except (OSError, RuntimeError):
+        print("SECRET SCAN INCOMPLETE: check repository access and revision range.", file=sys.stderr)
+        return 2
     hits = sorted(set(hits))
     if hits:
         print("SECRET SCAN BLOCKED (public repo):", *hits, sep="\n  ", file=sys.stderr)

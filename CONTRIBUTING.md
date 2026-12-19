@@ -24,6 +24,11 @@ python tools/secret_scan.py --all
 python scripts/validate-schemas.py
 ```
 
+The development secret scanner streams Git history. Exit `1` means blocked content;
+exit `2` means the scan could not complete (check the checkout and revision range).
+Only exit `0` is a clean result. Use a full checkout for `--all`: Git can only scan
+history available locally. Run `python tools/test_secret_scan.py` for regression checks.
+
 - Add tests for every security-sensitive change (path traversal, symlinks/junctions, dry-run writes,
   staging boundaries, manifest determinism, signature verification, tamper detection, HTML escaping,
   bounded reads, timeouts, malformed inputs).

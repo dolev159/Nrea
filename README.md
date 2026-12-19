@@ -459,6 +459,7 @@ python scripts/render-readme-card.py --check
 
 # Docs links and secret scan
 python scripts/check-docs-links.py
+python tools/test_secret_scan.py
 python tools/secret_scan.py --all
 ```
 
