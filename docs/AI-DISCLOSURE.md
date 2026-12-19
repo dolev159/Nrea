@@ -143,6 +143,7 @@ redacted Nexus evidence separate, as specified in the [submission guide](https:/
 | Parallel agent workstreams (Unity build, adapters, provenance, verifiers, dashboard, extra tests) | OpenCode subagents | Fireworks Nexus Auto (`nexus-fireworks/auto`) |
 | LLM reconstruction-resistance benchmark (first-party synthetic fixtures only) | `scripts/run-ai-benchmark.py` | Fireworks Nexus Auto (`nexus-fireworks/auto`); observed `deepseek-v4p1-flash-1214-ultrafast`, one task `glm-5p3-flash`; separate runs and costs in [benchmark results](benchmark-results.md) |
 | Setup and project scaffolding (repo, docs, `tools/evidence.py`) | Claude Code | Anthropic Claude, not routed through Nexus |
+| 2026-12-19 integration of 42 open AgentRun branches (`integrate/agentrun-2`): merge-conflict resolution, two post-merge test fixes, README cleanup moving maintainer notes to [maintainer notes](maintainer-notes.md) | Claude Code | Anthropic Claude, not routed through Nexus; no `Coding-Agent` trailer and no Nexus log row |
 
 **Additional non-Nexus work:** OpenAI Codex via AgentRun prepared the `agentrun/release-evidence` fixture permission fix, benchmark data and comparisons, validation and documentation. These contributions are identified by their own commit trailers. They are not OpenCode sessions, Nexus usage, model benchmark responses or human participant results.
 

@@ -82,6 +82,7 @@ prints **PASS → REJECT → PASS** as a signed inventory is verified, tampered 
 
 - **Fail-closed scans.** `--fail-on-incomplete` (or `fail_on_incomplete = true` in config, on by default in the hardened profile) makes `scan` and `protect` exit with code **3** when any file was unreadable, too large to inspect or cut off by walk limits, so CI never treats a partial scan as clean. See [strict completeness](docs/cli-reference.md).
 - **Signed stable releases.** The release workflow refuses to publish a stable `vX.Y.Z` tag without signed metadata; unsigned builds are published only as prereleases marked *UNSIGNED DEVELOPMENT BUILD*. In the development checkout, malformed tags and build metadata alone do not qualify for the unsigned exception. See [release signing](docs/release-workflow-signing.md).
+- **Fail-closed release tooling (development checkout).** The installers, verifiers, metadata, ledger, provenance and desktop-receipt helpers now reject repeated or ambiguous inputs, files swapped during a read, wrong-platform checksums, prereleases offered as `latest`, and partial ZIP members. Failed staging rolls back only files the tool created. These are development-checkout scripts, not part of the v1.0.0 binaries; details are in the [maintainer notes](docs/maintainer-notes.md).
 
 ## Built for the Fireworks Ultra-fast Buildathon
 
@@ -214,12 +215,6 @@ Everything runs **locally by default**. NREA does not need a cloud account for i
 
 `audit` (read-only) · `standard` (reversible cleanup and manifest) · `hardened` (requires signed manifest and tighter gates) · `custom` (developer policy). `nrea harden` is a separate explicit command with its own adapter selection; a stronger-sounding profile or an obfuscated output is **not** proof of stronger binary protection. Confirm actual app behavior after changes.
 
-**Verify downloads before execution:** Development verifiers can [pin an independently approved ledger snapshot](docs/release-verification.md#pin-the-download-ledger-snapshot-development-checkout). Use [regular files for the publisher key and signature](docs/release-verification.md#publisher-signature-and-rollback-floor) on the development checkout. For signed metadata, use a [trusted Python environment](docs/release-verification.md#isolated-policy-checks) with `cryptography` available under `-I`. Both development verifiers default to the installer tag `v1.0.0`. `bash scripts/verify-release.sh --version v1.0.0 --skip-smoke` checks all expected release files without running them. For Linux, pin an independently trusted digest before allowing smoke checks ([release verification](docs/release-verification.md)). Same-release checksums alone do not establish publisher identity. The development Bash verifier accepts a detached signature or [signed metadata](docs/release-verification.md#verify-workflow-metadata-before-smoke) with an independent publisher key and minimum version. Use `--metadata FILE` to check the resolved tag and all binaries and checksum files before smoke tests. This opt-in check does not mean published releases are signed.
-
-The development [Linux smoke check](docs/release-verification.md#what-the-scripts-verify) rejects incomplete scans and requires the generic fixture’s source map, shipped source and development configuration findings. A nonempty findings list alone is not enough.
-
-In the development Bash verifier, `--version latest` requires a stable tag explicitly marked as a non-prerelease. To inspect a preview without running it, specify its exact tag and use `--skip-smoke`.
-
 ## Latest verified evidence
 
 All numbers below are **MEASURED** from committed evidence unless explicitly marked **NOT MEASURED**. Unless noted, fixtures are first-party synthetic fixtures and timings are single-machine wall-clock measurements. Full detail and caveats: [benchmark results](docs/benchmark-results.md), [leaderboard](docs/leaderboard.md), [methodology](docs/benchmark-methodology.md), [statistical methods](docs/statistical-methods.md), [raw JSON](benchmarks/raw/) and [rendered dashboards](benchmarks/results/).
@@ -303,8 +298,6 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 
 </div>
 
-For the [desktop and writer replay](EVIDENCE-INDEX.md#desktop-and-writer-replay), distinguish the hosted draft checks from local tests with follow-up proposals. Neither is a signed-install receipt. The development [desktop intake tools](docs/receipt-intake.md) support isolated Python (`-I`) and reject repeated approval options before reading exports or staging ZIPs.
-
 ## How NREA compares
 
 **Public-source analysis only.** The comparison below uses facts already recorded in [`docs/competitive-analysis.md`](docs/competitive-analysis.md). Public repositories, README files and license metadata were checked on **2026-12-16 (UTC)**, with a public BLA re-check on **2026-12-17 (UTC)**. Private source of commercial products was **not** inspected; vendor claims were **not independently reproduced** here. Modeled estimates are labeled as modeled; measured results are labeled with their source. **This is not a victory claim; NREA's gaps are stated explicitly.**
@@ -381,10 +374,6 @@ These are **experimental, opt-in, Node.js standard-library-only integrations** t
 
 Core context: NREA's existing **AES-256-GCM** chunked asset encryption at rest uses 256-bit symmetric keys, which retain roughly **128-bit post-quantum confidentiality** under Grover's algorithm; **Ed25519** signatures are **not** post-quantum secure. The experimental additions do not make the whole system post-quantum secure and do not provide absolute protection.
 
-Maintainers: [check an Intel dependency proposal](docs/installation.md#review-an-intel-mac-pin-file-before-installation) against desktop versions before installing. The development check supplies no Intel wheels or approval.
-
-Development only: [stage the independently approved Intel wheelhouse](docs/intel-wheel-lock.md#stage-the-independently-approved-inputs-development-only) before offline capture. The Intel wheel and receipt-pair helpers try to clean up failed writes; never reuse partial output.
-
 ## Unity, Unreal and Godot coverage
 
 | Platform | Status | What is verified | Limits / not verified |
@@ -396,13 +385,6 @@ Development only: [stage the independently approved Intel wheelhouse](docs/intel
 Other platform adapters (Java/JAR, Electron/ASAR + fuses, Tauri v2, Android APK/DEX, iOS IPA, Python releases/wheels/zipapps, Web bundles, native PE/ELF/Mach-O metadata, npm tarballs, React Native/Hermes, Go build metadata) are documented with their exact status and evidence in the [capability and platform support matrix](docs/support-matrix.md). Many are **experimental** and tested on synthetic or limited real fixtures; do not read “audits format X” as a claim of production support or binary rewriting.
 
 ## Security boundaries and non-goals
-
-The development [metadata CLI](docs/release-metadata.md#status-and-scope) rejects repeated single-value options. Remove duplicate pins from wrappers rather than appending overrides.
-
-**Release publishers (development):** [sign both offline installer inputs](docs/release-metadata.md#sign-both-offline-installer-inputs-development) with `python3 -I scripts/release_metadata.py sign --bundle-dir ...` on an approved release set. This does not publish files, distribute trust anchors or sign operating-system packages. The [offline installer](docs/installation.md#optional-signed-release-metadata-gate) can require an independently approved ledger head before activation.
-
-
-**Release publishers (development):** [sign both offline installer inputs](docs/release-metadata.md#sign-both-offline-installer-inputs-development) with `python3 -I scripts/release_metadata.py sign --bundle-dir ...` on an approved release set. This does not publish files, distribute trust anchors or sign operating-system packages. The [ledger reader](docs/release-ledger.md#artifact-snapshots) rejects file substitutions between inspection and open. The [offline installer](docs/installation.md#optional-signed-release-metadata-gate) can require an independently approved ledger head before activation.
 
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
@@ -418,22 +400,9 @@ See the [threat model](docs/threat-model.md), [support matrix](docs/support-matr
 
 ## Testing and reproduction
 
-Development [provenance commands](docs/release-provenance.md#cli) reject repeated value options instead of silently using the last release pin or key.
-
 Maintainers: development-checkout and release-engineering procedures (signed desktop installs, native receipts, ledger and provenance tooling) are collected in [maintainer notes](docs/maintainer-notes.md). When extending an existing ledger, [pin the approved head during append](docs/release-ledger.md#extend-only-an-approved-head).
 
-Development only: [replay offline receipt intake](docs/testing.md#offline-release-summary) with synthetic archives before collecting native evidence.
-
-
-For pending reviews, [replay installer and desktop checks together](EVIDENCE-INDEX.md#installer-and-receipt-replay). These fixture checks do not certify native installations or change the released binaries.
-
-Development only: [check Intel wheel payloads](docs/intel-payload-review.md) before independent approval.
-
-Development only: [retain the exact tested desktop build](docs/preserve-capture-build.md) for offline release review.
-
-Development [offline desktop capture](docs/offline-desktop-capture.md) gives pip a private copy of the approved wheels, not the transfer directory. Native execution still requires the corresponding host.
-
-The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **54 steps · 53 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycle 56. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
+The mandatory verification harness runs the Rust gates, release build, secret scan, schema validation, docs link check and Python/Node adapter and fixture tests, prints a pass/fail/skip table, and makes no paid API calls. **Latest committed record:** `verify-all` **60 steps · 59 pass · 1 skip** (the skip is the opt-in E2E suites unless `-RunE2E` is passed), recorded in [docs/NEXUS-LOG.md](docs/NEXUS-LOG.md) cycles 88-92. This is a committed log record, not a claim that every E2E suite was rerun on every platform.
 
 ```powershell
 # Windows PowerShell (primary)
@@ -451,12 +420,10 @@ bash scripts/verify-all.sh --run-e2e
 
 `-RunE2E` / `--run-e2e` is intentionally opt-in: e2e scripts rewrite evidence under `benchmarks/raw/` and `benchmarks/results/`, may rebuild fixtures, and the Electron e2e script may run `npm ci` under `tools/electron-asar/`. Review `git status` and commit regenerated evidence only when intended.
 
-For a [read-only Java benchmark replay](docs/java-reconstruction.md#jdk-replay-gate) on a development checkout, run `python scripts/jdk_fixture_contract.py` with a full JDK.
-
 **Reproduce specific evidence:**
 
 ```bash
-# 256 MiB synthetic release-tree benchmark (writes raw evidence + summary)
+# Synthetic release-tree benchmark (128 MiB here; the README table used -TotalMB 256 and larger)
 powershell -ExecutionPolicy Bypass -File scripts/large-build-benchmark.ps1 -TotalMB 128 -Seed 1337 -Runs 3
 
 # Detection metrics on the synthetic controlled corpus (threshold-gated)
@@ -479,24 +446,16 @@ Other reproduction scripts: [`scripts/run-benchmarks.ps1`](scripts/run-benchmark
 
 ## Limitations
 
-- **Synthetic fixtures only for benchmarks.** All benchmark fixtures are first-party and synthetic; no customer or third-party software is used. Results are not independent statistical samples or protection percentages.
-- **Single-machine timings are noisy.** Wall-clock numbers include process startup and harness overhead, samples are small (3–10 runs), and memory peaks are sampled every 5 ms. Treat them as indicative, not statistically rigorous. **256 MiB–10 GiB are NOT MEASURED.**
+- **Mostly first-party fixtures.** Most benchmark fixtures are first-party and synthetic. Exceptions are labelled where they appear: real Unity 6000.6.11f1 and Godot 4.7.2 builds made by the authors, 10 third-party `repak` PAK files and four small third-party npm/PyPI/GitHub samples (files not vendored). No customer software is used. Results are not independent statistical samples or protection percentages.
+- **Single-machine timings are noisy.** Wall-clock numbers include process startup and harness overhead, samples are small (3–10 runs), and memory peaks are sampled every 5 ms. Treat them as indicative, not statistically rigorous. Synthetic 64 MiB–10 GiB trees are measured; **real applications of that size are NOT MEASURED.**
 - **LLM evidence is one route.** Recorded LLM runs used Fireworks Nexus Auto (`model: auto`) on small synthetic fixtures; cross-model/route generalization and 65,536-token runs are **NOT MEASURED**. Human participant outcomes are **NOT MEASURED**.
-- **Detection metrics are first-party-only.** The 135-file synthetic corpus result (53 TP / 0 FP / 0 FN) and the 37-file repository-derived real-code corpus result (33 TP / 0 FP / 0 FN; 8 of 13 rules exercised) are regression signals for stock built-in rules on first-party hand-labeled inputs; **independent real-world precision/recall is NOT MEASURED**.
+- **Detection metrics are mostly first-party.** The 135-file synthetic corpus (53 TP / 0 FP / 0 FN) and the 37-file repository-derived corpus (33 TP / 0 FP / 0 FN; 8 of 13 rules) are first-party regression signals. Four small third-party samples (45 files, TP 35 / FP 0 / FN 0, all 13 scored rules) use third-party files but caller-attested labels. **Independent real-world precision/recall is NOT MEASURED.**
 - **Unity v108 is a bounded partial observation.** Header/section table, bounded string table, string-literal sample, image definitions (names, assembly indexes and type ranges; image type total 2,929) and bounded structural metadata records (definitions, parameters, events, properties, generics, nested/interface/assembly/default-value/field-ref/static-constructor/invoker/marshaled-size/inline-array/attribute-range/unresolved-call/exported-type/method-spec/generic-method/rgctx; all parsed counts matched declared counts on the real build) are observed; raw attribute/default-value payload bytes are hashed without interpretation, non-empty windows-runtime tables fail closed, and native-code records are not decoded (`complete=false`). Full parsing evidence is limited to synthetic v27/29/31 fixtures.
 - **AssetBundle metadata only.** Real 3/3 bundles parsed completely refers to bounded in-memory blocks-info/node metadata; data blocks were never read, decompressed, decrypted or extracted, serialized assets were not parsed, and encrypted/LZMA/LZHAM/malformed bundles remain partial/uninspected.
 - **Experimental surfaces.** The MCP server, post-quantum additions and many platform adapters are experimental; interfaces may change, some are tested only on synthetic or limited real fixtures, and they are not independently audited. Confinement in the MCP server is not an OS sandbox, and report content is not a general secret redactor.
 - **Obfuscation is not a protection guarantee.** Minification/obfuscation and Obfuscar did not stop strong-model functional reconstruction of the tested small synthetic logic, and decompiler-assisted .NET reconstruction succeeded. A stronger-sounding profile or obfuscated output is not proof of stronger protection.
 - **No absolute protection.** Client-side programs remain observable and potentially analyzable. Keep secrets, licensing authority, game economy and sensitive business logic server-side. NREA includes no anti-debug, anti-VM, prompt injection, analyzer disruption, DRM bypass or kernel components.
 - **Not independently audited.** Security reviews in this repository are internal maintainer self-reviews; no third-party security or cryptographic audit is claimed.
-
-Before [offline desktop capture](docs/offline-desktop-capture.md), supply each approval and path only once and [check the reviewed checkout](docs/checkout-bytes.md) for tracked byte changes and, on POSIX, owner execute-bit changes.
-
-For maintainers: the [manual desktop receipt proposal](docs/proposals/desktop-receipts.md) explains how to collect test-signed installer results. It is not active CI; Intel dependency review is still required. The [offline selector](docs/receipt-attempt.md) checks repository IDs on the run and both artifacts before reporting download IDs. For signed pair review, [pin both staged JSON digests](docs/native-receipts.md#pin-the-staged-receipt-bytes) separately from the release build.
-
-Development [receipt matching](docs/native-receipts.md#signed-revocations-during-matching) rejects repeated approval inputs and can check signed revocations for the metadata key and tag. During release verification, keep inputs private and stable. The [development digest checks](docs/release-verification.md#stable-inputs-during-hashing) reject observed file swaps, but do not lock files.
-
-For Windows x64 receipt preparation, [offline wheel staging](docs/windows-wheel-staging.md) now attempts cleanup after interrupted writes. Treat any failed output as unusable.
 
 ## License
 
