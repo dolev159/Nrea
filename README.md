@@ -399,6 +399,9 @@ The development [metadata CLI](docs/release-metadata.md#status-and-scope) reject
 
 **Release publishers (development):** [sign both offline installer inputs](docs/release-metadata.md#sign-both-offline-installer-inputs-development) with `python3 -I scripts/release_metadata.py sign --bundle-dir ...` on an approved release set. This does not publish files, distribute trust anchors or sign operating-system packages. The [offline installer](docs/installation.md#optional-signed-release-metadata-gate) can require an independently approved ledger head before activation.
 
+
+**Release publishers (development):** [sign both offline installer inputs](docs/release-metadata.md#sign-both-offline-installer-inputs-development) with `python3 -I scripts/release_metadata.py sign --bundle-dir ...` on an approved release set. This does not publish files, distribute trust anchors or sign operating-system packages. The [ledger reader](docs/release-ledger.md#artifact-snapshots) rejects file substitutions between inspection and open. The [offline installer](docs/installation.md#optional-signed-release-metadata-gate) can require an independently approved ledger head before activation.
+
 NREA is **defensive only** and is designed to be safe to ship in mainstream developer and CI environments. Explicit non-goals and unsupported techniques:
 
 - No malware concealment, antivirus/EDR evasion, or defense against security products.

@@ -47,6 +47,19 @@ git merge --abort
 [matching native receipts](docs/native-receipts.md) or performance. Retest the final
 integration tree; do not reuse these results for the release tag or newer PR heads.
 
+
+## Ledger input identity
+
+**MEASURED** on Linux, development tree based on `e811474`: 32 tests passed with
+
+```sh
+PYTHONPATH=scripts python -m unittest test_release_ledger test_verify_recorded_metadata test_verify_release.ReleaseChecks.test_metadata_ledger_integration
+```
+
+The [swap regression](scripts/test_release_ledger.py) replaces each inspected input
+with an identical copy before open. It checks rejection on verification and append,
+unchanged ledger bytes and writer lock cleanup. No native host result is implied.
+
 ## Post-release receipt review
 
 Development intake replay, **MEASURED** on Linux: 36 tests passed with

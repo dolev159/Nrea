@@ -1,5 +1,4 @@
 """Tests for the local signed append-only release transparency ledger."""
-import io
 import json
 from pathlib import Path
 import subprocess
@@ -503,16 +502,43 @@ class ReleaseLedgerTests(unittest.TestCase):
                 self.assertIn('signer_key_id', result.stdout)
                 self.assertIs(json.loads(result.stdout)['valid'], False)
 
+    def test_replaced_input_rejected_before_verifying_or_signing(self):
+        self.append(create=True, revocations=self.revocations_path)
+        original = self.ledger_path.read_bytes()
+        inspect = Path.lstat
+        for target in (self.ledger_path, self.metadata_path, self.revocations_path):
+            for operation in ('verify', 'append'):
+                replacement = self.root / 'replacement'
+                replacement.write_bytes(target.read_bytes())
+
+                def swap(path):
+                    info = inspect(path)
+                    if path == target and replacement.exists():
+                        replacement.replace(target)
+                    return info
+
+                with self.subTest(file=target.name, operation=operation), mock.patch.object(Path, 'lstat', swap):
+                    with self.assertRaisesRegex(ValueError, 'changed before open'):
+                        if operation == 'verify':
+                            ledger.verify_ledger_file(self.ledger_path, self.public_path,
+                                                      metadata=self.metadata_path, revocations=self.revocations_path)
+                        else:
+                            ledger.append_entry(self.ledger_path, self.metadata_path, self.private, recorded_utc=LATER,
+                                                revocations=self.revocations_path, revocations_public_key=self.public_path)
+                    self.assertFalse(replacement.exists())
+                    self.assertEqual(self.ledger_path.read_bytes(), original)
+                    self.assertFalse((self.root / '.ledger.jsonl.append-lock').exists())
+
     def replace_after_read(self, target, first, later):
-        original = Path.open
+        original = rm.read_checked_input
         responses = iter([first, later])
 
         def opened(path, *args, **kwargs):
             if path == target:
-                return io.BytesIO(next(responses))
+                return next(responses)
             return original(path, *args, **kwargs)
 
-        return mock.patch.object(Path, 'open', opened)
+        return mock.patch.object(rm, 'read_checked_input', opened)
 
     def test_append_rejects_malformed_metadata_even_if_replaced(self):
         with self.replace_after_read(self.metadata_path, b'{}', self.metadata_path.read_bytes()):
