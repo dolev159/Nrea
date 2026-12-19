@@ -589,9 +589,9 @@ CORPUS: tuple[CorpusFile, ...] = (
     CorpusFile(
         ".envrc",
         "export APP_MODE=production\nAPI_KEY=<set-at-runtime>\n",
-        (),
-        "hard-negative",
-        "Env-like shell file that does not match .env or .env.* policy globs.",
+        ("NREA-CFG-001",),
+        "positive",
+        "direnv file; shipped .envrc is development configuration (rule added in 04682f1).",
     ),
     CorpusFile(
         "README.md",

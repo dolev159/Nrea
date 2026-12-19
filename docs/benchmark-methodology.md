@@ -203,8 +203,8 @@ with configurable thresholds. It fails closed on incomplete scans, missing corpu
 unexpected built-in rules; duplicate identical built-in findings are deduplicated for scoring and
 listed in `duplicate_builtin_findings`.
 
-- `--corpus synthetic` (default): 135 tiny synthetic files, 53 expected findings, 13 scored rules;
-  measured TP 53 / FP 0 / FN 0 (micro/macro 1.0).
+- `--corpus synthetic` (default): 135 tiny synthetic files, 54 expected findings, 13 scored rules;
+  measured TP 54 / FP 0 / FN 0 (micro/macro 1.0).
 - `--corpus real-world-derived`: 37 real tracked first-party repository source/config/doc/manifest/
   source-map files materialized into realistic release paths, 33 expected findings across 8
   exercised rules, 5 hard negatives + 4 negatives; measured TP 33 / FP 0 / FN 0 (micro/macro 1.0).
