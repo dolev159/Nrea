@@ -1,5 +1,6 @@
 """Stage only reviewed x64 Windows wheels for offline desktop capture, without pip."""
 import argparse
+from contextlib import suppress
 import hashlib
 import json
 import os
@@ -52,8 +53,22 @@ def stage(source, output):
     metadata.real_directory(output.parent)
     wheels = {name: snapshot(source / name, digest) for name, digest in WINDOWS.items()}
     output.mkdir(mode=0o700)
-    for name, raw in wheels.items():
-        metadata.write_exclusive(output / name, raw, mode=0o600)
+    directory = output.lstat()
+    written = {}
+    try:
+        for name, raw in wheels.items():
+            path = output / name
+            metadata.write_exclusive(path, raw, mode=0o600)
+            written[path] = path.lstat()
+    except BaseException:
+        with suppress(OSError):
+            if os.path.samestat(directory, output.lstat()):
+                for path, identity in written.items():
+                    with suppress(OSError):
+                        if os.path.samestat(identity, path.lstat()):
+                            path.unlink()
+                output.rmdir()
+        raise
 
 
 def main(argv=None):
