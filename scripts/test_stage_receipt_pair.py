@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import stat
+import struct
 import tempfile
 import unittest
 from unittest import mock
@@ -77,6 +78,56 @@ class StagingTests(unittest.TestCase):
             with self.subTest(size=len(data)):
                 self.pack('macos', 'macos.json', data)
                 self.denied()
+
+    def test_declared_prefix_cannot_hide_more_receipt_bytes(self):
+        marker = self.markers['macos']
+        for method in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
+            with self.subTest(method=method):
+                self.output = self.root / f'pair-{method}'
+                self.pack('macos', 'macos.json', marker + b' ' * transport.MAX_RECEIPT, compression=method)
+                path, _ = self.inputs['macos']
+                raw = bytearray(path.read_bytes())
+                central = raw.index(b'PK\x01\x02')
+                for offset in (14, central + 16):
+                    struct.pack_into('<I', raw, offset, zipfile.crc32(marker))
+                    struct.pack_into('<I', raw, offset + 8, len(marker))
+                path.write_bytes(raw)
+                self.inputs['macos'] = path, hashlib.sha256(raw).hexdigest()
+                self.denied()
+
+    def test_conflicting_local_header_rejected(self):
+        path, _ = self.inputs['macos']
+        original = path.read_bytes()
+        for offset, value in ((6, 1), (8, zipfile.ZIP_STORED)):
+            with self.subTest(offset=offset):
+                raw = bytearray(original)
+                struct.pack_into('<H', raw, offset, value)
+                path.write_bytes(raw)
+                self.inputs['macos'] = path, hashlib.sha256(raw).hexdigest()
+                self.denied()
+
+    def test_streamed_upload_with_data_descriptor(self):
+        class Upload(io.BytesIO):
+            def seek(self, *args):
+                raise io.UnsupportedOperation('stream')
+
+        upload = Upload()
+        with zipfile.ZipFile(upload, 'w', compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr('windows.json', self.markers['windows'])
+        raw = upload.getvalue()
+        self.assertTrue(raw[6] & 8)
+        self.assertEqual(transport.receipt_bytes(raw, 'windows'), self.markers['windows'])
+
+    def test_incomplete_deflate_stream_is_not_a_receipt(self):
+        path, _ = self.inputs['macos']
+        raw = bytearray(path.read_bytes())
+        central = raw.index(b'PK\x01\x02')
+        size, = struct.unpack_from('<I', raw, 18)
+        for offset in (18, central + 20):
+            struct.pack_into('<I', raw, offset, size - 1)
+        path.write_bytes(raw)
+        self.inputs['macos'] = path, hashlib.sha256(raw).hexdigest()
+        self.denied()
 
     def test_corrupt_or_oversized_archive(self):
         path = self.inputs['macos'][0]
