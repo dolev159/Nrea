@@ -26,6 +26,10 @@ An open-source, local-first release security toolkit written in Rust. NREA audit
 
 **[Try it in 60 seconds](#try-it-in-60-seconds)** · **[Results](#results-at-a-glance)** · **[NREA vs BLA](#head-to-head-nrea-vs-bla)** · **[Fireworks Buildathon](#built-for-the-fireworks-ultra-fast-buildathon)** · **[Docs](#documentation)**
 
+<img src="docs/assets/nrea-demo.gif" alt="Terminal recording of scripts/demo.ps1 with the nrea 1.1.0 Windows release binary at 4x speed: scan finds 9 findings, protect stages a signed copy with 2 left, the app self-test still passes, verify is OK, a one-byte change makes verify FAIL, and AI Shield exposure drops from 7/7 to 2/7" width="100%" />
+
+<sub>Real run of <code>scripts/demo.ps1</code> with the v1.1.0 Windows release binary, shown at 4× speed (MEASURED, 2026-12-19).</sub>
+
 </div>
 
 ---
