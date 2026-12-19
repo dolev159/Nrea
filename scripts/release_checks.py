@@ -1,6 +1,7 @@
 """Offline checks for verify-release.sh. Never execute release contents."""
 import hashlib
 import json
+import math
 import os
 import re
 import stat
@@ -26,9 +27,24 @@ def unique_object(pairs):
     return result
 
 
+def finite_number(token):
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError('non-finite JSON number is not allowed')
+    return value
+
+
+def decode_json(text, label):
+    try:
+        return json.loads(text, object_pairs_hook=unique_object, parse_float=finite_number,
+                          parse_constant=finite_number)
+    except RecursionError as exc:
+        raise ValueError(f'{label} nesting is too deep') from exc
+
+
 def load_object(path):
     raw = read_policy_file(path, MAX_JSON, 'JSON')
-    data = json.loads(raw.decode('utf-8'), object_pairs_hook=unique_object)
+    data = decode_json(raw.decode('utf-8'), 'JSON')
     if not isinstance(data, dict):
         raise ValueError('expected a JSON object')
     return data
