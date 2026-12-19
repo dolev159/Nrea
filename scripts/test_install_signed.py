@@ -323,6 +323,62 @@ class SignedInstall(SignedFixture):
             self.install()
         self.assertEqual(self.binary.read_bytes(), original)
 
+    def test_staged_upgrade_and_rollback_are_rehashed_before_publication(self):
+        self.install()
+        self.source.write_bytes(HEADER + b'new')
+        self.sign('v0.10.0')
+        check = installer.check_elf
+
+        def alter(staged):
+            check(staged)
+            staged.write_bytes(staged.read_bytes()[:-1] + b'!')
+
+        def reject(operation):
+            before = {path.name: path.read_bytes() for path in self.output.iterdir()}
+            with mock.patch.object(installer, 'check_elf', alter), self.assertRaisesRegex(ValueError, 'digest mismatch'):
+                operation()
+            self.assertEqual({path.name: path.read_bytes() for path in self.output.iterdir()}, before)
+
+        reject(lambda: self.install('v0.10.0'))
+        self.install('v0.10.0')
+        reject(lambda: installer.rollback(self.output))
+
+    def test_staged_link_cannot_change_unrelated_permissions(self):
+        other = self.root / 'other'
+        other.write_bytes(self.source.read_bytes())
+        other.chmod(0o600)
+
+        def link(staged):
+            staged.unlink()
+            staged.symlink_to(other)
+
+        with mock.patch.object(installer, 'check_elf', link), self.assertRaisesRegex(ValueError, 'unsafe staged'):
+            self.install()
+        self.assertEqual(other.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(list(self.output.iterdir()), [])
+
+    def test_late_swap_after_record_preserves_binary_and_allows_repair(self):
+        self.install()
+        initial = self.binary.read_bytes()
+        self.source.write_bytes(HEADER + b'new')
+        self.sign('v0.10.0')
+        replace = os.replace
+
+        def swap(source, destination):
+            replace(source, destination)
+            if destination == self.record:
+                staged = source.parent / self.binary.name
+                changed = source.parent / 'other'
+                changed.write_bytes(HEADER + b'bad')
+                replace(changed, staged)
+
+        with mock.patch.object(os, 'replace', swap), self.assertRaisesRegex(ValueError, 'changed during staging'):
+            self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), initial)
+        self.assertEqual(self.record.read_bytes().split()[0], b'v0.10.0')
+        self.install('v0.10.0')
+        self.assertEqual(self.binary.read_bytes(), self.source.read_bytes())
+
     def test_untracked_install_and_unreadable_policy(self):
         self.binary.write_bytes(b'keep')
         for bad in [None, b'', b'v0.8.0', b'v00.8.0 ' + b'a' * 64 + b'\n', b'x' * 256]:

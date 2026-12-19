@@ -114,6 +114,12 @@ statement, not adjacent checksums. It checks the Linux ELF class, byte order, ma
 not loadability, ABI compatibility, program identity or behavior. A successful exit installs
 `nrea` with user-only permissions. To exercise the synthetic tests: `python3 scripts/test_install_signed.py`.
 
+The development signed installer rehashes the staged executable before activation, including
+on explicit rollback. It rejects linked files and checks the staged identity again before
+replacing the live binary. This adds one local read of the executable; it does not lock out
+other writers. Keep the installation directory private. If the version record advanced but
+replacement failed, retry the same approved release or a newer one; do not delete the record.
+
 **Preserve `.nrea-accepted`** alongside the binary. This record pins the highest accepted tag,
 the full statement hash, and (for records written by this version) the installed binary's
 SHA-256. Legacy two-field records (`<tag> <statement-sha256>`) are still accepted. Reinstalling

@@ -145,6 +145,26 @@ def installed_file(path, label):
     return True
 
 
+def prepare_activation(staged, expected_hash, windows):
+    before = staged.lstat()
+    if (is_reparse(before) or not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+            or not 0 < before.st_size <= release.MAX_BINARY):
+        raise ValueError('unsafe staged binary')
+    if windows:
+        check_windows_acl(staged)
+    check_download_mark(staged)
+    if release.binary_digest(staged, before.st_size) != expected_hash:
+        raise ValueError('staged binary digest mismatch')
+    check_staging_source(before, staged.lstat())
+    if not windows:
+        with os.fdopen(os.open(staged, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as stream:
+            check_staging_source(before, os.fstat(stream.fileno()))
+            os.fchmod(stream.fileno(), 0o700)
+            before = os.fstat(stream.fileno())
+    check_staging_source(before, staged.lstat())
+    return before
+
+
 def load_state(directory):
     state = directory / STATE
     if not installed_file(state, 'version record'):
@@ -458,21 +478,20 @@ def install(assets, output, tag, minimum, public_key, signature, metadata=None, 
             binary = output / name
             accepted = check_floor(binary, tag, fingerprint)
             backup = prepare_backup(output, temp, accepted, binary, hashes[selected], windows)
-            if not windows:
-                staged.chmod(0o700)
             record = Path(temp) / STATE
             with record.open('xb') as stream:
                 stream.write(f'{tag} {fingerprint} {hashes[selected]}\n'.encode('ascii'))
                 stream.flush()
                 os.fsync(stream.fileno())
+            ready = prepare_activation(staged, hashes[selected], windows)
             if windows:
-                for path in (staged, record):
-                    check_windows_acl(path)
+                check_windows_acl(record)
             if backup is not None:
                 os.replace(backup, output / BACKUP)
                 if directory is not None:
                     os.fsync(directory)
             for path in (record, staged):
+                check_staging_source(ready, staged.lstat())
                 os.replace(path, output / path.name)
                 if directory is not None:
                     os.fsync(directory)
@@ -507,10 +526,7 @@ def rollback(output):
             staged = Path(temp) / name
             extract_backup_payload(backup_path, offset, payload, binary_hash, staged)
             check_header(staged)
-            if not windows:
-                staged.chmod(0o700)
-            if windows:
-                check_windows_acl(staged)
+            prepare_activation(staged, binary_hash, windows)
             os.replace(staged, binary)
             if directory is not None:
                 os.fsync(directory)
