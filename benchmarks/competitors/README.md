@@ -10,5 +10,8 @@ cargo build --release --locked --bin nrea
 python3 benchmarks/competitors/run.py --nrea ./target/release/nrea
 ```
 
-Results: `benchmarks/results/competitor-summary.json`.
+Results: `benchmarks/results/competitors-summary.json` and
+`benchmarks/results/competitors-summary.md`.
 Interpretation: `docs/research/COMPETITOR-MATRIX.md`.
+Commercial protectors (VMProtect, Themida, PreEmptive) stay `NOT_MEASURED`
+when no license is available.
