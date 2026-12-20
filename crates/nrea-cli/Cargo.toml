@@ -16,16 +16,16 @@ name = "nrea"
 path = "src/main.rs"
 
 [dependencies]
-nrea-core = { path = "../nrea-core", version = "1.3.1" }
-nrea-scan = { path = "../nrea-scan", version = "1.3.1" }
-nrea-plan = { path = "../nrea-plan", version = "1.3.1" }
-nrea-integrity = { path = "../nrea-integrity", version = "1.3.1" }
-nrea-protect = { path = "../nrea-protect", version = "1.3.1" }
-nrea-report = { path = "../nrea-report", version = "1.3.1" }
-nrea-benchmark = { path = "../nrea-benchmark", version = "1.3.1" }
-nrea-harden = { path = "../nrea-harden", version = "1.3.1" }
-nrea-assets = { path = "../nrea-assets", version = "1.3.1" }
-nrea-vm = { path = "../nrea-vm", version = "1.3.1" }
+nrea-core = { path = "../nrea-core", version = "2.0.0-rc.1" }
+nrea-scan = { path = "../nrea-scan", version = "2.0.0-rc.1" }
+nrea-plan = { path = "../nrea-plan", version = "2.0.0-rc.1" }
+nrea-integrity = { path = "../nrea-integrity", version = "2.0.0-rc.1" }
+nrea-protect = { path = "../nrea-protect", version = "2.0.0-rc.1" }
+nrea-report = { path = "../nrea-report", version = "2.0.0-rc.1" }
+nrea-benchmark = { path = "../nrea-benchmark", version = "2.0.0-rc.1" }
+nrea-harden = { path = "../nrea-harden", version = "2.0.0-rc.1" }
+nrea-assets = { path = "../nrea-assets", version = "2.0.0-rc.1" }
+nrea-vm = { path = "../nrea-vm", version = "2.0.0-rc.1" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true

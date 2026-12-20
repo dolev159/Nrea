@@ -3,12 +3,12 @@
 Independent internal review date: 2026-12-20.  
 Reviewer role: Wave 2 Independent Internal Final Reviewer. This review did not implement Wave 1.  
 Baseline: `main` at `17e9a4c13c0f12c8e7b133ce51703dc826e79b48` after PRs #251, #252, #253, and #254.  
-Workspace version: **1.3.1**.  
+Workspace version: **2.0.0-rc.1**.  
 This document is an **internal AI review**. It is **not** independent third-party certification and not a published release.
 
 ## Verdict
 
-The tree is ready for owner review as a release-candidate *preparation* branch. It is not tagged `v2.0.0-rc.1`. No GitHub Release was published. Competition materials were not submitted.
+Owner authorization was granted on 2026-12-20 for the `v2.0.0-rc.1` version bump and for PR #243 / leftover `cursor/*` branch cleanup. This tree records that authorization and bumps the workspace to `2.0.0-rc.1`. It is not tagged yet. No GitHub Release was published from this branch. Competition materials were not submitted. `v1.3.1` remains the latest stable release until a later stable 2.0.0 decision.
 
 NREA remains a local defensive CLI. Client-side protection is not absolute secrecy.
 
@@ -41,32 +41,30 @@ Wave 2 re-ran commands from a cloud checkout and edited documentation. That is i
 
 ## PR #243 and `cursor/*` branches
 
-Cited from [`scripts/branch-audit-report.md`](../scripts/branch-audit-report.md). Wave 2 did not close PR #243 and did not delete any `cursor/*` branch.
+Cited from [`scripts/branch-audit-report.md`](../scripts/branch-audit-report.md). Owner authorization was granted on 2026-12-20 to close PR #243 and delete the leftover `cursor/*` branches. That cleanup is performed on GitHub, not by rewriting this repository history.
 
-Recommendation, awaiting owner authorization:
-
-1. Leave PR #243 open until the owner decides. Do not merge it. It is conflicting and would rewind later releases.
-2. After owner authorization, close #243 as superseded by #242/#244 and later releases.
-3. After owner authorization, delete the leftover branches `cursor/flagship-anti-re-72d5`, `cursor/flagship-anti-re-clean-72d5`, `cursor/launch-ready-anti-re-8635`, and `cursor/v1.2.0-vm-launch-d245`.
+1. Do not merge PR #243. It is conflicting and would rewind later releases.
+2. Close #243 as superseded by #242/#244 and later releases.
+3. Delete the leftover branches `cursor/flagship-anti-re-72d5`, `cursor/flagship-anti-re-clean-72d5`, `cursor/launch-ready-anti-re-8635`, and `cursor/v1.2.0-vm-launch-d245`.
 4. Do not rewrite `main` history to chase the historical secret-scan hit.
 
-The Wave 1 audit was taken at `537c16b`. Wave 2 re-read the report and left those refs untouched.
+The Wave 1 audit was taken at `537c16b`. Wave 2 left those refs untouched pending authorization. Authorization is now recorded.
 
-## Exact `v2.0.0-rc.1` plan, awaiting owner authorization
+## Exact `v2.0.0-rc.1` plan, owner authorization granted 2026-12-20
 
-Do not execute this plan until the owner authorizes it.
+Owner authorization was granted on 2026-12-20 for the version bump to `2.0.0-rc.1` and for PR #243 / branch cleanup.
 
-1. Confirm this Wave 2 PR is merged to `main` and CI is green.
-2. Bump workspace and crate versions from `1.3.1` to `2.0.0-rc.1` only after authorization. Until then, `scripts/check-version-consistency.py` must keep passing at `1.3.1`.
-3. Update CHANGELOG, README release references, installer defaults, and verifier defaults in the same change.
+1. Wave 2 PR #255 is merged to `main`.
+2. Workspace and crate versions are bumped from `1.3.1` to `2.0.0-rc.1` on this authorized branch.
+3. CHANGELOG, README release references, installer defaults, and verifier defaults are updated in the same change. README keeps `v1.3.1` as the latest stable release and names `v2.0.0-rc.1` as the current prerelease candidate.
 4. Run `python3 scripts/check-version-consistency.py --release --tag v2.0.0-rc.1 --binary ./target/release/nrea`.
-5. Tag `v2.0.0-rc.1` on the authorized commit. Do not tag from this Wave 2 branch before merge and authorization.
-6. Publish a GitHub prerelease only after the tag workflow produces checksums and the owner approves.
+5. After this PR is merged to `main`, tag `v2.0.0-rc.1` on that `main` commit. Do not tag from this branch before merge.
+6. The tag workflow must publish a GitHub **prerelease**. Tags containing `-` are marked `--prerelease` and `--latest=false`, so `v1.3.1` stays Latest stable.
 7. Keep `v1.3.1` as the latest stable release until a later stable 2.0.0 decision.
 
 ## Remaining blockers
 
-- Owner authorization for version bump, tag, and any GitHub Release.
-- Owner decision on PR #243 and leftover branches.
+- Merge this version-bump PR to `main`, then tag `v2.0.0-rc.1` on `main`. Do not tag from the PR branch.
+- Publish the GitHub prerelease only after the tag workflow produces checksums.
 - Optional competitor CLI reinstall if a fresh Wave 2 competitor rerun is required.
 - Open P2 product limitations listed on the engineering board.

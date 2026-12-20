@@ -27,8 +27,11 @@ Download URL pattern:
 https://github.com/dolev159/Nrea/releases/download/<tag>/<asset>
 ```
 
-The examples pin [v1.3.1](https://github.com/dolev159/Nrea/releases/tag/v1.3.1), the current
-release. Before installing, choose an approved published tag that meets your minimum version.
+The latest stable release is [v1.3.1](https://github.com/dolev159/Nrea/releases/tag/v1.3.1).
+The current prerelease candidate is `v2.0.0-rc.1`. Installer defaults follow the workspace
+prerelease; pass `-Version v1.3.1` or `--version v1.3.1` to install the latest stable release.
+The examples below that download published assets still pin `v1.3.1` until the RC is tagged.
+Before installing, choose an approved published tag that meets your minimum version.
 **Do not downgrade** to match an example. Checksum-only installers run the binary and do not
 independently authenticate its publisher; use the opt-in signed metadata and rollback-floor
 checks when an independent key and minimum version are available.
@@ -57,7 +60,7 @@ Options:
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `-Version` | `v1.3.1` | Release tag to download (with or without a leading `v`) |
+| `-Version` | `v2.0.0-rc.1` | Release tag to download (with or without a leading `v`) |
 | `-InstallDir` | `$env:LOCALAPPDATA\Nrea\bin` | Destination directory |
 | `-Force` | off | Replace an existing `nrea.exe` in `-InstallDir` |
 | `-LocalBinary` | none | Install a local `.exe` instead of downloading |
@@ -287,7 +290,7 @@ Options:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--version <tag>` | `v1.3.1` | Release tag to download (with or without a leading `v`) |
+| `--version <tag>` | `v2.0.0-rc.1` | Release tag to download (with or without a leading `v`) |
 | `--install-dir <dir>` | `$NREA_INSTALL_DIR` or `$HOME/.local/bin` | Destination directory |
 | `--local-binary <path>` | none | Install a local Linux/macOS binary instead of downloading |
 | `--local-checksum <path>` | `<local-binary>.sha256` if present | Explicit `.sha256` file for `--local-binary` |

@@ -3,7 +3,7 @@
 # that same verified installer.
 [CmdletBinding()]
 param(
-    [string]$Version = "v1.3.1",
+    [string]$Version = "v2.0.0-rc.1",
     [string]$InstallDir = "",
     [switch]$Force,
     [string]$LocalBinary = "",

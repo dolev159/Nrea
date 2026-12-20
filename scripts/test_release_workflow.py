@@ -1204,6 +1204,8 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
         self.assertIn('--require-signing-for-stable', self.text)
         self.assertIn('UNSIGNED DEVELOPMENT BUILD', self.text)
         self.assertIn('--prerelease', self.text)
+        self.assertIn('--latest=false', self.text)
+        self.assertIn('*-*) extra+=(--prerelease --latest=false)', self.text)
 
     @unittest.skipUnless(os.name == 'posix' and shutil.which('bash'), 'requires Bash on POSIX')
     def test_bash_harness_runs_release_suites_and_propagates_failures(self):

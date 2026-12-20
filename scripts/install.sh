@@ -5,7 +5,7 @@
 # trust root; see scripts/installer-trust-root.md.
 set -eu
 
-DEFAULT_VERSION="v1.3.1"
+DEFAULT_VERSION="v2.0.0-rc.1"
 VERSION="$DEFAULT_VERSION"
 VERSION_EXPLICIT=0
 INSTALL_DIR="${NREA_INSTALL_DIR:-$HOME/.local/bin}"
@@ -32,7 +32,7 @@ Usage:
   install.sh --version <tag> --metadata <file> --metadata-public-key <pem>
 
 Options:
-  --version <tag>              Exact release tag to install (default: v1.3.1)
+  --version <tag>              Exact release tag to install (default: v2.0.0-rc.1)
   --install-dir <dir>          Destination directory (default: $NREA_INSTALL_DIR or $HOME/.local/bin)
   --local-binary <path>        Install a local Linux/macOS binary instead of downloading
   --local-checksum <path>      SHA-256 file for --local-binary (default: <local-binary>.sha256 if present)
@@ -77,7 +77,7 @@ normalize_version() {
     raw=$1
     [ -n "$raw" ] || die "version must not be empty"
     case "$raw" in
-        latest|LATEST) die "invalid version tag: $raw (exact requested version required, e.g. v1.3.1)" ;;
+        latest|LATEST) die "invalid version tag: $raw (exact requested version required, e.g. v2.0.0-rc.1)" ;;
         *[!A-Za-z0-9._-]*) die "invalid version tag: $raw" ;;
     esac
     case "$raw" in
@@ -85,8 +85,8 @@ normalize_version() {
         V*) tag="v${raw#?}" ;;
         *) tag="v$raw" ;;
     esac
-    printf '%s\n' "$tag" | grep -Eq '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' \
-        || die "invalid version tag: $raw (expected exact vMAJOR.MINOR.PATCH)"
+    printf '%s\n' "$tag" | grep -Eq '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$' \
+        || die "invalid version tag: $raw (expected exact vMAJOR.MINOR.PATCH or prerelease tag)"
     VERSION=$tag
 }
 

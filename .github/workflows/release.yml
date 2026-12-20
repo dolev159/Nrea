@@ -185,10 +185,14 @@ jobs:
           set -euo pipefail
           notes="See CHANGELOG.md and docs/archive/RELEASE-GATES.md for verified capabilities and documented limitations. Binaries are built from this tag by GitHub Actions; local build evidence is in docs/release-candidate.md."
           extra=()
+          # Any tag containing '-' is a SemVer prerelease (for example v2.0.0-rc.1).
+          # Mark it as a GitHub prerelease so it cannot replace the latest stable release.
+          case "$TAG" in
+            *-*) extra+=(--prerelease --latest=false) ;;
+          esac
           if [ ! -f nrea-release-metadata.json ]; then
             # Only pre-release tags reach this point unsigned; stable tags fail in the signing step.
             notes="UNSIGNED DEVELOPMENT BUILD: no signed release metadata. $notes"
-            extra+=(--prerelease)
           fi
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" \

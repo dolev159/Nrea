@@ -53,7 +53,7 @@ Windows:
 irm https://raw.githubusercontent.com/dolev159/Nrea/main/install.ps1 | iex
 ```
 
-The latest release, [`v1.3.1`](https://github.com/dolev159/Nrea/releases/tag/v1.3.1), publishes Windows x86_64, Linux x86_64 and aarch64, and macOS x86_64 and Apple Silicon binaries, each with a `.sha256` file. The one-line installers and the release verifier default to `v1.3.1`, and `nrea --version` prints `nrea 1.3.1`. Details: [installation](docs/installation.md).
+The latest stable release is [`v1.3.1`](https://github.com/dolev159/Nrea/releases/tag/v1.3.1). The current prerelease candidate is [`v2.0.0-rc.1`](https://github.com/dolev159/Nrea/releases/tag/v2.0.0-rc.1). Published binaries cover Windows x86_64, Linux x86_64 and aarch64, and macOS x86_64 and Apple Silicon, each with a `.sha256` file. The one-line installers and the release verifier default to `v2.0.0-rc.1`, and `nrea --version` prints `nrea 2.0.0-rc.1`. Pass `--version v1.3.1` to install the latest stable release. Details: [installation](docs/installation.md).
 
 ## 60-second demo
 
