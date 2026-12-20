@@ -20,9 +20,9 @@ The 100-program suite, scanner corpus, and labeled competitor trees are first-pa
 
 No. Wave 2 is an independent internal AI review. It is not third-party certification.
 
-## Why is the workspace 2.0.0-rc.1?
+## Why is the workspace 2.0.0?
 
-Owner authorization was granted on 2026-12-20 to bump the workspace to `2.0.0-rc.1`. `v1.3.1` remains the latest stable release. Tagging `v2.0.0-rc.1` happens on `main` after the version-bump PR merges.
+Owner authorization was granted on 2026-12-20 to promote the workspace from `2.0.0-rc.1` to stable `2.0.0`. `v2.0.0` is the latest stable release. Tagging `v2.0.0` happens on `main` after the version-bump PR merges.
 
 ## Was a competition entry submitted?
 

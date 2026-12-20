@@ -1,6 +1,6 @@
 # Competition submission pack
 
-Status: **NOT SUBMITTED**. This directory is a draft pack for owner review. Wave 2 did not file an external entry, publish a GitHub Release, or tag `v2.0.0-rc.1`.
+Status: **NOT SUBMITTED**. This directory is a draft pack for owner review. Wave 2 did not file an external entry, publish a GitHub Release, or tag `v2.0.0`.
 
 ## Pack
 
@@ -14,9 +14,8 @@ Status: **NOT SUBMITTED**. This directory is a draft pack for owner review. Wave
 
 - Repository: https://github.com/dolev159/Nrea
 - License: MIT
-- Current published stable release: `v1.3.1`
-- Workspace version on this branch: `2.0.0-rc.1`
-- Current prerelease candidate: `v2.0.0-rc.1`
+- Current published stable release: `v2.0.0` after the tag is applied on `main`
+- Workspace version on this branch: `2.0.0`
 - Latest campaign baseline reviewed: `17e9a4c13c0f12c8e7b133ce51703dc826e79b48`
 
 ## Honest claims
@@ -32,5 +31,5 @@ Status: **NOT SUBMITTED**. This directory is a draft pack for owner review. Wave
 
 1. Review this pack.
 2. Decide whether to submit externally.
-3. After the version-bump PR merges to `main`, tag `v2.0.0-rc.1` on `main` and publish a GitHub prerelease.
+3. After the version-bump PR merges to `main`, tag `v2.0.0` on `main` and publish a signed GitHub Latest release.
 4. PR #243 and leftover `cursor/*` branch cleanup were authorized on 2026-12-20; see [scripts/branch-audit-report.md](../../scripts/branch-audit-report.md).

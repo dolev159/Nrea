@@ -8,6 +8,6 @@ rust-version.workspace = true
 description = "JSON, SARIF 2.1.0, and self-contained HTML reporting for NREA."
 
 [dependencies]
-nrea-core = { path = "../nrea-core", version = "2.0.0-rc.1" }
+nrea-core = { path = "../nrea-core", version = "2.0.0" }
 serde.workspace = true
 serde_json.workspace = true

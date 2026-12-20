@@ -28,7 +28,7 @@
 
 - `nrea protect --vm` and `nrea vm compile|run|eval|inspect` are new. Older releases had no bytecode VM.
 - `protect --vm` writes `nrea-native-integrity.json` when it seals ELF/PE/Mach-O files. `verify` checks that manifest. This is stripping plus a signature, not native lifting.
-- Historical 1.2.0 note: that release printed `nrea 1.2.0`. Current workspace and published `v1.3.1` print `nrea 1.3.1`.
+- Historical 1.2.0 note: that release printed `nrea 1.2.0`. Current workspace prints `nrea 2.0.0`.
 - Policy and config schema stay `1.0`. Existing `nrea.policy.json` and `nrea.config.json` files still load.
 - `.env.example` is a hard negative for development-config detection. Real `.env` files are still findings.
 

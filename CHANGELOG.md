@@ -5,9 +5,9 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
-## [2.0.0-rc.1] - 2026-12-20
+## [2.0.0] - 2026-12-20
 
-Release candidate for the v2.0 campaign merged in PRs #251–#255. `v1.3.1` remains the latest stable release. This candidate is a prerelease: tagging `v2.0.0-rc.1` must publish a GitHub prerelease and must not replace `v1.3.1` as Latest.
+Stable release of the v2.0 campaign merged in PRs #251–#255 and prepared as `v2.0.0-rc.1`. Owner authorization on 2026-12-20 promotes NREA to `v2.0.0` as the latest stable release. Tagging `v2.0.0` must run the release signing step and publish a GitHub Latest release. `--prerelease` must not be set for `v2.0.0`. This changelog entry does not itself tag or publish a GitHub Release.
 
 ### Added
 - Wave 1A (#254): native/release integrity checks, ZIP/JAR archive preflight and policy limits, dedicated CLI JSON schemas, SARIF 2.1.0 stability, CLI DX (`--color`, `--dry-run`, templates), and an offline HTML dashboard.
@@ -17,10 +17,10 @@ Release candidate for the v2.0 campaign merged in PRs #251–#255. `v1.3.1` rema
 - Wave 2 (#255): independent review artifacts, schema CI coverage for dedicated CLI schemas and `schemas/examples/`, and v2.0 RC preparation docs.
 
 ### Changed
-- Workspace version and internal crate dependency versions bumped from `1.3.1` to `2.0.0-rc.1`. `nrea --version` now prints `nrea 2.0.0-rc.1`.
-- Default `install.sh`, `scripts/install.sh`, `install.ps1`, `scripts/install.ps1`, `scripts/verify-release.sh`, and `scripts/verify-release.ps1` tags now point at `v2.0.0-rc.1`. Installers accept canonical prerelease tags as well as stable `vMAJOR.MINOR.PATCH` tags.
-- README names `v1.3.1` as the latest stable release and `v2.0.0-rc.1` as the current prerelease candidate.
-- `.github/workflows/release.yml` marks any tag containing `-` as a GitHub prerelease and sets `--latest=false`, so an RC cannot overwrite the latest stable release.
+- Workspace version and internal crate dependency versions bumped from `2.0.0-rc.1` to `2.0.0`. `nrea --version` now prints `nrea 2.0.0`.
+- Default `install.sh`, `scripts/install.sh`, `install.ps1`, `scripts/install.ps1`, `scripts/verify-release.sh`, and `scripts/verify-release.ps1` tags now point at `v2.0.0`. Installers still accept canonical prerelease tags as well as stable `vMAJOR.MINOR.PATCH` tags.
+- README and `docs/installation.md` name `v2.0.0` as the latest stable release.
+- `.github/workflows/release.yml` still marks any tag containing `-` as a GitHub prerelease and sets `--latest=false`. Stable tag `v2.0.0` runs the signing step and publishes as Latest.
 
 ### Fixed
 - Python schema validation previously matched only a narrow set of committed filenames, so dedicated scan/verify/doctor/SARIF schemas were not exercised by the default CI command.
@@ -28,7 +28,11 @@ Release candidate for the v2.0 campaign merged in PRs #251–#255. `v1.3.1` rema
 
 ### Security
 - Documentation restates that client-side scanning, stripping, VM modules, and signed manifests are tamper evidence and exposure reduction. Secrets, licensing authority, and economy rules stay on a trusted server.
-- Owner authorization on 2026-12-20 covers this `v2.0.0-rc.1` bump and the close/delete of PR #243 and leftover `cursor/*` branches. This changelog entry does not itself tag or publish a GitHub Release.
+- Owner authorization on 2026-12-20 covers this `v2.0.0` promotion. This changelog entry does not itself tag or publish a GitHub Release.
+
+## [2.0.0-rc.1] - 2026-12-20
+
+Release candidate for the v2.0 campaign. The stable `2.0.0` entry above consolidates these changes. This candidate was a prerelease: tagging `v2.0.0-rc.1` was required to publish a GitHub prerelease and not replace `v1.3.1` as Latest.
 
 ## [1.3.1] - 2026-12-20
 

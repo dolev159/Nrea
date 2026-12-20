@@ -18,7 +18,7 @@ Prebuilt binaries are published on the
 | macOS x86_64 | `nrea-macos-x86_64` | `nrea-macos-x86_64.sha256` |
 | macOS Apple Silicon | `nrea-macos-aarch64` | `nrea-macos-aarch64.sha256` |
 
-`v1.3.1` publishes the Linux and macOS aarch64 assets listed above. Source install remains
+`v2.0.0` publishes the Linux and macOS aarch64 assets listed above. Source install remains
 available with `cargo install --git https://github.com/dolev159/Nrea --locked nrea-cli`.
 
 Download URL pattern:
@@ -27,10 +27,9 @@ Download URL pattern:
 https://github.com/dolev159/Nrea/releases/download/<tag>/<asset>
 ```
 
-The latest stable release is [v1.3.1](https://github.com/dolev159/Nrea/releases/tag/v1.3.1).
-The current prerelease candidate is `v2.0.0-rc.1`. Installer defaults follow the workspace
-prerelease; pass `-Version v1.3.1` or `--version v1.3.1` to install the latest stable release.
-The examples below that download published assets still pin `v1.3.1` until the RC is tagged.
+The latest stable release is [v2.0.0](https://github.com/dolev159/Nrea/releases/tag/v2.0.0).
+Installer defaults follow the workspace version `2.0.0`. The examples below that download
+published assets pin `v2.0.0`.
 Before installing, choose an approved published tag that meets your minimum version.
 **Do not downgrade** to match an example. Checksum-only installers run the binary and do not
 independently authenticate its publisher; use the opt-in signed metadata and rollback-floor
@@ -40,7 +39,7 @@ Windows and Linux (WSL2 Ubuntu 24.04) are verified. macOS
 arm64 source builds pass the full `cargo test --workspace` suite and CLI smoke in CI, and the
 release workflow cross-builds and architecture-asserts the x86_64 artifact; the published
 macOS x86_64 binary has not been executed on an Intel Mac in this validation
-(`docs/macos-verification.md`). `v1.3.1` publishes `nrea-linux-aarch64` and
+(`docs/macos-verification.md`). `v2.0.0` publishes `nrea-linux-aarch64` and
 `nrea-macos-aarch64`. `install.sh` selects the matching asset and verifies
 its `.sha256` file. On an unsupported architecture, build from source instead.
 
@@ -49,7 +48,7 @@ its `.sha256` file. On an unsupported architecture, build from source instead.
 Run the installer from a PowerShell 5+ prompt in the repository checkout:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v1.3.1
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v2.0.0
 ```
 
 This downloads `nrea-windows-x86_64.exe` and its `.sha256` over TLS 1.2, verifies the SHA-256
@@ -60,7 +59,7 @@ Options:
 
 | Parameter | Default | Meaning |
 |---|---|---|
-| `-Version` | `v2.0.0-rc.1` | Release tag to download (with or without a leading `v`) |
+| `-Version` | `v2.0.0` | Release tag to download (with or without a leading `v`) |
 | `-InstallDir` | `$env:LOCALAPPDATA\Nrea\bin` | Destination directory |
 | `-Force` | off | Replace an existing `nrea.exe` in `-InstallDir` |
 | `-LocalBinary` | none | Install a local `.exe` instead of downloading |
@@ -70,7 +69,7 @@ Examples:
 
 ```powershell
 # Specific version, custom directory, replace an existing install
-powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v1.3.1 -InstallDir "$env:TEMP\nrea-bin" -Force
+powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v2.0.0 -InstallDir "$env:TEMP\nrea-bin" -Force
 
 # Offline / from-source install: verifies nrea.exe.sha256 if it sits next to the binary
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -LocalBinary .\target\release\nrea.exe -InstallDir "$env:TEMP\nrea-bin"
@@ -274,7 +273,7 @@ not establish who published a binary.
 Run the shell installer from the repository checkout:
 
 ```sh
-sh scripts/install.sh --version v1.3.1
+sh scripts/install.sh --version v2.0.0
 ```
 
 It detects Linux x86_64 (`nrea-linux-x86_64`) or macOS x86_64 (`nrea-macos-x86_64`), downloads the
@@ -290,7 +289,7 @@ Options:
 
 | Option | Default | Meaning |
 |---|---|---|
-| `--version <tag>` | `v2.0.0-rc.1` | Release tag to download (with or without a leading `v`) |
+| `--version <tag>` | `v2.0.0` | Release tag to download (with or without a leading `v`) |
 | `--install-dir <dir>` | `$NREA_INSTALL_DIR` or `$HOME/.local/bin` | Destination directory |
 | `--local-binary <path>` | none | Install a local Linux/macOS binary instead of downloading |
 | `--local-checksum <path>` | `<local-binary>.sha256` if present | Explicit `.sha256` file for `--local-binary` |
@@ -305,10 +304,10 @@ Examples:
 
 ```sh
 # Specific version and directory
-sh scripts/install.sh --version v1.3.1 --install-dir /tmp/nrea-install-test
+sh scripts/install.sh --version v2.0.0 --install-dir /tmp/nrea-install-test
 
 # Default directory via environment variable
-NREA_INSTALL_DIR="$HOME/.local/bin" sh scripts/install.sh --version v1.3.1
+NREA_INSTALL_DIR="$HOME/.local/bin" sh scripts/install.sh --version v2.0.0
 
 # Offline / from-source install (verifies <binary>.sha256 if present)
 sh scripts/install.sh --local-binary ./target/release/nrea --install-dir "$HOME/.local/bin"
@@ -396,8 +395,8 @@ download:
 Linux:
 
 ```sh
-curl -fLO https://github.com/dolev159/Nrea/releases/download/v1.3.1/nrea-linux-x86_64
-curl -fLO https://github.com/dolev159/Nrea/releases/download/v1.3.1/nrea-linux-x86_64.sha256
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v2.0.0/nrea-linux-x86_64
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v2.0.0/nrea-linux-x86_64.sha256
 sha256sum -c nrea-linux-x86_64.sha256
 install -m 0755 nrea-linux-x86_64 "$HOME/.local/bin/nrea"
 ```
@@ -405,8 +404,8 @@ install -m 0755 nrea-linux-x86_64 "$HOME/.local/bin/nrea"
 macOS:
 
 ```sh
-curl -fLO https://github.com/dolev159/Nrea/releases/download/v1.3.1/nrea-macos-x86_64
-curl -fLO https://github.com/dolev159/Nrea/releases/download/v1.3.1/nrea-macos-x86_64.sha256
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v2.0.0/nrea-macos-x86_64
+curl -fLO https://github.com/dolev159/Nrea/releases/download/v2.0.0/nrea-macos-x86_64.sha256
 shasum -a 256 -c nrea-macos-x86_64.sha256
 install -m 0755 nrea-macos-x86_64 "$HOME/.local/bin/nrea"
 ```
@@ -415,7 +414,7 @@ Windows PowerShell:
 
 ```powershell
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-$base = "https://github.com/dolev159/Nrea/releases/download/v1.3.1"
+$base = "https://github.com/dolev159/Nrea/releases/download/v2.0.0"
 $asset = "nrea-windows-x86_64.exe"
 Invoke-WebRequest -UseBasicParsing "$base/$asset" -OutFile $asset
 Invoke-WebRequest -UseBasicParsing "$base/$asset.sha256" -OutFile "$asset.sha256"
@@ -479,7 +478,7 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 | `nrea scan` exits with code `1` | Policy findings met the gate (`fail_on`). This is expected for exposed releases; inspect the JSON report. Exit code `2` means a usage or I/O error. |
 | `nrea doctor` or reports show optional tools as `MISSING` / `UNKNOWN` / `SKIPPED` | Optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) are not installed. This is not an error and NREA works without them; missing tools are never reported as clean. |
 | `node` missing when benchmarking the JavaScript fixture | Node.js is only needed to execute the fixture's `app.js` as a benchmark command. NREA itself does not require Node.js. |
-| macOS x86_64 binary / arm64 host | `v1.3.1` publishes both `nrea-macos-x86_64` and `nrea-macos-aarch64`. Intel Mac runtime remains NOT MEASURED in this validation. macOS arm64 source builds pass CI tests/smoke. |
+| macOS x86_64 binary / arm64 host | `v2.0.0` publishes both `nrea-macos-x86_64` and `nrea-macos-aarch64`. Intel Mac runtime remains NOT MEASURED in this validation. macOS arm64 source builds pass CI tests/smoke. |
 
 ### Optional signed release metadata gate
 

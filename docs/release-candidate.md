@@ -1,5 +1,7 @@
 # Release candidate — verification record
 
+Current workspace version: **2.0.0**. Latest stable release target: `v2.0.0`. Historical sections below record earlier candidates and releases.
+
 ## Stable release: v1.0.0
 
 The [first stable release](https://github.com/dolev159/Nrea/releases/tag/v1.0.0)
