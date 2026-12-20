@@ -1,6 +1,6 @@
 # Scanner corpus results
 
-Generated: `2026-12-20T13:15:37Z`  
+Generated: `2026-12-20T13:16:21Z`  
 Scanner: `nrea 2.0.0`  
 Measurement: **MEASURED**
 
@@ -30,9 +30,9 @@ This corpus is first-party and synthetic. Scores are regression evidence, not in
 - Duplicate findings: 0
 - Unlabeled observations: 0
 - Unsupported files recorded: 4
-- Wall time: 0.283099 s
-- Peak RSS: 8748 KiB
-- Throughput: 7728.733 files/s, 0.854 MiB/s
+- Wall time: 0.285409 s
+- Peak RSS: 8860 KiB
+- Throughput: 7666.186 files/s, 0.848 MiB/s
 
 ## Unsupported formats
 
