@@ -18,6 +18,7 @@ import prepare_release_assets as prep
 import release_metadata as rm
 import release_workflow_sign as signer
 import check_native_receipts as receipts
+import check_release_preflight as preflight
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1271,6 +1272,167 @@ class ReleaseWorkflowPolicyTests(unittest.TestCase):
         self.assertNotIn('cat "$NREA_RELEASE_METADATA_KEY_PEM"', self.text)
         self.assertIn('persist-credentials: false', self.text)
         self.assertIn('set -euo pipefail', self.text)
+
+    def test_preflight_requires_green_checks_for_the_tagged_commit(self):
+        self.assertIn('scripts/check_release_preflight.py', self.text)
+        self.assertIn('--sha "$GITHUB_SHA"', self.text)
+        self.assertIn('--tag "$TAG"', self.text)
+        self.assertNotIn('grep -qx success', self.text)
+        self.assertNotIn('gh run list --repo "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --workflow ci.yml', self.text)
+        self.assertIn('timeout-minutes: 30', self.text)
+
+
+SHA = '32f688aa72dc54df05327872f628a6eaa56df183'
+TAG = 'v2.0.0'
+
+
+def _run(workflow, *, run_id, conclusion='success', status='completed', branch=TAG, sha=SHA):
+    return {
+        'id': run_id,
+        'path': f'.github/workflows/{workflow}',
+        'head_sha': sha,
+        'head_branch': branch,
+        'status': status,
+        'conclusion': conclusion,
+    }
+
+
+def _job(name, conclusion='success', status='completed'):
+    return {'name': name, 'status': status, 'conclusion': conclusion}
+
+
+class ReleasePreflightTests(unittest.TestCase):
+    def jobs_for(self, runs, overrides=None):
+        jobs = {}
+        for run in runs:
+            jobs[run['id']] = [_job(f"{run['path']} job")]
+        if overrides:
+            jobs.update(overrides)
+        return jobs
+
+    def test_tag_push_success_is_accepted_even_when_branch_ci_also_passed(self):
+        runs = [
+            _run('ci.yml', run_id=1, branch='main'),
+            _run('ci.yml', run_id=2),
+            _run('secret-scan.yml', run_id=3, branch='main'),
+            _run('secret-scan.yml', run_id=4),
+            _run('dogfood.yml', run_id=5),
+        ]
+        pending, failures = preflight.evaluate(runs, self.jobs_for(runs), sha=SHA, tag=TAG)
+        self.assertEqual(pending, [])
+        self.assertEqual(failures, [])
+
+    def test_earlier_branch_success_does_not_mask_failing_tag_ci(self):
+        runs = [
+            _run('ci.yml', run_id=1, branch='main', conclusion='success'),
+            _run('ci.yml', run_id=2, conclusion='failure'),
+            _run('secret-scan.yml', run_id=3),
+        ]
+        pending, failures = preflight.evaluate(runs, self.jobs_for(runs), sha=SHA, tag=TAG)
+        self.assertEqual(pending, [])
+        self.assertTrue(any('ci.yml run 2 concluded failure' in item for item in failures), failures)
+
+    def test_missing_tag_ci_stays_pending_despite_green_branch_ci(self):
+        runs = [
+            _run('ci.yml', run_id=1, branch='main'),
+            _run('secret-scan.yml', run_id=2, branch='main'),
+        ]
+        pending, failures = preflight.evaluate(runs, self.jobs_for(runs), sha=SHA, tag=TAG)
+        self.assertEqual(failures, [])
+        self.assertTrue(any('ci.yml: no tag-push run yet' in item for item in pending), pending)
+        self.assertTrue(any('secret-scan.yml: no tag-push run yet' in item for item in pending), pending)
+
+    def test_in_progress_tag_ci_is_pending(self):
+        runs = [
+            _run('ci.yml', run_id=1, branch='main'),
+            _run('ci.yml', run_id=2, status='in_progress', conclusion=None),
+            _run('secret-scan.yml', run_id=3),
+        ]
+        pending, failures = preflight.evaluate(runs, self.jobs_for(runs), sha=SHA, tag=TAG)
+        self.assertEqual(failures, [])
+        self.assertTrue(any('ci.yml: tag-push run' in item for item in pending), pending)
+
+    def test_skipped_or_failed_required_job_is_rejected(self):
+        runs = [
+            _run('ci.yml', run_id=2),
+            _run('secret-scan.yml', run_id=4),
+        ]
+        jobs = self.jobs_for(runs, {2: [_job('rust'), _job('schemas-and-secrets', conclusion='skipped')]})
+        pending, failures = preflight.evaluate(runs, jobs, sha=SHA, tag=TAG)
+        self.assertEqual(pending, [])
+        self.assertTrue(any('schemas-and-secrets concluded skipped' in item for item in failures), failures)
+
+        jobs = self.jobs_for(runs, {2: [_job('rust'), _job('schemas-and-secrets', conclusion='failure')]})
+        _, failures = preflight.evaluate(runs, jobs, sha=SHA, tag=TAG)
+        self.assertTrue(any('schemas-and-secrets concluded failure' in item for item in failures), failures)
+
+    def test_secret_scan_failure_blocks_release(self):
+        runs = [
+            _run('ci.yml', run_id=2),
+            _run('secret-scan.yml', run_id=4, conclusion='failure'),
+        ]
+        _, failures = preflight.evaluate(runs, self.jobs_for(runs), sha=SHA, tag=TAG)
+        self.assertTrue(any('secret-scan.yml run 4 concluded failure' in item for item in failures), failures)
+
+    def test_dogfood_is_required_when_the_tag_triggered_it(self):
+        runs = [
+            _run('ci.yml', run_id=2),
+            _run('secret-scan.yml', run_id=4),
+            _run('dogfood.yml', run_id=5, conclusion='failure'),
+        ]
+        _, failures = preflight.evaluate(runs, self.jobs_for(runs), sha=SHA, tag=TAG)
+        self.assertTrue(any('dogfood.yml run 5 concluded failure' in item for item in failures), failures)
+
+    def test_absent_dogfood_is_allowed_when_path_filters_skip_it(self):
+        runs = [
+            _run('ci.yml', run_id=2),
+            _run('secret-scan.yml', run_id=4),
+        ]
+        pending, failures = preflight.evaluate(runs, self.jobs_for(runs), sha=SHA, tag=TAG)
+        self.assertEqual(pending, [])
+        self.assertEqual(failures, [])
+
+    def test_wait_for_green_retries_pending_then_succeeds(self):
+        calls = {'n': 0}
+
+        def fake_check_once(*_args, **_kwargs):
+            calls['n'] += 1
+            if calls['n'] == 1:
+                return (['ci.yml: tag-push run for v2.0.0 is still in progress'], [])
+            return ([], [])
+
+        sleeps = []
+        with mock.patch.object(preflight, 'check_once', side_effect=fake_check_once):
+            preflight.wait_for_green(
+                fetch=lambda url: {},
+                repo='dolev159/Nrea',
+                sha=SHA,
+                tag=TAG,
+                timeout_seconds=30,
+                poll_seconds=1,
+                sleeper=sleeps.append,
+                clock=iter([0.0, 0.0, 1.0, 1.0]).__next__,
+            )
+        self.assertEqual(calls['n'], 2)
+        self.assertEqual(sleeps, [1])
+
+    def test_wait_for_green_fails_closed_on_timeout(self):
+        with mock.patch.object(
+            preflight,
+            'check_once',
+            return_value=(['ci.yml: no tag-push run yet for v2.0.0 at ' + SHA], []),
+        ):
+            with self.assertRaisesRegex(preflight.PreflightError, 'have not completed green'):
+                preflight.wait_for_green(
+                    fetch=lambda url: {},
+                    repo='dolev159/Nrea',
+                    sha=SHA,
+                    tag=TAG,
+                    timeout_seconds=0,
+                    poll_seconds=1,
+                    sleeper=lambda _seconds: None,
+                    clock=lambda: 1.0,
+                )
 
 
 if __name__ == '__main__':
