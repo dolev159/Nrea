@@ -29,6 +29,8 @@ Binary: `nrea 1.3.1`.
 
 Run 1 includes a cold compile.
 
+After the first Wave 2 commit `516874a`, five more consecutive `cargo test --workspace` runs passed: 58 suites, 473 passed, 0 failed, 0 ignored. Times: 20.576 s, 20.658 s, 22.613 s, 21.120 s, 21.716 s. Post-commit `cargo fmt`, Clippy `-D warnings`, version consistency, and secret scans `--worktree`, `--rev HEAD`, and `--range origin/main..HEAD` also exited 0.
+
 ## Python and docs gates
 
 - `scripts/test_version_consistency.py`: 19 OK

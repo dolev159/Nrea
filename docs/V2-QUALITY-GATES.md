@@ -8,11 +8,11 @@ Workspace version: `1.3.1`.
 
 | ID | Gate | Result | Evidence | Remaining limitation |
 |---|---|---|---|---|
-| G01 | `cargo fmt --all -- --check` | PASS | Wave 2 clean checkout, exit 0 | Recheck after final Wave 2 commit |
-| G02 | Clippy `-D warnings` | PASS | `cargo clippy --workspace --all-targets -- -D warnings` exit 0 | Recheck after final commit |
-| G03 | Workspace tests, 5 consecutive runs | PASS | 58 suites, 473 passed, 0 failed, 0 ignored. Times: 64.453s, 24.847s, 23.038s, 23.755s, 24.075s | One Linux VM |
+| G01 | `cargo fmt --all -- --check` | PASS | Wave 2 clean checkout exit 0; post-commit `516874a` exit 0 | One Linux VM |
+| G02 | Clippy `-D warnings` | PASS | `cargo clippy --workspace --all-targets -- -D warnings` exit 0 on baseline and after `516874a` | One Linux VM |
+| G03 | Workspace tests, 5 consecutive runs | PASS | Baseline: 58 suites, 473 passed, 0 failed. Times: 64.453s, 24.847s, 23.038s, 23.755s, 24.075s. After `516874a`: 473 passed five times; 20.576s, 20.658s, 22.613s, 21.120s, 21.716s | One Linux VM |
 | G04 | Version consistency at 1.3.1 | PASS | `python3 scripts/check-version-consistency.py` PASSED v1.3.1 | RC bump not authorized |
-| G05 | Secret scan worktree and HEAD | PASS | both exit 0 on baseline; range scan after Wave 2 commit required | Historical `--all` remote-branch hit remains out of CI scope |
+| G05 | Secret scan worktree and HEAD | PASS | baseline `--worktree` and `--rev HEAD` exit 0; after `516874a`, `--worktree`, `--rev HEAD`, and `--range origin/main..HEAD` exit 0 | Historical `--all` remote-branch hit remains out of CI scope |
 | G06 | Native/release integrity | PASS | Wave 1A unexpected-native tests; Wave 2 tamper rejects on Tideclock, Atlas Board, Cask Meter | Strip + seal, not native lifting |
 | G07 | Archive resource safety | PASS | `zip_preflight` before ZIP parse; policy archive limits | Uninspected packed formats remain incomplete |
 | G08 | Dedicated JSON schemas | PASS after Wave 2 fix | Live CLI JSON checked=50 failed=0; default validator now checked=31 failed=0 including examples | Filename matching still skips unlabeled summary JSON |
