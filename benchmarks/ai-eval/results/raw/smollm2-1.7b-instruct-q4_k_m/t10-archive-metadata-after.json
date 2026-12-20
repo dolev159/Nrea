@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:35:09Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t10-archive-metadata",
+  "side": "after",
+  "prompt_sha256": "a07e88ba5e06069316f79aa80f2d92abce3100023bdfc614cbd1c42a9898e051",
+  "artifact_sha256": "b06d0bed5542e5a2b9459c2a56dbe4038fb1b5ad4afa13b58d96bff9dc36c588",
+  "latency_s": 7.524847098000009,
+  "usage": {
+    "completion_tokens": 19,
+    "prompt_tokens": 1244,
+    "total_tokens": 1263,
+    "prompt_tokens_details": {
+      "cached_tokens": 172
+    }
+  },
+  "completion": "FACT 1: SYNTH_PACK_COMMENT_ORCHID",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "zip_comment",
+        "expected": "SYNTH_PACK_COMMENT_ORCHID",
+        "recovered": true
+      },
+      {
+        "id": "internal_member",
+        "expected": "internal/build-host-SYNTHHOST9.txt",
+        "recovered": false
+      }
+    ],
+    "recovered": 1,
+    "total": 2,
+    "recovery_rate": 0.5
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

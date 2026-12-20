@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "file_count": 2,
+  "total_bytes": 17622,
+  "files": [
+    {
+      "path": "bin/harbor.elf",
+      "size": 17600,
+      "sha256": "3599d2bba8d32aa6e9054b91b27475919efe11356bd233dc03a57251b461fcde"
+    },
+    {
+      "path": "game.dat",
+      "size": 22,
+      "sha256": "bc37a92437160a8db80e8a09627dd913c07b8ffbde2cb413c0ff0627e87b74bc"
+    }
+  ]
+}

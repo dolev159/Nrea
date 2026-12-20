@@ -1,0 +1,91 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t03-js-runtime-readable",
+  "category": "readable-javascript",
+  "title": "Readable JavaScript runtime outside src/",
+  "summary": "Readable JavaScript is shipped as a runtime file outside src/.",
+  "facts": [
+    {
+      "id": "bonus_value",
+      "prompt": "the bonus integer returned for a high score",
+      "value": "1719"
+    },
+    {
+      "id": "function_name",
+      "prompt": "the bonus function name",
+      "value": "grantHarborBonus"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t03-js-runtime-readable/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t03-js-runtime-readable/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 1,
+  "before": {
+    "file_count": 2,
+    "sha256": "1189efc8a0068190bf9dc1c650e1b0fe20f944f4b4f8f046b518033aa904d24e",
+    "files": [
+      {
+        "path": "index.html",
+        "sha256": "30ea7e5deb2d1269e4579f2b9df01e070663e60fe915ded7de21f83201002abc",
+        "bytes": 38
+      },
+      {
+        "path": "logic/play.js",
+        "sha256": "f2d4970f984d100579935027eed4896a62dec7d3a0b7742d25808427e814b348",
+        "bytes": 130
+      }
+    ]
+  },
+  "after": {
+    "file_count": 4,
+    "sha256": "94da637fbf2d6695677a4da31c66bf85465189c062f206bfc223c45ad2cce380",
+    "files": [
+      {
+        "path": "index.html",
+        "sha256": "30ea7e5deb2d1269e4579f2b9df01e070663e60fe915ded7de21f83201002abc",
+        "bytes": 38
+      },
+      {
+        "path": "logic/play.js",
+        "sha256": "f2d4970f984d100579935027eed4896a62dec7d3a0b7742d25808427e814b348",
+        "bytes": 130
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "56acd63cd3832503597376fb7b7b53eafd7952c6859b5b45bd2eec6766e21de1",
+        "bytes": 1629
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "eedb24e221852829244f3ef9ca0d335403b34dea40061716d1925e8d46e902fb",
+        "bytes": 401
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 0,
+    "files_archived": 0,
+    "actions": [
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 1,
+      "medium": 0,
+      "low": 0,
+      "info": 0,
+      "total": 1
+    }
+  }
+}

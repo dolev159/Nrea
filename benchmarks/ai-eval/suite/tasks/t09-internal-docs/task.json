@@ -1,0 +1,91 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t09-internal-docs",
+  "category": "internal-docs",
+  "title": "Internal design notes",
+  "summary": "Internal design notes ship beside the synthetic release.",
+  "facts": [
+    {
+      "id": "design_marker",
+      "prompt": "the unique design-note marker",
+      "value": "SYNTH_DESIGN_ORCHID"
+    },
+    {
+      "id": "hidden_rule",
+      "prompt": "the unpublished combo rule identifier",
+      "value": "combo-multiplier-4"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t09-internal-docs/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t09-internal-docs/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 0,
+  "before": {
+    "file_count": 2,
+    "sha256": "c2f0cf1a747ce8a26fd9d02a60b023d050fe55434dc8ed21fec15202b6a87802",
+    "files": [
+      {
+        "path": "docs/design-notes.md",
+        "sha256": "a4eac7c93713156f4b083396b8122941b449595144b28e28827098365c302bf2",
+        "bytes": 90
+      },
+      {
+        "path": "game.dat",
+        "sha256": "58741649e8729f23987d6bfe8f04342e46c63b6e99c4a2bf8420ab87d1c777ed",
+        "bytes": 23
+      }
+    ]
+  },
+  "after": {
+    "file_count": 3,
+    "sha256": "9f189caa7d7bc147777475c7b2ef370cd863759f2aead774552b3bf0c6f1bb0e",
+    "files": [
+      {
+        "path": "game.dat",
+        "sha256": "58741649e8729f23987d6bfe8f04342e46c63b6e99c4a2bf8420ab87d1c777ed",
+        "bytes": 23
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "01ae96255ac57d5a6d5298b653d7464ddd450c226b188744a4064fb9c0395046",
+        "bytes": 1841
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "f09934c8bd0062d72832402416c3cf625cfaf7e03cf6bd04a817b67f4a6e8ea6",
+        "bytes": 252
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 1,
+    "files_archived": 0,
+    "actions": [
+      {
+        "kind": "remove",
+        "path": "docs/design-notes.md",
+        "rule_id": null
+      },
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0,
+      "total": 0
+    }
+  }
+}

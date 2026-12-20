@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "file": "app.min.js",
+  "sources": [
+    "../src/harbor-license.ts"
+  ],
+  "sourcesContent": [
+    "export const LICENSE = 731904;\nexport function checkLicense(code){ return code === LICENSE; }\n"
+  ],
+  "mappings": "AAAA"
+}

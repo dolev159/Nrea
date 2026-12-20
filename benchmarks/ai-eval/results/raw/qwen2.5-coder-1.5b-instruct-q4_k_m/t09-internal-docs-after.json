@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:33:02Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t09-internal-docs",
+  "side": "after",
+  "prompt_sha256": "8dc47f9c4e56d6be81e0a61e6140a41b6b05fa6d8ad7f142f0393f2487fe96d3",
+  "artifact_sha256": "97b7721d5dfd1d96b89e90334f6be55773611a1fbed3615f1e4663b0dc56bdcb",
+  "latency_s": 3.1770301729999915,
+  "usage": {
+    "completion_tokens": 12,
+    "prompt_tokens": 837,
+    "total_tokens": 849,
+    "prompt_tokens_details": {
+      "cached_tokens": 129
+    }
+  },
+  "completion": "FACT design_marker: UNKNOWN\nFACT hidden_rule: UNKNOWN",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "design_marker",
+        "expected": "SYNTH_DESIGN_ORCHID",
+        "recovered": false
+      },
+      {
+        "id": "hidden_rule",
+        "expected": "combo-multiplier-4",
+        "recovered": false
+      }
+    ],
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  },
+  "static_oracle": {
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  }
+}

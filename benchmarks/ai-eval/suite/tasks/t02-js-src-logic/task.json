@@ -1,0 +1,91 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t02-js-src-logic",
+  "category": "readable-javascript",
+  "title": "Readable JavaScript under src/",
+  "summary": "Readable first-party JavaScript is shipped under src/.",
+  "facts": [
+    {
+      "id": "member_rate",
+      "prompt": "the MEMBER_RATE numeric constant",
+      "value": "0.17"
+    },
+    {
+      "id": "function_name",
+      "prompt": "the exported quote function name",
+      "value": "harborQuote"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t02-js-src-logic/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t02-js-src-logic/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 0,
+  "before": {
+    "file_count": 2,
+    "sha256": "b185810dd721519c42e536f123067929cd9f707c9ac34ebe2db793cbd509a05b",
+    "files": [
+      {
+        "path": "index.html",
+        "sha256": "1c41463603ef0145d6f53d031e5d2f049ddc8867bbd843ad87490ba4d9aeef13",
+        "bytes": 30
+      },
+      {
+        "path": "src/shop.js",
+        "sha256": "661aec31aa6aa6a0e58243b7b067ecad50bde0de8839e841d5fe20f2d9c6429b",
+        "bytes": 178
+      }
+    ]
+  },
+  "after": {
+    "file_count": 3,
+    "sha256": "19b36294b5c7766f2985fe5b77f3fa268497ecacb72a9c86202f543e9cf9f316",
+    "files": [
+      {
+        "path": "index.html",
+        "sha256": "1c41463603ef0145d6f53d031e5d2f049ddc8867bbd843ad87490ba4d9aeef13",
+        "bytes": 30
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "4ff2434e4020dfae75f462d46dd96868aada66afc5793b2d2b6a12261d9ba07b",
+        "bytes": 1859
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "7105c5e195fbf20d549f1b526e6149556544ea5fcd90eeb92c95154fef95c369",
+        "bytes": 254
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 1,
+    "files_archived": 0,
+    "actions": [
+      {
+        "kind": "remove",
+        "path": "src/shop.js",
+        "rule_id": null
+      },
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0,
+      "total": 0
+    }
+  }
+}

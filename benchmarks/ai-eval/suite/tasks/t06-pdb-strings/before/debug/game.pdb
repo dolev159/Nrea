@@ -1,0 +1,3 @@
+SYNTHETIC PDB SIDECAR
+symbol=harbor_unlock_threshold
+source=synth-build/harbor/unlock.cpp

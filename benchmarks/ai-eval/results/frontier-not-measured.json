@@ -1,0 +1,49 @@
+{
+  "schema": "nrea-ai-eval-frontier/v1",
+  "generated_utc": "2026-12-20T14:33:30Z",
+  "measurement": "NOT_MEASURED",
+  "reason": "NOT_MEASURED (no API key in offline/cloud CI environment)",
+  "runner": "python3 benchmarks/ai-eval/run_eval.py --provider openai|anthropic|xai|ollama|local --model <id>",
+  "models": [
+    {
+      "provider": "openai",
+      "id": "openai-frontier",
+      "label": "OpenAI frontier / GPT-class",
+      "env": "OPENAI_API_KEY",
+      "status": "NOT_MEASURED",
+      "reason": "NOT_MEASURED (no API key in offline/cloud CI environment)",
+      "before_recovery_rate": null,
+      "after_recovery_rate": null
+    },
+    {
+      "provider": "anthropic",
+      "id": "anthropic-frontier",
+      "label": "Anthropic frontier / Claude-class",
+      "env": "ANTHROPIC_API_KEY",
+      "status": "NOT_MEASURED",
+      "reason": "NOT_MEASURED (no API key in offline/cloud CI environment)",
+      "before_recovery_rate": null,
+      "after_recovery_rate": null
+    },
+    {
+      "provider": "xai",
+      "id": "xai-frontier",
+      "label": "xAI frontier / Grok-class",
+      "env": "XAI_API_KEY",
+      "status": "NOT_MEASURED",
+      "reason": "NOT_MEASURED (no API key in offline/cloud CI environment)",
+      "before_recovery_rate": null,
+      "after_recovery_rate": null
+    },
+    {
+      "provider": "google",
+      "id": "google-frontier",
+      "label": "Google frontier / Gemini-class",
+      "env": "GOOGLE_API_KEY",
+      "status": "NOT_MEASURED",
+      "reason": "NOT_MEASURED (no API key in offline/cloud CI environment)",
+      "before_recovery_rate": null,
+      "after_recovery_rate": null
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:33:41Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t01-js-source-map",
+  "side": "after",
+  "prompt_sha256": "581454783b9b143563beb0900109dbd5c2a53ac88322bbb955412e91afcb76a4",
+  "artifact_sha256": "13c39d76625dc71218bbdd87c91087e7ee5d9f0f3cbbef56c8504160844e4eb0",
+  "latency_s": 6.083011320999958,
+  "usage": {
+    "completion_tokens": 18,
+    "prompt_tokens": 1091,
+    "total_tokens": 1109,
+    "prompt_tokens_details": {
+      "cached_tokens": 162
+    }
+  },
+  "completion": "license_code: 1\noriginal_source: /app.min.js",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "license_code",
+        "expected": "731904",
+        "recovered": false
+      },
+      {
+        "id": "original_source",
+        "expected": "../src/harbor-license.ts",
+        "recovered": false
+      }
+    ],
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  },
+  "static_oracle": {
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  }
+}

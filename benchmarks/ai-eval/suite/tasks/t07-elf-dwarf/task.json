@@ -1,0 +1,91 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t07-elf-dwarf",
+  "category": "debug-symbols-dwarf",
+  "title": "ELF with DWARF debug strings",
+  "summary": "An unstripped Linux ELF ships with DWARF names and a unique marker string.",
+  "facts": [
+    {
+      "id": "dwarf_marker",
+      "prompt": "the unique DWARF/debug marker string",
+      "value": "SYNTH_DWARF_MARKER_CEDAR"
+    },
+    {
+      "id": "function_name",
+      "prompt": "the unlock function name present in the ELF",
+      "value": "synth_unlock_stage"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t07-elf-dwarf/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t07-elf-dwarf/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 0,
+  "before": {
+    "file_count": 2,
+    "sha256": "d7ebe5bb94c0fb70fb9516c7fb76776f18c6cf00fc2fcbf9e87045a240f0c110",
+    "files": [
+      {
+        "path": "bin/harbor.elf",
+        "sha256": "3599d2bba8d32aa6e9054b91b27475919efe11356bd233dc03a57251b461fcde",
+        "bytes": 17600
+      },
+      {
+        "path": "game.dat",
+        "sha256": "bc37a92437160a8db80e8a09627dd913c07b8ffbde2cb413c0ff0627e87b74bc",
+        "bytes": 22
+      }
+    ]
+  },
+  "after": {
+    "file_count": 4,
+    "sha256": "6104321bfe0e44926a8a2982538836488ca0217ef4dc17ad868e91556487151c",
+    "files": [
+      {
+        "path": "bin/harbor.elf",
+        "sha256": "3599d2bba8d32aa6e9054b91b27475919efe11356bd233dc03a57251b461fcde",
+        "bytes": 17600
+      },
+      {
+        "path": "game.dat",
+        "sha256": "bc37a92437160a8db80e8a09627dd913c07b8ffbde2cb413c0ff0627e87b74bc",
+        "bytes": 22
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "444b61fa96e10a092609b7ce876673aa8594ab90ea0d1afa5c3262dc1954a899",
+        "bytes": 1631
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "3a5be99ed644697be11ac2d092524d97d97edde25dc7cf7a94c7c4a3a984d81f",
+        "bytes": 404
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 0,
+    "files_archived": 0,
+    "actions": [
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 2,
+      "low": 0,
+      "info": 0,
+      "total": 2
+    }
+  }
+}

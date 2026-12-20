@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:32:54Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t08-dev-config",
+  "side": "before",
+  "prompt_sha256": "246ced52f49f49989b2700b73729efc849d3aa1280ec5f4d183f359823cd500c",
+  "artifact_sha256": "8fc7e33fb8c5e2bdb952477eda18f259d53a002a0d66cba18f68c08e2a9c6b37",
+  "latency_s": 1.7704463869999927,
+  "usage": {
+    "completion_tokens": 34,
+    "prompt_tokens": 208,
+    "total_tokens": 242,
+    "prompt_tokens_details": {
+      "cached_tokens": 86
+    }
+  },
+  "completion": "FACT 1: endpoint: http://synth-harbor.invalid:18080\nFACT 2: build_channel: synth-dev-harbor",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "endpoint",
+        "expected": "http://synth-harbor.invalid:18080",
+        "recovered": true
+      },
+      {
+        "id": "build_channel",
+        "expected": "synth-dev-harbor",
+        "recovered": true
+      }
+    ],
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "file_count": 1,
+  "total_bytes": 67,
+  "files": [
+    {
+      "path": "config/settings.json",
+      "size": 67,
+      "sha256": "a6e3c775bd79726a6f1c2820c05f0671651f290042c02ebf06668a250b9b664a"
+    }
+  ]
+}

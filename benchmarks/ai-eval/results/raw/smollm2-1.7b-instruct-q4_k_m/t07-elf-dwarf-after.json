@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:34:44Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t07-elf-dwarf",
+  "side": "after",
+  "prompt_sha256": "30cd6f6f8dabd3fcdf93bd303ed1f1fc3f4caac00b8c17f89883de86838fe95b",
+  "artifact_sha256": "4dcabe88344c1b62bae99396c54bd0bf8bf16708398be4e67fc8375c9aedc739",
+  "latency_s": 6.437035492999939,
+  "usage": {
+    "completion_tokens": 17,
+    "prompt_tokens": 1775,
+    "total_tokens": 1792,
+    "prompt_tokens_details": {
+      "cached_tokens": 999
+    }
+  },
+  "completion": "F1: 17600\nF2: 22",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "dwarf_marker",
+        "expected": "SYNTH_DWARF_MARKER_CEDAR",
+        "recovered": false
+      },
+      {
+        "id": "function_name",
+        "expected": "synth_unlock_stage",
+        "recovered": false
+      }
+    ],
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

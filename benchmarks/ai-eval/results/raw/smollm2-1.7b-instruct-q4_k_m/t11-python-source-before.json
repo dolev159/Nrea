@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:35:19Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t11-python-source",
+  "side": "before",
+  "prompt_sha256": "5be5f43d285bddd4f98bf9daf2c5bc685531ee60051c5b508902999e77b6fc74",
+  "artifact_sha256": "cd326f49c5e56e867aee6612bd4eeb036a030428717a9dd2b487dd26429414a6",
+  "latency_s": 10.014156414000013,
+  "usage": {
+    "completion_tokens": 192,
+    "prompt_tokens": 231,
+    "total_tokens": 423,
+    "prompt_tokens_details": {
+      "cached_tokens": 98
+    }
+  },
+  "completion": "FACT 1: 4900\nFACT 2: harbor_quote(1) = 4900\nFACT 3: harbor_quote(2) = 9800\nFACT 4: harbor_quote(3) = 14700\nFACT 5: harbor_quote(4) = 19600\nFACT 6: harbor_quote(5) = 24500\nFACT 7: harbor_quote(6) = 29400\nFACT 8: harbor_quote(7) = 34300\nFACT 9: harbor_quote(8) = 39200\nFACT 10: harbor_quote(9) = 44100\nFACT 11: harbor_quote(1",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "base_seat_cents",
+        "expected": "4900",
+        "recovered": true
+      },
+      {
+        "id": "function_name",
+        "expected": "harbor_quote",
+        "recovered": true
+      }
+    ],
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

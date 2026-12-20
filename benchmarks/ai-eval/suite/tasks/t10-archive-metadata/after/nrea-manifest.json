@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "file_count": 2,
+  "total_bytes": 378,
+  "files": [
+    {
+      "path": "game.dat",
+      "size": 26,
+      "sha256": "64ae7bc681d8b8b5f259b2e6fa400992b809d5faf1a649e566b9915a5d3a83d5"
+    },
+    {
+      "path": "pack/assets.zip",
+      "size": 352,
+      "sha256": "b1aa0e956c487e1fe0ff5bb322e37f52814bb0ec47eb254f2d873a21ebbab54c"
+    }
+  ]
+}

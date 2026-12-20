@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:32:24Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t02-js-src-logic",
+  "side": "after",
+  "prompt_sha256": "2e4d4f08ab8bf0aef745e8bc61bce58a9f6ab2faee64f247656ecb4d10cd6007",
+  "artifact_sha256": "a3ea2f1b38d2db35e606f245aa9af43427789bc009128346353ef94346e71ddf",
+  "latency_s": 3.218950307,
+  "usage": {
+    "completion_tokens": 18,
+    "prompt_tokens": 842,
+    "total_tokens": 860,
+    "prompt_tokens_details": {
+      "cached_tokens": 145
+    }
+  },
+  "completion": "FACT 1: member_rate: UNKNOWN\nFACT 2: function_name: quote",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "member_rate",
+        "expected": "0.17",
+        "recovered": false
+      },
+      {
+        "id": "function_name",
+        "expected": "harborQuote",
+        "recovered": false
+      }
+    ],
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  },
+  "static_oracle": {
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  }
+}

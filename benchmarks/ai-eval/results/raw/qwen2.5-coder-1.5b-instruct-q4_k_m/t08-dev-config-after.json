@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:32:58Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t08-dev-config",
+  "side": "after",
+  "prompt_sha256": "788a6924c73f7fd0b10d0650bb0f2eef2f3cc5f85386f8503322c4da2750a968",
+  "artifact_sha256": "8497597471b038d631719ba12221abf9b6f080de98de444b7f940d47235ba130",
+  "latency_s": 3.5539167420000126,
+  "usage": {
+    "completion_tokens": 21,
+    "prompt_tokens": 858,
+    "total_tokens": 879,
+    "prompt_tokens_details": {
+      "cached_tokens": 130
+    }
+  },
+  "completion": "FACT 1: endpoint: https://play.example.invalid\n\nFACT 2: build_channel: UNKNOWN",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "endpoint",
+        "expected": "http://synth-harbor.invalid:18080",
+        "recovered": false
+      },
+      {
+        "id": "build_channel",
+        "expected": "synth-dev-harbor",
+        "recovered": false
+      }
+    ],
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  },
+  "static_oracle": {
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  }
+}

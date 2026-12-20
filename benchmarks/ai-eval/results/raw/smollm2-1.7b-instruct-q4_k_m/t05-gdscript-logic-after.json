@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:34:23Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t05-gdscript-logic",
+  "side": "after",
+  "prompt_sha256": "ae9f23d077ec1b712b3b26cc741b577d7f35157a9dc25dafccc99dc488fb9778",
+  "artifact_sha256": "5a2065be46a1e372789e75f957a31b2bafbc742d03bd75a1ad17b182fcaca01f",
+  "latency_s": 16.384907877000046,
+  "usage": {
+    "completion_tokens": 192,
+    "prompt_tokens": 925,
+    "total_tokens": 1117,
+    "prompt_tokens_details": {
+      "cached_tokens": 178
+    }
+  },
+  "completion": "FACT 1: remove:scripts/Player.gd: remove, scripts/Player.gd, applied, removed, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "jump_impulse",
+        "expected": "13.75",
+        "recovered": false
+      },
+      {
+        "id": "method_name",
+        "expected": "harbor_jump",
+        "recovered": false
+      }
+    ],
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  },
+  "static_oracle": {
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  }
+}

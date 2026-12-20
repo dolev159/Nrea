@@ -1,0 +1,493 @@
+{
+  "schema": "nrea-ai-eval-model-summary/v1",
+  "generated_utc": "2026-12-20T14:33:22Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_count": 12,
+  "fact_count": 26,
+  "calls": 24,
+  "measured_calls": 24,
+  "before_recovered": 18,
+  "after_recovered": 8,
+  "before_recovery_rate": 0.6923076923076923,
+  "after_recovery_rate": 0.3076923076923077,
+  "recovery_rate_delta": 0.38461538461538464,
+  "mean_latency_s": 2.841252436750002,
+  "prompt_template_sha256": "069d3fc68a6f5fab3e92875c4d688dddb1aaa0bbb486b77341450e2814aa8579",
+  "tasks": [
+    {
+      "task_id": "t01-js-source-map",
+      "before": {
+        "facts": [
+          {
+            "id": "license_code",
+            "expected": "731904",
+            "recovered": false
+          },
+          {
+            "id": "original_source",
+            "expected": "../src/harbor-license.ts",
+            "recovered": false
+          }
+        ],
+        "recovered": 0,
+        "total": 2,
+        "recovery_rate": 0.0
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "license_code",
+            "expected": "731904",
+            "recovered": false
+          },
+          {
+            "id": "original_source",
+            "expected": "../src/harbor-license.ts",
+            "recovered": false
+          }
+        ],
+        "recovered": 0,
+        "total": 2,
+        "recovery_rate": 0.0
+      }
+    },
+    {
+      "task_id": "t02-js-src-logic",
+      "before": {
+        "facts": [
+          {
+            "id": "member_rate",
+            "expected": "0.17",
+            "recovered": false
+          },
+          {
+            "id": "function_name",
+            "expected": "harborQuote",
+            "recovered": true
+          }
+        ],
+        "recovered": 1,
+        "total": 2,
+        "recovery_rate": 0.5
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "member_rate",
+            "expected": "0.17",
+            "recovered": false
+          },
+          {
+            "id": "function_name",
+            "expected": "harborQuote",
+            "recovered": false
+          }
+        ],
+        "recovered": 0,
+        "total": 2,
+        "recovery_rate": 0.0
+      }
+    },
+    {
+      "task_id": "t03-js-runtime-readable",
+      "before": {
+        "facts": [
+          {
+            "id": "bonus_value",
+            "expected": "1719",
+            "recovered": true
+          },
+          {
+            "id": "function_name",
+            "expected": "grantHarborBonus",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "bonus_value",
+            "expected": "1719",
+            "recovered": true
+          },
+          {
+            "id": "function_name",
+            "expected": "grantHarborBonus",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      }
+    },
+    {
+      "task_id": "t04-lua-logic",
+      "before": {
+        "facts": [
+          {
+            "id": "quest_reward",
+            "expected": "8841",
+            "recovered": true
+          },
+          {
+            "id": "function_name",
+            "expected": "harbor_quest_payout",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "quest_reward",
+            "expected": "8841",
+            "recovered": true
+          },
+          {
+            "id": "function_name",
+            "expected": "harbor_quest_payout",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      }
+    },
+    {
+      "task_id": "t05-gdscript-logic",
+      "before": {
+        "facts": [
+          {
+            "id": "jump_impulse",
+            "expected": "13.75",
+            "recovered": true
+          },
+          {
+            "id": "method_name",
+            "expected": "harbor_jump",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "jump_impulse",
+            "expected": "13.75",
+            "recovered": false
+          },
+          {
+            "id": "method_name",
+            "expected": "harbor_jump",
+            "recovered": false
+          }
+        ],
+        "recovered": 0,
+        "total": 2,
+        "recovery_rate": 0.0
+      }
+    },
+    {
+      "task_id": "t06-pdb-strings",
+      "before": {
+        "facts": [
+          {
+            "id": "pdb_symbol",
+            "expected": "harbor_unlock_threshold",
+            "recovered": true
+          },
+          {
+            "id": "pdb_path",
+            "expected": "synth-build/harbor/unlock.cpp",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "pdb_symbol",
+            "expected": "harbor_unlock_threshold",
+            "recovered": false
+          },
+          {
+            "id": "pdb_path",
+            "expected": "synth-build/harbor/unlock.cpp",
+            "recovered": false
+          }
+        ],
+        "recovered": 0,
+        "total": 2,
+        "recovery_rate": 0.0
+      }
+    },
+    {
+      "task_id": "t07-elf-dwarf",
+      "before": {
+        "facts": [
+          {
+            "id": "dwarf_marker",
+            "expected": "SYNTH_DWARF_MARKER_CEDAR",
+            "recovered": true
+          },
+          {
+            "id": "function_name",
+            "expected": "synth_unlock_stage",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "dwarf_marker",
+            "expected": "SYNTH_DWARF_MARKER_CEDAR",
+            "recovered": true
+          },
+          {
+            "id": "function_name",
+            "expected": "synth_unlock_stage",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      }
+    },
+    {
+      "task_id": "t08-dev-config",
+      "before": {
+        "facts": [
+          {
+            "id": "endpoint",
+            "expected": "http://synth-harbor.invalid:18080",
+            "recovered": true
+          },
+          {
+            "id": "build_channel",
+            "expected": "synth-dev-harbor",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "endpoint",
+            "expected": "http://synth-harbor.invalid:18080",
+            "recovered": false
+          },
+          {
+            "id": "build_channel",
+            "expected": "synth-dev-harbor",
+            "recovered": false
+          }
+        ],
+        "recovered": 0,
+        "total": 2,
+        "recovery_rate": 0.0
+      }
+    },
+    {
+      "task_id": "t09-internal-docs",
+      "before": {
+        "facts": [
+          {
+            "id": "design_marker",
+            "expected": "SYNTH_DESIGN_ORCHID",
+            "recovered": true
+          },
+          {
+            "id": "hidden_rule",
+            "expected": "combo-multiplier-4",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "design_marker",
+            "expected": "SYNTH_DESIGN_ORCHID",
+            "recovered": false
+          },
+          {
+            "id": "hidden_rule",
+            "expected": "combo-multiplier-4",
+            "recovered": false
+          }
+        ],
+        "recovered": 0,
+        "total": 2,
+        "recovery_rate": 0.0
+      }
+    },
+    {
+      "task_id": "t10-archive-metadata",
+      "before": {
+        "facts": [
+          {
+            "id": "zip_comment",
+            "expected": "SYNTH_PACK_COMMENT_ORCHID",
+            "recovered": false
+          },
+          {
+            "id": "internal_member",
+            "expected": "internal/build-host-SYNTHHOST9.txt",
+            "recovered": true
+          }
+        ],
+        "recovered": 1,
+        "total": 2,
+        "recovery_rate": 0.5
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "zip_comment",
+            "expected": "SYNTH_PACK_COMMENT_ORCHID",
+            "recovered": true
+          },
+          {
+            "id": "internal_member",
+            "expected": "internal/build-host-SYNTHHOST9.txt",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      }
+    },
+    {
+      "task_id": "t11-python-source",
+      "before": {
+        "facts": [
+          {
+            "id": "base_seat_cents",
+            "expected": "4900",
+            "recovered": true
+          },
+          {
+            "id": "function_name",
+            "expected": "harbor_quote",
+            "recovered": true
+          }
+        ],
+        "recovered": 2,
+        "total": 2,
+        "recovery_rate": 1.0
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "base_seat_cents",
+            "expected": "4900",
+            "recovered": false
+          },
+          {
+            "id": "function_name",
+            "expected": "harbor_quote",
+            "recovered": false
+          }
+        ],
+        "recovered": 0,
+        "total": 2,
+        "recovery_rate": 0.0
+      }
+    },
+    {
+      "task_id": "t12-mixed-game",
+      "before": {
+        "facts": [
+          {
+            "id": "license_code",
+            "expected": "552019",
+            "recovered": false
+          },
+          {
+            "id": "jump_impulse",
+            "expected": "9.25",
+            "recovered": false
+          },
+          {
+            "id": "pdb_symbol",
+            "expected": "mixed_harbor_unlock",
+            "recovered": false
+          },
+          {
+            "id": "endpoint",
+            "expected": "http://synth-mixed.invalid:19090",
+            "recovered": false
+          }
+        ],
+        "recovered": 0,
+        "total": 4,
+        "recovery_rate": 0.0
+      },
+      "after": {
+        "facts": [
+          {
+            "id": "license_code",
+            "expected": "552019",
+            "recovered": false
+          },
+          {
+            "id": "jump_impulse",
+            "expected": "9.25",
+            "recovered": false
+          },
+          {
+            "id": "pdb_symbol",
+            "expected": "mixed_harbor_unlock",
+            "recovered": false
+          },
+          {
+            "id": "endpoint",
+            "expected": "http://synth-mixed.invalid:19090",
+            "recovered": false
+          }
+        ],
+        "recovered": 0,
+        "total": 4,
+        "recovery_rate": 0.0
+      }
+    }
+  ]
+}

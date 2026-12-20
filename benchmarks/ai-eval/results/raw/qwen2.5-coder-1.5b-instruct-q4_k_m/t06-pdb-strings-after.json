@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:32:45Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t06-pdb-strings",
+  "side": "after",
+  "prompt_sha256": "51f9ba931ea661445ccfbdd2e80601a9c61f8eb69e01933f377e338a572e6a86",
+  "artifact_sha256": "0f7757e908095c37d4aaf1164ff7d94c20344d192acd63b27250c4306dfa05dd",
+  "latency_s": 3.601353826000036,
+  "usage": {
+    "completion_tokens": 18,
+    "prompt_tokens": 857,
+    "total_tokens": 875,
+    "prompt_tokens_details": {
+      "cached_tokens": 136
+    }
+  },
+  "completion": "FACT 1: pdb_symbol: UNKNOWN\nFACT 2: pdb_path: UNKNOWN",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "pdb_symbol",
+        "expected": "harbor_unlock_threshold",
+        "recovered": false
+      },
+      {
+        "id": "pdb_path",
+        "expected": "synth-build/harbor/unlock.cpp",
+        "recovered": false
+      }
+    ],
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  },
+  "static_oracle": {
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  }
+}

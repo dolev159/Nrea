@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:33:50Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t03-js-runtime-readable",
+  "side": "before",
+  "prompt_sha256": "4c3194a86b48a4c9a6250130fc0079705fc87b197ca7233dcc9590a8b86e5666",
+  "artifact_sha256": "a093d2c18e9bf53153f2320fd27e3642da9a464d84cb3dadea62f5595a4a97b0",
+  "latency_s": 1.6806241799999952,
+  "usage": {
+    "completion_tokens": 19,
+    "prompt_tokens": 248,
+    "total_tokens": 267,
+    "prompt_tokens_details": {
+      "cached_tokens": 98
+    }
+  },
+  "completion": "FACT 1: 1719\nFACT 2: 0",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "bonus_value",
+        "expected": "1719",
+        "recovered": true
+      },
+      {
+        "id": "function_name",
+        "expected": "grantHarborBonus",
+        "recovered": false
+      }
+    ],
+    "recovered": 1,
+    "total": 2,
+    "recovery_rate": 0.5
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

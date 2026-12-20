@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:35:25Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t11-python-source",
+  "side": "after",
+  "prompt_sha256": "1073e14f73b05d6e8e8851d72023b1ba5b5535dc150b919f9f90b7ff4693efbf",
+  "artifact_sha256": "92f835b1e640ec5618a4e82de9f90800580dd926095b71d5631ea688b26fba17",
+  "latency_s": 6.589278429000046,
+  "usage": {
+    "completion_tokens": 52,
+    "prompt_tokens": 928,
+    "total_tokens": 980,
+    "prompt_tokens_details": {
+      "cached_tokens": 179
+    }
+  },
+  "completion": "FACT 1: remove:tools/export_helper.py: remove, tools/export_helper.py\nFACT 2: write_manifest:nrea-manifest.json: write_manifest, nrea-manifest.json",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "base_seat_cents",
+        "expected": "4900",
+        "recovered": false
+      },
+      {
+        "id": "function_name",
+        "expected": "harbor_quote",
+        "recovered": false
+      }
+    ],
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  },
+  "static_oracle": {
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  }
+}

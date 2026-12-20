@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "file_count": 1,
+  "total_bytes": 30,
+  "files": [
+    {
+      "path": "index.html",
+      "size": 30,
+      "sha256": "1c41463603ef0145d6f53d031e5d2f049ddc8867bbd843ad87490ba4d9aeef13"
+    }
+  ]
+}

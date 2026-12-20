@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "file_count": 2,
+  "total_bytes": 168,
+  "files": [
+    {
+      "path": "index.html",
+      "size": 38,
+      "sha256": "30ea7e5deb2d1269e4579f2b9df01e070663e60fe915ded7de21f83201002abc"
+    },
+    {
+      "path": "logic/play.js",
+      "size": 130,
+      "sha256": "f2d4970f984d100579935027eed4896a62dec7d3a0b7742d25808427e814b348"
+    }
+  ]
+}

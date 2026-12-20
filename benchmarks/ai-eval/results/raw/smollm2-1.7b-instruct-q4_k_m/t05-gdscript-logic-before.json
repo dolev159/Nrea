@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:34:07Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t05-gdscript-logic",
+  "side": "before",
+  "prompt_sha256": "e7c05207b3a5cc02a1243af18fd8078dea92da630e16b01503adb0e50871da7b",
+  "artifact_sha256": "13ff9acb6383bb3b9d8b0dd952c39b3b2a4f50abe223b0ea20333acc77b07b8a",
+  "latency_s": 1.8302482870000176,
+  "usage": {
+    "completion_tokens": 20,
+    "prompt_tokens": 237,
+    "total_tokens": 257,
+    "prompt_tokens_details": {
+      "cached_tokens": 98
+    }
+  },
+  "completion": "jump_impulse: 13.75\nmethod_name: harbor_jump",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "jump_impulse",
+        "expected": "13.75",
+        "recovered": true
+      },
+      {
+        "id": "method_name",
+        "expected": "harbor_jump",
+        "recovered": true
+      }
+    ],
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}
