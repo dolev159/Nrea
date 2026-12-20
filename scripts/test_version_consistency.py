@@ -17,6 +17,29 @@ ROOT = Path(__file__).resolve().parents[1]
 CHECKER = ROOT / "scripts" / "check-version-consistency.py"
 VERSION = "1.3.1"
 TAG = "v1.3.1"
+# Ambient GitHub Actions tag-push variables must not leak into fixture checks.
+GIT_REF_ENV = (
+    "GITHUB_REF",
+    "GITHUB_REF_NAME",
+    "GITHUB_REF_TYPE",
+    "GITHUB_SHA",
+    "NREA_RELEASE_TAG",
+)
+TAG_PUSH_V2_ENV = {
+    "GITHUB_REF": "refs/tags/v2.0.0",
+    "GITHUB_REF_TYPE": "tag",
+    "GITHUB_REF_NAME": "v2.0.0",
+}
+
+
+def isolated_environ(overrides: dict[str, str] | None = None) -> dict[str, str]:
+    """Copy the process environment without ambient CI git-ref variables."""
+    merged = os.environ.copy()
+    for key in GIT_REF_ENV:
+        merged.pop(key, None)
+    if overrides:
+        merged.update(overrides)
+    return merged
 
 
 def write(path: Path, text: str) -> None:
@@ -86,10 +109,15 @@ class VersionConsistencyTests(unittest.TestCase):
 
     def run_checker(self, *args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
         command = [sys.executable, str(CHECKER), "--root", str(self.root), *args]
-        merged = os.environ.copy()
-        if env:
-            merged.update(env)
-        return subprocess.run(command, capture_output=True, text=True, timeout=15, env=merged)
+        # Isolate ambient GITHUB_REF* by default so tag-push CI cannot make
+        # synthetic v1.3.1 / v2.0.0-rc.1 fixtures fail against the live tag.
+        return subprocess.run(
+            command,
+            capture_output=True,
+            text=True,
+            timeout=15,
+            env=isolated_environ(env),
+        )
 
     def assert_rejected(self, result: subprocess.CompletedProcess[str], needle: str) -> None:
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -108,6 +136,7 @@ class VersionConsistencyTests(unittest.TestCase):
             capture_output=True,
             text=True,
             timeout=20,
+            env=isolated_environ(),
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -140,6 +169,69 @@ class VersionConsistencyTests(unittest.TestCase):
             }
         )
         self.assert_rejected(result, "Git tag")
+
+    def seed_version(self, version: str) -> None:
+        tag = "v" + version
+        write(
+            self.root / "Cargo.toml",
+            f'[workspace]\nmembers = ["crates/nrea-cli"]\n\n[workspace.package]\nversion = "{version}"\n',
+        )
+        write(
+            self.root / "crates/nrea-cli/Cargo.toml",
+            '[package]\nname = "nrea-cli"\nversion.workspace = true\n\n'
+            f'[dependencies]\nnrea-core = {{ path = "../nrea-core", version = "{version}" }}\n',
+        )
+        write(
+            self.root / "Cargo.lock",
+            f'[[package]]\nname = "nrea-cli"\nversion = "{version}"\n\n'
+            f'[[package]]\nname = "nrea-core"\nversion = "{version}"\n',
+        )
+        write(self.root / "scripts/install.sh", f'DEFAULT_VERSION="{tag}"\n# default: {tag}\n')
+        write(self.root / "scripts/install.ps1", f'[string]$Version = "{tag}"\n')
+        write(self.root / "install.ps1", f'[string]$Version = "{tag}"\n')
+        write(self.root / "scripts/verify-release.sh", f'VERSION="{tag}"\n# default: {tag};\n')
+        write(self.root / "scripts/verify-release.ps1", f'[string]$Version = "{tag}"\n')
+        write(self.root / "CHANGELOG.md", f"# Changelog\n\n## [Unreleased]\n\n## [{version}] - 2026-12-20\n")
+        write(
+            self.root / "README.md",
+            "[![Release](https://img.shields.io/github/v/release/dolev159/Nrea)](https://github.com/dolev159/Nrea/releases)\n"
+            f"The latest release, [`{tag}`](https://github.com/dolev159/Nrea/releases/tag/{tag}), is current.\n"
+            f"The one-line installers and the release verifier default to `{tag}`, and `nrea --version` prints `nrea {version}`.\n",
+        )
+
+    def test_fixture_invocations_isolate_ambient_v2_tag_env(self) -> None:
+        previous = {key: os.environ.get(key) for key in TAG_PUSH_V2_ENV}
+        os.environ.update(TAG_PUSH_V2_ENV)
+        try:
+            consistent = self.run_checker()
+            self.assertEqual(consistent.returncode, 0, consistent.stdout + consistent.stderr)
+            self.seed_prerelease()
+            prerelease = self.run_checker()
+            self.assertEqual(prerelease.returncode, 0, prerelease.stdout + prerelease.stderr)
+            self.assertIn("PASSED (v2.0.0-rc.1)", prerelease.stdout)
+        finally:
+            for key, value in previous.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
+
+    def test_simulated_v2_tag_env_accepts_matching_tree(self) -> None:
+        self.seed_version("2.0.0")
+        result = self.run_checker(env=TAG_PUSH_V2_ENV)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASSED (v2.0.0)", result.stdout)
+
+    def test_simulated_v2_tag_env_rejects_mismatched_fixture(self) -> None:
+        result = self.run_checker(env=TAG_PUSH_V2_ENV)
+        self.assert_rejected(result, "Git tag")
+        self.assertIn("v2.0.0", result.stderr)
+        self.assertIn("v1.3.1", result.stderr)
+        self.seed_prerelease()
+        prerelease = self.run_checker(env=TAG_PUSH_V2_ENV)
+        self.assert_rejected(prerelease, "Git tag")
+        self.assertIn("v2.0.0", prerelease.stderr)
+        self.assertIn("v2.0.0-rc.1", prerelease.stderr)
 
     def test_cargo_toml_mismatch_is_rejected(self) -> None:
         write(
