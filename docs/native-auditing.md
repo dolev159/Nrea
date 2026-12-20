@@ -56,13 +56,17 @@ detail) — never silently clean.
 Native inspection normally uses recognized extensions followed by magic checks:
 
 - PE: `.exe`, `.dll`, `.sys`
-- ELF: `.so` (including versioned names such as `libdemo.so.1`), `.elf`, `.out`
+- ELF: `.so` (including versioned names such as `libdemo.so.1`), `.elf`, `a.out`
 - Mach-O: `.dylib`, `.macho`, `.bundle`, `.o` (thin 32/64-bit, little/big
   endian, and fat/universal binaries; parser magic is still validated)
 
-Files with recognized extensions that do not start with `MZ`, ELF magic, or a
-recognized Mach-O/fat magic are reported as uninspectable native candidates
-(`completeness.complete=false`), not silently skipped.
+Files with recognized native extensions that do not start with `MZ`, ELF magic,
+or a recognized Mach-O/fat magic are reported as uninspectable native candidates
+(`completeness.complete=false`), not silently skipped. A `.out` file that is
+not named `a.out` and does not carry native magic is treated as ordinary
+content, because `.out` is also used for compiler and analyzer expected-output
+text. Git bundles (`# v2 git bundle` / `# v3 git bundle`) and Mercurial
+bundles (`HG10`/`HG20`) named `.bundle` are not treated as Mach-O candidates.
 
 ### macOS app bundles
 

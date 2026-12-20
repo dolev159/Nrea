@@ -158,10 +158,10 @@ These checks exercise read failures, not publisher authenticity or validation of
 - Loose `.class` files outside archives are not inspected for debug attributes
   (only `.class` entries inside `.jar`/`.war` archives are).
 - Nested archives (for example dependency JARs under `BOOT-INF/lib` in a Spring
-  Boot fat JAR, or JARs embedded inside a WAR) are not recursed into. Entry
-  path checks still apply to their names, but contents of nested archives are
-  not read. `.ear`, `.jmod`, and other Java archive formats are not treated as
-  Java archives.
+  Boot fat JAR, JARs embedded inside a WAR, or nested `.zip`/`.whl` members)
+  are inspected with a bounded nesting depth. Corrupt nested archives mark the
+  scan incomplete. `.ear`, `.jmod`, and other Java archive formats are not
+  treated as Java archives.
 - Only Stored and Deflate ZIP entries can be read with the enabled feature set;
   encrypted or exotic-compression entries cannot be content-inspected.
 - Archive inspection is bounded; very large archives may be reported as

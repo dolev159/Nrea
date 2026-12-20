@@ -1,7 +1,7 @@
 # Real-world public OSS scan results
 
-Generated: `2026-12-20T13:19:59Z`  
-Scanner: `nrea 2.0.0`  
+Generated: `2026-12-20T14:41:51Z`  
+Scanner: `nrea 2.1.0`  
 Measurement: **MEASURED**
 
 These scans ran the freshly built `./target/release/nrea` binary against
@@ -14,171 +14,103 @@ Raw evidence strings are omitted; spot-check notes keep only redacted snippets a
 - Projects in manifest: 70
 - Successfully scanned: 70
 - Clone or scan failures: 0
-- Complete scans: 52
-- Incomplete scans: 18
+- Complete scans: 64
+- Incomplete scans: 6
 - Total files counted in clones: 349961
-- Total NREA findings: 105131
-- Findings by severity: `{"critical": 92, "high": 101126, "low": 1087, "medium": 2826}`
-- Findings by category: `{"architecture-advisory": 76, "asset-exposure": 202, "config-exposure": 153, "debug-posture": 117, "debug-symbol-exposure": 57, "documentation-exposure": 2315, "integrity-missing": 70, "metadata-exposure": 925, "secret-exposure": 540, "source-exposure": 100379, "source-map-exposure": 287, "wasm-metadata": 10}`
-- Scan wall time: 323.942026 s
-- Clone wall time: 197.155076 s
+- Total NREA findings: 166738
+- Findings by severity: `{"critical": 92, "high": 162732, "low": 1087, "medium": 2827}`
+- Findings by category: `{"architecture-advisory": 76, "asset-exposure": 202, "config-exposure": 153, "debug-posture": 117, "debug-symbol-exposure": 58, "documentation-exposure": 2315, "integrity-missing": 70, "metadata-exposure": 925, "secret-exposure": 540, "source-exposure": 161985, "source-map-exposure": 287, "wasm-metadata": 10}`
+- Scan wall time: 215.029059 s
+- Clone wall time: 201.40997 s
 
 ## Host adapters
 
 - Gitleaks on PATH: True
 - Gitleaks version: `8.30.1`
-- Note: gitleaks was installed on PATH during the measured scans, so NREA-EXT-GITLEAKS findings are included.
+- Note: Optional NREA adapters such as Gitleaks run when the tool is installed on PATH.
 
 ## Per-project results
 
 | ID | Category | License | SHA | Files | Findings | Complete | Scan s | Exit | Status |
 |---|---|---|---|---:|---:|---|---:|---:|---|
-| `godot` | games | MIT | `1c20993ef387` | 14486 | 9045 | False | 14.072272 | 1 | EVALUATED |
-| `bevy` | games | Apache-2.0 | `addd6a4822e8` | 3355 | 2115 | True | 3.85817 | 1 | EVALUATED |
-| `godot-demo-projects` | games | MIT | `64e8cd6dd149` | 4104 | 51 | False | 7.67804 | 1 | EVALUATED |
-| `sdl` | games | Zlib | `aaf6c03b93e4` | 2432 | 1662 | True | 4.044766 | 1 | EVALUATED |
-| `raylib` | games | Zlib | `0a770487ac6e` | 1401 | 377 | True | 3.802686 | 1 | EVALUATED |
-| `phaser` | games | MIT | `f23171b8caf4` | 3798 | 2290 | True | 3.294412 | 1 | EVALUATED |
-| `pixijs` | games | MIT | `faa85b9db465` | 3940 | 1675 | True | 2.646482 | 1 | EVALUATED |
-| `gdevelop` | games | MIT | `05fe2942143e` | 6918 | 3693 | False | 17.440475 | 1 | EVALUATED |
-| `veloren` | games | GPL-3.0 | `35a75d57375a` | 11850 | 1032 | True | 9.027817 | 1 | EVALUATED |
-| `supertux` | games | GPL-3.0 | `12c499b8bdc5` | 6331 | 1074 | True | 5.682056 | 1 | EVALUATED |
-| `endless-sky` | games | GPL-3.0 | `5ce50d2f8aa9` | 8104 | 542 | True | 3.455601 | 1 | EVALUATED |
-| `mindustry` | games | GPL-3.0 | `19a0f40d4451` | 4265 | 875 | True | 3.303432 | 1 | EVALUATED |
-| `love2d` | games | Zlib | `ad0304f286a8` | 1251 | 996 | False | 3.861967 | 1 | EVALUATED |
-| `playcanvas` | games | MIT | `02f355152a79` | 3853 | 2033 | True | 12.098922 | 1 | EVALUATED |
-| `babylonjs` | games | Apache-2.0 | `509d03ff874b` | 10195 | 6276 | True | 12.716292 | 1 | EVALUATED |
-| `doom` | games | GPL-2.0 | `a77dfb96cb91` | 165 | 147 | True | 2.058898 | 1 | EVALUATED |
-| `chocolate-doom` | games | GPL-2.0 | `aefc7c0e0175` | 733 | 596 | True | 2.273509 | 1 | EVALUATED |
-| `libgdx` | games | Apache-2.0 | `3879c4e3d59c` | 3859 | 3069 | True | 3.585753 | 1 | EVALUATED |
-| `melonjs` | games | MIT | `5d64a6891566` | 3394 | 1203 | True | 3.561629 | 1 | EVALUATED |
-| `sfml` | games | Zlib | `e4bea241d624` | 831 | 580 | True | 3.068492 | 1 | EVALUATED |
-| `electron-fiddle` | desktop | MIT | `86e1c1f1648e` | 1142 | 711 | False | 3.005571 | 1 | EVALUATED |
-| `tauri` | desktop | Apache-2.0 | `cb5c75809fd0` | 1127 | 532 | False | 2.807707 | 1 | EVALUATED |
-| `marktext` | desktop | MIT | `b35418715b83` | 2154 | 1573 | True | 2.911411 | 1 | EVALUATED |
-| `zettlr` | desktop | GPL-3.0 | `0d6f36fccba5` | 995 | 574 | True | 3.318094 | 1 | EVALUATED |
-| `keepassxc` | desktop | GPL-2.0-or-later | `ba978178bff9` | 1518 | 923 | False | 6.76849 | 1 | EVALUATED |
-| `drawio` | desktop | Apache-2.0 | `a8eacfb7a481` | 3395 | 1086 | False | 7.881479 | 1 | EVALUATED |
-| `obs-studio` | desktop | GPL-2.0 | `8057a2e642bd` | 5272 | 1765 | True | 3.427628 | 1 | EVALUATED |
-| `audacity` | desktop | GPL-3.0 | `be52ddb01954` | 5532 | 4322 | True | 6.350021 | 1 | EVALUATED |
-| `notepad-plus-plus` | desktop | GPL-3.0 | `1c7b23e4e52a` | 2497 | 888 | False | 3.273776 | 1 | EVALUATED |
-| `express` | web | MIT | `43fca52d28a4` | 216 | 2 | True | 2.101176 | 0 | EVALUATED |
-| `nextjs` | web | MIT | `b1679ee0ad73` | 37391 | 19091 | False | 15.855475 | 1 | EVALUATED |
-| `react` | web | MIT | `b8346a23d1f3` | 7353 | 4069 | True | 6.094039 | 1 | EVALUATED |
-| `vue` | web | MIT | `f6d7e14af7f5` | 705 | 507 | True | 2.292385 | 1 | EVALUATED |
-| `svelte` | web | MIT | `bf46b8ef577f` | 10758 | 6047 | True | 3.069576 | 1 | EVALUATED |
-| `nestjs` | web | MIT | `5c944ceeb8ed` | 2842 | 2435 | True | 2.417814 | 1 | EVALUATED |
-| `vite` | web | MIT | `e89f649086e1` | 3059 | 1078 | False | 2.814713 | 1 | EVALUATED |
-| `webpack` | web | MIT | `3b6456a37bfa` | 117066 | 430 | False | 14.845732 | 1 | EVALUATED |
-| `django` | web | BSD-3-Clause | `75c356457b9c` | 7109 | 2957 | False | 3.745567 | 1 | EVALUATED |
-| `flask` | web | BSD-3-Clause | `49943b5a9441` | 236 | 94 | True | 2.04617 | 1 | EVALUATED |
-| `fastapi` | web | MIT | `48f3584d8bf2` | 3304 | 1285 | True | 2.765518 | 1 | EVALUATED |
-| `gin` | web | MIT | `fb80bbdcf8d2` | 130 | 110 | True | 7.063517 | 1 | EVALUATED |
-| `fiber` | web | MIT | `adf3c354ad9f` | 670 | 627 | True | 4.298735 | 1 | EVALUATED |
-| `fastify` | web | MIT | `823281459d16` | 404 | 42 | True | 2.051739 | 1 | EVALUATED |
-| `requests` | python | Apache-2.0 | `76dfda3dbbe3` | 128 | 49 | True | 1.980554 | 1 | EVALUATED |
-| `click` | python | BSD-3-Clause | `656c391b60c9` | 179 | 94 | True | 2.073326 | 1 | EVALUATED |
-| `httpie` | python | BSD-3-Clause | `5b604c37c6c6` | 265 | 148 | True | 2.007239 | 1 | EVALUATED |
-| `ripgrep` | rust | MIT | `3e85c6c148fd` | 230 | 109 | True | 1.98812 | 1 | EVALUATED |
-| `fd` | rust | Apache-2.0 | `d5e53849ce96` | 61 | 27 | True | 1.956672 | 1 | EVALUATED |
-| `bat` | rust | Apache-2.0 | `486090bdb6aa` | 932 | 121 | True | 7.114087 | 1 | EVALUATED |
-| `clap` | rust | Apache-2.0 | `275db34ea9ac` | 645 | 341 | True | 2.242632 | 1 | EVALUATED |
-| `tokio` | rust | MIT | `cd3089e91e79` | 900 | 828 | True | 2.124739 | 1 | EVALUATED |
-| `helix` | rust | MPL-2.0 | `ffcec2edeb99` | 2016 | 476 | True | 2.483767 | 1 | EVALUATED |
-| `fzf` | go | MIT | `9438a918fbde` | 164 | 105 | True | 6.599086 | 1 | EVALUATED |
-| `gh-cli` | go | MIT | `c74e78b8edd6` | 1728 | 1466 | False | 16.256716 | 1 | EVALUATED |
-| `lazygit` | go | MIT | `34d4b7a19338` | 2867 | 2542 | True | 2.997285 | 1 | EVALUATED |
-| `starship` | rust | ISC | `0b9c6b064373` | 834 | 267 | False | 2.393793 | 1 | EVALUATED |
-| `gson` | java | Apache-2.0 | `e44a74aa3147` | 320 | 337 | False | 2.113406 | 1 | EVALUATED |
-| `okhttp` | java | Apache-2.0 | `c7ec98ed33c5` | 845 | 975 | True | 2.389722 | 1 | EVALUATED |
-| `spring-petclinic` | java | Apache-2.0 | `3be767b4d6eb` | 134 | 57 | True | 2.121784 | 1 | EVALUATED |
-| `powershell` | dotnet | MIT | `6460b241f929` | 4579 | 1295 | False | 4.116812 | 1 | EVALUATED |
-| `nginx` | c-cpp | BSD-2-Clause | `b4cf1d277be3` | 544 | 415 | True | 2.446838 | 1 | EVALUATED |
-| `git` | c-cpp | GPL-2.0 | `be38539fbd77` | 4878 | 1059 | False | 3.706806 | 1 | EVALUATED |
-| `jq` | c-cpp | MIT | `dd3604ae37f8` | 439 | 92 | True | 2.254054 | 1 | EVALUATED |
-| `flutter-samples` | mobile | BSD-3-Clause | `6e54d9000b5d` | 2887 | 510 | True | 2.957949 | 1 | EVALUATED |
-| `android-architecture-samples` | mobile | Apache-2.0 | `ee66e1526b84` | 119 | 67 | True | 2.002538 | 1 | EVALUATED |
-| `android-sunflower` | mobile | Apache-2.0 | `2a357a31551b` | 162 | 76 | True | 2.278996 | 1 | EVALUATED |
-| `android-compose-samples` | mobile | Apache-2.0 | `924e1b5587f5` | 1016 | 436 | True | 2.881224 | 1 | EVALUATED |
-| `nowinandroid` | mobile | Apache-2.0 | `2982e63cb691` | 715 | 420 | True | 2.317328 | 1 | EVALUATED |
-| `ionic-framework` | mobile | MIT | `8f055aa32b12` | 10692 | 1919 | True | 3.770008 | 1 | EVALUATED |
-| `react-native-paper` | mobile | MIT | `0df5e655bf87` | 1542 | 421 | True | 3.628541 | 1 | EVALUATED |
+| `godot` | games | MIT | `1c20993ef387` | 14486 | 9800 | False | 12.431769 | 1 | EVALUATED |
+| `bevy` | games | Apache-2.0 | `addd6a4822e8` | 3355 | 2117 | True | 2.363912 | 1 | EVALUATED |
+| `godot-demo-projects` | games | MIT | `64e8cd6dd149` | 4104 | 518 | True | 5.987465 | 1 | EVALUATED |
+| `sdl` | games | Zlib | `aaf6c03b93e4` | 2432 | 1664 | True | 2.990859 | 1 | EVALUATED |
+| `raylib` | games | Zlib | `0a770487ac6e` | 1401 | 377 | True | 2.25101 | 1 | EVALUATED |
+| `phaser` | games | MIT | `f23171b8caf4` | 3798 | 3497 | True | 2.085007 | 1 | EVALUATED |
+| `pixijs` | games | MIT | `faa85b9db465` | 3940 | 1691 | True | 1.13113 | 1 | EVALUATED |
+| `gdevelop` | games | MIT | `05fe2942143e` | 6918 | 4385 | True | 22.960021 | 1 | EVALUATED |
+| `veloren` | games | GPL-3.0 | `35a75d57375a` | 11850 | 1032 | True | 14.197914 | 1 | EVALUATED |
+| `supertux` | games | GPL-3.0 | `12c499b8bdc5` | 6331 | 1074 | True | 5.748083 | 1 | EVALUATED |
+| `endless-sky` | games | GPL-3.0 | `5ce50d2f8aa9` | 8104 | 542 | True | 2.709747 | 1 | EVALUATED |
+| `mindustry` | games | GPL-3.0 | `19a0f40d4451` | 4265 | 877 | True | 3.098489 | 1 | EVALUATED |
+| `love2d` | games | Zlib | `ad0304f286a8` | 1251 | 996 | True | 4.16846 | 1 | EVALUATED |
+| `playcanvas` | games | MIT | `02f355152a79` | 3853 | 2553 | True | 16.872069 | 1 | EVALUATED |
+| `babylonjs` | games | Apache-2.0 | `509d03ff874b` | 10195 | 6508 | True | 18.210808 | 1 | EVALUATED |
+| `doom` | games | GPL-2.0 | `a77dfb96cb91` | 165 | 147 | True | 1.106785 | 1 | EVALUATED |
+| `chocolate-doom` | games | GPL-2.0 | `aefc7c0e0175` | 733 | 596 | True | 1.24333 | 1 | EVALUATED |
+| `libgdx` | games | Apache-2.0 | `3879c4e3d59c` | 3859 | 3069 | True | 2.753801 | 1 | EVALUATED |
+| `melonjs` | games | MIT | `5d64a6891566` | 3394 | 1788 | True | 3.299517 | 1 | EVALUATED |
+| `sfml` | games | Zlib | `e4bea241d624` | 831 | 580 | True | 2.128681 | 1 | EVALUATED |
+| `electron-fiddle` | desktop | MIT | `86e1c1f1648e` | 1142 | 770 | True | 1.539811 | 1 | EVALUATED |
+| `tauri` | desktop | Apache-2.0 | `cb5c75809fd0` | 1127 | 564 | True | 1.149213 | 1 | EVALUATED |
+| `marktext` | desktop | MIT | `b35418715b83` | 2154 | 1580 | True | 1.141337 | 1 | EVALUATED |
+| `zettlr` | desktop | GPL-3.0 | `0d6f36fccba5` | 995 | 591 | True | 1.743122 | 1 | EVALUATED |
+| `keepassxc` | desktop | GPL-2.0-or-later | `ba978178bff9` | 1518 | 924 | True | 1.442272 | 1 | EVALUATED |
+| `drawio` | desktop | Apache-2.0 | `a8eacfb7a481` | 3395 | 1304 | True | 6.622336 | 1 | EVALUATED |
+| `obs-studio` | desktop | GPL-2.0 | `8057a2e642bd` | 5272 | 1765 | True | 2.091266 | 1 | EVALUATED |
+| `audacity` | desktop | GPL-3.0 | `be52ddb01954` | 5532 | 4355 | True | 4.939244 | 1 | EVALUATED |
+| `notepad-plus-plus` | desktop | GPL-3.0 | `1c7b23e4e52a` | 2497 | 1294 | True | 2.160043 | 1 | EVALUATED |
+| `express` | web | MIT | `43fca52d28a4` | 216 | 144 | True | 0.75669 | 1 | EVALUATED |
+| `nextjs` | web | MIT | `b1679ee0ad73` | 37391 | 30434 | False | 7.000684 | 1 | EVALUATED |
+| `react` | web | MIT | `b8346a23d1f3` | 7353 | 4787 | True | 1.961674 | 1 | EVALUATED |
+| `vue` | web | MIT | `f6d7e14af7f5` | 705 | 541 | True | 0.918283 | 1 | EVALUATED |
+| `svelte` | web | MIT | `bf46b8ef577f` | 10758 | 9749 | True | 1.521735 | 1 | EVALUATED |
+| `nestjs` | web | MIT | `5c944ceeb8ed` | 2842 | 2440 | True | 1.228046 | 1 | EVALUATED |
+| `vite` | web | MIT | `e89f649086e1` | 3059 | 1847 | False | 1.1965 | 1 | EVALUATED |
+| `webpack` | web | MIT | `3b6456a37bfa` | 117066 | 39502 | False | 10.01399 | 1 | EVALUATED |
+| `django` | web | BSD-3-Clause | `75c356457b9c` | 7109 | 3010 | True | 2.352579 | 1 | EVALUATED |
+| `flask` | web | BSD-3-Clause | `49943b5a9441` | 236 | 94 | True | 0.916921 | 1 | EVALUATED |
+| `fastapi` | web | MIT | `48f3584d8bf2` | 3304 | 1289 | True | 1.459022 | 1 | EVALUATED |
+| `gin` | web | MIT | `fb80bbdcf8d2` | 130 | 110 | True | 0.952566 | 1 | EVALUATED |
+| `fiber` | web | MIT | `adf3c354ad9f` | 670 | 627 | True | 1.418569 | 1 | EVALUATED |
+| `fastify` | web | MIT | `823281459d16` | 404 | 313 | True | 0.863835 | 1 | EVALUATED |
+| `requests` | python | Apache-2.0 | `76dfda3dbbe3` | 128 | 49 | True | 0.812522 | 1 | EVALUATED |
+| `click` | python | BSD-3-Clause | `656c391b60c9` | 179 | 94 | True | 0.83404 | 1 | EVALUATED |
+| `httpie` | python | BSD-3-Clause | `5b604c37c6c6` | 265 | 148 | True | 0.878848 | 1 | EVALUATED |
+| `ripgrep` | rust | MIT | `3e85c6c148fd` | 230 | 109 | True | 0.818599 | 1 | EVALUATED |
+| `fd` | rust | Apache-2.0 | `d5e53849ce96` | 61 | 27 | True | 0.729184 | 1 | EVALUATED |
+| `bat` | rust | Apache-2.0 | `486090bdb6aa` | 932 | 127 | True | 0.995727 | 1 | EVALUATED |
+| `clap` | rust | Apache-2.0 | `275db34ea9ac` | 645 | 341 | True | 0.887239 | 1 | EVALUATED |
+| `tokio` | rust | MIT | `cd3089e91e79` | 900 | 828 | True | 0.900393 | 1 | EVALUATED |
+| `helix` | rust | MPL-2.0 | `ffcec2edeb99` | 2016 | 481 | True | 1.019024 | 1 | EVALUATED |
+| `fzf` | go | MIT | `9438a918fbde` | 164 | 105 | True | 0.8921 | 1 | EVALUATED |
+| `gh-cli` | go | MIT | `c74e78b8edd6` | 1728 | 1545 | False | 1.42747 | 1 | EVALUATED |
+| `lazygit` | go | MIT | `34d4b7a19338` | 2867 | 2542 | True | 1.219823 | 1 | EVALUATED |
+| `starship` | rust | ISC | `0b9c6b064373` | 834 | 268 | True | 1.168141 | 1 | EVALUATED |
+| `gson` | java | Apache-2.0 | `e44a74aa3147` | 320 | 337 | True | 0.963891 | 1 | EVALUATED |
+| `okhttp` | java | Apache-2.0 | `c7ec98ed33c5` | 845 | 975 | True | 1.128999 | 1 | EVALUATED |
+| `spring-petclinic` | java | Apache-2.0 | `3be767b4d6eb` | 134 | 57 | True | 0.775462 | 1 | EVALUATED |
+| `powershell` | dotnet | MIT | `6460b241f929` | 4579 | 1295 | True | 2.815427 | 1 | EVALUATED |
+| `nginx` | c-cpp | BSD-2-Clause | `b4cf1d277be3` | 544 | 415 | True | 1.096631 | 1 | EVALUATED |
+| `git` | c-cpp | GPL-2.0 | `be38539fbd77` | 4878 | 1066 | False | 2.095938 | 1 | EVALUATED |
+| `jq` | c-cpp | MIT | `dd3604ae37f8` | 439 | 93 | True | 0.948672 | 1 | EVALUATED |
+| `flutter-samples` | mobile | BSD-3-Clause | `6e54d9000b5d` | 2887 | 512 | True | 1.560812 | 1 | EVALUATED |
+| `android-architecture-samples` | mobile | Apache-2.0 | `ee66e1526b84` | 119 | 67 | True | 0.753112 | 1 | EVALUATED |
+| `android-sunflower` | mobile | Apache-2.0 | `2a357a31551b` | 162 | 76 | True | 0.936635 | 1 | EVALUATED |
+| `android-compose-samples` | mobile | Apache-2.0 | `924e1b5587f5` | 1016 | 436 | True | 1.39012 | 1 | EVALUATED |
+| `nowinandroid` | mobile | Apache-2.0 | `2982e63cb691` | 715 | 420 | True | 0.982632 | 1 | EVALUATED |
+| `ionic-framework` | mobile | MIT | `8f055aa32b12` | 10692 | 2029 | True | 1.695412 | 1 | EVALUATED |
+| `react-native-paper` | mobile | MIT | `0df5e655bf87` | 1542 | 451 | True | 2.173611 | 1 | EVALUATED |
 
 ## Incomplete scans
 
 ### `godot`
 
-- skipped `modules/zip/tests/data/test.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
 - note: Godot PCK 'misc/dist/apple_embedded_xcode/data.pck' could not be inspected: archive file is empty (not a readable Godot PCK archive)
-- note: Native binary 'modules/gdscript/tests/scripts/analyzer/errors/abstract_methods.out' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes ...
-- note: Native binary 'modules/gdscript/tests/scripts/analyzer/errors/annotation_non_constant_parameter.out' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecogn...
-- note: Native binary 'modules/gdscript/tests/scripts/analyzer/errors/assign_constant.out' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes [...
-
-### `godot-demo-projects`
-
-- skipped `loading/runtime_save_load/examples/misc/example.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `xr/openxr_spectator_view/openxr_spectator_view_demo.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'loading/runtime_save_load/examples/misc/example.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'xr/openxr_spectator_view/openxr_spectator_view_demo.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: 2 packed archive(s) were not inspected; see completeness.skipped.
-- note: 3 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.
-
-### `gdevelop`
-
-- skipped `newIDE/app/scripts/external-libs/zip.js.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `newIDE/app/scripts/external-libs/zlib-asm.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `newIDE/electron-app/app/extensions/ReactDeveloperTools.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'newIDE/app/scripts/external-libs/zip.js.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'newIDE/app/scripts/external-libs/zlib-asm.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'newIDE/electron-app/app/extensions/ReactDeveloperTools.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: 3 packed archive(s) were not inspected; see completeness.skipped.
-
-### `love2d`
-
-- skipped `testing/resources/test.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'testing/resources/test.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: 1 packed archive(s) were not inspected; see completeness.skipped.
-- note: 2 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.
-
-### `electron-fiddle`
-
-- skipped `packages/app/src/fiddle/test-fixtures/minimal-repro.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `packages/core/tests/fixtures/electron-v12.0.15.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `packages/core/tests/fixtures/electron-v13.1.7.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'packages/app/src/fiddle/test-fixtures/minimal-repro.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'packages/core/tests/fixtures/electron-v12.0.15.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'packages/core/tests/fixtures/electron-v13.1.7.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: 3 packed archive(s) were not inspected; see completeness.skipped.
-
-### `tauri`
-
-- skipped `crates/tauri/test/updater/fixture/archives/archive.windows.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'crates/tauri/test/updater/fixture/archives/archive.windows.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: 1 packed archive(s) were not inspected; see completeness.skipped.
-- note: 2 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.
-
-### `keepassxc`
-
-- skipped `share/windows/installer-wizard.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'share/windows/installer-wizard.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: 1 packed archive(s) were not inspected; see completeness.skipped.
-- note: 2 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.
-
-### `drawio`
-
-- note: Java archive 'etc/build/compiler.jar': nested archive entry 'externs.zip' was not inspected; nested archives are reported as partially inspected
-- note: Java archive 'src/main/webapp/WEB-INF/lib/ehcache-3.8.1.jar': nested archive entry 'org/ehcache/sizeof/impl/sizeof-agent.jar' was not inspected; nested archives are reported as ...
-- note: Java archive inspection was incomplete because one or more archive entries could not be fully inspected.
+- note: 1 Godot PCK archive(s) could not be inspected; see completeness.notes for per-archive reasons.
 - note: 1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.
-
-### `notepad-plus-plus`
-
-- skipped `PowerEditor/scintilla.original.forUpdating/lexilla560.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `PowerEditor/scintilla.original.forUpdating/scintilla570.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'PowerEditor/scintilla.original.forUpdating/lexilla560.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'PowerEditor/scintilla.original.forUpdating/scintilla570.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: 2 packed archive(s) were not inspected; see completeness.skipped.
-- note: 3 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.
 
 ### `nextjs`
 
@@ -188,10 +120,10 @@ Raw evidence strings are omitted; spot-check notes keep only redacted snippets a
 - skipped `test/development/app-dir/hmr-symlink/app/symlink-link/page.tsx`: symlink or reparse point not followed
 - skipped `test/e2e/app-dir/next-condition/fixtures/instrumentation/sym-linked-packages`: symlink or reparse point not followed
 - skipped `test/e2e/app-dir/next-condition/fixtures/middleware/sym-linked-packages`: symlink or reparse point not followed
-- note: Packed archive 'examples/cms-kontent-ai/kontent-ai-backup.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'examples/cms-sitefinity/sitefinity/SitefinityExport.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'test/e2e/link-on-navigate-prop/public/zip.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'turbopack/crates/turbopack-go/tests/dependency-proxy/example.com/library/@v/v1.0.0.zip' was not inspected by the built-in scanner; results for its contents are n...
+- note: Packed archive 'test/e2e/link-on-navigate-prop/public/zip.zip' could not be inspected: archive is not a readable zip/jar archive (missing end-of-central-directory)
+- note: Native binary 'turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/ffmpeg-installer/ffmpeg.exe' could not be inspected: not a readable PE/ELF/Mach-O native binary...
+- note: WebAssembly metadata incomplete for 'turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/import-meta-resolve/node_modules/dep/dist/asset-cjs.wasm': truncated header.
+- note: WebAssembly metadata incomplete for 'turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/import-meta-resolve/node_modules/dep/dist/asset.wasm': truncated header.
 
 ### `vite`
 
@@ -211,74 +143,24 @@ Raw evidence strings are omitted; spot-check notes keep only redacted snippets a
 - note: WebAssembly metadata incomplete for 'test/configCases/errors/sync-wasm-generate-error/broken.wasm': section extends beyond module.
 - note: 1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.
 
-### `django`
-
-- skipped `tests/fixtures/fixtures/dotted.folder/fixture2.json.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `tests/fixtures/fixtures/fixture4.json.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `tests/fixtures/fixtures/fixture5.json.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `tests/utils_tests/archives/foobar.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `tests/utils_tests/archives/leadpath_foobar.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `tests/utils_tests/traversal_archives/traversal_disk_win.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'tests/fixtures/fixtures/dotted.folder/fixture2.json.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'tests/fixtures/fixtures/fixture4.json.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'tests/fixtures/fixtures/fixture5.json.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'tests/utils_tests/archives/foobar.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-
 ### `gh-cli`
 
-- skipped `pkg/cmd/attestation/test/data/gh_2.60.1_windows_arm64.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `pkg/cmd/attestation/test/data/github_release_artifact.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `pkg/cmd/attestation/test/data/github_release_artifact_invalid.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'pkg/cmd/attestation/test/data/gh_2.60.1_windows_arm64.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'pkg/cmd/attestation/test/data/github_release_artifact.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 'pkg/cmd/attestation/test/data/github_release_artifact_invalid.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: 3 packed archive(s) were not inspected; see completeness.skipped.
-
-### `starship`
-
-- skipped `docs/guide/README.md`: symlink or reparse point not followed
-- skipped `docs/public/config-schema.json`: symlink or reparse point not followed
-- skipped `docs/public/icon.png`: symlink or reparse point not followed
-- skipped `docs/public/install.sh`: symlink or reparse point not followed
-- skipped `docs/public/logo.png`: symlink or reparse point not followed
-- skipped `docs/public/logo.svg`: symlink or reparse point not followed
-- note: Native binary 'src/test/fixtures/git-repo-sha256.bundle' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes [23, 20, 76, 33]
-- note: Native binary 'src/test/fixtures/git-repo.bundle' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes [23, 20, 76, 32]
-- note: Native binary 'src/test/fixtures/hg-repo.bundle' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes [48, 47, 32, 30]
-- note: 3 native binary/binaries could not be inspected; see completeness.notes for per-file reasons.
-
-### `gson`
-
-- skipped `metrics/src/main/resources/ParseBenchmarkData.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'metrics/src/main/resources/ParseBenchmarkData.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
+- skipped `pkg/cmd/attestation/test/data/github_release_artifact_invalid.zip`: packed archive could not be inspected: archive is not a readable zip/jar archive (missing end-of-central-directory)
+- note: Packed archive 'pkg/cmd/attestation/test/data/github_release_artifact_invalid.zip' could not be inspected: archive is not a readable zip/jar archive (missing end-of-central-dire...
+- note: Packed archive inspection was incomplete or truncated; see completeness notes.
 - note: 1 packed archive(s) were not inspected; see completeness.skipped.
 - note: 2 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.
-
-### `powershell`
-
-- skipped `test/powershell/engine/Help/assets/Microsoft.PowerShell.Archive_eb74e8da-9ae2-482a-a648-e96550fb8733_en-US_HelpContent.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `test/powershell/engine/Help/assets/Microsoft.PowerShell.Core_00000000-0000-0000-0000-000000000000_en-US_HelpContent.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `test/powershell/engine/Help/assets/Microsoft.PowerShell.Diagnostics_ca046f10-ca64-4740-8ff9-2565dba61a4f_en-US_helpcontent.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `test/powershell/engine/Help/assets/Microsoft.PowerShell.Host_56d66100-99a0-4ffc-a12d-eee9a6718aef_en-US_helpcontent.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `test/powershell/engine/Help/assets/Microsoft.PowerShell.Management_eefcb906-b326-4e99-9f54-8b4bb6ef3c6d_en-US_helpcontent.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `test/powershell/engine/Help/assets/Microsoft.PowerShell.Security_a94c8c7e-9810-47c0-b8af-65089c13a35a_en-US_helpcontent.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Archive_eb74e8da-9ae2-482a-a648-e96550fb8733_en-US_HelpContent.zip' was not inspected by the built-in sca...
-- note: Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Core_00000000-0000-0000-0000-000000000000_en-US_HelpContent.zip' was not inspected by the built-in scanne...
-- note: Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Diagnostics_ca046f10-ca64-4740-8ff9-2565dba61a4f_en-US_helpcontent.zip' was not inspected by the built-in...
-- note: Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Host_56d66100-99a0-4ffc-a12d-eee9a6718aef_en-US_helpcontent.zip' was not inspected by the built-in scanne...
 
 ### `git`
 
 - skipped `RelNotes`: symlink or reparse point not followed
 - skipped `subprojects/git-gui`: symlink or reparse point not followed
 - skipped `subprojects/gitk`: symlink or reparse point not followed
-- skipped `t/t5003/infozip-symlinks.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `t/t5004/big-pack.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- skipped `t/t5004/empty.zip`: packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete
-- note: Packed archive 't/t5003/infozip-symlinks.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 't/t5004/big-pack.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: Packed archive 't/t5004/empty.zip' was not inspected by the built-in scanner; results for its contents are not claimed.
-- note: 3 packed archive(s) were not inspected; see completeness.skipped.
+- skipped `t/t5000/huge-and-future.tar`: packed archive could not be inspected: TAR entry extends beyond archive bounds
+- note: Packed archive 't/t5000/huge-and-future.tar' could not be inspected: TAR entry extends beyond archive bounds
+- note: Packed archive inspection was incomplete or truncated; see completeness notes.
+- note: 1 packed archive(s) were not inspected; see completeness.skipped.
+- note: 5 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.
 
 
 ## Spot-check notes
@@ -289,24 +171,24 @@ which is expected on a public checkout and is not a packaged-release score.
 
 ### `godot`
 
-- `NREA-EXT-GITLEAKS` `tests/data/crypto/in.key` — tp-test-fixture: Spot-checked: tests/data/crypto/in.key exists and contains a PEM private-key header used as Godot crypto test data. (evidence sha256 `8cf42b4ea217d3f26a438b5acc571fcf15659bc12d5baeb96830a0aba3fdc4e7`)
-- `NREA-SEC-001` `tests/data/crypto/in.key` — tp-test-fixture: Spot-checked: tests/data/crypto/in.key exists and contains a PEM private-key header used as Godot crypto test data. (evidence sha256 `449bf3178d8de1a182c350291f72f6ab3f10865e06cd8bb041727eb335286b9c`)
+- `NREA-EXT-GITLEAKS` `tests/data/crypto/in.key` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `8cf42b4ea217d3f26a438b5acc571fcf15659bc12d5baeb96830a0aba3fdc4e7`)
+- `NREA-SEC-001` `tests/data/crypto/in.key` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `449bf3178d8de1a182c350291f72f6ab3f10865e06cd8bb041727eb335286b9c`)
 - `NREA-SRC-001` `core/config/engine.cpp` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `dc7059ea72f8db6587bb535b8063d78975ead8578ac77b472b0f701b979798f5`)
 - `NREA-DBG-002` `misc/dist/macos/editor_debug.entitlements` — tp-or-debug-posture: Native/debug artifact or posture finding on a public source or vendor tree. (evidence sha256 `99402c40ad9c7ab4bbab7014ea5a1fe7c063569d397672f9b6537ae7e343662e`)
 
 ### `bevy`
 
-- `NREA-SRC-001` `.github/start-wasm-example/playwright.config.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `96a87220ee27c406cc70a195bf4af715b4f819e8ebe808a5f93055fad4c2cc3a`)
-- `NREA-EXT-GITLEAKS` `crates/bevy_core_pipeline/src/core_2d/mod.rs` — possible-fp: Spot-checked: Gitleaks generic-api-key matched Bevy pipeline source at line 168; the line is ordinary source, not an API-key assignment. (evidence sha256 `64d4440bafa40ffe7b7ffb8f258d2922049543a34d44af6fa14bc49081ec4991`)
+- `NREA-SRC-001` `.github/start-mobile-example/mobile.conf.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `b64c2478046d806bbfe5ab84933444d4c35eea3e4c7e5a38d64e5d1427c09adf`)
+- `NREA-EXT-GITLEAKS` `crates/bevy_core_pipeline/src/core_2d/mod.rs` — possible-fp: External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential. (evidence sha256 `64d4440bafa40ffe7b7ffb8f258d2922049543a34d44af6fa14bc49081ec4991`)
 - `NREA-JAR-002` `examples/mobile/android/gradle/wrapper/gradle-wrapper.jar` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `c986c2022663bb9378ccd6fb6a3b3e3f34350ac083ff89399658c6fde8138e66`)
 - `NREA-JAR-004` `examples/mobile/android/gradle/wrapper/gradle-wrapper.jar!org/gradle/internal/file/PathTraversalChecker.class` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `8031a5b9165ec168f3f8fcbf2fabf2893213deca2729ec38014f4ac4fa14ef1c`)
 
 ### `godot-demo-projects`
 
+- `NREA-SRC-001` `2d/bullet_shower/bullets.gd` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `e7d02a9f217d08d6c2ab33d9cd61f08fad12ad9dabefebf4a7f9945199981592`)
 - `NREA-EXT-GITLEAKS` `3d/material_testers/backgrounds/experiment.hdr` — possible-fp: External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential. (evidence sha256 `5bbacabeb7efce7f2beae87bee5a4b74f83cbb0a3fc34ca345d3339f0fc28cf8`)
-- `NREA-SRC-001` `misc/os_test/CSharpTest.cs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `9114b038c05aea6740fccd9017d4f358af6bc087f1fce1bc10ebea32fc98fcb6`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `99825a22d16191bf6bc8e7cfcd247251cac1ef54837b805a7135002f0205078d`)
-- `NREA-SRC-001` `mono/2.5d/addons/node25d-cs/Basis25D.cs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `fc12367e6e39b1abfdcd6dc95c94363d58b9f15f810995ffb468f459f34bd10b`)
+- `NREA-SRC-001` `2d/bullet_shower/player.gd` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `6c736019f2dc9958cb141852a25b2ccfcf16a5005085ce835db6e138579b3611`)
 
 ### `sdl`
 
@@ -324,17 +206,17 @@ which is expected on a public checkout and is not a packaged-release score.
 
 ### `phaser`
 
-- `NREA-SRC-001` `scripts/tsgen/src/Parser.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `c5a7351328b5168278299efd1251a8cc4dfcbbd3587135ac5051f963d424aead`)
+- `NREA-SRC-001` `config/webpack-nospector.config.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `abf46b2a7135e77c1ee31d663413c70e2459bd786a0e4c000d4d67966c0fe9bc`)
 - `NREA-EXT-GITLEAKS` `tests/loader/filetypes/PCTAtlasFile.test.js` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `5730b0b3bccf40d1d597fd7ceb7dc7fb6ac1c6d67ce290b01dc2f21bc724037f`)
 - `NREA-MAP-001` `scripts/tsgen/bin/Parser.js.map` — tp: Source map artifact is present at the reported path. (evidence sha256 `c24eddbb13ca76ccfcec306bc4034928df81e69b58152d783e5a973f243ccb4e`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `eb5759b824a585777f525c51688637cedd22d4b2e83c214dd79ef01e0adafc4e`)
 
 ### `pixijs`
 
-- `NREA-SRC-001` `.stackblitz/base/src/index.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `a7ce964958b3cecdb0d823be324daf20a0d30b64ab450bac5a17dc292efab540`)
+- `NREA-SRC-001` `.configs/dts.config.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `5cfff21ac6917083c0a9e64a3622e84513c95bd88d6d6557548267177537b470`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `b688a9953491fd924e4f4782cb7b3f87a74e59e91504f2468c08f954d29a97ba`)
-- `NREA-SRC-001` `.stackblitz/bunny-mark/src/Bunny.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `2be1ef4db74b33dc009811624abd0826df7a2089023c1a9ada5c5fddd7fb31a6`)
-- `NREA-SRC-001` `.stackblitz/bunny-mark/src/index.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `015cd09d5361aa097d71f97e078c0a4f0820a6ddba1ac44a9755e66b3d4279f6`)
+- `NREA-SRC-001` `.configs/jest.config.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `88596bd9ae5c928f956afd07608b0a54ce084d0bf82af17275d3d6c7c9c0a7fe`)
+- `NREA-SRC-001` `.configs/rollup.config.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `3700490932eb59bbf92a4a468086e0a30175f79e1a5203e1bf135b69ff3c1bee`)
 
 ### `gdevelop`
 
@@ -380,14 +262,14 @@ which is expected on a public checkout and is not a packaged-release score.
 
 ### `playcanvas`
 
-- `NREA-SRC-001` `examples/src/app/categories.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `4d3717877b3a296b28166c4c8a3c65b7c3ead4f71ffbdf0d770d00e2386bc2fc`)
+- `NREA-SRC-001` `build.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `2cd4ddd1b5dd096e7abd3ec6c20082b9fd14c8e85e82842e8bfac55b240ce77c`)
 - `NREA-DOC-001` `src/scene/shader-lib/glsl/chunks/internal/frag/cookie-blit-2d.js` — possible-fp: Internal-doc rule matched a source file path; sampled Godot Android Java sources were ordinary code, not writeups. (evidence sha256 `d9c6f0dc119713facc6cf06b895a456be94330d092591c9dd177bfa5958c9cd2`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `4fa7114e5430fab26794834c4b34d053134d961d67d39e05ccb632a07d4f6ee9`)
-- `NREA-SRC-001` `examples/src/app/components/CategoryPanel.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `bd96a9bdf32226b02fc388d4069eab1fa5c118dd2d09d5fa7510a06384c6f8bd`)
+- `NREA-SRC-001` `eslint.config.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `7a29c9f3c73dacd9abb889a7a35a7c0a51600b067e1b099ee90a2bcb4b62b6d7`)
 
 ### `babylonjs`
 
-- `NREA-SRC-001` `packages/dev/addons/src/atmosphere/atmosphere.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `3c84945464743e4ddae07fc5b3105f8515e8aa3ba529247852edf54169de4875`)
+- `NREA-SRC-001` `.azure-pipelines/scripts/validate-public-report.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `ddfbddd92508ad61feafb1765d9a6d78a73206a77882aa93423b1addaf5ccfc6`)
 - `NREA-EXT-GITLEAKS` `packages/dev/sharedUiComponents/src/fluent/primitives/accordion.contexts.tsx` — possible-fp: External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential. (evidence sha256 `ef76d382ea508fd97d62f2551e9c28a65a3b44f5c66f266e0ce457476a680742`)
 - `NREA-CFG-001` `packages/public/@babylonjs/viewer/assets/photoStudio.env` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `44bfa95fcdbdc6f8656824f060a273153b7e8ee357583592345ed06a4d406274`)
 - `NREA-MAP-001` `packages/tools/babylonServer/public/uiControls/babylon.uiControls.max.js.map` — tp: Source map artifact is present at the reported path. (evidence sha256 `ee829062b2e8994675e01c94f43701fb1b571bc7ce5bfd9fcc9307ca6573f4ce`)
@@ -415,10 +297,10 @@ which is expected on a public checkout and is not a packaged-release score.
 
 ### `melonjs`
 
-- `NREA-SRC-001` `packages/capacitor-plugin/scripts/build.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `61e8fe3189507e8d7d3a65aed5a0a4b570ff64609fa62b59fb0d900b1d42f927`)
+- `NREA-SRC-001` `eslint.config.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `bfe80fa6876c8cb34249beb916476432aa52cf68723ef946a4e82745b9523692`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `6e036cfed641a8e49a9c848859d75ca2ba5f2650a4112b8f6ae4fd207216c52c`)
+- `NREA-SRC-001` `packages/capacitor-plugin/scripts/build.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `61e8fe3189507e8d7d3a65aed5a0a4b570ff64609fa62b59fb0d900b1d42f927`)
 - `NREA-SRC-001` `packages/capacitor-plugin/scripts/clean.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `e5b81e0a30e4877f7d3af5e76873ae45d4065cf0856aca5dbd040cc2a05f54ed`)
-- `NREA-SRC-001` `packages/capacitor-plugin/src/back-event.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `f68ce224c4117dd17a5db6e49a05dbd2414d281bb418fc793747e59827ecaa12`)
 
 ### `sfml`
 
@@ -430,7 +312,7 @@ which is expected on a public checkout and is not a packaged-release score.
 ### `electron-fiddle`
 
 - `NREA-SEC-004` `.yarn/releases/yarn-4.10.3.cjs` — needs-review: Secret-rule hit; evidence redacted. Review whether this is live credential material or a detector match. (evidence sha256 `7dc4e2dac998980eb3b003b5bd3cd5c85e9c591a715fa2457f85322525a64b4a`)
-- `NREA-SRC-001` `packages/app/e2e/cli.e2e.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `b1f5d1f09e8fc6ad18031841f3b95e912e99d944024795b4c5ac5897bee3978d`)
+- `NREA-SRC-001` `.yarn/releases/yarn-4.10.3.cjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `d3737b3f3eac1966a9d152e42323bb9a8a5bf827a1a7c81dbaa60a53021d8ea5`)
 - `NREA-EXT-GITLEAKS` `packages/app/src/main/modules/npm-client.ts` — possible-fp: External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential. (evidence sha256 `dcc183c2a212777c73322a4831eb827faf3a6201f33d946ecaec20400e3eaa48`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `a66ce1af73da5a4679b62aed3241a009cfdeca11f030793b1998c641da81299e`)
 
@@ -438,34 +320,34 @@ which is expected on a public checkout and is not a packaged-release score.
 
 - `NREA-EXT-GITLEAKS` `crates/tauri-macos-sign/tests/fixtures/bundle.pem` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `8cf42b4ea217d3f26a438b5acc571fcf15659bc12d5baeb96830a0aba3fdc4e7`)
 - `NREA-SEC-001` `crates/tauri-macos-sign/tests/fixtures/bundle.pem` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `3c64fb1b537d902bb30433a3f1817d83453853367033fc78057a49fe13530792`)
-- `NREA-SRC-001` `bench/src/build_benchmark_jsons.rs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `f2a7914ff59e45a601411290cea16d0638ad0496ac7652437e692469cab58850`)
+- `NREA-SRC-001` `.scripts/ci/check-change-tags.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `73dec16b3906c787e02da61ba48673b2b1a9d611beabdf15d6e9cad9398aafc1`)
 - `NREA-NATIVE-002` `crates/tauri-bundler/src/bundle/windows/vswhere.exe` — tp-or-debug-posture: Native/debug artifact or posture finding on a public source or vendor tree. (evidence sha256 `ab02ed730ed9c98e9434d82c8294df3e3762c394e8f440ce3dae9cbc4d1ac7c5`)
 
 ### `marktext`
 
-- `NREA-SRC-001` `packages/desktop/electron.vite.config.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `39aa43c88a64233fc1cf16c82ec84dc7b882294f9da2a60a2a609e43f871c340`)
+- `NREA-SRC-001` `eslint.config.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `1410020ffab36c16db78b404286d9b8472c1354bfbffee446e1479ac5cadc942`)
 - `NREA-DBG-002` `packages/desktop/package.json` — tp-or-debug-posture: Native/debug artifact or posture finding on a public source or vendor tree. (evidence sha256 `ac2c1ebdf01643e3ee9897e47a946bed520db2a85041d624d036b235b1d1b865`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `dde65a095f1d43e6b7d400d6d76d948a59ac193f31e5457ae603b6edf74ff1bc`)
 - `NREA-ARCH-001` `AGENTS.md` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `7a787f5447175d77bfd411ecc12ad4a0b3b0e1aac91878a744f2cb0401a3ae94`)
 
 ### `zettlr`
 
-- `NREA-SRC-001` `scripts/assets/nightly-index.php` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `feea039f199349410e4ce8b9fc22fc0e2750a2b7ea48fe0db87e1502dfaf0267`)
+- `NREA-SRC-001` `.mocharc.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `eab616ea7607b097a9b1b84aaaa692477e5b97a0ce13e3ef437997b5f1005634`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `835bc284140765d4dd0efe0b04e7dedfe8760443e75b70f33c30d9eb62cefb82`)
 - `NREA-ARCH-001` `electron-builder.yml` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `7a787f5447175d77bfd411ecc12ad4a0b3b0e1aac91878a744f2cb0401a3ae94`)
-- `NREA-SRC-001` `source/app/app-service-container.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `ca8cddc36f978076463e8798a99c6100452692a0bd057c7a5d9eea2b57726c0a`)
+- `NREA-SRC-001` `eslint.config.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `3bdc8c8c54260d05ba7bc90f9989a4ecd46836ab2ec568d2b44acd02422f5590`)
 
 ### `keepassxc`
 
 - `NREA-EXT-GITLEAKS` `src/core/EntryAttributes.cpp` — possible-fp: External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential. (evidence sha256 `a616dd499ac342842b2040ab621eccd302649b6c97928d78ab9e600c4953df1a`)
-- `NREA-SEC-001` `tests/TestOpenSSHKey.cpp` — tp-test-fixture: Spot-checked: KeePassXC unit test source embeds OpenSSH key fixture material. (evidence sha256 `7c6fd056b3a90a7480af67fb4f483c1724b40720288470f25f13dffdd5a7bd22`)
+- `NREA-SEC-001` `tests/TestOpenSSHKey.cpp` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `7c6fd056b3a90a7480af67fb4f483c1724b40720288470f25f13dffdd5a7bd22`)
 - `NREA-SRC-001` `cmake/compiler-checks/macos/control_biometry_support.mm` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `ca530c5689b78cfb4651fbddf90fd76843668779dc733aa84d14108b9c8dd6fb`)
 - `NREA-SEC-004` `tests/TestSharing.cpp` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `35af035480e6da3b74fbb5bbad78bdf9f7d3ae05b181a6df1f587646f9eda2b1`)
 
 ### `drawio`
 
 - `NREA-JAR-001` `etc/build/compiler.jar!OSGI-OPT/src/org/kohsuke/args4j/Argument.java` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `ef7ee77f4042fcef33208c234d67b9133067a771efce805cfe264c29b92ac705`)
-- `NREA-SRC-001` `etc/i18n/check-translations.py` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `3449d5c286dfaab95221007ab51038489558c584a1ca2b4dd830a0a040a64924`)
+- `NREA-SRC-001` `etc/build/compiler.jar!externs.zip!browser/deprecated.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `5da28935834256371bacddbf4e41a5138af8a6bf39f6d528a8345643a342addf`)
 - `NREA-EXT-GITLEAKS` `src/main/webapp/js/app.min.js` — possible-fp: External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential. (evidence sha256 `8b7815625fe91b5957c3bbfed50d4462bb9235eb94cffa9235fe34cb8bb2841f`)
 - `NREA-SEC-004` `src/main/webapp/js/app.min.js` — needs-review: Secret-rule hit; evidence redacted. Review whether this is live credential material or a detector match. (evidence sha256 `57028c7388eb93aa4ade9e7db3808c8f16f6f450d9a912397fd31b6749c9d07c`)
 
@@ -492,33 +374,35 @@ which is expected on a public checkout and is not a packaged-release score.
 
 ### `express`
 
-- `NREA-META-001` `.gitignore` — noisy-metadata: Spot-checked: Express scan reported only integrity-missing and .gitignore metadata; no shipped source findings. (evidence sha256 `b92597381948a4f8fa3575382e641ac414706f13f83d84074636b480cd8bc5fa`)
-- `NREA-INT-001` `.` — expected-info: Third-party source trees do not ship an NREA integrity manifest. (evidence sha256 `ded55724347aeb8bc48eac24a6285b2726caecca66cea862b614a091754968d0`)
+- `NREA-SRC-001` `examples/auth/index.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `b435f5e1a60c49314fe8a901a3ea194a1851f285f6eb14b7e48ea76e85c388c8`)
+- `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `b92597381948a4f8fa3575382e641ac414706f13f83d84074636b480cd8bc5fa`)
+- `NREA-SRC-001` `examples/content-negotiation/db.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `369c00901f5f097ddb8929d68ed01abe48b5bae086afc6485ff482ddac24bd3a`)
+- `NREA-SRC-001` `examples/content-negotiation/index.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `1280a1b9f1569e334f5971df18a4106522ccd8add681f64655f7a32c9006c748`)
 
 ### `nextjs`
 
 - `NREA-EXT-GITLEAKS` `docs/01-app/02-guides/environment-variables.mdx` — documentation-example: Secret-rule match on public documentation; treat as an example unless a live credential is confirmed. (evidence sha256 `7690809bb7f0d53aa9ff09f15d5fd2b411ca63deb929e99601685e1fc8475d9c`)
-- `NREA-SEC-001` `test/development/experimental-https-server/certificates/localhost-key.pem` — tp-test-fixture: Spot-checked: Next.js HTTPS development test certificate key is present under test/. (evidence sha256 `3c64fb1b537d902bb30433a3f1817d83453853367033fc78057a49fe13530792`)
-- `NREA-SRC-001` `.agents/skills/docs-diagrams/scripts/measure.py` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `e2e91940062228301199eeada259d276bedace6dcefc73512b4aaf12c04f798a`)
+- `NREA-SEC-001` `test/development/experimental-https-server/certificates/localhost-key.pem` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `3c64fb1b537d902bb30433a3f1817d83453853367033fc78057a49fe13530792`)
+- `NREA-SRC-001` `.agents/skills/docs-diagrams/scripts/gen.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `298b00d551c8a80108d3400aa1e26ddc9b5fafa6261a7d98d5a1b16f8aaddd32`)
 - `NREA-CFG-001` `bench/vercel/.env.dev` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `0ea4bdbe28af5b6143ebec1f55eda732627f5e0907786cad5b1a316339828a54`)
 
 ### `react`
 
-- `NREA-SRC-001` `compiler/apps/playground/__tests__/e2e/page.spec.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `f27ccf04aa2d3c0004f3a709e43d46be32fa8804f8e733fa2cfcb2667e48e70c`)
+- `NREA-SRC-001` `.eslintrc.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `3ad253919b1cad161665025d82c1927bf60ebb827ed09ebf6a553280d9192d29`)
 - `NREA-EXT-GITLEAKS` `compiler/packages/react-mcp-server/src/utils/algolia.ts` — possible-fp: External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential. (evidence sha256 `ebf40508a82f195e97f7dc7c1563614f1a5887ec09a298e0299fd1889bca4812`)
 - `NREA-SEC-004` `compiler/packages/react-mcp-server/src/utils/algolia.ts` — needs-review: Secret-rule hit; evidence redacted. Review whether this is live credential material or a detector match. (evidence sha256 `470ad6ddd34e3682500370715949ff55e083b09e60feba84401c78b0549b1233`)
 - `NREA-CFG-001` `fixtures/fiber-debugger/.env` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `442feb2d14ec45b51035bde14f8d4d2e83de9d9503e8060fd61684418d75996c`)
 
 ### `vue`
 
-- `NREA-SRC-001` `packages-private/dts-built-test/src/index.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `ba750259ae1634d5e44970089b99386aae713f81a39969babca40cfeb4178ab6`)
+- `NREA-SRC-001` `eslint.config.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `f111c3775d4647d546c0b72940339142890e2f778975d61264ccabaf3c1a5140`)
 - `NREA-EXT-GITLEAKS` `packages/runtime-core/__tests__/apiInject.spec.ts` — possible-fp: External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential. (evidence sha256 `89ea6f46fdbe2098f3ab9d22548fc40224b46492ed6e9ae426409186489bbb98`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `135b024acc87760710c762f6954154a9b64cda94c4286919a81da190e3aa3089`)
-- `NREA-SRC-001` `packages-private/dts-test/appDirective.test-d.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `28ce3cd431eb7b3af5ebfd6f1ad239beaee0ccaa92841f4e97e5f6ef0d73ccd8`)
+- `NREA-SRC-001` `packages-private/dts-built-test/src/index.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `ba750259ae1634d5e44970089b99386aae713f81a39969babca40cfeb4178ab6`)
 
 ### `svelte`
 
-- `NREA-SRC-001` `benchmarking/benchmarks/ssr/wrapper/App.svelte` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `4466c67eaf9e8dd0607371cac1a42ccc3829497b791a036caa94e4f8634a2c23`)
+- `NREA-SRC-001` `benchmarking/analyze-compiler-profile.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `6715ce9cc4c40454b10400e11eb8890e87f82a30ecd0a73ab07e33479dfb89f0`)
 - `NREA-ASSET-001` `.changeset/private-field-writes.md` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `614193106bf0b7f8c2b2a360d41cff11a75e3dfa5d9c349a86d674eb62b809bf`)
 - `NREA-DBG-002` `package.json` — tp-or-debug-posture: Native/debug artifact or posture finding on a public source or vendor tree. (evidence sha256 `ac2c1ebdf01643e3ee9897e47a946bed520db2a85041d624d036b235b1d1b865`)
 - `NREA-DOC-001` `packages/svelte/src/internal/client/constants.js` — possible-fp: Internal-doc rule matched a source file path; sampled Godot Android Java sources were ordinary code, not writeups. (evidence sha256 `12d87c42ba0b1c2accbdfcfa7f6affb17bdc7afe17e6e4eecbb1290d519b2d31`)
@@ -527,7 +411,7 @@ which is expected on a public checkout and is not a packaged-release score.
 
 - `NREA-EXT-GITLEAKS` `integration/microservices/src/tcp-tls/privkey.pem` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `8cf42b4ea217d3f26a438b5acc571fcf15659bc12d5baeb96830a0aba3fdc4e7`)
 - `NREA-SEC-001` `integration/microservices/src/tcp-tls/privkey.pem` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `3c64fb1b537d902bb30433a3f1817d83453853367033fc78057a49fe13530792`)
-- `NREA-SRC-001` `integration/_support/listen-on-loopback.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `82e2f9f8b828ed39a7fd86c7bc5682d21277e189ecd08ca185871b1c7a43d9a9`)
+- `NREA-SRC-001` `gulpfile.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `e9a1e6c32615a96a936c40c15bbe0f579bfb759d7f2c912979ad7e011043b1bf`)
 - `NREA-SEC-004` `integration/hello-world/e2e/standard-schema-serializer.spec.ts` — needs-review: Secret-rule hit; evidence redacted. Review whether this is live credential material or a detector match. (evidence sha256 `45d7e27e50b8a84e2f154ac77edeb8fe5fd9ef1bf176e3fac278e5b5c4adaaff`)
 
 ### `vite`
@@ -541,12 +425,12 @@ which is expected on a public checkout and is not a packaged-release score.
 
 - `NREA-EXT-GITLEAKS` `test/hotCases/lazy-compilation/https/key.pem` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `8cf42b4ea217d3f26a438b5acc571fcf15659bc12d5baeb96830a0aba3fdc4e7`)
 - `NREA-SEC-001` `test/hotCases/lazy-compilation/https/key.pem` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `3c64fb1b537d902bb30433a3f1817d83453853367033fc78057a49fe13530792`)
-- `NREA-SRC-001` `assembly/hash/md4.asm.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `aa5ff1a8ad4149bdbe999b11a085831696f526eb2595e23ec28f5f232eb821d5`)
+- `NREA-SRC-001` `.changeset/changelog-generator.mjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `2125fb97b5d3aa9e437299d279d3a9c62f0202954ddf29c81eae68758a320aaf`)
 - `NREA-CFG-001` `examples/dotenv/.env` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `eeefc07f31e051d6a64d943b0ab5397fc24f892b1150a1eb3aabe380d4e06a50`)
 
 ### `django`
 
-- `NREA-SRC-001` `django/__init__.py` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `d54098572dddd5d97e9078bf336b2f834d95bc03d173d7fa1d8d517aaaa81bc4`)
+- `NREA-SRC-001` `Gruntfile.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `037a32373ac6594f3a8a4a804a5f24d06ce60e00f9bd8f44d6fb3b30bb2560c1`)
 - `NREA-EXT-GITLEAKS` `docs/topics/i18n/timezones.txt` — documentation-example: Secret-rule match on public documentation; treat as an example unless a live credential is confirmed. (evidence sha256 `85d52f937e2458c91428bf844671ea38f68edd2255ba6e4e0cf75386096e1fc6`)
 - `NREA-SEC-004` `tests/auth_tests/test_middleware.py` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `aa98da6c99d84c1db921bfb565faf1c2e2edba0aef26966416e1a9872ecabf5a`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `2152fc13f347e4301ea27143cd2fc49830010bcf041413f925d8a0a6777e13f9`)
@@ -560,9 +444,9 @@ which is expected on a public checkout and is not a packaged-release score.
 
 ### `fastapi`
 
-- `NREA-EXT-GITLEAKS` `docs/de/docs/tutorial/security/oauth2-jwt.md` — documentation-example: Spot-checked: FastAPI tutorial docs include example JWT strings; this is documentation, not a live service credential. (evidence sha256 `fc13c21b517316d46b08474ab1e64cf983ffb2f43234b16d20fab30b8034b40c`)
-- `NREA-SEC-005` `docs/de/docs/tutorial/security/oauth2-jwt.md` — documentation-example: Spot-checked: FastAPI tutorial docs include example JWT strings; this is documentation, not a live service credential. (evidence sha256 `7900ac38fa8e2386fb39eb4b057b5b7a199ea8c5dee3329d632937bf277ac47c`)
-- `NREA-SRC-001` `docs_src/additional_responses/__init__.py` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `f90e496342bc4bc2bdfb83e14eb4084d7a75121f2e52379aba6299e423881edc`)
+- `NREA-EXT-GITLEAKS` `docs/de/docs/tutorial/security/oauth2-jwt.md` — documentation-example: Secret-rule match on public documentation; treat as an example unless a live credential is confirmed. (evidence sha256 `fc13c21b517316d46b08474ab1e64cf983ffb2f43234b16d20fab30b8034b40c`)
+- `NREA-SEC-005` `docs/de/docs/tutorial/security/oauth2-jwt.md` — documentation-example: Secret-rule match on public documentation; treat as an example unless a live credential is confirmed. (evidence sha256 `7900ac38fa8e2386fb39eb4b057b5b7a199ea8c5dee3329d632937bf277ac47c`)
+- `NREA-SRC-001` `docs/en/docs/js/custom.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `e5fe49394cdc470f8b97c6f70ed7bbec114eabaf83c38a0c499bedcd4869308b`)
 - `NREA-SEC-004` `tests/test_filter_pydantic_sub_model_pv2.py` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `aa98da6c99d84c1db921bfb565faf1c2e2edba0aef26966416e1a9872ecabf5a`)
 
 ### `gin`
@@ -581,17 +465,17 @@ which is expected on a public checkout and is not a packaged-release score.
 
 ### `fastify`
 
-- `NREA-SRC-001` `examples/typescript-server.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `bf50ead5670db52383e9cf266fc4ef2b9ba40a3143737dee4ef6bcd07d32d624`)
+- `NREA-SRC-001` `.github/scripts/lint-ecosystem.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `a952da8642aa826209714ed9c448d4a4e7a7b751b6e995f41d2a6d8c86629b46`)
 - `NREA-SEC-004` `test/schema-serialization.test.js` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `45d7e27e50b8a84e2f154ac77edeb8fe5fd9ef1bf176e3fac278e5b5c4adaaff`)
 - `NREA-EXT-GITLEAKS` `test/upgrade.test.js` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `339fb409e42a420aa0793f0bbf5f08e7be3b5f8f0ed458ce12bd8e87a101ddc3`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `59238ab3838a85e645e958d6b06d949a07e2a28a6962f3c3f95f86de454209b3`)
 
 ### `requests`
 
-- `NREA-EXT-GITLEAKS` `tests/certs/expired/ca/ca-private.key` — tp-test-fixture: Spot-checked: Requests ships an expired CA private key under tests/certs for TLS fixture coverage. (evidence sha256 `8cf42b4ea217d3f26a438b5acc571fcf15659bc12d5baeb96830a0aba3fdc4e7`)
-- `NREA-SEC-001` `tests/certs/expired/ca/ca-private.key` — tp-test-fixture: Spot-checked: Requests ships an expired CA private key under tests/certs for TLS fixture coverage. (evidence sha256 `3c64fb1b537d902bb30433a3f1817d83453853367033fc78057a49fe13530792`)
+- `NREA-EXT-GITLEAKS` `tests/certs/expired/ca/ca-private.key` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `8cf42b4ea217d3f26a438b5acc571fcf15659bc12d5baeb96830a0aba3fdc4e7`)
+- `NREA-SEC-001` `tests/certs/expired/ca/ca-private.key` — tp-test-fixture: Secret-like material is present under a test, fixture, certificate, or example path. (evidence sha256 `3c64fb1b537d902bb30433a3f1817d83453853367033fc78057a49fe13530792`)
 - `NREA-SRC-001` `docs/_themes/flask_theme_support.py` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `f45bfb44f65fabceff5581428abd5a624aea8083af9e430b8bd3ca6df1a563e0`)
-- `NREA-ASSET-001` `tests/certs/expired/ca/ca-private.key` — tp-test-fixture: Spot-checked: Requests ships an expired CA private key under tests/certs for TLS fixture coverage. (evidence sha256 `a67ff8ea77adcf7f39c5b4ce6acf2694a8523b706d1a95d15704dcaff94294ed`)
+- `NREA-ASSET-001` `tests/certs/expired/ca/ca-private.key` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `a67ff8ea77adcf7f39c5b4ce6acf2694a8523b706d1a95d15704dcaff94294ed`)
 
 ### `click`
 
@@ -645,8 +529,8 @@ which is expected on a public checkout and is not a packaged-release score.
 ### `helix`
 
 - `NREA-CFG-001` `.envrc` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `687f7e8188dae3904fbe1bf9147e572b3193e871f9ff05163a9acbaea9e3ea3a`)
-- `NREA-SRC-001` `helix-core/src/auto_pairs.rs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `25cd8497e51ff053983f14cf49de1565490b21fd5f40824c83e8ed76a1af64b5`)
-- `NREA-EXT-GITLEAKS` `languages.toml` — possible-fp: Spot-checked: Gitleaks sourcegraph-access-token matched helix languages.toml line 1022, which is a grammar git source entry. (evidence sha256 `e08dc5bd9ac05e3bd7edbc12fe5179eb68e7adcd70efc0c2a7fc2c5689549376`)
+- `NREA-SRC-001` `book/ts-query.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `1280a1b9f1569e334f5971df18a4106522ccd8add681f64655f7a32c9006c748`)
+- `NREA-EXT-GITLEAKS` `languages.toml` — possible-fp: External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential. (evidence sha256 `e08dc5bd9ac05e3bd7edbc12fe5179eb68e7adcd70efc0c2a7fc2c5689549376`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `6c85e508d28e23f60b5a2a704edbc6419af69e02e3f148dadb71927fe64bebcd`)
 
 ### `fzf`
@@ -763,7 +647,7 @@ which is expected on a public checkout and is not a packaged-release score.
 
 ### `ionic-framework`
 
-- `NREA-SRC-001` `core/playwright.config.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `84faaca7a82c2a6997dce51d79a35b8b303ae0015cf9949f18bb8460b2d594a7`)
+- `NREA-SRC-001` `.scripts/bump-version.js` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `2388fbdd01afe259613be7055efda5e011c9ec1226c9973683a433582e98e0d9`)
 - `NREA-JAR-002` `packages/react-router/test/base/android/gradle/wrapper/gradle-wrapper.jar` — needs-review: Sampled finding; path and hashed evidence recorded for review. (evidence sha256 `378aabe52329842160ee9960a4f70f90eb65417cfe763acbe1966e239bd4e405`)
 - `NREA-MAP-001` `packages/vue/types/index.d.ts.map` — tp: Source map artifact is present at the reported path. (evidence sha256 `c24eddbb13ca76ccfcec306bc4034928df81e69b58152d783e5a973f243ccb4e`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `cddb51e0e6ce1b1c5ee0211986e0b6de940e76504544e248db7898a5a7958e77`)
@@ -771,7 +655,7 @@ which is expected on a public checkout and is not a packaged-release score.
 ### `react-native-paper`
 
 - `NREA-SEC-004` `.yarn/releases/yarn-4.9.1.cjs` — needs-review: Secret-rule hit; evidence redacted. Review whether this is live credential material or a detector match. (evidence sha256 `7dc4e2dac998980eb3b003b5bd3cd5c85e9c591a715fa2457f85322525a64b4a`)
-- `NREA-SRC-001` `docs/component-docs.config.ts` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `5db605c53dbd84f02567cda5a3f34ef7169520fae1f7ba9506ae98662f0afea6`)
+- `NREA-SRC-001` `.yarn/releases/yarn-4.9.1.cjs` — tp-source-tree: Readable source is present in the public source checkout; expected for a source tree scan. (evidence sha256 `2e2e786cfd9f8693ea6d2a9a76c5bdc1dc6443b56198e079c45caa1d8dd2a24d`)
 - `NREA-MAP-001` `docs/public/1.0/app.bundle.js.map` — tp: Source map artifact is present at the reported path. (evidence sha256 `b897dfb435adb4635418677b916ccf0684b6431a1c042e48aa5880f16de49da1`)
 - `NREA-META-001` `.gitignore` — noisy-metadata: Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret. (evidence sha256 `e6e5a67f7577e9bf4748baa997c37e4f66b3b20ab0424879820feace8717cc83`)
 

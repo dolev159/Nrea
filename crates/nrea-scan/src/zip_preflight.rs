@@ -55,6 +55,79 @@ fn find_eocd(tail: &[u8]) -> Option<usize> {
     None
 }
 
+fn validate_zip_limits(len: u64, max_archive_bytes: u64) -> Result<(), String> {
+    if len == 0 {
+        return Err("archive file is empty (not a readable zip/jar archive)".into());
+    }
+    if len > max_archive_bytes {
+        return Err(format!(
+            "archive file size {len} bytes exceeds limit {max_archive_bytes} bytes"
+        ));
+    }
+    if len < EOCD_MIN_LEN {
+        return Err("archive is truncated (no ZIP end-of-central-directory record)".into());
+    }
+    Ok(())
+}
+
+fn finish_preflight(
+    len: u64,
+    entries: u64,
+    cd_size: u64,
+    cd_offset: u64,
+    max_entries: u64,
+    max_cd_bytes: u64,
+) -> Result<ZipPreflight, String> {
+    if entries > max_entries {
+        return Err(format!(
+            "archive declares {entries} central-directory entries; limit is {max_entries} (refusing to parse the directory)"
+        ));
+    }
+    if cd_size > max_cd_bytes {
+        return Err(format!(
+            "archive central directory is {cd_size} bytes; memory limit is {max_cd_bytes} bytes (refusing to parse the directory)"
+        ));
+    }
+    if cd_offset.saturating_add(cd_size) > len {
+        return Err("archive central directory is truncated or out of bounds".into());
+    }
+    Ok(ZipPreflight {
+        entries,
+        central_directory_bytes: cd_size,
+        central_directory_offset: cd_offset,
+    })
+}
+
+fn parse_eocd_fields(eocd: &[u8]) -> Result<(u64, u64, u64, bool), String> {
+    if eocd.len() < EOCD_MIN_LEN as usize {
+        return Err("archive is truncated (no ZIP end-of-central-directory record)".into());
+    }
+    let entries = read_u16(eocd, 10) as u64;
+    let cd_size = read_u32(eocd, 12) as u64;
+    let cd_offset = read_u32(eocd, 16) as u64;
+    let disk = read_u16(eocd, 4);
+    let cd_disk = read_u16(eocd, 6);
+    if disk != 0 || cd_disk != 0 {
+        return Err("multi-disk ZIP archives are not supported".into());
+    }
+    let needs_zip64 = entries == 0xffff || cd_size == 0xffff_ffff || cd_offset == 0xffff_ffff;
+    Ok((entries, cd_size, cd_offset, needs_zip64))
+}
+
+fn parse_zip64_records(locator: &[u8], z64: &[u8], len: u64) -> Result<(u64, u64, u64), String> {
+    if locator.len() < ZIP64_LOCATOR_LEN as usize || read_u32(locator, 0) != ZIP64_LOCATOR_SIG {
+        return Err("ZIP64 archive is missing a valid locator record".into());
+    }
+    let zip64_off = read_u64(locator, 8);
+    if zip64_off.saturating_add(ZIP64_EOCD_MIN_LEN) > len {
+        return Err("ZIP64 end-of-central-directory offset is out of bounds".into());
+    }
+    if z64.len() < ZIP64_EOCD_MIN_LEN as usize || read_u32(z64, 0) != ZIP64_EOCD_SIG {
+        return Err("ZIP64 end-of-central-directory record is invalid".into());
+    }
+    Ok((read_u64(z64, 32), read_u64(z64, 40), read_u64(z64, 48)))
+}
+
 /// Inspect ZIP metadata without constructing a `ZipArchive`.
 ///
 /// Fails closed when the archive is empty, oversized, missing an EOCD,
@@ -72,17 +145,7 @@ pub fn preflight_zip_file(
         return Err("archive path is not a regular file".into());
     }
     let len = meta.len();
-    if len == 0 {
-        return Err("archive file is empty (not a readable zip/jar archive)".into());
-    }
-    if len > max_archive_bytes {
-        return Err(format!(
-            "archive file size {len} bytes exceeds limit {max_archive_bytes} bytes"
-        ));
-    }
-    if len < EOCD_MIN_LEN {
-        return Err("archive is truncated (no ZIP end-of-central-directory record)".into());
-    }
+    validate_zip_limits(len, max_archive_bytes)?;
 
     let tail_len = len.min(EOCD_MIN_LEN + MAX_COMMENT);
     file.seek(SeekFrom::End(-(tail_len as i64)))
@@ -94,17 +157,9 @@ pub fn preflight_zip_file(
     let eocd_rel = find_eocd(&tail).ok_or_else(|| {
         "archive is not a readable zip/jar archive (missing end-of-central-directory)".to_string()
     })?;
-    let eocd = &tail[eocd_rel..];
-    let mut entries = read_u16(eocd, 10) as u64;
-    let mut cd_size = read_u32(eocd, 12) as u64;
-    let mut cd_offset = read_u32(eocd, 16) as u64;
-    let disk = read_u16(eocd, 4);
-    let cd_disk = read_u16(eocd, 6);
-    if disk != 0 || cd_disk != 0 {
-        return Err("multi-disk ZIP archives are not supported".into());
-    }
+    let (mut entries, mut cd_size, mut cd_offset, needs_zip64) =
+        parse_eocd_fields(&tail[eocd_rel..])?;
 
-    let needs_zip64 = entries == 0xffff || cd_size == 0xffff_ffff || cd_offset == 0xffff_ffff;
     if needs_zip64 {
         let eocd_abs = len - tail_len + eocd_rel as u64;
         if eocd_abs < ZIP64_LOCATOR_LEN {
@@ -115,9 +170,6 @@ pub fn preflight_zip_file(
         let mut locator = [0u8; ZIP64_LOCATOR_LEN as usize];
         file.read_exact(&mut locator)
             .map_err(|e| format!("read ZIP64 locator: {e}"))?;
-        if read_u32(&locator, 0) != ZIP64_LOCATOR_SIG {
-            return Err("ZIP64 archive is missing a valid locator record".into());
-        }
         let zip64_off = read_u64(&locator, 8);
         if zip64_off.saturating_add(ZIP64_EOCD_MIN_LEN) > len {
             return Err("ZIP64 end-of-central-directory offset is out of bounds".into());
@@ -127,41 +179,56 @@ pub fn preflight_zip_file(
         let mut z64 = [0u8; ZIP64_EOCD_MIN_LEN as usize];
         file.read_exact(&mut z64)
             .map_err(|e| format!("read ZIP64 EOCD: {e}"))?;
-        if read_u32(&z64, 0) != ZIP64_EOCD_SIG {
-            return Err("ZIP64 end-of-central-directory record is invalid".into());
+        (entries, cd_size, cd_offset) = parse_zip64_records(&locator, &z64, len)?;
+    }
+
+    finish_preflight(len, entries, cd_size, cd_offset, max_entries, max_cd_bytes)
+}
+
+/// In-memory ZIP preflight for nested archive bytes.
+pub fn preflight_zip_bytes(
+    bytes: &[u8],
+    max_archive_bytes: u64,
+    max_entries: u64,
+    max_cd_bytes: u64,
+) -> Result<ZipPreflight, String> {
+    let len = bytes.len() as u64;
+    validate_zip_limits(len, max_archive_bytes)?;
+    let tail_len = (len.min(EOCD_MIN_LEN + MAX_COMMENT)) as usize;
+    let tail = &bytes[bytes.len() - tail_len..];
+    let eocd_rel = find_eocd(tail).ok_or_else(|| {
+        "archive is not a readable zip/jar archive (missing end-of-central-directory)".to_string()
+    })?;
+    let (mut entries, mut cd_size, mut cd_offset, needs_zip64) =
+        parse_eocd_fields(&tail[eocd_rel..])?;
+    if needs_zip64 {
+        let eocd_abs = len - tail_len as u64 + eocd_rel as u64;
+        if eocd_abs < ZIP64_LOCATOR_LEN {
+            return Err("ZIP64 archive is missing the locator record".into());
         }
-        entries = read_u64(&z64, 32);
-        cd_size = read_u64(&z64, 40);
-        cd_offset = read_u64(&z64, 48);
+        let locator_off = (eocd_abs - ZIP64_LOCATOR_LEN) as usize;
+        let locator = bytes
+            .get(locator_off..locator_off + ZIP64_LOCATOR_LEN as usize)
+            .ok_or_else(|| "ZIP64 archive is missing a valid locator record".to_string())?;
+        let zip64_off = read_u64(locator, 8);
+        if zip64_off.saturating_add(ZIP64_EOCD_MIN_LEN) > len {
+            return Err("ZIP64 end-of-central-directory offset is out of bounds".into());
+        }
+        let z64_off = zip64_off as usize;
+        let z64 = bytes
+            .get(z64_off..z64_off + ZIP64_EOCD_MIN_LEN as usize)
+            .ok_or_else(|| "ZIP64 end-of-central-directory record is invalid".to_string())?;
+        (entries, cd_size, cd_offset) = parse_zip64_records(locator, z64, len)?;
     }
-
-    if entries > max_entries {
-        return Err(format!(
-            "archive declares {entries} central-directory entries; limit is {max_entries} (refusing to parse the directory)"
-        ));
-    }
-    if cd_size > max_cd_bytes {
-        return Err(format!(
-            "archive central directory is {cd_size} bytes; memory limit is {max_cd_bytes} bytes (refusing to parse the directory)"
-        ));
-    }
-    if cd_offset.saturating_add(cd_size) > len {
-        return Err("archive central directory is truncated or out of bounds".into());
-    }
-
-    Ok(ZipPreflight {
-        entries,
-        central_directory_bytes: cd_size,
-        central_directory_offset: cd_offset,
-    })
+    finish_preflight(len, entries, cd_size, cd_offset, max_entries, max_cd_bytes)
 }
 
 /// True for packed containers the built-in Rust scanner still does not inspect.
-pub fn is_uninspected_packed_archive(rel: &str) -> bool {
-    crate::packed::is_compressed_tar(rel)
+pub fn is_uninspected_packed_archive(_rel: &str) -> bool {
+    false
 }
 
-/// True for nested archive names found inside an inspected JAR/WAR.
+/// True for nested archive names found inside an inspected JAR/WAR/ZIP.
 pub fn is_nested_archive_entry(name: &str) -> bool {
     let lower = name.to_ascii_lowercase();
     lower.ends_with(".jar")
@@ -169,6 +236,11 @@ pub fn is_nested_archive_entry(name: &str) -> bool {
         || lower.ends_with(".zip")
         || lower.ends_with(".apk")
         || lower.ends_with(".aab")
+        || lower.ends_with(".whl")
+        || lower.ends_with(".tar")
+        || lower.ends_with(".tar.gz")
+        || lower.ends_with(".tgz")
+        || lower.ends_with(".tar.bz2")
 }
 
 #[cfg(test)]
@@ -263,8 +335,9 @@ mod tests {
         assert!(!is_uninspected_packed_archive("ios/app.ipa"));
         assert!(!is_uninspected_packed_archive("resources/app.asar"));
         assert!(!is_uninspected_packed_archive("bundle.zip"));
-        assert!(is_uninspected_packed_archive("bundle.tar.gz"));
+        assert!(!is_uninspected_packed_archive("bundle.tar.gz"));
         assert!(!is_uninspected_packed_archive("lib.jar"));
         assert!(is_nested_archive_entry("BOOT-INF/lib/dep.jar"));
+        assert!(is_nested_archive_entry("vendor/pkg.whl"));
     }
 }

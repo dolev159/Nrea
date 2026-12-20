@@ -18,7 +18,7 @@ use nrea_core::model::{Finding, Severity};
 use nrea_core::policy::Policy;
 use std::collections::HashSet;
 use std::fs::File;
-use std::io::{Read, Seek};
+use std::io::{Cursor, Read, Seek};
 use std::path::Path;
 use zip::ZipArchive;
 
@@ -324,6 +324,15 @@ fn audit_archive<R: Read + Seek>(
     archive: &mut ZipArchive<R>,
     policy: &Policy,
 ) -> JarAudit {
+    audit_archive_at_depth(jar_rel, archive, policy, 0)
+}
+
+fn audit_archive_at_depth<R: Read + Seek>(
+    jar_rel: &str,
+    archive: &mut ZipArchive<R>,
+    policy: &Policy,
+    depth: usize,
+) -> JarAudit {
     let mut audit = JarAudit::default();
     let total_entries = archive.len();
     let entry_limit = effective_entry_limit(policy);
@@ -406,10 +415,21 @@ fn audit_archive<R: Read + Seek>(
         let entry_lower = entry_name.to_ascii_lowercase();
         audit.entries += 1;
         if crate::zip_preflight::is_nested_archive_entry(&entry_lower) {
-            audit.incomplete = true;
-            audit.notes.push(format!(
-                "nested archive entry '{entry_name}' was not inspected; nested archives are reported as partially inspected"
-            ));
+            inspect_nested_jar_entry(
+                jar_rel,
+                archive,
+                i,
+                &entry_name,
+                declared_size,
+                compressed_size,
+                encrypted,
+                compression,
+                policy,
+                depth,
+                &mut budget,
+                &mut audit,
+            );
+            continue;
         }
 
         let is_source = crate::source::matches_shipped_source(&entry_lower, policy)
@@ -660,6 +680,162 @@ pub fn scan_jar_file(jar_rel: &str, jar_abs: &Path, policy: &Policy) -> Result<J
     let mut archive =
         ZipArchive::new(file).map_err(|e| format!("not a readable zip/jar archive: {e}"))?;
     Ok(audit_archive(jar_rel, &mut archive, policy))
+}
+
+/// Audit nested JAR/WAR bytes extracted from a parent archive.
+pub fn scan_jar_bytes(
+    jar_rel: &str,
+    bytes: &[u8],
+    policy: &Policy,
+    depth: usize,
+) -> Result<JarAudit, String> {
+    let max_bytes = effective_archive_bytes(policy);
+    check_archive_size(bytes.len() as u64, max_bytes)?;
+    crate::zip_preflight::preflight_zip_bytes(
+        bytes,
+        max_bytes,
+        effective_entry_limit(policy) as u64,
+        policy.limits.max_archive_memory_bytes,
+    )?;
+    let mut archive = ZipArchive::new(Cursor::new(bytes.to_vec()))
+        .map_err(|e| format!("not a readable zip/jar archive: {e}"))?;
+    Ok(audit_archive_at_depth(jar_rel, &mut archive, policy, depth))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn inspect_nested_jar_entry<R: Read + Seek>(
+    jar_rel: &str,
+    archive: &mut ZipArchive<R>,
+    index: usize,
+    entry_name: &str,
+    declared_size: u64,
+    compressed_size: u64,
+    encrypted: bool,
+    compression: zip::CompressionMethod,
+    policy: &Policy,
+    depth: usize,
+    budget: &mut u64,
+    audit: &mut JarAudit,
+) {
+    const MAX_NESTED_DEPTH: usize = 3;
+    if encrypted {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "nested archive entry '{entry_name}' is encrypted; contents were not inspected"
+        ));
+        return;
+    }
+    if !matches!(
+        compression,
+        zip::CompressionMethod::Stored | zip::CompressionMethod::Deflated
+    ) {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "nested archive entry '{entry_name}' uses unsupported compression {compression:?}; contents were not inspected"
+        ));
+        return;
+    }
+    if depth >= MAX_NESTED_DEPTH {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "nested archive entry '{entry_name}' exceeded nesting depth {MAX_NESTED_DEPTH}"
+        ));
+        return;
+    }
+    let suspicious = declared_size > 0
+        && (compressed_size == 0
+            || declared_size > compressed_size.saturating_mul(MAX_ENTRY_COMPRESSION_RATIO));
+    if suspicious {
+        audit.truncated = true;
+        audit.notes.push(format!(
+            "nested archive entry '{entry_name}' skipped: declared compression ratio exceeds limit {MAX_ENTRY_COMPRESSION_RATIO}:1"
+        ));
+        return;
+    }
+    let cap = (*budget).min(effective_archive_bytes(policy));
+    if declared_size > cap {
+        audit.truncated = true;
+        audit.notes.push(format!(
+            "nested archive entry '{entry_name}' skipped: declared size {declared_size} exceeds remaining inspection budget {cap} bytes"
+        ));
+        return;
+    }
+    let mut member = match archive.by_index(index) {
+        Ok(m) => m,
+        Err(e) => {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "nested archive entry '{entry_name}' could not be opened: {e}"
+            ));
+            return;
+        }
+    };
+    let mut data = Vec::new();
+    if member
+        .by_ref()
+        .take(cap.saturating_add(1))
+        .read_to_end(&mut data)
+        .is_err()
+    {
+        audit.incomplete = true;
+        audit.notes.push(format!(
+            "nested archive entry '{entry_name}' could not be read"
+        ));
+        return;
+    }
+    if data.len() as u64 > cap {
+        audit.truncated = true;
+        return;
+    }
+    *budget = budget.saturating_sub(data.len() as u64);
+    let nested_rel = format!("{jar_rel}!{entry_name}");
+    let nested_lower = entry_name.to_ascii_lowercase();
+    if crate::jar::is_java_archive(&nested_lower) {
+        match scan_jar_bytes(&nested_rel, &data, policy, depth + 1) {
+            Ok(nested) => {
+                audit.entries = audit.entries.saturating_add(nested.entries);
+                audit.inspected_entries = audit
+                    .inspected_entries
+                    .saturating_add(nested.inspected_entries);
+                audit.class_files = audit.class_files.saturating_add(nested.class_files);
+                audit.debug_classes = audit.debug_classes.saturating_add(nested.debug_classes);
+                audit.truncated |= nested.truncated;
+                audit.incomplete |= nested.incomplete;
+                for note in nested.notes {
+                    audit
+                        .notes
+                        .push(format!("nested archive '{entry_name}': {note}"));
+                }
+                audit.findings.extend(nested.findings);
+            }
+            Err(e) => {
+                audit.incomplete = true;
+                audit.notes.push(format!(
+                    "nested archive entry '{entry_name}' could not be inspected: {e}"
+                ));
+            }
+        }
+        return;
+    }
+    match crate::packed::scan_packed_bytes(&nested_rel, &data, policy, depth + 1) {
+        Ok(nested) => {
+            audit.entries = audit.entries.saturating_add(nested.entries);
+            audit.truncated |= nested.truncated;
+            audit.incomplete |= nested.incomplete;
+            for note in nested.notes {
+                audit
+                    .notes
+                    .push(format!("nested archive '{entry_name}': {note}"));
+            }
+            audit.findings.extend(nested.findings);
+        }
+        Err(e) => {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "nested archive entry '{entry_name}' could not be inspected: {e}"
+            ));
+        }
+    }
 }
 
 #[cfg(test)]
@@ -1237,7 +1413,7 @@ mod tests {
     }
 
     #[test]
-    fn nested_archive_entries_are_not_recursed() {
+    fn nested_archive_entries_are_inspected() {
         let policy = Policy::default();
         let debug = minimal_class(&["demo/Main", "SourceFile"]);
         let inner = build_zip(&[
@@ -1248,17 +1424,32 @@ mod tests {
         let mut archive = ZipArchive::new(Cursor::new(outer)).unwrap();
         let audit = audit_archive("fat.jar", &mut archive, &policy);
 
-        assert_eq!(audit.entries, 1);
-        assert_eq!(audit.class_files, 0);
-        assert_eq!(audit.debug_classes, 0);
-        assert!(audit.findings.is_empty());
+        assert!(audit.entries >= 2, "entries {}", audit.entries);
+        assert_eq!(audit.class_files, 1);
+        assert_eq!(audit.debug_classes, 1);
+        assert!(
+            audit.findings.iter().any(|f| f.rule_id == "NREA-JAR-001"
+                && f.path.contains("dependency.jar")
+                && f.path.contains("Main.java")),
+            "findings: {:?}",
+            audit.findings
+        );
         assert!(!audit.truncated);
-        assert!(audit.incomplete);
+        assert!(!audit.incomplete, "notes: {:?}", audit.notes);
+    }
+
+    #[test]
+    fn corrupt_nested_archive_marks_incomplete() {
+        let policy = Policy::default();
+        let outer = build_zip(&[("BOOT-INF/lib/dependency.jar", b"not-a-jar")]);
+        let mut archive = ZipArchive::new(Cursor::new(outer)).unwrap();
+        let audit = audit_archive("fat.jar", &mut archive, &policy);
+        assert!(audit.incomplete, "notes: {:?}", audit.notes);
         assert!(
             audit
                 .notes
                 .iter()
-                .any(|n| n.contains("nested archive entry")),
+                .any(|n| n.contains("nested archive entry") && n.contains("could not be inspected")),
             "notes: {:?}",
             audit.notes
         );

@@ -442,6 +442,10 @@ def main() -> int:
         return 2
     version_proc = subprocess.run([str(args.nrea), "--version"], capture_output=True, text=True, check=False)
     nrea_version = (version_proc.stdout or version_proc.stderr).strip() or "unknown"
+    gitleaks_version = None
+    if shutil.which("gitleaks") is not None:
+        gitleaks_proc = subprocess.run(["gitleaks", "version"], capture_output=True, text=True, check=False)
+        gitleaks_version = (gitleaks_proc.stdout or gitleaks_proc.stderr).strip() or None
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     projects = list(manifest.get("projects") or [])
@@ -548,7 +552,7 @@ def main() -> int:
         "host": {"os": platform.platform(), "python": sys.version.split()[0], "cpu_count": os.cpu_count()},
         "host_adapters": {
             "gitleaks_on_path": shutil.which("gitleaks") is not None,
-            "gitleaks_version": None,
+            "gitleaks_version": gitleaks_version,
             "note": "Optional NREA adapters such as Gitleaks run when the tool is installed on PATH.",
         },
         "work_dir": str(args.work),

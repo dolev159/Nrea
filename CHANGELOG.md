@@ -5,6 +5,9 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
+### Fixed
+- Real-world OSS completeness: inspect ZIP/WHL members, nested archives, gzip/bzip2 tar archives, and POSIX PAX tar headers; stop classifying text `.out` fixtures and Git/Mercurial `.bundle` files as native binaries.
+
 ## [2.1.0] - 2026-12-20
 
 Preparation release consolidating the v2.1 Wave 1 streams and this Wave 2 independent internal review. This changelog entry does not itself tag or publish a GitHub Release.

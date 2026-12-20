@@ -168,12 +168,13 @@ pub fn is_native_candidate(path: &str) -> bool {
         || file.ends_with(".dll")
         || file.ends_with(".sys")
         || file.ends_with(".elf")
-        || file.ends_with(".out")
+        || file == "a.out"
         || file.ends_with(".so")
         || file.ends_with(".dylib")
         || file.ends_with(".macho")
         || file.ends_with(".bundle")
         || file.ends_with(".o")
+        || file.ends_with(".out")
     {
         return true;
     }
@@ -2607,18 +2608,57 @@ pub fn scan_native_file(native_rel: &str, native_abs: &Path) -> Result<NativeAud
     inspect_open_file(native_rel, &mut file, size, &probe)
 }
 
+fn looks_like_git_or_hg_bundle(probe: &[u8], native_abs: &Path) -> bool {
+    if probe.starts_with(b"HG10") || probe.starts_with(b"HG20") {
+        return true;
+    }
+    if probe.starts_with(b"# v") {
+        let mut file = match File::open(native_abs) {
+            Ok(file) => file,
+            Err(_) => return false,
+        };
+        let mut header = [0u8; 16];
+        if file.read_exact(&mut header).is_err() {
+            return false;
+        }
+        return header.starts_with(b"# v2 git bundle\n")
+            || header.starts_with(b"# v3 git bundle\n");
+    }
+    false
+}
+
+fn native_magic_present(probe: &[u8]) -> bool {
+    probe.starts_with(b"MZ") || probe.starts_with(b"\x7fELF") || macho_magic(probe).is_some()
+}
+
 pub(crate) fn scan_candidate(
     native_rel: &str,
     native_abs: &Path,
 ) -> Result<Option<NativeAudit>, String> {
-    if !macos_bundle_slot(&native_rel.replace('\\', "/").to_ascii_lowercase()) {
-        return scan_native_file(native_rel, native_abs).map(Some);
+    let normalized = native_rel.replace('\\', "/").to_ascii_lowercase();
+    let file_name = normalized.rsplit('/').next().unwrap_or(&normalized);
+    if macos_bundle_slot(&normalized) {
+        let (mut file, size, probe) = open_native(native_abs)?;
+        if macho_magic(&probe).is_none() {
+            return Ok(None);
+        }
+        return inspect_open_file(native_rel, &mut file, size, &probe).map(Some);
     }
-    let (mut file, size, probe) = open_native(native_abs)?;
-    if macho_magic(&probe).is_none() {
-        return Ok(None);
+    // `.out` is a common text suffix for compiler/analyzer expected output.
+    // Only `a.out` and files with native magic are treated as native candidates.
+    if file_name.ends_with(".out") && file_name != "a.out" {
+        let (_file, _size, probe) = open_native(native_abs)?;
+        if !native_magic_present(&probe) {
+            return Ok(None);
+        }
     }
-    inspect_open_file(native_rel, &mut file, size, &probe).map(Some)
+    if file_name.ends_with(".bundle") {
+        let (_file, _size, probe) = open_native(native_abs)?;
+        if looks_like_git_or_hg_bundle(&probe, native_abs) {
+            return Ok(None);
+        }
+    }
+    scan_native_file(native_rel, native_abs).map(Some)
 }
 
 fn open_native(native_abs: &Path) -> Result<(File, u64, Vec<u8>), String> {
@@ -3443,6 +3483,7 @@ mod tests {
             "lib/libfoo.dylib",
             "lib/libfoo.macho",
             "plugins/plugin.bundle",
+            "notes.out",
             "obj/module.o",
             "Contents/MacOS/App",
             "bin/Foo.app/Contents/MacOS/Launcher",

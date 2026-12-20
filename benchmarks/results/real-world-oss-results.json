@@ -5,32 +5,32 @@
       "asset-exposure": 202,
       "config-exposure": 153,
       "debug-posture": 117,
-      "debug-symbol-exposure": 57,
+      "debug-symbol-exposure": 58,
       "documentation-exposure": 2315,
       "integrity-missing": 70,
       "metadata-exposure": 925,
       "secret-exposure": 540,
-      "source-exposure": 100379,
+      "source-exposure": 161985,
       "source-map-exposure": 287,
       "wasm-metadata": 10
     },
     "by_severity": {
       "critical": 92,
-      "high": 101126,
+      "high": 162732,
       "low": 1087,
-      "medium": 2826
+      "medium": 2827
     },
-    "clone_seconds": 197.155076,
-    "complete": 52,
+    "clone_seconds": 201.40997,
+    "complete": 64,
     "failed": 0,
     "file_count": 349961,
-    "findings_total": 105131,
-    "incomplete": 18,
+    "findings_total": 166738,
+    "incomplete": 6,
     "manifest_projects": 70,
-    "scan_seconds": 323.942026,
+    "scan_seconds": 215.029059,
     "scanned": 70
   },
-  "generated_utc": "2026-12-20T13:19:59Z",
+  "generated_utc": "2026-12-20T14:41:51Z",
   "host": {
     "cpu_count": 4,
     "os": "Linux-6.12.120+-x86_64-with-glibc2.39",
@@ -39,25 +39,23 @@
   "host_adapters": {
     "gitleaks_on_path": true,
     "gitleaks_version": "8.30.1",
-    "note": "gitleaks was installed on PATH during the measured scans, so NREA-EXT-GITLEAKS findings are included."
+    "note": "Optional NREA adapters such as Gitleaks run when the tool is installed on PATH."
   },
   "limitations": [
     "Public source checkouts are not packaged release trees.",
     "Finding counts are not precision or recall.",
     "Spot-check verdicts are sampled observations with redacted evidence.",
-    "Third-party source trees are not committed to this repository.",
-    "Optional NREA adapters such as Gitleaks run when the tool is installed on PATH.",
-    "Incomplete scans are reported when archives, nested jars, truncated WASM, or unreadable native candidates cannot be fully inspected."
+    "Third-party source trees are not committed to this repository."
   ],
   "measurement": "MEASURED",
   "nrea_binary": "./target/release/nrea",
-  "nrea_version": "nrea 2.0.0",
+  "nrea_version": "nrea 2.1.0",
   "policy": "benchmarks/real-world-oss/scan-limits.policy.json",
   "projects": [
     {
       "bytes_scanned": 411778410,
       "category": "games",
-      "clone_seconds": 12.457098,
+      "clone_seconds": 12.352067,
       "commit_sha": "1c20993ef3873430525f437aba20de7a7996c312",
       "complete": false,
       "directory_count": 1300,
@@ -73,7 +71,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 15,
         "secret-exposure": 25,
-        "source-exposure": 8836
+        "source-exposure": 9591
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 10,
@@ -85,45 +83,35 @@
         "NREA-JAR-002": 2,
         "NREA-META-001": 15,
         "NREA-SEC-001": 2,
-        "NREA-SRC-001": 8836
+        "NREA-SRC-001": 9591
       },
       "findings_by_severity": {
         "critical": 7,
-        "high": 8855,
+        "high": 9610,
         "low": 26,
         "medium": 157
       },
-      "findings_total": 9045,
+      "findings_total": 9800,
       "framework": "godot",
       "github_spdx": "MIT",
       "id": "godot",
       "incomplete_notes": [
         "Godot PCK 'misc/dist/apple_embedded_xcode/data.pck' could not be inspected: archive file is empty (not a readable Godot PCK archive)",
-        "Native binary 'modules/gdscript/tests/scripts/analyzer/errors/abstract_methods.out' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes ...",
-        "Native binary 'modules/gdscript/tests/scripts/analyzer/errors/annotation_non_constant_parameter.out' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecogn...",
-        "Native binary 'modules/gdscript/tests/scripts/analyzer/errors/assign_constant.out' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes [...",
-        "Native binary 'modules/gdscript/tests/scripts/analyzer/errors/assign_to_read_only_property.out' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized ...",
-        "Native binary 'modules/gdscript/tests/scripts/analyzer/errors/asymmetric_assignment_bad.out' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized mag...",
-        "Native binary 'modules/gdscript/tests/scripts/analyzer/errors/await_signal_no_infer.out' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic b...",
-        "Native binary 'modules/gdscript/tests/scripts/analyzer/errors/bitwise_float.out' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes [47..."
+        "1 Godot PCK archive(s) could not be inspected; see completeness.notes for per-archive reasons.",
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "modules/zip/tests/data/test.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 222784,
+      "peak_rss_kb": 119232,
       "repo": "godotengine/godot",
-      "scan_seconds": 14.072272,
-      "skipped_count": 2,
+      "scan_seconds": 12.431769,
+      "skipped_count": 1,
       "spot_checks": [
         {
           "category": "secret-exposure",
           "evidence_redacted": "External gitleaks rule 'private-key' matched at line 1. Description (redacted): Identified a Private Key, which may compromise cryptographic security and sensitive data encryption.",
           "evidence_sha256": "8cf42b4ea217d3f26a438b5acc571fcf15659bc12d5baeb96830a0aba3fdc4e7",
-          "note": "Spot-checked: tests/data/crypto/in.key exists and contains a PEM private-key header used as Godot crypto test data.",
+          "note": "Secret-like material is present under a test, fixture, certificate, or example path.",
           "path": "tests/data/crypto/in.key",
           "rule_id": "NREA-EXT-GITLEAKS",
           "severity": "critical",
@@ -133,7 +121,7 @@
           "category": "secret-exposure",
           "evidence_redacted": "Pattern matched in file content: [redacted 96 chars]",
           "evidence_sha256": "449bf3178d8de1a182c350291f72f6ab3f10865e06cd8bb041727eb335286b9c",
-          "note": "Spot-checked: tests/data/crypto/in.key exists and contains a PEM private-key header used as Godot crypto test data.",
+          "note": "Secret-like material is present under a test, fixture, certificate, or example path.",
           "path": "tests/data/crypto/in.key",
           "rule_id": "NREA-SEC-001",
           "severity": "critical",
@@ -167,7 +155,7 @@
     {
       "bytes_scanned": 91284542,
       "category": "games",
-      "clone_seconds": 3.22178,
+      "clone_seconds": 3.188399,
       "commit_sha": "addd6a4822e8ef2cb462c224a9007d3fd555cf95",
       "complete": true,
       "directory_count": 582,
@@ -180,7 +168,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 10,
         "secret-exposure": 8,
-        "source-exposure": 2092
+        "source-exposure": 2094
       },
       "findings_by_rule": {
         "NREA-EXT-GITLEAKS": 8,
@@ -188,14 +176,14 @@
         "NREA-JAR-002": 1,
         "NREA-JAR-004": 3,
         "NREA-META-001": 10,
-        "NREA-SRC-001": 2092
+        "NREA-SRC-001": 2094
       },
       "findings_by_severity": {
-        "high": 2100,
+        "high": 2102,
         "low": 11,
         "medium": 4
       },
-      "findings_total": 2115,
+      "findings_total": 2117,
       "framework": "bevy-rust",
       "github_spdx": "Apache-2.0",
       "id": "bevy",
@@ -209,17 +197,17 @@
         }
       ],
       "license": "Apache-2.0",
-      "peak_rss_kb": 194828,
+      "peak_rss_kb": 104304,
       "repo": "bevyengine/bevy",
-      "scan_seconds": 3.85817,
+      "scan_seconds": 2.363912,
       "skipped_count": 2,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (2588-byte text source).",
-          "evidence_sha256": "96a87220ee27c406cc70a195bf4af715b4f819e8ebe808a5f93055fad4c2cc3a",
+          "evidence_redacted": "File matches shipped-source policy (751-byte text source).",
+          "evidence_sha256": "b64c2478046d806bbfe5ab84933444d4c35eea3e4c7e5a38d64e5d1427c09adf",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": ".github/start-wasm-example/playwright.config.ts",
+          "path": ".github/start-mobile-example/mobile.conf.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -228,7 +216,7 @@
           "category": "secret-exposure",
           "evidence_redacted": "External gitleaks rule 'generic-api-key' matched at line 168. Description (redacted): Detected a Generic API Key, potentially exposing access to various services and sensitive o...",
           "evidence_sha256": "64d4440bafa40ffe7b7ffb8f258d2922049543a34d44af6fa14bc49081ec4991",
-          "note": "Spot-checked: Gitleaks generic-api-key matched Bevy pipeline source at line 168; the line is ordinary source, not an API-key assignment.",
+          "note": "External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential.",
           "path": "crates/bevy_core_pipeline/src/core_2d/mod.rs",
           "rule_id": "NREA-EXT-GITLEAKS",
           "severity": "high",
@@ -262,9 +250,9 @@
     {
       "bytes_scanned": 314903355,
       "category": "games",
-      "clone_seconds": 12.997883,
+      "clone_seconds": 6.427319,
       "commit_sha": "64e8cd6dd1495acf1dfa1461d632b9b18abeab0e",
-      "complete": false,
+      "complete": true,
       "directory_count": 577,
       "exit": 1,
       "file_count": 4104,
@@ -273,44 +261,42 @@
         "integrity-missing": 1,
         "metadata-exposure": 15,
         "secret-exposure": 1,
-        "source-exposure": 34
+        "source-exposure": 501
       },
       "findings_by_rule": {
         "NREA-EXT-GITLEAKS": 1,
         "NREA-INT-001": 1,
         "NREA-META-001": 15,
-        "NREA-SRC-001": 34
+        "NREA-SRC-001": 501
       },
       "findings_by_severity": {
-        "high": 35,
+        "high": 502,
         "low": 16
       },
-      "findings_total": 51,
+      "findings_total": 518,
       "framework": "godot",
       "github_spdx": "MIT",
       "id": "godot-demo-projects",
       "incomplete_notes": [
-        "Packed archive 'loading/runtime_save_load/examples/misc/example.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'xr/openxr_spectator_view/openxr_spectator_view_demo.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "2 packed archive(s) were not inspected; see completeness.skipped.",
-        "3 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "loading/runtime_save_load/examples/misc/example.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "xr/openxr_spectator_view/openxr_spectator_view_demo.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 202300,
+      "peak_rss_kb": 115336,
       "repo": "godotengine/godot-demo-projects",
-      "scan_seconds": 7.67804,
-      "skipped_count": 3,
+      "scan_seconds": 5.987465,
+      "skipped_count": 1,
       "spot_checks": [
+        {
+          "category": "source-exposure",
+          "evidence_redacted": "File matches shipped-source policy (2990-byte text source).",
+          "evidence_sha256": "e7d02a9f217d08d6c2ab33d9cd61f08fad12ad9dabefebf4a7f9945199981592",
+          "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
+          "path": "2d/bullet_shower/bullets.gd",
+          "rule_id": "NREA-SRC-001",
+          "severity": "high",
+          "verdict": "tp-source-tree"
+        },
         {
           "category": "secret-exposure",
           "evidence_redacted": "External gitleaks rule 'aws-access-token' matched at line 1544. Description (redacted): Identified a pattern that may indicate AWS credentials, risking unauthorized cloud resour...",
@@ -320,16 +306,6 @@
           "rule_id": "NREA-EXT-GITLEAKS",
           "severity": "high",
           "verdict": "possible-fp"
-        },
-        {
-          "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (675-byte text source).",
-          "evidence_sha256": "9114b038c05aea6740fccd9017d4f358af6bc087f1fce1bc10ebea32fc98fcb6",
-          "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "misc/os_test/CSharpTest.cs",
-          "rule_id": "NREA-SRC-001",
-          "severity": "high",
-          "verdict": "tp-source-tree"
         },
         {
           "category": "metadata-exposure",
@@ -343,10 +319,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (5866-byte text source).",
-          "evidence_sha256": "fc12367e6e39b1abfdcd6dc95c94363d58b9f15f810995ffb468f459f34bd10b",
+          "evidence_redacted": "File matches shipped-source policy (1357-byte text source).",
+          "evidence_sha256": "6c736019f2dc9958cb141852a25b2ccfcf16a5005085ce835db6e138579b3611",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "mono/2.5d/addons/node25d-cs/Basis25D.cs",
+          "path": "2d/bullet_shower/player.gd",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -359,7 +335,7 @@
     {
       "bytes_scanned": 55661183,
       "category": "games",
-      "clone_seconds": 1.832798,
+      "clone_seconds": 1.840554,
       "commit_sha": "aaf6c03b93e4eb27ce8001e1e040bddecc43c241",
       "complete": true,
       "directory_count": 568,
@@ -372,7 +348,7 @@
         "debug-symbol-exposure": 3,
         "integrity-missing": 1,
         "metadata-exposure": 4,
-        "source-exposure": 1652
+        "source-exposure": 1654
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 1,
@@ -381,14 +357,14 @@
         "NREA-INT-001": 1,
         "NREA-JAR-002": 1,
         "NREA-META-001": 4,
-        "NREA-SRC-001": 1652
+        "NREA-SRC-001": 1654
       },
       "findings_by_severity": {
-        "high": 1652,
+        "high": 1654,
         "low": 6,
         "medium": 4
       },
-      "findings_total": 1662,
+      "findings_total": 1664,
       "framework": "sdl-c",
       "github_spdx": "Zlib",
       "id": "sdl",
@@ -397,9 +373,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Zlib",
-      "peak_rss_kb": 197808,
+      "peak_rss_kb": 111436,
       "repo": "libsdl-org/SDL",
-      "scan_seconds": 4.044766,
+      "scan_seconds": 2.990859,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -450,7 +426,7 @@
     {
       "bytes_scanned": 99058388,
       "category": "games",
-      "clone_seconds": 2.337693,
+      "clone_seconds": 2.477038,
       "commit_sha": "0a770487ac6e84dd9c15f1fef7965b283c5e37e2",
       "complete": true,
       "directory_count": 101,
@@ -482,9 +458,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Zlib",
-      "peak_rss_kb": 199976,
+      "peak_rss_kb": 107544,
       "repo": "raysan5/raylib",
-      "scan_seconds": 3.802686,
+      "scan_seconds": 2.25101,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -535,7 +511,7 @@
     {
       "bytes_scanned": 68999878,
       "category": "games",
-      "clone_seconds": 1.673129,
+      "clone_seconds": 1.842711,
       "commit_sha": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
       "complete": true,
       "directory_count": 561,
@@ -546,7 +522,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 1,
         "secret-exposure": 12,
-        "source-exposure": 2273,
+        "source-exposure": 3480,
         "source-map-exposure": 3
       },
       "findings_by_rule": {
@@ -554,14 +530,14 @@
         "NREA-INT-001": 1,
         "NREA-MAP-001": 3,
         "NREA-META-001": 1,
-        "NREA-SRC-001": 2273
+        "NREA-SRC-001": 3480
       },
       "findings_by_severity": {
-        "high": 2285,
+        "high": 3492,
         "low": 2,
         "medium": 3
       },
-      "findings_total": 2290,
+      "findings_total": 3497,
       "framework": "phaser-js",
       "github_spdx": "MIT",
       "id": "phaser",
@@ -570,17 +546,17 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 193484,
+      "peak_rss_kb": 95404,
       "repo": "phaserjs/phaser",
-      "scan_seconds": 3.294412,
+      "scan_seconds": 2.085007,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (27398-byte text source).",
-          "evidence_sha256": "c5a7351328b5168278299efd1251a8cc4dfcbbd3587135ac5051f963d424aead",
+          "evidence_redacted": "File matches shipped-source policy (1670-byte text source).",
+          "evidence_sha256": "abf46b2a7135e77c1ee31d663413c70e2459bd786a0e4c000d4d67966c0fe9bc",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "scripts/tsgen/src/Parser.ts",
+          "path": "config/webpack-nospector.config.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -623,7 +599,7 @@
     {
       "bytes_scanned": 45394266,
       "category": "games",
-      "clone_seconds": 1.442974,
+      "clone_seconds": 1.532417,
       "commit_sha": "faa85b9db4656c4cfcca7ad21a2d0049b18ff85b",
       "complete": true,
       "directory_count": 428,
@@ -633,18 +609,18 @@
       "findings_by_category": {
         "integrity-missing": 1,
         "metadata-exposure": 1,
-        "source-exposure": 1673
+        "source-exposure": 1689
       },
       "findings_by_rule": {
         "NREA-INT-001": 1,
         "NREA-META-001": 1,
-        "NREA-SRC-001": 1673
+        "NREA-SRC-001": 1689
       },
       "findings_by_severity": {
-        "high": 1673,
+        "high": 1689,
         "low": 2
       },
-      "findings_total": 1675,
+      "findings_total": 1691,
       "framework": "pixi-js",
       "github_spdx": "MIT",
       "id": "pixijs",
@@ -653,17 +629,17 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 196852,
+      "peak_rss_kb": 92716,
       "repo": "pixijs/pixijs",
-      "scan_seconds": 2.646482,
+      "scan_seconds": 1.13113,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (1349-byte text source).",
-          "evidence_sha256": "a7ce964958b3cecdb0d823be324daf20a0d30b64ab450bac5a17dc292efab540",
+          "evidence_redacted": "File matches shipped-source policy (533-byte text source).",
+          "evidence_sha256": "5cfff21ac6917083c0a9e64a3622e84513c95bd88d6d6557548267177537b470",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": ".stackblitz/base/src/index.js",
+          "path": ".configs/dts.config.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -680,20 +656,20 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (1364-byte text source).",
-          "evidence_sha256": "2be1ef4db74b33dc009811624abd0826df7a2089023c1a9ada5c5fddd7fb31a6",
+          "evidence_redacted": "File matches shipped-source policy (1489-byte text source).",
+          "evidence_sha256": "88596bd9ae5c928f956afd07608b0a54ce084d0bf82af17275d3d6c7c9c0a7fe",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": ".stackblitz/bunny-mark/src/Bunny.js",
+          "path": ".configs/jest.config.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (5090-byte text source).",
-          "evidence_sha256": "015cd09d5361aa097d71f97e078c0a4f0820a6ddba1ac44a9755e66b3d4279f6",
+          "evidence_redacted": "File matches shipped-source policy (7179-byte text source).",
+          "evidence_sha256": "3700490932eb59bbf92a4a468086e0a30175f79e1a5203e1bf135b69ff3c1bee",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": ".stackblitz/bunny-mark/src/index.js",
+          "path": ".configs/rollup.config.mjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -706,9 +682,9 @@
     {
       "bytes_scanned": 244464534,
       "category": "games",
-      "clone_seconds": 10.255387,
+      "clone_seconds": 12.860552,
       "commit_sha": "05fe2942143e79d6ab7e1ef7989cba60feec86b4",
-      "complete": false,
+      "complete": true,
       "directory_count": 752,
       "exit": 1,
       "file_count": 6918,
@@ -722,7 +698,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 11,
         "secret-exposure": 9,
-        "source-exposure": 3592,
+        "source-exposure": 4284,
         "source-map-exposure": 34
       },
       "findings_by_rule": {
@@ -739,44 +715,27 @@
         "NREA-NATIVE-006": 4,
         "NREA-SEC-001": 1,
         "NREA-SEC-004": 5,
-        "NREA-SRC-001": 3592
+        "NREA-SRC-001": 4284
       },
       "findings_by_severity": {
         "critical": 2,
-        "high": 3613,
+        "high": 4305,
         "low": 23,
         "medium": 55
       },
-      "findings_total": 3693,
+      "findings_total": 4385,
       "framework": "gdevelop-js",
       "github_spdx": "NOASSERTION",
       "id": "gdevelop",
       "incomplete_notes": [
-        "Packed archive 'newIDE/app/scripts/external-libs/zip.js.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'newIDE/app/scripts/external-libs/zlib-asm.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'newIDE/electron-app/app/extensions/ReactDeveloperTools.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "3 packed archive(s) were not inspected; see completeness.skipped.",
-        "4 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "newIDE/app/scripts/external-libs/zip.js.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "newIDE/app/scripts/external-libs/zlib-asm.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "newIDE/electron-app/app/extensions/ReactDeveloperTools.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 205472,
+      "peak_rss_kb": 134924,
       "repo": "4ian/GDevelop",
-      "scan_seconds": 17.440475,
-      "skipped_count": 4,
+      "scan_seconds": 22.960021,
+      "skipped_count": 1,
       "spot_checks": [
         {
           "category": "secret-exposure",
@@ -826,7 +785,7 @@
     {
       "bytes_scanned": 494583397,
       "category": "games",
-      "clone_seconds": 12.365886,
+      "clone_seconds": 15.774258,
       "commit_sha": "35a75d57375aec29b6c34d02d9a8793feb3d8754",
       "complete": true,
       "directory_count": 2000,
@@ -859,9 +818,9 @@
       ],
       "incomplete_skipped": [],
       "license": "GPL-3.0",
-      "peak_rss_kb": 212852,
+      "peak_rss_kb": 160756,
       "repo": "veloren/veloren",
-      "scan_seconds": 9.027817,
+      "scan_seconds": 14.197914,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -912,7 +871,7 @@
     {
       "bytes_scanned": 333143911,
       "category": "games",
-      "clone_seconds": 8.143129,
+      "clone_seconds": 8.475818,
       "commit_sha": "12c499b8bdc5bb6158f819d61e2db105f82a4b08",
       "complete": true,
       "directory_count": 387,
@@ -950,9 +909,9 @@
         }
       ],
       "license": "GPL-3.0",
-      "peak_rss_kb": 205612,
+      "peak_rss_kb": 131216,
       "repo": "SuperTux/supertux",
-      "scan_seconds": 5.682056,
+      "scan_seconds": 5.748083,
       "skipped_count": 2,
       "spot_checks": [
         {
@@ -1003,7 +962,7 @@
     {
       "bytes_scanned": 412049297,
       "category": "games",
-      "clone_seconds": 7.589633,
+      "clone_seconds": 8.273461,
       "commit_sha": "5ce50d2f8aa9b900c47de947e6695195b267fa48",
       "complete": true,
       "directory_count": 162,
@@ -1033,9 +992,9 @@
       ],
       "incomplete_skipped": [],
       "license": "GPL-3.0",
-      "peak_rss_kb": 210380,
+      "peak_rss_kb": 207592,
       "repo": "endless-sky/endless-sky",
-      "scan_seconds": 3.455601,
+      "scan_seconds": 2.709747,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -1086,7 +1045,7 @@
     {
       "bytes_scanned": 72808787,
       "category": "games",
-      "clone_seconds": 2.404829,
+      "clone_seconds": 2.331845,
       "commit_sha": "19a0f40d44514f4802a8b79770456e7e32e34da0",
       "complete": true,
       "directory_count": 279,
@@ -1098,21 +1057,21 @@
         "integrity-missing": 1,
         "metadata-exposure": 1,
         "secret-exposure": 1,
-        "source-exposure": 871
+        "source-exposure": 873
       },
       "findings_by_rule": {
         "NREA-EXT-GITLEAKS": 1,
         "NREA-INT-001": 1,
         "NREA-JAR-002": 1,
         "NREA-META-001": 1,
-        "NREA-SRC-001": 871
+        "NREA-SRC-001": 873
       },
       "findings_by_severity": {
-        "high": 872,
+        "high": 874,
         "low": 2,
         "medium": 1
       },
-      "findings_total": 875,
+      "findings_total": 877,
       "framework": "java-game",
       "github_spdx": "GPL-3.0",
       "id": "mindustry",
@@ -1121,9 +1080,9 @@
       ],
       "incomplete_skipped": [],
       "license": "GPL-3.0",
-      "peak_rss_kb": 188976,
+      "peak_rss_kb": 147268,
       "repo": "Anuken/Mindustry",
-      "scan_seconds": 3.303432,
+      "scan_seconds": 3.098489,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -1174,9 +1133,9 @@
     {
       "bytes_scanned": 43395437,
       "category": "games",
-      "clone_seconds": 1.125445,
+      "clone_seconds": 1.259231,
       "commit_sha": "ad0304f286a863108f69afe32f60f230ffe6eaf2",
-      "complete": false,
+      "complete": true,
       "directory_count": 141,
       "exit": 1,
       "file_count": 1251,
@@ -1202,21 +1161,14 @@
       "github_spdx": "NOASSERTION",
       "id": "love2d",
       "incomplete_notes": [
-        "Packed archive 'testing/resources/test.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "1 packed archive(s) were not inspected; see completeness.skipped.",
-        "2 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "testing/resources/test.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "Zlib",
-      "peak_rss_kb": 191880,
+      "peak_rss_kb": 112724,
       "repo": "love2d/love",
-      "scan_seconds": 3.861967,
-      "skipped_count": 2,
+      "scan_seconds": 4.16846,
+      "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
@@ -1266,7 +1218,7 @@
     {
       "bytes_scanned": 582545112,
       "category": "games",
-      "clone_seconds": 14.282637,
+      "clone_seconds": 14.243389,
       "commit_sha": "02f355152a79ec95c50d1f9e6c80790df963746d",
       "complete": true,
       "directory_count": 767,
@@ -1277,20 +1229,20 @@
         "documentation-exposure": 18,
         "integrity-missing": 1,
         "metadata-exposure": 2,
-        "source-exposure": 2012
+        "source-exposure": 2532
       },
       "findings_by_rule": {
         "NREA-DOC-001": 18,
         "NREA-INT-001": 1,
         "NREA-META-001": 2,
-        "NREA-SRC-001": 2012
+        "NREA-SRC-001": 2532
       },
       "findings_by_severity": {
-        "high": 2012,
+        "high": 2532,
         "low": 3,
         "medium": 18
       },
-      "findings_total": 2033,
+      "findings_total": 2553,
       "framework": "playcanvas-js",
       "github_spdx": "MIT",
       "id": "playcanvas",
@@ -1299,17 +1251,17 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 207636,
+      "peak_rss_kb": 147212,
       "repo": "playcanvas/engine",
-      "scan_seconds": 12.098922,
+      "scan_seconds": 16.872069,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (1599-byte text source).",
-          "evidence_sha256": "4d3717877b3a296b28166c4c8a3c65b7c3ead4f71ffbdf0d770d00e2386bc2fc",
+          "evidence_redacted": "File matches shipped-source policy (11895-byte text source).",
+          "evidence_sha256": "2cd4ddd1b5dd096e7abd3ec6c20082b9fd14c8e85e82842e8bfac55b240ce77c",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "examples/src/app/categories.mjs",
+          "path": "build.mjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -1336,10 +1288,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (2862-byte text source).",
-          "evidence_sha256": "bd96a9bdf32226b02fc388d4069eab1fa5c118dd2d09d5fa7510a06384c6f8bd",
+          "evidence_redacted": "File matches shipped-source policy (1844-byte text source).",
+          "evidence_sha256": "7a29c9f3c73dacd9abb889a7a35a7c0a51600b067e1b099ee90a2bcb4b62b6d7",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "examples/src/app/components/CategoryPanel.mjs",
+          "path": "eslint.config.mjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -1352,7 +1304,7 @@
     {
       "bytes_scanned": 807940815,
       "category": "games",
-      "clone_seconds": 16.196989,
+      "clone_seconds": 16.600489,
       "commit_sha": "509d03ff874bdfde46d0f781f243eba894528efa",
       "complete": true,
       "directory_count": 1154,
@@ -1364,7 +1316,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 7,
         "secret-exposure": 2,
-        "source-exposure": 6254,
+        "source-exposure": 6486,
         "source-map-exposure": 1
       },
       "findings_by_rule": {
@@ -1373,13 +1325,13 @@
         "NREA-INT-001": 1,
         "NREA-MAP-001": 1,
         "NREA-META-001": 7,
-        "NREA-SRC-001": 6254
+        "NREA-SRC-001": 6486
       },
       "findings_by_severity": {
-        "high": 6268,
+        "high": 6500,
         "low": 8
       },
-      "findings_total": 6276,
+      "findings_total": 6508,
       "framework": "babylon-ts",
       "github_spdx": "Apache-2.0",
       "id": "babylonjs",
@@ -1388,17 +1340,17 @@
       ],
       "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 230928,
+      "peak_rss_kb": 209012,
       "repo": "BabylonJS/Babylon.js",
-      "scan_seconds": 12.716292,
+      "scan_seconds": 18.210808,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (96126-byte text source).",
-          "evidence_sha256": "3c84945464743e4ddae07fc5b3105f8515e8aa3ba529247852edf54169de4875",
+          "evidence_redacted": "File matches shipped-source policy (3680-byte text source).",
+          "evidence_sha256": "ddfbddd92508ad61feafb1765d9a6d78a73206a77882aa93423b1addaf5ccfc6",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "packages/dev/addons/src/atmosphere/atmosphere.ts",
+          "path": ".azure-pipelines/scripts/validate-public-report.mjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -1441,7 +1393,7 @@
     {
       "bytes_scanned": 1438883,
       "category": "games",
-      "clone_seconds": 0.196911,
+      "clone_seconds": 0.193866,
       "commit_sha": "a77dfb96cb91780ca334d0d4cfd86957558007e0",
       "complete": true,
       "directory_count": 6,
@@ -1469,9 +1421,9 @@
       ],
       "incomplete_skipped": [],
       "license": "GPL-2.0",
-      "peak_rss_kb": 179760,
+      "peak_rss_kb": 70184,
       "repo": "id-Software/DOOM",
-      "scan_seconds": 2.058898,
+      "scan_seconds": 1.106785,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -1522,7 +1474,7 @@
     {
       "bytes_scanned": 10612557,
       "category": "games",
-      "clone_seconds": 0.711643,
+      "clone_seconds": 0.741838,
       "commit_sha": "aefc7c0e01758a55685c7ae4bc043def3a497b89",
       "complete": true,
       "directory_count": 31,
@@ -1552,9 +1504,9 @@
       ],
       "incomplete_skipped": [],
       "license": "GPL-2.0",
-      "peak_rss_kb": 184360,
+      "peak_rss_kb": 94444,
       "repo": "chocolate-doom/chocolate-doom",
-      "scan_seconds": 2.273509,
+      "scan_seconds": 1.24333,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -1605,7 +1557,7 @@
     {
       "bytes_scanned": 72376548,
       "category": "games",
-      "clone_seconds": 2.109037,
+      "clone_seconds": 2.30737,
       "commit_sha": "3879c4e3d59ce0bb483fa0d4c1e751c6748daf73",
       "complete": true,
       "directory_count": 570,
@@ -1642,9 +1594,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 193696,
+      "peak_rss_kb": 104644,
       "repo": "libgdx/libgdx",
-      "scan_seconds": 3.585753,
+      "scan_seconds": 2.753801,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -1695,7 +1647,7 @@
     {
       "bytes_scanned": 97698319,
       "category": "games",
-      "clone_seconds": 2.499496,
+      "clone_seconds": 2.844534,
       "commit_sha": "5d64a68915663e48e548ccc2249c5439cf12b89a",
       "complete": true,
       "directory_count": 501,
@@ -1705,18 +1657,18 @@
       "findings_by_category": {
         "integrity-missing": 1,
         "metadata-exposure": 6,
-        "source-exposure": 1196
+        "source-exposure": 1781
       },
       "findings_by_rule": {
         "NREA-INT-001": 1,
         "NREA-META-001": 6,
-        "NREA-SRC-001": 1196
+        "NREA-SRC-001": 1781
       },
       "findings_by_severity": {
-        "high": 1196,
+        "high": 1781,
         "low": 7
       },
-      "findings_total": 1203,
+      "findings_total": 1788,
       "framework": "melonjs",
       "github_spdx": "MIT",
       "id": "melonjs",
@@ -1725,17 +1677,17 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 212944,
+      "peak_rss_kb": 117848,
       "repo": "melonjs/melonJS",
-      "scan_seconds": 3.561629,
+      "scan_seconds": 3.299517,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (980-byte text source).",
-          "evidence_sha256": "61e8fe3189507e8d7d3a65aed5a0a4b570ff64609fa62b59fb0d900b1d42f927",
+          "evidence_redacted": "File matches shipped-source policy (8451-byte text source).",
+          "evidence_sha256": "bfe80fa6876c8cb34249beb916476432aa52cf68723ef946a4e82745b9523692",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "packages/capacitor-plugin/scripts/build.ts",
+          "path": "eslint.config.mjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -1752,20 +1704,20 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (93-byte text source).",
-          "evidence_sha256": "e5b81e0a30e4877f7d3af5e76873ae45d4065cf0856aca5dbd040cc2a05f54ed",
+          "evidence_redacted": "File matches shipped-source policy (980-byte text source).",
+          "evidence_sha256": "61e8fe3189507e8d7d3a65aed5a0a4b570ff64609fa62b59fb0d900b1d42f927",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "packages/capacitor-plugin/scripts/clean.ts",
+          "path": "packages/capacitor-plugin/scripts/build.ts",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (2037-byte text source).",
-          "evidence_sha256": "f68ce224c4117dd17a5db6e49a05dbd2414d281bb418fc793747e59827ecaa12",
+          "evidence_redacted": "File matches shipped-source policy (93-byte text source).",
+          "evidence_sha256": "e5b81e0a30e4877f7d3af5e76873ae45d4065cf0856aca5dbd040cc2a05f54ed",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "packages/capacitor-plugin/src/back-event.ts",
+          "path": "packages/capacitor-plugin/scripts/clean.ts",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -1778,7 +1730,7 @@
     {
       "bytes_scanned": 27360629,
       "category": "games",
-      "clone_seconds": 0.842433,
+      "clone_seconds": 0.850971,
       "commit_sha": "e4bea241d624a882a7c8fb2886d42e89c78b3a3b",
       "complete": true,
       "directory_count": 155,
@@ -1819,9 +1771,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Zlib",
-      "peak_rss_kb": 201424,
+      "peak_rss_kb": 110840,
       "repo": "SFML/SFML",
-      "scan_seconds": 3.068492,
+      "scan_seconds": 2.128681,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -1872,9 +1824,9 @@
     {
       "bytes_scanned": 11514311,
       "category": "desktop",
-      "clone_seconds": 0.555351,
+      "clone_seconds": 0.606144,
       "commit_sha": "86e1c1f1648e7705d21ccf8a82da1dfe7ae8f5ea",
-      "complete": false,
+      "complete": true,
       "directory_count": 162,
       "exit": 1,
       "file_count": 1142,
@@ -1884,7 +1836,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 1,
         "secret-exposure": 3,
-        "source-exposure": 704
+        "source-exposure": 763
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 2,
@@ -1892,42 +1844,25 @@
         "NREA-INT-001": 1,
         "NREA-META-001": 1,
         "NREA-SEC-004": 1,
-        "NREA-SRC-001": 704
+        "NREA-SRC-001": 763
       },
       "findings_by_severity": {
-        "high": 707,
+        "high": 766,
         "low": 4
       },
-      "findings_total": 711,
+      "findings_total": 770,
       "framework": "electron",
       "github_spdx": "MIT",
       "id": "electron-fiddle",
       "incomplete_notes": [
-        "Packed archive 'packages/app/src/fiddle/test-fixtures/minimal-repro.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'packages/core/tests/fixtures/electron-v12.0.15.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'packages/core/tests/fixtures/electron-v13.1.7.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "3 packed archive(s) were not inspected; see completeness.skipped.",
-        "4 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "packages/app/src/fiddle/test-fixtures/minimal-repro.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "packages/core/tests/fixtures/electron-v12.0.15.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "packages/core/tests/fixtures/electron-v13.1.7.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 210500,
+      "peak_rss_kb": 96340,
       "repo": "electron/fiddle",
-      "scan_seconds": 3.005571,
-      "skipped_count": 4,
+      "scan_seconds": 1.539811,
+      "skipped_count": 1,
       "spot_checks": [
         {
           "category": "secret-exposure",
@@ -1941,10 +1876,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (4580-byte text source).",
-          "evidence_sha256": "b1f5d1f09e8fc6ad18031841f3b95e912e99d944024795b4c5ac5897bee3978d",
+          "evidence_redacted": "File matches shipped-source policy (2990158-byte text source).",
+          "evidence_sha256": "d3737b3f3eac1966a9d152e42323bb9a8a5bf827a1a7c81dbaa60a53021d8ea5",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "packages/app/e2e/cli.e2e.ts",
+          "path": ".yarn/releases/yarn-4.10.3.cjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -1977,9 +1912,9 @@
     {
       "bytes_scanned": 23321912,
       "category": "desktop",
-      "clone_seconds": 0.844215,
+      "clone_seconds": 0.80704,
       "commit_sha": "cb5c75809fd0000f562358a666f522aa08a7cfc3",
-      "complete": false,
+      "complete": true,
       "directory_count": 402,
       "exit": 1,
       "file_count": 1127,
@@ -1991,7 +1926,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 28,
         "secret-exposure": 6,
-        "source-exposure": 468
+        "source-exposure": 500
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 21,
@@ -2004,34 +1939,27 @@
         "NREA-NATIVE-007": 2,
         "NREA-SEC-001": 1,
         "NREA-SEC-004": 1,
-        "NREA-SRC-001": 468
+        "NREA-SRC-001": 500
       },
       "findings_by_severity": {
         "critical": 2,
-        "high": 473,
+        "high": 505,
         "low": 52,
         "medium": 5
       },
-      "findings_total": 532,
+      "findings_total": 564,
       "framework": "tauri",
       "github_spdx": "Apache-2.0",
       "id": "tauri",
       "incomplete_notes": [
-        "Packed archive 'crates/tauri/test/updater/fixture/archives/archive.windows.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "1 packed archive(s) were not inspected; see completeness.skipped.",
-        "2 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "crates/tauri/test/updater/fixture/archives/archive.windows.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 207172,
+      "peak_rss_kb": 96552,
       "repo": "tauri-apps/tauri",
-      "scan_seconds": 2.807707,
-      "skipped_count": 2,
+      "scan_seconds": 1.149213,
+      "skipped_count": 1,
       "spot_checks": [
         {
           "category": "secret-exposure",
@@ -2055,10 +1983,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (2274-byte text source).",
-          "evidence_sha256": "f2a7914ff59e45a601411290cea16d0638ad0496ac7652437e692469cab58850",
+          "evidence_redacted": "File matches shipped-source policy (2332-byte text source).",
+          "evidence_sha256": "73dec16b3906c787e02da61ba48673b2b1a9d611beabdf15d6e9cad9398aafc1",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "bench/src/build_benchmark_jsons.rs",
+          "path": ".scripts/ci/check-change-tags.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -2081,7 +2009,7 @@
     {
       "bytes_scanned": 35167328,
       "category": "desktop",
-      "clone_seconds": 1.214724,
+      "clone_seconds": 1.291923,
       "commit_sha": "b35418715b83cc1f83b66014a1d12c52886966fb",
       "complete": true,
       "directory_count": 382,
@@ -2093,21 +2021,21 @@
         "debug-posture": 1,
         "integrity-missing": 1,
         "metadata-exposure": 3,
-        "source-exposure": 1566
+        "source-exposure": 1573
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 2,
         "NREA-DBG-002": 1,
         "NREA-INT-001": 1,
         "NREA-META-001": 3,
-        "NREA-SRC-001": 1566
+        "NREA-SRC-001": 1573
       },
       "findings_by_severity": {
-        "high": 1566,
+        "high": 1573,
         "low": 6,
         "medium": 1
       },
-      "findings_total": 1573,
+      "findings_total": 1580,
       "framework": "electron",
       "github_spdx": "MIT",
       "id": "marktext",
@@ -2116,17 +2044,17 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 191380,
+      "peak_rss_kb": 90624,
       "repo": "marktext/marktext",
-      "scan_seconds": 2.911411,
+      "scan_seconds": 1.141337,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (3130-byte text source).",
-          "evidence_sha256": "39aa43c88a64233fc1cf16c82ec84dc7b882294f9da2a60a2a609e43f871c340",
+          "evidence_redacted": "File matches shipped-source policy (7571-byte text source).",
+          "evidence_sha256": "1410020ffab36c16db78b404286d9b8472c1354bfbffee446e1479ac5cadc942",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "packages/desktop/electron.vite.config.ts",
+          "path": "eslint.config.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -2169,7 +2097,7 @@
     {
       "bytes_scanned": 71687405,
       "category": "desktop",
-      "clone_seconds": 2.102052,
+      "clone_seconds": 1.879024,
       "commit_sha": "0d6f36fccba5e75342b89dbde712177e6186fc91",
       "complete": true,
       "directory_count": 162,
@@ -2180,19 +2108,19 @@
         "architecture-advisory": 3,
         "integrity-missing": 1,
         "metadata-exposure": 4,
-        "source-exposure": 566
+        "source-exposure": 583
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 3,
         "NREA-INT-001": 1,
         "NREA-META-001": 4,
-        "NREA-SRC-001": 566
+        "NREA-SRC-001": 583
       },
       "findings_by_severity": {
-        "high": 566,
+        "high": 583,
         "low": 8
       },
-      "findings_total": 574,
+      "findings_total": 591,
       "framework": "electron",
       "github_spdx": "GPL-3.0",
       "id": "zettlr",
@@ -2201,17 +2129,17 @@
       ],
       "incomplete_skipped": [],
       "license": "GPL-3.0",
-      "peak_rss_kb": 207180,
+      "peak_rss_kb": 112176,
       "repo": "Zettlr/Zettlr",
-      "scan_seconds": 3.318094,
+      "scan_seconds": 1.743122,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (8757-byte text source).",
-          "evidence_sha256": "feea039f199349410e4ce8b9fc22fc0e2750a2b7ea48fe0db87e1502dfaf0267",
+          "evidence_redacted": "File matches shipped-source policy (169-byte text source).",
+          "evidence_sha256": "eab616ea7607b097a9b1b84aaaa692477e5b97a0ce13e3ef437997b5f1005634",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "scripts/assets/nightly-index.php",
+          "path": ".mocharc.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -2238,10 +2166,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (14882-byte text source).",
-          "evidence_sha256": "ca8cddc36f978076463e8798a99c6100452692a0bd057c7a5d9eea2b57726c0a",
+          "evidence_redacted": "File matches shipped-source policy (8572-byte text source).",
+          "evidence_sha256": "3bdc8c8c54260d05ba7bc90f9989a4ecd46836ab2ec568d2b44acd02422f5590",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "source/app/app-service-container.ts",
+          "path": "eslint.config.mjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -2254,9 +2182,9 @@
     {
       "bytes_scanned": 41075287,
       "category": "desktop",
-      "clone_seconds": 1.990447,
+      "clone_seconds": 1.956295,
       "commit_sha": "ba978178bff93bec369849239b098b264c97b870",
-      "complete": false,
+      "complete": true,
       "directory_count": 113,
       "exit": 1,
       "file_count": 1518,
@@ -2267,7 +2195,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 2,
         "secret-exposure": 36,
-        "source-exposure": 861
+        "source-exposure": 862
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 1,
@@ -2277,34 +2205,27 @@
         "NREA-META-001": 2,
         "NREA-SEC-001": 3,
         "NREA-SEC-004": 2,
-        "NREA-SRC-001": 861
+        "NREA-SRC-001": 862
       },
       "findings_by_severity": {
         "critical": 26,
-        "high": 871,
+        "high": 872,
         "low": 4,
         "medium": 22
       },
-      "findings_total": 923,
+      "findings_total": 924,
       "framework": "qt-cpp",
       "github_spdx": "NOASSERTION",
       "id": "keepassxc",
       "incomplete_notes": [
-        "Packed archive 'share/windows/installer-wizard.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "1 packed archive(s) were not inspected; see completeness.skipped.",
-        "2 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "share/windows/installer-wizard.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "GPL-2.0-or-later",
-      "peak_rss_kb": 201628,
+      "peak_rss_kb": 106796,
       "repo": "keepassxreboot/keepassxc",
-      "scan_seconds": 6.76849,
-      "skipped_count": 2,
+      "scan_seconds": 1.442272,
+      "skipped_count": 1,
       "spot_checks": [
         {
           "category": "secret-exposure",
@@ -2320,7 +2241,7 @@
           "category": "secret-exposure",
           "evidence_redacted": "Pattern matched in file content: [redacted 148 chars]",
           "evidence_sha256": "7c6fd056b3a90a7480af67fb4f483c1724b40720288470f25f13dffdd5a7bd22",
-          "note": "Spot-checked: KeePassXC unit test source embeds OpenSSH key fixture material.",
+          "note": "Secret-like material is present under a test, fixture, certificate, or example path.",
           "path": "tests/TestOpenSSHKey.cpp",
           "rule_id": "NREA-SEC-001",
           "severity": "critical",
@@ -2354,9 +2275,9 @@
     {
       "bytes_scanned": 153822976,
       "category": "desktop",
-      "clone_seconds": 6.070123,
+      "clone_seconds": 6.656851,
       "commit_sha": "a8eacfb7a481caaafceef5ab7dd7453d12bb1c50",
-      "complete": false,
+      "complete": true,
       "directory_count": 185,
       "exit": 1,
       "file_count": 3395,
@@ -2364,12 +2285,12 @@
       "findings_by_category": {
         "architecture-advisory": 9,
         "asset-exposure": 29,
-        "debug-symbol-exposure": 12,
+        "debug-symbol-exposure": 13,
         "documentation-exposure": 499,
         "integrity-missing": 1,
         "metadata-exposure": 1,
         "secret-exposure": 17,
-        "source-exposure": 516,
+        "source-exposure": 733,
         "source-map-exposure": 2
       },
       "findings_by_rule": {
@@ -2377,34 +2298,31 @@
         "NREA-ASSET-001": 29,
         "NREA-EXT-GITLEAKS": 12,
         "NREA-INT-001": 1,
-        "NREA-JAR-001": 63,
-        "NREA-JAR-002": 12,
+        "NREA-JAR-001": 194,
+        "NREA-JAR-002": 13,
         "NREA-JAR-004": 499,
         "NREA-MAP-001": 2,
         "NREA-META-001": 1,
         "NREA-SEC-004": 5,
-        "NREA-SRC-001": 453
+        "NREA-SRC-001": 539
       },
       "findings_by_severity": {
-        "high": 535,
+        "high": 752,
         "low": 11,
-        "medium": 540
+        "medium": 541
       },
-      "findings_total": 1086,
+      "findings_total": 1304,
       "framework": "electron-web",
       "github_spdx": "Apache-2.0",
       "id": "drawio",
       "incomplete_notes": [
-        "Java archive 'etc/build/compiler.jar': nested archive entry 'externs.zip' was not inspected; nested archives are reported as partially inspected",
-        "Java archive 'src/main/webapp/WEB-INF/lib/ehcache-3.8.1.jar': nested archive entry 'org/ehcache/sizeof/impl/sizeof-agent.jar' was not inspected; nested archives are reported as ...",
-        "Java archive inspection was incomplete because one or more archive entries could not be fully inspected.",
         "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
       "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 192904,
+      "peak_rss_kb": 126032,
       "repo": "jgraph/drawio",
-      "scan_seconds": 7.881479,
+      "scan_seconds": 6.622336,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -2419,10 +2337,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (3620-byte text source).",
-          "evidence_sha256": "3449d5c286dfaab95221007ab51038489558c584a1ca2b4dd830a0a040a64924",
+          "evidence_redacted": "Archive entry 'browser/deprecated.js' matches shipped-source rules (1619 bytes).",
+          "evidence_sha256": "5da28935834256371bacddbf4e41a5138af8a6bf39f6d528a8345643a342addf",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "etc/i18n/check-translations.py",
+          "path": "etc/build/compiler.jar!externs.zip!browser/deprecated.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -2455,7 +2373,7 @@
     {
       "bytes_scanned": 39908653,
       "category": "desktop",
-      "clone_seconds": 1.855986,
+      "clone_seconds": 1.872774,
       "commit_sha": "8057a2e642bd3700d3ace9dce987e12d3c99b0b8",
       "complete": true,
       "directory_count": 447,
@@ -2519,9 +2437,9 @@
         }
       ],
       "license": "GPL-2.0",
-      "peak_rss_kb": 198432,
+      "peak_rss_kb": 108268,
       "repo": "obsproject/obs-studio",
-      "scan_seconds": 3.427628,
+      "scan_seconds": 2.091266,
       "skipped_count": 8,
       "spot_checks": [
         {
@@ -2572,7 +2490,7 @@
     {
       "bytes_scanned": 204838467,
       "category": "desktop",
-      "clone_seconds": 5.228131,
+      "clone_seconds": 5.729106,
       "commit_sha": "be52ddb01954c54b57c7229a5267a245f053e8f0",
       "complete": true,
       "directory_count": 680,
@@ -2585,7 +2503,7 @@
         "documentation-exposure": 673,
         "integrity-missing": 1,
         "metadata-exposure": 3,
-        "source-exposure": 3635
+        "source-exposure": 3668
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 4,
@@ -2593,14 +2511,14 @@
         "NREA-DOC-001": 673,
         "NREA-INT-001": 1,
         "NREA-META-001": 3,
-        "NREA-SRC-001": 3635
+        "NREA-SRC-001": 3668
       },
       "findings_by_severity": {
-        "high": 3635,
+        "high": 3668,
         "low": 8,
         "medium": 679
       },
-      "findings_total": 4322,
+      "findings_total": 4355,
       "framework": "wxwidgets-cpp",
       "github_spdx": "NOASSERTION",
       "id": "audacity",
@@ -2609,9 +2527,9 @@
       ],
       "incomplete_skipped": [],
       "license": "GPL-3.0",
-      "peak_rss_kb": 196968,
+      "peak_rss_kb": 109676,
       "repo": "audacity/audacity",
-      "scan_seconds": 6.350021,
+      "scan_seconds": 4.939244,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -2662,9 +2580,9 @@
     {
       "bytes_scanned": 45916189,
       "category": "desktop",
-      "clone_seconds": 2.264007,
+      "clone_seconds": 1.986171,
       "commit_sha": "1c7b23e4e52a93c0c9802e43c34e972616d5d422",
-      "complete": false,
+      "complete": true,
       "directory_count": 277,
       "exit": 1,
       "file_count": 2497,
@@ -2674,7 +2592,7 @@
         "debug-symbol-exposure": 4,
         "integrity-missing": 1,
         "metadata-exposure": 2,
-        "source-exposure": 879
+        "source-exposure": 1285
       },
       "findings_by_rule": {
         "NREA-ASSET-001": 2,
@@ -2682,38 +2600,26 @@
         "NREA-META-001": 2,
         "NREA-NATIVE-002": 2,
         "NREA-NATIVE-006": 2,
-        "NREA-SRC-001": 879
+        "NREA-SRC-001": 1285
       },
       "findings_by_severity": {
-        "high": 881,
+        "high": 1287,
         "low": 5,
         "medium": 2
       },
-      "findings_total": 888,
+      "findings_total": 1294,
       "framework": "win32-cpp",
       "github_spdx": "NOASSERTION",
       "id": "notepad-plus-plus",
       "incomplete_notes": [
-        "Packed archive 'PowerEditor/scintilla.original.forUpdating/lexilla560.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'PowerEditor/scintilla.original.forUpdating/scintilla570.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "2 packed archive(s) were not inspected; see completeness.skipped.",
-        "3 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "PowerEditor/scintilla.original.forUpdating/lexilla560.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "PowerEditor/scintilla.original.forUpdating/scintilla570.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "GPL-3.0",
-      "peak_rss_kb": 203228,
+      "peak_rss_kb": 107176,
       "repo": "notepad-plus-plus/notepad-plus-plus",
-      "scan_seconds": 3.273776,
-      "skipped_count": 3,
+      "scan_seconds": 2.160043,
+      "skipped_count": 1,
       "spot_checks": [
         {
           "category": "debug-symbol-exposure",
@@ -2763,25 +2669,28 @@
     {
       "bytes_scanned": 726782,
       "category": "web",
-      "clone_seconds": 0.241779,
+      "clone_seconds": 0.228228,
       "commit_sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
       "complete": true,
       "directory_count": 69,
-      "exit": 0,
+      "exit": 1,
       "file_count": 216,
       "files_scanned": 216,
       "findings_by_category": {
         "integrity-missing": 1,
-        "metadata-exposure": 1
+        "metadata-exposure": 1,
+        "source-exposure": 142
       },
       "findings_by_rule": {
         "NREA-INT-001": 1,
-        "NREA-META-001": 1
+        "NREA-META-001": 1,
+        "NREA-SRC-001": 142
       },
       "findings_by_severity": {
+        "high": 142,
         "low": 2
       },
-      "findings_total": 2,
+      "findings_total": 144,
       "framework": "express-node",
       "github_spdx": "MIT",
       "id": "express",
@@ -2790,30 +2699,50 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 183804,
+      "peak_rss_kb": 68844,
       "repo": "expressjs/express",
-      "scan_seconds": 2.101176,
+      "scan_seconds": 0.75669,
       "skipped_count": 1,
       "spot_checks": [
+        {
+          "category": "source-exposure",
+          "evidence_redacted": "File matches shipped-source policy (3570-byte text source).",
+          "evidence_sha256": "b435f5e1a60c49314fe8a901a3ea194a1851f285f6eb14b7e48ea76e85c388c8",
+          "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
+          "path": "examples/auth/index.js",
+          "rule_id": "NREA-SRC-001",
+          "severity": "high",
+          "verdict": "tp-source-tree"
+        },
         {
           "category": "metadata-exposure",
           "evidence_redacted": "Metadata file present (257-byte).",
           "evidence_sha256": "b92597381948a4f8fa3575382e641ac414706f13f83d84074636b480cd8bc5fa",
-          "note": "Spot-checked: Express scan reported only integrity-missing and .gitignore metadata; no shipped source findings.",
+          "note": "Metadata rule matched a public .gitignore; common on source checkouts and not a shipped secret.",
           "path": ".gitignore",
           "rule_id": "NREA-META-001",
           "severity": "low",
           "verdict": "noisy-metadata"
         },
         {
-          "category": "integrity-missing",
-          "evidence_redacted": "nrea-manifest.json was not found at the release root.",
-          "evidence_sha256": "ded55724347aeb8bc48eac24a6285b2726caecca66cea862b614a091754968d0",
-          "note": "Third-party source trees do not ship an NREA integrity manifest.",
-          "path": ".",
-          "rule_id": "NREA-INT-001",
-          "severity": "low",
-          "verdict": "expected-info"
+          "category": "source-exposure",
+          "evidence_redacted": "File matches shipped-source policy (146-byte text source).",
+          "evidence_sha256": "369c00901f5f097ddb8929d68ed01abe48b5bae086afc6485ff482ddac24bd3a",
+          "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
+          "path": "examples/content-negotiation/db.js",
+          "rule_id": "NREA-SRC-001",
+          "severity": "high",
+          "verdict": "tp-source-tree"
+        },
+        {
+          "category": "source-exposure",
+          "evidence_redacted": "File matches shipped-source policy (1003-byte text source).",
+          "evidence_sha256": "1280a1b9f1569e334f5971df18a4106522ccd8add681f64655f7a32c9006c748",
+          "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
+          "path": "examples/content-negotiation/index.js",
+          "rule_id": "NREA-SRC-001",
+          "severity": "high",
+          "verdict": "tp-source-tree"
         }
       ],
       "status": "EVALUATED",
@@ -2823,7 +2752,7 @@
     {
       "bytes_scanned": 166131906,
       "category": "web",
-      "clone_seconds": 6.952106,
+      "clone_seconds": 7.198608,
       "commit_sha": "b1679ee0ad739f501a3624fdbfa9fe0a5a7c7b9d",
       "complete": false,
       "directory_count": 18415,
@@ -2839,7 +2768,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 338,
         "secret-exposure": 28,
-        "source-exposure": 18438,
+        "source-exposure": 29781,
         "source-map-exposure": 93,
         "wasm-metadata": 1
       },
@@ -2856,28 +2785,28 @@
         "NREA-META-001": 338,
         "NREA-SEC-001": 5,
         "NREA-SEC-004": 6,
-        "NREA-SRC-001": 18438,
+        "NREA-SRC-001": 29781,
         "NREA-WASM-001": 1
       },
       "findings_by_severity": {
         "critical": 11,
-        "high": 18566,
+        "high": 29909,
         "low": 343,
         "medium": 171
       },
-      "findings_total": 19091,
+      "findings_total": 30434,
       "framework": "nextjs",
       "github_spdx": "MIT",
       "id": "nextjs",
       "incomplete_notes": [
-        "Packed archive 'examples/cms-kontent-ai/kontent-ai-backup.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'examples/cms-sitefinity/sitefinity/SitefinityExport.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'test/e2e/link-on-navigate-prop/public/zip.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'turbopack/crates/turbopack-go/tests/dependency-proxy/example.com/library/@v/v1.0.0.zip' was not inspected by the built-in scanner; results for its contents are n...",
+        "Packed archive 'test/e2e/link-on-navigate-prop/public/zip.zip' could not be inspected: archive is not a readable zip/jar archive (missing end-of-central-directory)",
         "Native binary 'turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/ffmpeg-installer/ffmpeg.exe' could not be inspected: not a readable PE/ELF/Mach-O native binary...",
         "WebAssembly metadata incomplete for 'turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/import-meta-resolve/node_modules/dep/dist/asset-cjs.wasm': truncated header.",
         "WebAssembly metadata incomplete for 'turbopack/crates/turbopack-tracing/tests/node-file-trace/test/unit/import-meta-resolve/node_modules/dep/dist/asset.wasm': truncated header.",
-        "1 native binary/binaries could not be inspected; see completeness.notes for per-file reasons."
+        "Packed archive inspection was incomplete or truncated; see completeness notes.",
+        "1 native binary/binaries could not be inspected; see completeness.notes for per-file reasons.",
+        "1 packed archive(s) were not inspected; see completeness.skipped.",
+        "37 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
       "incomplete_skipped": [
         {
@@ -2930,10 +2859,10 @@
         }
       ],
       "license": "MIT",
-      "peak_rss_kb": 531448,
+      "peak_rss_kb": 182608,
       "repo": "vercel/next.js",
-      "scan_seconds": 15.855475,
-      "skipped_count": 40,
+      "scan_seconds": 7.000684,
+      "skipped_count": 37,
       "spot_checks": [
         {
           "category": "secret-exposure",
@@ -2949,7 +2878,7 @@
           "category": "secret-exposure",
           "evidence_redacted": "Pattern matched in file content: [redacted 92 chars]",
           "evidence_sha256": "3c64fb1b537d902bb30433a3f1817d83453853367033fc78057a49fe13530792",
-          "note": "Spot-checked: Next.js HTTPS development test certificate key is present under test/.",
+          "note": "Secret-like material is present under a test, fixture, certificate, or example path.",
           "path": "test/development/experimental-https-server/certificates/localhost-key.pem",
           "rule_id": "NREA-SEC-001",
           "severity": "critical",
@@ -2957,10 +2886,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (1130-byte text source).",
-          "evidence_sha256": "e2e91940062228301199eeada259d276bedace6dcefc73512b4aaf12c04f798a",
+          "evidence_redacted": "File matches shipped-source policy (1677-byte text source).",
+          "evidence_sha256": "298b00d551c8a80108d3400aa1e26ddc9b5fafa6261a7d98d5a1b16f8aaddd32",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": ".agents/skills/docs-diagrams/scripts/measure.py",
+          "path": ".agents/skills/docs-diagrams/scripts/gen.mjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -2983,7 +2912,7 @@
     {
       "bytes_scanned": 41136494,
       "category": "web",
-      "clone_seconds": 2.363775,
+      "clone_seconds": 2.431398,
       "commit_sha": "b8346a23d1f3d2d9343c87efcae3bd9421cd3047",
       "complete": true,
       "directory_count": 646,
@@ -2997,7 +2926,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 31,
         "secret-exposure": 10,
-        "source-exposure": 3908,
+        "source-exposure": 4626,
         "source-map-exposure": 113
       },
       "findings_by_rule": {
@@ -3010,14 +2939,14 @@
         "NREA-MAP-002": 45,
         "NREA-META-001": 31,
         "NREA-SEC-004": 5,
-        "NREA-SRC-001": 3908
+        "NREA-SRC-001": 4626
       },
       "findings_by_severity": {
-        "high": 4000,
+        "high": 4718,
         "low": 32,
         "medium": 37
       },
-      "findings_total": 4069,
+      "findings_total": 4787,
       "framework": "react",
       "github_spdx": "MIT",
       "id": "react",
@@ -3026,17 +2955,17 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 382784,
+      "peak_rss_kb": 99996,
       "repo": "facebook/react",
-      "scan_seconds": 6.094039,
+      "scan_seconds": 1.961674,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (8999-byte text source).",
-          "evidence_sha256": "f27ccf04aa2d3c0004f3a709e43d46be32fa8804f8e733fa2cfcb2667e48e70c",
+          "evidence_redacted": "File matches shipped-source policy (20934-byte text source).",
+          "evidence_sha256": "3ad253919b1cad161665025d82c1927bf60ebb827ed09ebf6a553280d9192d29",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "compiler/apps/playground/__tests__/e2e/page.spec.ts",
+          "path": ".eslintrc.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -3079,7 +3008,7 @@
     {
       "bytes_scanned": 6896457,
       "category": "web",
-      "clone_seconds": 0.554154,
+      "clone_seconds": 0.612547,
       "commit_sha": "f6d7e14af7f5c581dff512dc510a6b3be4de25fa",
       "complete": true,
       "directory_count": 99,
@@ -3090,19 +3019,19 @@
         "integrity-missing": 1,
         "metadata-exposure": 1,
         "secret-exposure": 1,
-        "source-exposure": 504
+        "source-exposure": 538
       },
       "findings_by_rule": {
         "NREA-EXT-GITLEAKS": 1,
         "NREA-INT-001": 1,
         "NREA-META-001": 1,
-        "NREA-SRC-001": 504
+        "NREA-SRC-001": 538
       },
       "findings_by_severity": {
-        "high": 505,
+        "high": 539,
         "low": 2
       },
-      "findings_total": 507,
+      "findings_total": 541,
       "framework": "vue",
       "github_spdx": "MIT",
       "id": "vue",
@@ -3111,17 +3040,17 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 200556,
+      "peak_rss_kb": 90412,
       "repo": "vuejs/core",
-      "scan_seconds": 2.292385,
+      "scan_seconds": 0.918283,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (243-byte text source).",
-          "evidence_sha256": "ba750259ae1634d5e44970089b99386aae713f81a39969babca40cfeb4178ab6",
+          "evidence_redacted": "File matches shipped-source policy (5130-byte text source).",
+          "evidence_sha256": "f111c3775d4647d546c0b72940339142890e2f778975d61264ccabaf3c1a5140",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "packages-private/dts-built-test/src/index.ts",
+          "path": "eslint.config.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -3148,10 +3077,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (499-byte text source).",
-          "evidence_sha256": "28ce3cd431eb7b3af5ebfd6f1ad239beaee0ccaa92841f4e97e5f6ef0d73ccd8",
+          "evidence_redacted": "File matches shipped-source policy (243-byte text source).",
+          "evidence_sha256": "ba750259ae1634d5e44970089b99386aae713f81a39969babca40cfeb4178ab6",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "packages-private/dts-test/appDirective.test-d.ts",
+          "path": "packages-private/dts-built-test/src/index.ts",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -3164,7 +3093,7 @@
     {
       "bytes_scanned": 8799110,
       "category": "web",
-      "clone_seconds": 1.088523,
+      "clone_seconds": 1.110049,
       "commit_sha": "bf46b8ef577f7652d602333b82469e8df7b58e92",
       "complete": true,
       "directory_count": 4482,
@@ -3177,7 +3106,7 @@
         "documentation-exposure": 130,
         "integrity-missing": 1,
         "metadata-exposure": 5,
-        "source-exposure": 5904
+        "source-exposure": 9606
       },
       "findings_by_rule": {
         "NREA-ASSET-001": 6,
@@ -3185,14 +3114,14 @@
         "NREA-DOC-001": 130,
         "NREA-INT-001": 1,
         "NREA-META-001": 5,
-        "NREA-SRC-001": 5904
+        "NREA-SRC-001": 9606
       },
       "findings_by_severity": {
-        "high": 5904,
+        "high": 9606,
         "low": 6,
         "medium": 137
       },
-      "findings_total": 6047,
+      "findings_total": 9749,
       "framework": "svelte",
       "github_spdx": "MIT",
       "id": "svelte",
@@ -3201,17 +3130,17 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 220672,
+      "peak_rss_kb": 95740,
       "repo": "sveltejs/svelte",
-      "scan_seconds": 3.069576,
+      "scan_seconds": 1.521735,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (710-byte text source).",
-          "evidence_sha256": "4466c67eaf9e8dd0607371cac1a42ccc3829497b791a036caa94e4f8634a2c23",
+          "evidence_redacted": "File matches shipped-source policy (10742-byte text source).",
+          "evidence_sha256": "6715ce9cc4c40454b10400e11eb8890e87f82a30ecd0a73ab07e33479dfb89f0",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "benchmarking/benchmarks/ssr/wrapper/App.svelte",
+          "path": "benchmarking/analyze-compiler-profile.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -3254,7 +3183,7 @@
     {
       "bytes_scanned": 10967920,
       "category": "web",
-      "clone_seconds": 0.778468,
+      "clone_seconds": 0.795161,
       "commit_sha": "5c944ceeb8eda6a2753b09dee5e712dd0cca1bdf",
       "complete": true,
       "directory_count": 830,
@@ -3266,7 +3195,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 44,
         "secret-exposure": 34,
-        "source-exposure": 2316
+        "source-exposure": 2321
       },
       "findings_by_rule": {
         "NREA-DBG-002": 40,
@@ -3275,15 +3204,15 @@
         "NREA-META-001": 44,
         "NREA-SEC-001": 1,
         "NREA-SEC-004": 1,
-        "NREA-SRC-001": 2316
+        "NREA-SRC-001": 2321
       },
       "findings_by_severity": {
         "critical": 2,
-        "high": 2348,
+        "high": 2353,
         "low": 45,
         "medium": 40
       },
-      "findings_total": 2435,
+      "findings_total": 2440,
       "framework": "nestjs",
       "github_spdx": "MIT",
       "id": "nestjs",
@@ -3292,9 +3221,9 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 192588,
+      "peak_rss_kb": 96096,
       "repo": "nestjs/nest",
-      "scan_seconds": 2.417814,
+      "scan_seconds": 1.228046,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -3319,10 +3248,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (697-byte text source).",
-          "evidence_sha256": "82e2f9f8b828ed39a7fd86c7bc5682d21277e189ecd08ca185871b1c7a43d9a9",
+          "evidence_redacted": "File matches shipped-source policy (275-byte text source).",
+          "evidence_sha256": "e9a1e6c32615a96a936c40c15bbe0f579bfb759d7f2c912979ad7e011043b1bf",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "integration/_support/listen-on-loopback.ts",
+          "path": "gulpfile.mjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -3345,7 +3274,7 @@
     {
       "bytes_scanned": 18409690,
       "category": "web",
-      "clone_seconds": 0.731782,
+      "clone_seconds": 0.958886,
       "commit_sha": "e89f649086e1fe3b5a8fa73185bffafdae01ed41",
       "complete": false,
       "directory_count": 977,
@@ -3358,7 +3287,7 @@
         "documentation-exposure": 6,
         "integrity-missing": 1,
         "metadata-exposure": 5,
-        "source-exposure": 971,
+        "source-exposure": 1740,
         "source-map-exposure": 7,
         "wasm-metadata": 2
       },
@@ -3370,15 +3299,15 @@
         "NREA-MAP-001": 4,
         "NREA-MAP-002": 3,
         "NREA-META-001": 5,
-        "NREA-SRC-001": 971,
+        "NREA-SRC-001": 1740,
         "NREA-WASM-003": 2
       },
       "findings_by_severity": {
-        "high": 992,
+        "high": 1761,
         "low": 6,
         "medium": 80
       },
-      "findings_total": 1078,
+      "findings_total": 1847,
       "framework": "vite",
       "github_spdx": "MIT",
       "id": "vite",
@@ -3413,9 +3342,9 @@
         }
       ],
       "license": "MIT",
-      "peak_rss_kb": 214028,
+      "peak_rss_kb": 96620,
       "repo": "vitejs/vite",
-      "scan_seconds": 2.814713,
+      "scan_seconds": 1.1965,
       "skipped_count": 7,
       "spot_checks": [
         {
@@ -3466,7 +3395,7 @@
     {
       "bytes_scanned": 155107940,
       "category": "web",
-      "clone_seconds": 10.19333,
+      "clone_seconds": 11.680553,
       "commit_sha": "3b6456a37bfa881a786202823745d994498059ee",
       "complete": false,
       "directory_count": 43783,
@@ -3479,7 +3408,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 5,
         "secret-exposure": 3,
-        "source-exposure": 367,
+        "source-exposure": 39439,
         "source-map-exposure": 22,
         "wasm-metadata": 7
       },
@@ -3492,16 +3421,16 @@
         "NREA-MAP-002": 7,
         "NREA-META-001": 5,
         "NREA-SEC-001": 1,
-        "NREA-SRC-001": 367,
+        "NREA-SRC-001": 39439,
         "NREA-WASM-001": 7
       },
       "findings_by_severity": {
         "critical": 2,
-        "high": 404,
+        "high": 39476,
         "low": 13,
         "medium": 11
       },
-      "findings_total": 430,
+      "findings_total": 39502,
       "framework": "webpack",
       "github_spdx": "MIT",
       "id": "webpack",
@@ -3513,9 +3442,9 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 523584,
+      "peak_rss_kb": 325396,
       "repo": "webpack/webpack",
-      "scan_seconds": 14.845732,
+      "scan_seconds": 10.01399,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -3540,10 +3469,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (4586-byte text source).",
-          "evidence_sha256": "aa5ff1a8ad4149bdbe999b11a085831696f526eb2595e23ec28f5f232eb821d5",
+          "evidence_redacted": "File matches shipped-source policy (5064-byte text source).",
+          "evidence_sha256": "2125fb97b5d3aa9e437299d279d3a9c62f0202954ddf29c81eae68758a320aaf",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "assembly/hash/md4.asm.ts",
+          "path": ".changeset/changelog-generator.mjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -3566,9 +3495,9 @@
     {
       "bytes_scanned": 46511356,
       "category": "web",
-      "clone_seconds": 2.803216,
+      "clone_seconds": 2.632483,
       "commit_sha": "75c356457b9c742933124e6dc2eb7422135c5c30",
-      "complete": false,
+      "complete": true,
       "directory_count": 3277,
       "exit": 1,
       "file_count": 7109,
@@ -3577,71 +3506,39 @@
         "integrity-missing": 1,
         "metadata-exposure": 1,
         "secret-exposure": 12,
-        "source-exposure": 2943
+        "source-exposure": 2996
       },
       "findings_by_rule": {
         "NREA-EXT-GITLEAKS": 9,
         "NREA-INT-001": 1,
         "NREA-META-001": 1,
         "NREA-SEC-004": 3,
-        "NREA-SRC-001": 2943
+        "NREA-SRC-001": 2996
       },
       "findings_by_severity": {
-        "high": 2955,
+        "high": 3008,
         "low": 2
       },
-      "findings_total": 2957,
+      "findings_total": 3010,
       "framework": "django",
       "github_spdx": "BSD-3-Clause",
       "id": "django",
       "incomplete_notes": [
-        "Packed archive 'tests/fixtures/fixtures/dotted.folder/fixture2.json.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'tests/fixtures/fixtures/fixture4.json.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'tests/fixtures/fixtures/fixture5.json.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'tests/utils_tests/archives/foobar.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'tests/utils_tests/archives/leadpath_foobar.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'tests/utils_tests/traversal_archives/traversal_disk_win.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "6 packed archive(s) were not inspected; see completeness.skipped.",
-        "7 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "tests/fixtures/fixtures/dotted.folder/fixture2.json.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "tests/fixtures/fixtures/fixture4.json.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "tests/fixtures/fixtures/fixture5.json.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "tests/utils_tests/archives/foobar.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "tests/utils_tests/archives/leadpath_foobar.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "tests/utils_tests/traversal_archives/traversal_disk_win.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "BSD-3-Clause",
-      "peak_rss_kb": 203748,
+      "peak_rss_kb": 102180,
       "repo": "django/django",
-      "scan_seconds": 3.745567,
-      "skipped_count": 7,
+      "scan_seconds": 2.352579,
+      "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (825-byte text source).",
-          "evidence_sha256": "d54098572dddd5d97e9078bf336b2f834d95bc03d173d7fa1d8d517aaaa81bc4",
+          "evidence_redacted": "File matches shipped-source policy (369-byte text source).",
+          "evidence_sha256": "037a32373ac6594f3a8a4a804a5f24d06ce60e00f9bd8f44d6fb3b30bb2560c1",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "django/__init__.py",
+          "path": "Gruntfile.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -3684,7 +3581,7 @@
     {
       "bytes_scanned": 1787493,
       "category": "web",
-      "clone_seconds": 0.309783,
+      "clone_seconds": 0.306882,
       "commit_sha": "49943b5a94413a530761350f04e896f76e8d620e",
       "complete": true,
       "directory_count": 52,
@@ -3718,9 +3615,9 @@
       ],
       "incomplete_skipped": [],
       "license": "BSD-3-Clause",
-      "peak_rss_kb": 201088,
+      "peak_rss_kb": 72812,
       "repo": "pallets/flask",
-      "scan_seconds": 2.04617,
+      "scan_seconds": 0.916921,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -3771,7 +3668,7 @@
     {
       "bytes_scanned": 36007597,
       "category": "web",
-      "clone_seconds": 1.735105,
+      "clone_seconds": 1.799268,
       "commit_sha": "48f3584d8bf2326e26b5ccd4fc26156a49e6937b",
       "complete": true,
       "directory_count": 440,
@@ -3783,7 +3680,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 1,
         "secret-exposure": 37,
-        "source-exposure": 1244
+        "source-exposure": 1248
       },
       "findings_by_rule": {
         "NREA-DOC-001": 2,
@@ -3792,14 +3689,14 @@
         "NREA-META-001": 1,
         "NREA-SEC-004": 1,
         "NREA-SEC-005": 15,
-        "NREA-SRC-001": 1244
+        "NREA-SRC-001": 1248
       },
       "findings_by_severity": {
-        "high": 1281,
+        "high": 1285,
         "low": 2,
         "medium": 2
       },
-      "findings_total": 1285,
+      "findings_total": 1289,
       "framework": "fastapi",
       "github_spdx": "MIT",
       "id": "fastapi",
@@ -3808,16 +3705,16 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 204776,
+      "peak_rss_kb": 93948,
       "repo": "fastapi/fastapi",
-      "scan_seconds": 2.765518,
+      "scan_seconds": 1.459022,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "secret-exposure",
           "evidence_redacted": "External gitleaks rule 'jwt' matched at line 16. Description (redacted): Uncovered a JSON Web Token, which may lead to unauthorized access to web applications and sensitive user...",
           "evidence_sha256": "fc13c21b517316d46b08474ab1e64cf983ffb2f43234b16d20fab30b8034b40c",
-          "note": "Spot-checked: FastAPI tutorial docs include example JWT strings; this is documentation, not a live service credential.",
+          "note": "Secret-rule match on public documentation; treat as an example unless a live credential is confirmed.",
           "path": "docs/de/docs/tutorial/security/oauth2-jwt.md",
           "rule_id": "NREA-EXT-GITLEAKS",
           "severity": "high",
@@ -3827,7 +3724,7 @@
           "category": "secret-exposure",
           "evidence_redacted": "Pattern matched in file content: [redacted 155 chars]",
           "evidence_sha256": "7900ac38fa8e2386fb39eb4b057b5b7a199ea8c5dee3329d632937bf277ac47c",
-          "note": "Spot-checked: FastAPI tutorial docs include example JWT strings; this is documentation, not a live service credential.",
+          "note": "Secret-rule match on public documentation; treat as an example unless a live credential is confirmed.",
           "path": "docs/de/docs/tutorial/security/oauth2-jwt.md",
           "rule_id": "NREA-SEC-005",
           "severity": "high",
@@ -3835,10 +3732,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (0-byte text source).",
-          "evidence_sha256": "f90e496342bc4bc2bdfb83e14eb4084d7a75121f2e52379aba6299e423881edc",
+          "evidence_redacted": "File matches shipped-source policy (10759-byte text source).",
+          "evidence_sha256": "e5fe49394cdc470f8b97c6f70ed7bbec114eabaf83c38a0c499bedcd4869308b",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "docs_src/additional_responses/__init__.py",
+          "path": "docs/en/docs/js/custom.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -3861,7 +3758,7 @@
     {
       "bytes_scanned": 892942,
       "category": "web",
-      "clone_seconds": 0.322766,
+      "clone_seconds": 0.280034,
       "commit_sha": "fb80bbdcf8d22f4e2fdc49adaae49ea2b58509f7",
       "complete": true,
       "directory_count": 18,
@@ -3898,9 +3795,9 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 202572,
+      "peak_rss_kb": 75628,
       "repo": "gin-gonic/gin",
-      "scan_seconds": 7.063517,
+      "scan_seconds": 0.952566,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -3951,7 +3848,7 @@
     {
       "bytes_scanned": 12331918,
       "category": "web",
-      "clone_seconds": 0.900079,
+      "clone_seconds": 0.773671,
       "commit_sha": "adf3c354ad9f5fd39f330cb83f809c271a05e061",
       "complete": true,
       "directory_count": 117,
@@ -3989,9 +3886,9 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 209744,
+      "peak_rss_kb": 100908,
       "repo": "gofiber/fiber",
-      "scan_seconds": 4.298735,
+      "scan_seconds": 1.418569,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -4042,7 +3939,7 @@
     {
       "bytes_scanned": 3218334,
       "category": "web",
-      "clone_seconds": 0.469794,
+      "clone_seconds": 0.416722,
       "commit_sha": "823281459d16e34e69bea3c72d013348b0a3c979",
       "complete": true,
       "directory_count": 31,
@@ -4053,20 +3950,20 @@
         "integrity-missing": 1,
         "metadata-exposure": 1,
         "secret-exposure": 3,
-        "source-exposure": 37
+        "source-exposure": 308
       },
       "findings_by_rule": {
         "NREA-EXT-GITLEAKS": 2,
         "NREA-INT-001": 1,
         "NREA-META-001": 1,
         "NREA-SEC-004": 1,
-        "NREA-SRC-001": 37
+        "NREA-SRC-001": 308
       },
       "findings_by_severity": {
-        "high": 40,
+        "high": 311,
         "low": 2
       },
-      "findings_total": 42,
+      "findings_total": 313,
       "framework": "fastify-node",
       "github_spdx": "MIT",
       "id": "fastify",
@@ -4075,17 +3972,17 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 192556,
+      "peak_rss_kb": 89456,
       "repo": "fastify/fastify",
-      "scan_seconds": 2.051739,
+      "scan_seconds": 0.863835,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (2162-byte text source).",
-          "evidence_sha256": "bf50ead5670db52383e9cf266fc4ef2b9ba40a3143737dee4ef6bcd07d32d624",
+          "evidence_redacted": "File matches shipped-source policy (3718-byte text source).",
+          "evidence_sha256": "a952da8642aa826209714ed9c448d4a4e7a7b751b6e995f41d2a6d8c86629b46",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "examples/typescript-server.ts",
+          "path": ".github/scripts/lint-ecosystem.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -4128,7 +4025,7 @@
     {
       "bytes_scanned": 4451532,
       "category": "python",
-      "clone_seconds": 0.293223,
+      "clone_seconds": 0.299422,
       "commit_sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
       "complete": true,
       "directory_count": 24,
@@ -4174,16 +4071,16 @@
         }
       ],
       "license": "Apache-2.0",
-      "peak_rss_kb": 197844,
+      "peak_rss_kb": 70632,
       "repo": "psf/requests",
-      "scan_seconds": 1.980554,
+      "scan_seconds": 0.812522,
       "skipped_count": 3,
       "spot_checks": [
         {
           "category": "secret-exposure",
           "evidence_redacted": "External gitleaks rule 'private-key' matched at line 1. Description (redacted): Identified a Private Key, which may compromise cryptographic security and sensitive data encryption.",
           "evidence_sha256": "8cf42b4ea217d3f26a438b5acc571fcf15659bc12d5baeb96830a0aba3fdc4e7",
-          "note": "Spot-checked: Requests ships an expired CA private key under tests/certs for TLS fixture coverage.",
+          "note": "Secret-like material is present under a test, fixture, certificate, or example path.",
           "path": "tests/certs/expired/ca/ca-private.key",
           "rule_id": "NREA-EXT-GITLEAKS",
           "severity": "critical",
@@ -4193,7 +4090,7 @@
           "category": "secret-exposure",
           "evidence_redacted": "Pattern matched in file content: [redacted 92 chars]",
           "evidence_sha256": "3c64fb1b537d902bb30433a3f1817d83453853367033fc78057a49fe13530792",
-          "note": "Spot-checked: Requests ships an expired CA private key under tests/certs for TLS fixture coverage.",
+          "note": "Secret-like material is present under a test, fixture, certificate, or example path.",
           "path": "tests/certs/expired/ca/ca-private.key",
           "rule_id": "NREA-SEC-001",
           "severity": "critical",
@@ -4213,11 +4110,11 @@
           "category": "asset-exposure",
           "evidence_redacted": "Policy classifies this 1700-byte file as a sensitive asset (matches policy assets.sensitive_globs (developer-marked proprietary asset)).",
           "evidence_sha256": "a67ff8ea77adcf7f39c5b4ce6acf2694a8523b706d1a95d15704dcaff94294ed",
-          "note": "Spot-checked: Requests ships an expired CA private key under tests/certs for TLS fixture coverage.",
+          "note": "Sampled finding; path and hashed evidence recorded for review.",
           "path": "tests/certs/expired/ca/ca-private.key",
           "rule_id": "NREA-ASSET-001",
           "severity": "medium",
-          "verdict": "tp-test-fixture"
+          "verdict": "needs-review"
         }
       ],
       "status": "EVALUATED",
@@ -4227,7 +4124,7 @@
     {
       "bytes_scanned": 1663555,
       "category": "python",
-      "clone_seconds": 0.272827,
+      "clone_seconds": 0.248685,
       "commit_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
       "complete": true,
       "directory_count": 27,
@@ -4257,9 +4154,9 @@
       ],
       "incomplete_skipped": [],
       "license": "BSD-3-Clause",
-      "peak_rss_kb": 198624,
+      "peak_rss_kb": 76584,
       "repo": "pallets/click",
-      "scan_seconds": 2.073326,
+      "scan_seconds": 0.83404,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -4310,7 +4207,7 @@
     {
       "bytes_scanned": 2096089,
       "category": "python",
-      "clone_seconds": 0.306207,
+      "clone_seconds": 0.225008,
       "commit_sha": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
       "complete": true,
       "directory_count": 50,
@@ -4347,9 +4244,9 @@
       ],
       "incomplete_skipped": [],
       "license": "BSD-3-Clause",
-      "peak_rss_kb": 194896,
+      "peak_rss_kb": 72744,
       "repo": "httpie/cli",
-      "scan_seconds": 2.007239,
+      "scan_seconds": 0.878848,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -4400,7 +4297,7 @@
     {
       "bytes_scanned": 3360166,
       "category": "rust",
-      "clone_seconds": 0.394171,
+      "clone_seconds": 0.341329,
       "commit_sha": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
       "complete": true,
       "directory_count": 60,
@@ -4435,9 +4332,9 @@
         }
       ],
       "license": "MIT",
-      "peak_rss_kb": 183092,
+      "peak_rss_kb": 80492,
       "repo": "BurntSushi/ripgrep",
-      "scan_seconds": 1.98812,
+      "scan_seconds": 0.818599,
       "skipped_count": 2,
       "spot_checks": [
         {
@@ -4488,7 +4385,7 @@
     {
       "bytes_scanned": 614438,
       "category": "rust",
-      "clone_seconds": 0.256169,
+      "clone_seconds": 0.197352,
       "commit_sha": "d5e53849ce96ee1dd8a9a8daa50942bc820d7811",
       "complete": true,
       "directory_count": 15,
@@ -4518,9 +4415,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 191440,
+      "peak_rss_kb": 65324,
       "repo": "sharkdp/fd",
-      "scan_seconds": 1.956672,
+      "scan_seconds": 0.729184,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -4571,7 +4468,7 @@
     {
       "bytes_scanned": 7920440,
       "category": "rust",
-      "clone_seconds": 0.396447,
+      "clone_seconds": 0.364773,
       "commit_sha": "486090bdb6aa222eef5fe41dc5d7b10315ba0ba2",
       "complete": true,
       "directory_count": 473,
@@ -4582,19 +4479,19 @@
         "config-exposure": 3,
         "integrity-missing": 1,
         "metadata-exposure": 2,
-        "source-exposure": 115
+        "source-exposure": 121
       },
       "findings_by_rule": {
         "NREA-CFG-001": 3,
         "NREA-INT-001": 1,
         "NREA-META-001": 2,
-        "NREA-SRC-001": 115
+        "NREA-SRC-001": 121
       },
       "findings_by_severity": {
-        "high": 118,
+        "high": 124,
         "low": 3
       },
-      "findings_total": 121,
+      "findings_total": 127,
       "framework": "rust-cli",
       "github_spdx": "Apache-2.0",
       "id": "bat",
@@ -4603,9 +4500,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 195328,
+      "peak_rss_kb": 94188,
       "repo": "sharkdp/bat",
-      "scan_seconds": 7.114087,
+      "scan_seconds": 0.995727,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -4656,7 +4553,7 @@
     {
       "bytes_scanned": 3581533,
       "category": "rust",
-      "clone_seconds": 0.413206,
+      "clone_seconds": 0.447274,
       "commit_sha": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
       "complete": true,
       "directory_count": 95,
@@ -4735,9 +4632,9 @@
         }
       ],
       "license": "Apache-2.0",
-      "peak_rss_kb": 207100,
+      "peak_rss_kb": 89128,
       "repo": "clap-rs/clap",
-      "scan_seconds": 2.242632,
+      "scan_seconds": 0.887239,
       "skipped_count": 13,
       "spot_checks": [
         {
@@ -4788,7 +4685,7 @@
     {
       "bytes_scanned": 6708990,
       "category": "rust",
-      "clone_seconds": 0.556985,
+      "clone_seconds": 0.627917,
       "commit_sha": "cd3089e91e79332cf1764a5eed8aada9354dce42",
       "complete": true,
       "directory_count": 120,
@@ -4818,9 +4715,9 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 200668,
+      "peak_rss_kb": 89452,
       "repo": "tokio-rs/tokio",
-      "scan_seconds": 2.124739,
+      "scan_seconds": 0.900393,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -4871,7 +4768,7 @@
     {
       "bytes_scanned": 9431951,
       "category": "rust",
-      "clone_seconds": 0.821118,
+      "clone_seconds": 0.774329,
       "commit_sha": "ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4",
       "complete": true,
       "directory_count": 490,
@@ -4883,20 +4780,20 @@
         "integrity-missing": 1,
         "metadata-exposure": 5,
         "secret-exposure": 160,
-        "source-exposure": 309
+        "source-exposure": 314
       },
       "findings_by_rule": {
         "NREA-CFG-001": 1,
         "NREA-EXT-GITLEAKS": 160,
         "NREA-INT-001": 1,
         "NREA-META-001": 5,
-        "NREA-SRC-001": 309
+        "NREA-SRC-001": 314
       },
       "findings_by_severity": {
-        "high": 470,
+        "high": 475,
         "low": 6
       },
-      "findings_total": 476,
+      "findings_total": 481,
       "framework": "rust-cli",
       "github_spdx": "MPL-2.0",
       "id": "helix",
@@ -4910,9 +4807,9 @@
         }
       ],
       "license": "MPL-2.0",
-      "peak_rss_kb": 194948,
+      "peak_rss_kb": 93604,
       "repo": "helix-editor/helix",
-      "scan_seconds": 2.483767,
+      "scan_seconds": 1.019024,
       "skipped_count": 2,
       "spot_checks": [
         {
@@ -4927,10 +4824,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (13296-byte text source).",
-          "evidence_sha256": "25cd8497e51ff053983f14cf49de1565490b21fd5f40824c83e8ed76a1af64b5",
+          "evidence_redacted": "File matches shipped-source policy (1003-byte text source).",
+          "evidence_sha256": "1280a1b9f1569e334f5971df18a4106522ccd8add681f64655f7a32c9006c748",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "helix-core/src/auto_pairs.rs",
+          "path": "book/ts-query.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -4939,7 +4836,7 @@
           "category": "secret-exposure",
           "evidence_redacted": "External gitleaks rule 'sourcegraph-access-token' matched at line 1022. Description (redacted): Sourcegraph is a code search and navigation engine.",
           "evidence_sha256": "e08dc5bd9ac05e3bd7edbc12fe5179eb68e7adcd70efc0c2a7fc2c5689549376",
-          "note": "Spot-checked: Gitleaks sourcegraph-access-token matched helix languages.toml line 1022, which is a grammar git source entry.",
+          "note": "External Gitleaks adapter match on a public source file; sampled cases included generic-api-key hits without a live credential.",
           "path": "languages.toml",
           "rule_id": "NREA-EXT-GITLEAKS",
           "severity": "high",
@@ -4963,7 +4860,7 @@
     {
       "bytes_scanned": 1981947,
       "category": "go",
-      "clone_seconds": 0.298223,
+      "clone_seconds": 0.329004,
       "commit_sha": "9438a918fbdefe05b1ead1fcfe598d906c3011f1",
       "complete": true,
       "directory_count": 19,
@@ -4993,9 +4890,9 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 191152,
+      "peak_rss_kb": 75884,
       "repo": "junegunn/fzf",
-      "scan_seconds": 6.599086,
+      "scan_seconds": 0.8921,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -5046,7 +4943,7 @@
     {
       "bytes_scanned": 27091698,
       "category": "go",
-      "clone_seconds": 1.032026,
+      "clone_seconds": 1.070293,
       "commit_sha": "c74e78b8edd6d50cc41e4db2be4865513e43ee9b",
       "complete": false,
       "directory_count": 520,
@@ -5060,7 +4957,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 5,
         "secret-exposure": 14,
-        "source-exposure": 1192
+        "source-exposure": 1271
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 1,
@@ -5069,43 +4966,34 @@
         "NREA-EXT-GITLEAKS": 14,
         "NREA-INT-001": 1,
         "NREA-META-001": 5,
-        "NREA-SRC-001": 1192
+        "NREA-SRC-001": 1271
       },
       "findings_by_severity": {
-        "high": 1206,
+        "high": 1285,
         "low": 7,
         "medium": 253
       },
-      "findings_total": 1466,
+      "findings_total": 1545,
       "framework": "go-cli",
       "github_spdx": "MIT",
       "id": "gh-cli",
       "incomplete_notes": [
-        "Packed archive 'pkg/cmd/attestation/test/data/gh_2.60.1_windows_arm64.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'pkg/cmd/attestation/test/data/github_release_artifact.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 'pkg/cmd/attestation/test/data/github_release_artifact_invalid.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "3 packed archive(s) were not inspected; see completeness.skipped.",
-        "4 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "Packed archive 'pkg/cmd/attestation/test/data/github_release_artifact_invalid.zip' could not be inspected: archive is not a readable zip/jar archive (missing end-of-central-dire...",
+        "Packed archive inspection was incomplete or truncated; see completeness notes.",
+        "1 packed archive(s) were not inspected; see completeness.skipped.",
+        "2 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
       "incomplete_skipped": [
         {
-          "path": "pkg/cmd/attestation/test/data/gh_2.60.1_windows_arm64.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "pkg/cmd/attestation/test/data/github_release_artifact.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
           "path": "pkg/cmd/attestation/test/data/github_release_artifact_invalid.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
+          "reason": "packed archive could not be inspected: archive is not a readable zip/jar archive (missing end-of-central-directory)"
         }
       ],
       "license": "MIT",
-      "peak_rss_kb": 227448,
+      "peak_rss_kb": 93416,
       "repo": "cli/cli",
-      "scan_seconds": 16.256716,
-      "skipped_count": 4,
+      "scan_seconds": 1.42747,
+      "skipped_count": 2,
       "spot_checks": [
         {
           "category": "source-exposure",
@@ -5155,7 +5043,7 @@
     {
       "bytes_scanned": 26019060,
       "category": "go",
-      "clone_seconds": 1.147117,
+      "clone_seconds": 1.152871,
       "commit_sha": "34d4b7a193383191ca6b36e918c53ac4a03be60a",
       "complete": true,
       "directory_count": 303,
@@ -5195,9 +5083,9 @@
         }
       ],
       "license": "MIT",
-      "peak_rss_kb": 212896,
+      "peak_rss_kb": 91524,
       "repo": "jesseduffield/lazygit",
-      "scan_seconds": 2.997285,
+      "scan_seconds": 1.219823,
       "skipped_count": 2,
       "spot_checks": [
         {
@@ -5248,9 +5136,9 @@
     {
       "bytes_scanned": 22670243,
       "category": "rust",
-      "clone_seconds": 0.695432,
+      "clone_seconds": 0.726716,
       "commit_sha": "0b9c6b0643738603475aed2a887e0be8e620d217",
-      "complete": false,
+      "complete": true,
       "directory_count": 205,
       "exit": 1,
       "file_count": 834,
@@ -5260,28 +5148,24 @@
         "integrity-missing": 1,
         "metadata-exposure": 1,
         "secret-exposure": 1,
-        "source-exposure": 263
+        "source-exposure": 264
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 1,
         "NREA-EXT-GITLEAKS": 1,
         "NREA-INT-001": 1,
         "NREA-META-001": 1,
-        "NREA-SRC-001": 263
+        "NREA-SRC-001": 264
       },
       "findings_by_severity": {
-        "high": 264,
+        "high": 265,
         "low": 3
       },
-      "findings_total": 267,
+      "findings_total": 268,
       "framework": "rust-cli",
       "github_spdx": "ISC",
       "id": "starship",
       "incomplete_notes": [
-        "Native binary 'src/test/fixtures/git-repo-sha256.bundle' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes [23, 20, 76, 33]",
-        "Native binary 'src/test/fixtures/git-repo.bundle' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes [23, 20, 76, 32]",
-        "Native binary 'src/test/fixtures/hg-repo.bundle' could not be inspected: not a readable PE/ELF/Mach-O native binary: unrecognized magic bytes [48, 47, 32, 30]",
-        "3 native binary/binaries could not be inspected; see completeness.notes for per-file reasons.",
         "7 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
       "incomplete_skipped": [
@@ -5311,9 +5195,9 @@
         }
       ],
       "license": "ISC",
-      "peak_rss_kb": 208880,
+      "peak_rss_kb": 95852,
       "repo": "starship/starship",
-      "scan_seconds": 2.393793,
+      "scan_seconds": 1.168141,
       "skipped_count": 7,
       "spot_checks": [
         {
@@ -5364,9 +5248,9 @@
     {
       "bytes_scanned": 2482350,
       "category": "java",
-      "clone_seconds": 0.343834,
+      "clone_seconds": 0.32842,
       "commit_sha": "e44a74aa314719656369f5f6773fe0d358f8a8cd",
-      "complete": false,
+      "complete": true,
       "directory_count": 123,
       "exit": 1,
       "file_count": 320,
@@ -5393,21 +5277,14 @@
       "github_spdx": "Apache-2.0",
       "id": "gson",
       "incomplete_notes": [
-        "Packed archive 'metrics/src/main/resources/ParseBenchmarkData.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "1 packed archive(s) were not inspected; see completeness.skipped.",
-        "2 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "metrics/src/main/resources/ParseBenchmarkData.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 189668,
+      "peak_rss_kb": 85612,
       "repo": "google/gson",
-      "scan_seconds": 2.113406,
-      "skipped_count": 2,
+      "scan_seconds": 0.963891,
+      "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
@@ -5457,7 +5334,7 @@
     {
       "bytes_scanned": 7962763,
       "category": "java",
-      "clone_seconds": 0.568229,
+      "clone_seconds": 0.598875,
       "commit_sha": "c7ec98ed33c57ffe64e1696f0f6e7b4c807fcdc5",
       "complete": true,
       "directory_count": 505,
@@ -5499,9 +5376,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 197800,
+      "peak_rss_kb": 95724,
       "repo": "square/okhttp",
-      "scan_seconds": 2.389722,
+      "scan_seconds": 1.128999,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -5552,7 +5429,7 @@
     {
       "bytes_scanned": 1412113,
       "category": "java",
-      "clone_seconds": 0.216287,
+      "clone_seconds": 0.208952,
       "commit_sha": "3be767b4d6ebde5e331302c546d31a3e6884737c",
       "complete": true,
       "directory_count": 50,
@@ -5587,9 +5464,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 191548,
+      "peak_rss_kb": 70564,
       "repo": "spring-projects/spring-petclinic",
-      "scan_seconds": 2.121784,
+      "scan_seconds": 0.775462,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -5640,9 +5517,9 @@
     {
       "bytes_scanned": 69270991,
       "category": "dotnet",
-      "clone_seconds": 3.158105,
+      "clone_seconds": 3.241297,
       "commit_sha": "6460b241f9291c850a0df92000b3544191739748",
-      "complete": false,
+      "complete": true,
       "directory_count": 567,
       "exit": 1,
       "file_count": 4579,
@@ -5673,62 +5550,14 @@
       "github_spdx": "MIT",
       "id": "powershell",
       "incomplete_notes": [
-        "Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Archive_eb74e8da-9ae2-482a-a648-e96550fb8733_en-US_HelpContent.zip' was not inspected by the built-in sca...",
-        "Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Core_00000000-0000-0000-0000-000000000000_en-US_HelpContent.zip' was not inspected by the built-in scanne...",
-        "Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Diagnostics_ca046f10-ca64-4740-8ff9-2565dba61a4f_en-US_helpcontent.zip' was not inspected by the built-in...",
-        "Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Host_56d66100-99a0-4ffc-a12d-eee9a6718aef_en-US_helpcontent.zip' was not inspected by the built-in scanne...",
-        "Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Management_eefcb906-b326-4e99-9f54-8b4bb6ef3c6d_en-US_helpcontent.zip' was not inspected by the built-in ...",
-        "Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Security_a94c8c7e-9810-47c0-b8af-65089c13a35a_en-US_helpcontent.zip' was not inspected by the built-in sc...",
-        "Packed archive 'test/powershell/engine/Help/assets/Microsoft.PowerShell.Utility_1da87e53-152b-403e-98dc-74d7b4d63d59_en-US_helpcontent.zip' was not inspected by the built-in sca...",
-        "Packed archive 'test/powershell/engine/Help/assets/Microsoft.WsMan.Management_766204A6-330E-4263-A7AB-46C87AFC366C_en-US_helpcontent.zip' was not inspected by the built-in scann..."
+        "1 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
-      "incomplete_skipped": [
-        {
-          "path": "test/powershell/engine/Help/assets/Microsoft.PowerShell.Archive_eb74e8da-9ae2-482a-a648-e96550fb8733_en-US_HelpContent.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "test/powershell/engine/Help/assets/Microsoft.PowerShell.Core_00000000-0000-0000-0000-000000000000_en-US_HelpContent.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "test/powershell/engine/Help/assets/Microsoft.PowerShell.Diagnostics_ca046f10-ca64-4740-8ff9-2565dba61a4f_en-US_helpcontent.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "test/powershell/engine/Help/assets/Microsoft.PowerShell.Host_56d66100-99a0-4ffc-a12d-eee9a6718aef_en-US_helpcontent.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "test/powershell/engine/Help/assets/Microsoft.PowerShell.Management_eefcb906-b326-4e99-9f54-8b4bb6ef3c6d_en-US_helpcontent.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "test/powershell/engine/Help/assets/Microsoft.PowerShell.Security_a94c8c7e-9810-47c0-b8af-65089c13a35a_en-US_helpcontent.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "test/powershell/engine/Help/assets/Microsoft.PowerShell.Utility_1da87e53-152b-403e-98dc-74d7b4d63d59_en-US_helpcontent.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "test/powershell/engine/Help/assets/Microsoft.WsMan.Management_766204A6-330E-4263-A7AB-46C87AFC366C_en-US_helpcontent.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "test/powershell/engine/Help/assets/PackageManagement_4ae9fd46-338a-459c-8186-07f910774cb8_en-US_helpcontent.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "test/powershell/engine/Help/assets/PowershellGet_1d73a601-4a6c-43c5-ba3f-619b18bbb404_en-US_helpcontent.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        }
-      ],
+      "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 196260,
+      "peak_rss_kb": 114504,
       "repo": "PowerShell/PowerShell",
-      "scan_seconds": 4.116812,
-      "skipped_count": 11,
+      "scan_seconds": 2.815427,
+      "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
@@ -5778,7 +5607,7 @@
     {
       "bytes_scanned": 8264662,
       "category": "c-cpp",
-      "clone_seconds": 0.642297,
+      "clone_seconds": 0.653092,
       "commit_sha": "b4cf1d277be301a7d2df170eeab65d469230ba21",
       "complete": true,
       "directory_count": 54,
@@ -5810,9 +5639,9 @@
       ],
       "incomplete_skipped": [],
       "license": "BSD-2-Clause",
-      "peak_rss_kb": 196612,
+      "peak_rss_kb": 97132,
       "repo": "nginx/nginx",
-      "scan_seconds": 2.446838,
+      "scan_seconds": 1.096631,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -5863,7 +5692,7 @@
     {
       "bytes_scanned": 51864140,
       "category": "c-cpp",
-      "clone_seconds": 3.599582,
+      "clone_seconds": 3.424043,
       "commit_sha": "be38539fbd77a80afb21fa2096ac8d85c762a077",
       "complete": false,
       "directory_count": 226,
@@ -5875,31 +5704,30 @@
         "integrity-missing": 1,
         "metadata-exposure": 37,
         "secret-exposure": 13,
-        "source-exposure": 1006
+        "source-exposure": 1013
       },
       "findings_by_rule": {
         "NREA-ASSET-001": 2,
         "NREA-EXT-GITLEAKS": 13,
         "NREA-INT-001": 1,
         "NREA-META-001": 37,
-        "NREA-SRC-001": 1006
+        "NREA-SRC-001": 1013
       },
       "findings_by_severity": {
         "critical": 2,
-        "high": 1017,
+        "high": 1024,
         "low": 38,
         "medium": 2
       },
-      "findings_total": 1059,
+      "findings_total": 1066,
       "framework": "c-cli",
       "github_spdx": "NOASSERTION",
       "id": "git",
       "incomplete_notes": [
-        "Packed archive 't/t5003/infozip-symlinks.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 't/t5004/big-pack.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "Packed archive 't/t5004/empty.zip' was not inspected by the built-in scanner; results for its contents are not claimed.",
-        "3 packed archive(s) were not inspected; see completeness.skipped.",
-        "7 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
+        "Packed archive 't/t5000/huge-and-future.tar' could not be inspected: TAR entry extends beyond archive bounds",
+        "Packed archive inspection was incomplete or truncated; see completeness notes.",
+        "1 packed archive(s) were not inspected; see completeness.skipped.",
+        "5 entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped."
       ],
       "incomplete_skipped": [
         {
@@ -5915,23 +5743,15 @@
           "reason": "symlink or reparse point not followed"
         },
         {
-          "path": "t/t5003/infozip-symlinks.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "t/t5004/big-pack.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
-        },
-        {
-          "path": "t/t5004/empty.zip",
-          "reason": "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete"
+          "path": "t/t5000/huge-and-future.tar",
+          "reason": "packed archive could not be inspected: TAR entry extends beyond archive bounds"
         }
       ],
       "license": "GPL-2.0",
-      "peak_rss_kb": 201496,
+      "peak_rss_kb": 103260,
       "repo": "git/git",
-      "scan_seconds": 3.706806,
-      "skipped_count": 7,
+      "scan_seconds": 2.095938,
+      "skipped_count": 5,
       "spot_checks": [
         {
           "category": "secret-exposure",
@@ -5981,7 +5801,7 @@
     {
       "bytes_scanned": 4872916,
       "category": "c-cpp",
-      "clone_seconds": 0.318484,
+      "clone_seconds": 0.342814,
       "commit_sha": "dd3604ae37f8c0790590aa6c61feefb447ee15a5",
       "complete": true,
       "directory_count": 56,
@@ -5992,20 +5812,20 @@
         "asset-exposure": 1,
         "integrity-missing": 1,
         "metadata-exposure": 4,
-        "source-exposure": 86
+        "source-exposure": 87
       },
       "findings_by_rule": {
         "NREA-ASSET-001": 1,
         "NREA-INT-001": 1,
         "NREA-META-001": 4,
-        "NREA-SRC-001": 86
+        "NREA-SRC-001": 87
       },
       "findings_by_severity": {
-        "high": 86,
+        "high": 87,
         "low": 5,
         "medium": 1
       },
-      "findings_total": 92,
+      "findings_total": 93,
       "framework": "c-cli",
       "github_spdx": "NOASSERTION",
       "id": "jq",
@@ -6019,9 +5839,9 @@
         }
       ],
       "license": "MIT",
-      "peak_rss_kb": 196916,
+      "peak_rss_kb": 88044,
       "repo": "jqlang/jq",
-      "scan_seconds": 2.254054,
+      "scan_seconds": 0.948672,
       "skipped_count": 2,
       "spot_checks": [
         {
@@ -6072,7 +5892,7 @@
     {
       "bytes_scanned": 28987789,
       "category": "mobile",
-      "clone_seconds": 0.758942,
+      "clone_seconds": 0.743427,
       "commit_sha": "6e54d9000b5d39be3e29c4938a248da570579347",
       "complete": true,
       "directory_count": 1428,
@@ -6086,7 +5906,7 @@
         "documentation-exposure": 1,
         "integrity-missing": 1,
         "metadata-exposure": 125,
-        "source-exposure": 374
+        "source-exposure": 376
       },
       "findings_by_rule": {
         "NREA-ARCH-001": 3,
@@ -6095,14 +5915,14 @@
         "NREA-INT-001": 1,
         "NREA-JAR-002": 4,
         "NREA-META-001": 125,
-        "NREA-SRC-001": 374
+        "NREA-SRC-001": 376
       },
       "findings_by_severity": {
-        "high": 376,
+        "high": 378,
         "low": 129,
         "medium": 5
       },
-      "findings_total": 510,
+      "findings_total": 512,
       "framework": "flutter",
       "github_spdx": "NOASSERTION",
       "id": "flutter-samples",
@@ -6111,9 +5931,9 @@
       ],
       "incomplete_skipped": [],
       "license": "BSD-3-Clause",
-      "peak_rss_kb": 195916,
+      "peak_rss_kb": 90000,
       "repo": "flutter/samples",
-      "scan_seconds": 2.957949,
+      "scan_seconds": 1.560812,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -6164,7 +5984,7 @@
     {
       "bytes_scanned": 2541396,
       "category": "mobile",
-      "clone_seconds": 0.250516,
+      "clone_seconds": 0.25248,
       "commit_sha": "ee66e1526b84c026615df032c705842b7d2a521f",
       "complete": true,
       "directory_count": 91,
@@ -6199,9 +6019,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 194508,
+      "peak_rss_kb": 65260,
       "repo": "android/architecture-samples",
-      "scan_seconds": 2.002538,
+      "scan_seconds": 0.753112,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -6252,7 +6072,7 @@
     {
       "bytes_scanned": 5585455,
       "category": "mobile",
-      "clone_seconds": 0.280166,
+      "clone_seconds": 0.259662,
       "commit_sha": "2a357a31551bb53f3fe80382a9ce6d30bcc8b960",
       "complete": true,
       "directory_count": 100,
@@ -6285,9 +6105,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 196264,
+      "peak_rss_kb": 78128,
       "repo": "android/sunflower",
-      "scan_seconds": 2.278996,
+      "scan_seconds": 0.936635,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -6338,7 +6158,7 @@
     {
       "bytes_scanned": 111450608,
       "category": "mobile",
-      "clone_seconds": 2.161549,
+      "clone_seconds": 2.158394,
       "commit_sha": "924e1b5587f54f1a8b48c39aee0f30c2f503f97d",
       "complete": true,
       "directory_count": 405,
@@ -6373,9 +6193,9 @@
       ],
       "incomplete_skipped": [],
       "license": "Apache-2.0",
-      "peak_rss_kb": 189420,
+      "peak_rss_kb": 87016,
       "repo": "android/compose-samples",
-      "scan_seconds": 2.881224,
+      "scan_seconds": 1.39012,
       "skipped_count": 1,
       "spot_checks": [
         {
@@ -6426,7 +6246,7 @@
     {
       "bytes_scanned": 34353674,
       "category": "mobile",
-      "clone_seconds": 1.281545,
+      "clone_seconds": 0.907635,
       "commit_sha": "2982e63cb691ad49cd009aab43dc206fee6699c2",
       "complete": true,
       "directory_count": 874,
@@ -6468,9 +6288,9 @@
         }
       ],
       "license": "Apache-2.0",
-      "peak_rss_kb": 200688,
+      "peak_rss_kb": 86124,
       "repo": "android/nowinandroid",
-      "scan_seconds": 2.317328,
+      "scan_seconds": 0.982632,
       "skipped_count": 2,
       "spot_checks": [
         {
@@ -6521,7 +6341,7 @@
     {
       "bytes_scanned": 111747457,
       "category": "mobile",
-      "clone_seconds": 5.706832,
+      "clone_seconds": 5.542158,
       "commit_sha": "8f055aa32b12a0fd7c4601a14f277c697eb58eb9",
       "complete": true,
       "directory_count": 1478,
@@ -6532,7 +6352,7 @@
         "debug-symbol-exposure": 1,
         "integrity-missing": 1,
         "metadata-exposure": 10,
-        "source-exposure": 1903,
+        "source-exposure": 2013,
         "source-map-exposure": 4
       },
       "findings_by_rule": {
@@ -6540,14 +6360,14 @@
         "NREA-JAR-002": 1,
         "NREA-MAP-001": 4,
         "NREA-META-001": 10,
-        "NREA-SRC-001": 1903
+        "NREA-SRC-001": 2013
       },
       "findings_by_severity": {
-        "high": 1903,
+        "high": 2013,
         "low": 11,
         "medium": 5
       },
-      "findings_total": 1919,
+      "findings_total": 2029,
       "framework": "ionic",
       "github_spdx": "MIT",
       "id": "ionic-framework",
@@ -6556,17 +6376,17 @@
       ],
       "incomplete_skipped": [],
       "license": "MIT",
-      "peak_rss_kb": 245272,
+      "peak_rss_kb": 89100,
       "repo": "ionic-team/ionic-framework",
-      "scan_seconds": 3.770008,
+      "scan_seconds": 1.695412,
       "skipped_count": 1,
       "spot_checks": [
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (2599-byte text source).",
-          "evidence_sha256": "84faaca7a82c2a6997dce51d79a35b8b303ae0015cf9949f18bb8460b2d594a7",
+          "evidence_redacted": "File matches shipped-source policy (241-byte text source).",
+          "evidence_sha256": "2388fbdd01afe259613be7055efda5e011c9ec1226c9973683a433582e98e0d9",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "core/playwright.config.ts",
+          "path": ".scripts/bump-version.js",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
@@ -6609,7 +6429,7 @@
     {
       "bytes_scanned": 270726420,
       "category": "mobile",
-      "clone_seconds": 4.729051,
+      "clone_seconds": 5.515803,
       "commit_sha": "0df5e655bf872b83a17248404a30d64b74c792a2",
       "complete": true,
       "directory_count": 140,
@@ -6620,7 +6440,7 @@
         "integrity-missing": 1,
         "metadata-exposure": 3,
         "secret-exposure": 1,
-        "source-exposure": 408,
+        "source-exposure": 438,
         "source-map-exposure": 8
       },
       "findings_by_rule": {
@@ -6628,13 +6448,13 @@
         "NREA-MAP-001": 8,
         "NREA-META-001": 3,
         "NREA-SEC-004": 1,
-        "NREA-SRC-001": 408
+        "NREA-SRC-001": 438
       },
       "findings_by_severity": {
-        "high": 417,
+        "high": 447,
         "low": 4
       },
-      "findings_total": 421,
+      "findings_total": 451,
       "framework": "react-native",
       "github_spdx": "MIT",
       "id": "react-native-paper",
@@ -6648,9 +6468,9 @@
         }
       ],
       "license": "MIT",
-      "peak_rss_kb": 210172,
+      "peak_rss_kb": 96472,
       "repo": "callstack/react-native-paper",
-      "scan_seconds": 3.628541,
+      "scan_seconds": 2.173611,
       "skipped_count": 2,
       "spot_checks": [
         {
@@ -6665,10 +6485,10 @@
         },
         {
           "category": "source-exposure",
-          "evidence_redacted": "File matches shipped-source policy (4499-byte text source).",
-          "evidence_sha256": "5db605c53dbd84f02567cda5a3f34ef7169520fae1f7ba9506ae98662f0afea6",
+          "evidence_redacted": "File matches shipped-source policy (3010104-byte text source).",
+          "evidence_sha256": "2e2e786cfd9f8693ea6d2a9a76c5bdc1dc6443b56198e079c45caa1d8dd2a24d",
           "note": "Readable source is present in the public source checkout; expected for a source tree scan.",
-          "path": "docs/component-docs.config.ts",
+          "path": ".yarn/releases/yarn-4.9.1.cjs",
           "rule_id": "NREA-SRC-001",
           "severity": "high",
           "verdict": "tp-source-tree"
