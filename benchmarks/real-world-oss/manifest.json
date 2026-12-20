@@ -1,0 +1,1375 @@
+{
+  "allowed_licenses": [
+    "0BSD",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "GPL-2.0",
+    "GPL-2.0-only",
+    "GPL-2.0-or-later",
+    "GPL-3.0",
+    "GPL-3.0-only",
+    "GPL-3.0-or-later",
+    "ISC",
+    "MIT",
+    "MPL-2.0",
+    "Zlib"
+  ],
+  "generated_utc": "2026-12-20T13:10:52Z",
+  "project_count": 70,
+  "projects": [
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/godotengine/godot.git",
+      "commit_sha": "1c20993ef3873430525f437aba20de7a7996c312",
+      "default_branch": "master",
+      "description": "Godot Engine \u2013 Multi-platform 2D and 3D game engine",
+      "framework": "godot",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/godotengine/godot",
+      "id": "godot",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "license_source": "github-spdx",
+      "repo": "godotengine/godot",
+      "url": "https://github.com/godotengine/godot"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/bevyengine/bevy.git",
+      "commit_sha": "addd6a4822e8ef2cb462c224a9007d3fd555cf95",
+      "default_branch": "main",
+      "description": "A refreshingly simple data-driven game engine built in Rust",
+      "framework": "bevy-rust",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/bevyengine/bevy",
+      "id": "bevy",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "license_source": "github-spdx",
+      "repo": "bevyengine/bevy",
+      "url": "https://github.com/bevyengine/bevy"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/godotengine/godot-demo-projects.git",
+      "commit_sha": "64e8cd6dd1495acf1dfa1461d632b9b18abeab0e",
+      "default_branch": "master",
+      "description": "Demonstration and Template Projects",
+      "framework": "godot",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/godotengine/godot-demo-projects",
+      "id": "godot-demo-projects",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE.md"
+      ],
+      "license_source": "github-spdx",
+      "repo": "godotengine/godot-demo-projects",
+      "url": "https://github.com/godotengine/godot-demo-projects"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/libsdl-org/SDL.git",
+      "commit_sha": "aaf6c03b93e4eb27ce8001e1e040bddecc43c241",
+      "default_branch": "main",
+      "description": "Simple DirectMedia Layer",
+      "framework": "sdl-c",
+      "github_spdx": "Zlib",
+      "html_url": "https://github.com/libsdl-org/SDL",
+      "id": "sdl",
+      "license": "Zlib",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "license_source": "github-spdx",
+      "repo": "libsdl-org/SDL",
+      "url": "https://github.com/libsdl-org/SDL"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/raysan5/raylib.git",
+      "commit_sha": "0a770487ac6e84dd9c15f1fef7965b283c5e37e2",
+      "default_branch": "master",
+      "description": "A simple and easy-to-use library to enjoy videogames programming",
+      "framework": "raylib-c",
+      "github_spdx": "Zlib",
+      "html_url": "https://github.com/raysan5/raylib",
+      "id": "raylib",
+      "license": "Zlib",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "raysan5/raylib",
+      "url": "https://github.com/raysan5/raylib"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/phaserjs/phaser.git",
+      "commit_sha": "f23171b8caf432b53c2600fe4bfdb40a608ea08e",
+      "default_branch": "master",
+      "description": "Phaser is a fun, free and fast game framework for making HTML5 games for desktop and mobile web browsers.",
+      "framework": "phaser-js",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/phaserjs/phaser",
+      "id": "phaser",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE.md"
+      ],
+      "license_source": "github-spdx",
+      "repo": "phaserjs/phaser",
+      "url": "https://github.com/phaserjs/phaser"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/pixijs/pixijs.git",
+      "commit_sha": "faa85b9db4656c4cfcca7ad21a2d0049b18ff85b",
+      "default_branch": "dev",
+      "description": "The HTML5 Creation Engine: Create beautiful games, apps and interactive digital content with the fastest WebGPU/WebGL engine.",
+      "framework": "pixi-js",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/pixijs/pixijs",
+      "id": "pixijs",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "pixijs/pixijs",
+      "url": "https://github.com/pixijs/pixijs"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/4ian/GDevelop.git",
+      "commit_sha": "05fe2942143e79d6ab7e1ef7989cba60feec86b4",
+      "default_branch": "master",
+      "description": "\ud83c\udfae Open-source, cross-platform 2D/3D/multiplayer game engine designed for everyone.",
+      "framework": "gdevelop-js",
+      "github_spdx": "NOASSERTION",
+      "html_url": "https://github.com/4ian/GDevelop",
+      "id": "gdevelop",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE.md"
+      ],
+      "license_source": "license-file-heuristic",
+      "repo": "4ian/GDevelop",
+      "url": "https://github.com/4ian/GDevelop"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/veloren/veloren.git",
+      "commit_sha": "35a75d57375aec29b6c34d02d9a8793feb3d8754",
+      "default_branch": "master",
+      "description": "[mirror of https://gitlab.com/veloren/veloren] An open world, open source voxel RPG inspired by Dwarf Fortress and Cube World. This repository is a mirror. Please submit all PRs and issues on our GitLab page.",
+      "framework": "rust-game",
+      "github_spdx": "GPL-3.0",
+      "html_url": "https://github.com/veloren/veloren",
+      "id": "veloren",
+      "license": "GPL-3.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "veloren/veloren",
+      "url": "https://github.com/veloren/veloren"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/SuperTux/supertux.git",
+      "commit_sha": "12c499b8bdc5bb6158f819d61e2db105f82a4b08",
+      "default_branch": "master",
+      "description": "SuperTux source code",
+      "framework": "sdl-cpp",
+      "github_spdx": "GPL-3.0",
+      "html_url": "https://github.com/SuperTux/supertux",
+      "id": "supertux",
+      "license": "GPL-3.0",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "license_source": "github-spdx",
+      "repo": "SuperTux/supertux",
+      "url": "https://github.com/SuperTux/supertux"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/endless-sky/endless-sky.git",
+      "commit_sha": "5ce50d2f8aa9b900c47de947e6695195b267fa48",
+      "default_branch": "master",
+      "description": "Space exploration, trading, and combat game.",
+      "framework": "sdl-cpp",
+      "github_spdx": "GPL-3.0",
+      "html_url": "https://github.com/endless-sky/endless-sky",
+      "id": "endless-sky",
+      "license": "GPL-3.0",
+      "license_files": [
+        "copyright",
+        "license.txt"
+      ],
+      "license_source": "github-spdx",
+      "repo": "endless-sky/endless-sky",
+      "url": "https://github.com/endless-sky/endless-sky"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/Anuken/Mindustry.git",
+      "commit_sha": "19a0f40d44514f4802a8b79770456e7e32e34da0",
+      "default_branch": "master",
+      "description": "The automation tower defense RTS",
+      "framework": "java-game",
+      "github_spdx": "GPL-3.0",
+      "html_url": "https://github.com/Anuken/Mindustry",
+      "id": "mindustry",
+      "license": "GPL-3.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "Anuken/Mindustry",
+      "url": "https://github.com/Anuken/Mindustry"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/love2d/love.git",
+      "commit_sha": "ad0304f286a863108f69afe32f60f230ffe6eaf2",
+      "default_branch": "main",
+      "description": "L\u00d6VE is an awesome 2D game framework for Lua.",
+      "framework": "love2d-lua",
+      "github_spdx": "NOASSERTION",
+      "html_url": "https://github.com/love2d/love",
+      "id": "love2d",
+      "license": "Zlib",
+      "license_files": [
+        "license.txt"
+      ],
+      "license_source": "license-file-heuristic",
+      "repo": "love2d/love",
+      "url": "https://github.com/love2d/love"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/playcanvas/engine.git",
+      "commit_sha": "02f355152a79ec95c50d1f9e6c80790df963746d",
+      "default_branch": "main",
+      "description": "Open-source web graphics engine built on WebGPU and WebGL2",
+      "framework": "playcanvas-js",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/playcanvas/engine",
+      "id": "playcanvas",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "playcanvas/engine",
+      "url": "https://github.com/playcanvas/engine"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/BabylonJS/Babylon.js.git",
+      "commit_sha": "509d03ff874bdfde46d0f781f243eba894528efa",
+      "default_branch": "master",
+      "description": "Babylon.js is a powerful, beautiful, simple, and open game and rendering engine packed into a friendly JavaScript framework.",
+      "framework": "babylon-ts",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/BabylonJS/Babylon.js",
+      "id": "babylonjs",
+      "license": "Apache-2.0",
+      "license_files": [
+        "license.md"
+      ],
+      "license_source": "github-spdx",
+      "repo": "BabylonJS/Babylon.js",
+      "url": "https://github.com/BabylonJS/Babylon.js"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/id-Software/DOOM.git",
+      "commit_sha": "a77dfb96cb91780ca334d0d4cfd86957558007e0",
+      "default_branch": "master",
+      "description": "DOOM Open Source Release",
+      "framework": "c-game",
+      "github_spdx": "GPL-2.0",
+      "html_url": "https://github.com/id-Software/DOOM",
+      "id": "doom",
+      "license": "GPL-2.0",
+      "license_files": [
+        "LICENSE.TXT"
+      ],
+      "license_source": "github-spdx",
+      "repo": "id-Software/DOOM",
+      "url": "https://github.com/id-Software/DOOM"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/chocolate-doom/chocolate-doom.git",
+      "commit_sha": "aefc7c0e01758a55685c7ae4bc043def3a497b89",
+      "default_branch": "master",
+      "description": "Chocolate Doom is a Doom source port that is minimalist and historically accurate.",
+      "framework": "sdl-c",
+      "github_spdx": "GPL-2.0",
+      "html_url": "https://github.com/chocolate-doom/chocolate-doom",
+      "id": "chocolate-doom",
+      "license": "GPL-2.0",
+      "license_files": [
+        "COPYING.md"
+      ],
+      "license_source": "github-spdx",
+      "repo": "chocolate-doom/chocolate-doom",
+      "url": "https://github.com/chocolate-doom/chocolate-doom"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/libgdx/libgdx.git",
+      "commit_sha": "3879c4e3d59ce0bb483fa0d4c1e751c6748daf73",
+      "default_branch": "master",
+      "description": "Desktop/Android/HTML5/iOS Java game development framework",
+      "framework": "libgdx-java",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/libgdx/libgdx",
+      "id": "libgdx",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "libgdx/libgdx",
+      "url": "https://github.com/libgdx/libgdx"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/melonjs/melonJS.git",
+      "commit_sha": "5d64a68915663e48e548ccc2249c5439cf12b89a",
+      "default_branch": "master",
+      "description": "A modern & fully featured HTML5 game engine (2D & 3D) for JavaScript/TypeScript, with WebGL/WebGPU rendering, built-in physics, Tiled map & glTF support and WebAudio.",
+      "framework": "melonjs",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/melonjs/melonJS",
+      "id": "melonjs",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE.md"
+      ],
+      "license_source": "github-spdx",
+      "repo": "melonjs/melonJS",
+      "url": "https://github.com/melonjs/melonJS"
+    },
+    {
+      "accepted": true,
+      "category": "games",
+      "clone_url": "https://github.com/SFML/SFML.git",
+      "commit_sha": "e4bea241d624a882a7c8fb2886d42e89c78b3a3b",
+      "default_branch": "master",
+      "description": "Simple and Fast Multimedia Library",
+      "framework": "sfml-cpp",
+      "github_spdx": "Zlib",
+      "html_url": "https://github.com/SFML/SFML",
+      "id": "sfml",
+      "license": "Zlib",
+      "license_files": [
+        "license.md"
+      ],
+      "license_source": "github-spdx",
+      "repo": "SFML/SFML",
+      "url": "https://github.com/SFML/SFML"
+    },
+    {
+      "accepted": true,
+      "category": "desktop",
+      "clone_url": "https://github.com/electron/fiddle.git",
+      "commit_sha": "86e1c1f1648e7705d21ccf8a82da1dfe7ae8f5ea",
+      "default_branch": "main",
+      "description": ":electron: \ud83d\ude80 The easiest way to get started with Electron",
+      "framework": "electron",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/electron/fiddle",
+      "id": "electron-fiddle",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE.md"
+      ],
+      "license_source": "github-spdx",
+      "repo": "electron/fiddle",
+      "url": "https://github.com/electron/fiddle"
+    },
+    {
+      "accepted": true,
+      "category": "desktop",
+      "clone_url": "https://github.com/tauri-apps/tauri.git",
+      "commit_sha": "cb5c75809fd0000f562358a666f522aa08a7cfc3",
+      "default_branch": "dev",
+      "description": "Build smaller, faster, and more secure desktop and mobile applications with a web frontend.",
+      "framework": "tauri",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/tauri-apps/tauri",
+      "id": "tauri",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE-2.0",
+        "LICENSE-MIT",
+        "LICENSE.spdx"
+      ],
+      "license_source": "github-spdx",
+      "repo": "tauri-apps/tauri",
+      "url": "https://github.com/tauri-apps/tauri"
+    },
+    {
+      "accepted": true,
+      "category": "desktop",
+      "clone_url": "https://github.com/marktext/marktext.git",
+      "commit_sha": "b35418715b83cc1f83b66014a1d12c52886966fb",
+      "default_branch": "develop",
+      "description": "\ud83d\udcddA simple and elegant markdown editor, available for Linux, macOS and Windows.",
+      "framework": "electron",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/marktext/marktext",
+      "id": "marktext",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "marktext/marktext",
+      "url": "https://github.com/marktext/marktext"
+    },
+    {
+      "accepted": true,
+      "category": "desktop",
+      "clone_url": "https://github.com/Zettlr/Zettlr.git",
+      "commit_sha": "0d6f36fccba5e75342b89dbde712177e6186fc91",
+      "default_branch": "develop",
+      "description": "Your One-Stop Publication Workbench",
+      "framework": "electron",
+      "github_spdx": "GPL-3.0",
+      "html_url": "https://github.com/Zettlr/Zettlr",
+      "id": "zettlr",
+      "license": "GPL-3.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "Zettlr/Zettlr",
+      "url": "https://github.com/Zettlr/Zettlr"
+    },
+    {
+      "accepted": true,
+      "category": "desktop",
+      "clone_url": "https://github.com/keepassxreboot/keepassxc.git",
+      "commit_sha": "ba978178bff93bec369849239b098b264c97b870",
+      "default_branch": "develop",
+      "description": "KeePassXC is a cross-platform community-driven port of the Windows application \u201cKeePass Password Safe\u201d.",
+      "framework": "qt-cpp",
+      "github_spdx": "NOASSERTION",
+      "html_url": "https://github.com/keepassxreboot/keepassxc",
+      "id": "keepassxc",
+      "license": "GPL-2.0-or-later",
+      "license_files": [
+        "COPYING",
+        "LICENSE.BSD",
+        "LICENSE.CC0",
+        "LICENSE.GPL-2",
+        "LICENSE.GPL-3",
+        "LICENSE.LGPL-2.1",
+        "LICENSE.LGPL-3",
+        "LICENSE.MIT",
+        "LICENSE.NOKIA-LGPL-EXCEPTION",
+        "LICENSE.OFL"
+      ],
+      "license_source": "license-file-heuristic",
+      "repo": "keepassxreboot/keepassxc",
+      "url": "https://github.com/keepassxreboot/keepassxc"
+    },
+    {
+      "accepted": true,
+      "category": "desktop",
+      "clone_url": "https://github.com/jgraph/drawio.git",
+      "commit_sha": "a8eacfb7a481caaafceef5ab7dd7453d12bb1c50",
+      "default_branch": "dev",
+      "description": "draw.io is a JavaScript, client-side editor for general diagramming.",
+      "framework": "electron-web",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/jgraph/drawio",
+      "id": "drawio",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "jgraph/drawio",
+      "url": "https://github.com/jgraph/drawio"
+    },
+    {
+      "accepted": true,
+      "category": "desktop",
+      "clone_url": "https://github.com/obsproject/obs-studio.git",
+      "commit_sha": "8057a2e642bd3700d3ace9dce987e12d3c99b0b8",
+      "default_branch": "master",
+      "description": "OBS Studio - Free and open source software for live streaming and screen recording",
+      "framework": "qt-c",
+      "github_spdx": "GPL-2.0",
+      "html_url": "https://github.com/obsproject/obs-studio",
+      "id": "obs-studio",
+      "license": "GPL-2.0",
+      "license_files": [
+        "COPYING"
+      ],
+      "license_source": "github-spdx",
+      "repo": "obsproject/obs-studio",
+      "url": "https://github.com/obsproject/obs-studio"
+    },
+    {
+      "accepted": true,
+      "category": "desktop",
+      "clone_url": "https://github.com/audacity/audacity.git",
+      "commit_sha": "be52ddb01954c54b57c7229a5267a245f053e8f0",
+      "default_branch": "master",
+      "description": "Audio Editor                                     ",
+      "framework": "wxwidgets-cpp",
+      "github_spdx": "NOASSERTION",
+      "html_url": "https://github.com/audacity/audacity",
+      "id": "audacity",
+      "license": "GPL-3.0",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "license_source": "license-file-heuristic",
+      "repo": "audacity/audacity",
+      "url": "https://github.com/audacity/audacity"
+    },
+    {
+      "accepted": true,
+      "category": "desktop",
+      "clone_url": "https://github.com/notepad-plus-plus/notepad-plus-plus.git",
+      "commit_sha": "1c7b23e4e52a93c0c9802e43c34e972616d5d422",
+      "default_branch": "master",
+      "description": "Notepad++ official repository",
+      "framework": "win32-cpp",
+      "github_spdx": "NOASSERTION",
+      "html_url": "https://github.com/notepad-plus-plus/notepad-plus-plus",
+      "id": "notepad-plus-plus",
+      "license": "GPL-3.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "license-file-heuristic",
+      "repo": "notepad-plus-plus/notepad-plus-plus",
+      "url": "https://github.com/notepad-plus-plus/notepad-plus-plus"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/expressjs/express.git",
+      "commit_sha": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+      "default_branch": "master",
+      "description": "Fast, unopinionated, minimalist web framework for node.",
+      "framework": "express-node",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/expressjs/express",
+      "id": "express",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "expressjs/express",
+      "url": "https://github.com/expressjs/express"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/vercel/next.js.git",
+      "commit_sha": "b1679ee0ad739f501a3624fdbfa9fe0a5a7c7b9d",
+      "default_branch": "canary",
+      "description": "The React Framework",
+      "framework": "nextjs",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/vercel/next.js",
+      "id": "nextjs",
+      "license": "MIT",
+      "license_files": [
+        "license.md"
+      ],
+      "license_source": "github-spdx",
+      "repo": "vercel/next.js",
+      "url": "https://github.com/vercel/next.js"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/react/react.git",
+      "commit_sha": "b8346a23d1f3d2d9343c87efcae3bd9421cd3047",
+      "default_branch": "main",
+      "description": "The library for web and native user interfaces.",
+      "framework": "react",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/react/react",
+      "id": "react",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "facebook/react",
+      "url": "https://github.com/facebook/react"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/vuejs/core.git",
+      "commit_sha": "f6d7e14af7f5c581dff512dc510a6b3be4de25fa",
+      "default_branch": "main",
+      "description": "\ud83d\udd96 Vue.js is a progressive, incrementally-adoptable JavaScript framework for building UI on the web.",
+      "framework": "vue",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/vuejs/core",
+      "id": "vue",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "vuejs/core",
+      "url": "https://github.com/vuejs/core"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/sveltejs/svelte.git",
+      "commit_sha": "bf46b8ef577f7652d602333b82469e8df7b58e92",
+      "default_branch": "main",
+      "description": "web development for the rest of us",
+      "framework": "svelte",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/sveltejs/svelte",
+      "id": "svelte",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE.md"
+      ],
+      "license_source": "github-spdx",
+      "repo": "sveltejs/svelte",
+      "url": "https://github.com/sveltejs/svelte"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/nestjs/nest.git",
+      "commit_sha": "5c944ceeb8eda6a2753b09dee5e712dd0cca1bdf",
+      "default_branch": "master",
+      "description": "A progressive TypeScript framework for Node.js backends: from a small API in one file to efficient, scalable, enterprise-grade systems \ud83d\ude80",
+      "framework": "nestjs",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/nestjs/nest",
+      "id": "nestjs",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "nestjs/nest",
+      "url": "https://github.com/nestjs/nest"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/vitejs/vite.git",
+      "commit_sha": "e89f649086e1fe3b5a8fa73185bffafdae01ed41",
+      "default_branch": "main",
+      "description": "Next generation frontend tooling. It's fast!",
+      "framework": "vite",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/vitejs/vite",
+      "id": "vite",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "vitejs/vite",
+      "url": "https://github.com/vitejs/vite"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/webpack/webpack.git",
+      "commit_sha": "3b6456a37bfa881a786202823745d994498059ee",
+      "default_branch": "main",
+      "description": "A bundler for javascript and friends. Packs many modules into a few bundled assets. Code Splitting allows for loading parts of the application on demand. Through \"loaders\", modules can be CommonJs, AMD, ES6 modules, CSS, Images, JSON, Coffe",
+      "framework": "webpack",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/webpack/webpack",
+      "id": "webpack",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "webpack/webpack",
+      "url": "https://github.com/webpack/webpack"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/django/django.git",
+      "commit_sha": "75c356457b9c742933124e6dc2eb7422135c5c30",
+      "default_branch": "main",
+      "description": "The Web framework for perfectionists with deadlines.",
+      "framework": "django",
+      "github_spdx": "BSD-3-Clause",
+      "html_url": "https://github.com/django/django",
+      "id": "django",
+      "license": "BSD-3-Clause",
+      "license_files": [
+        "LICENSE",
+        "LICENSE.python"
+      ],
+      "license_source": "github-spdx",
+      "repo": "django/django",
+      "url": "https://github.com/django/django"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/pallets/flask.git",
+      "commit_sha": "49943b5a94413a530761350f04e896f76e8d620e",
+      "default_branch": "main",
+      "description": "The Python micro framework for building web applications.",
+      "framework": "flask",
+      "github_spdx": "BSD-3-Clause",
+      "html_url": "https://github.com/pallets/flask",
+      "id": "flask",
+      "license": "BSD-3-Clause",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "license_source": "github-spdx",
+      "repo": "pallets/flask",
+      "url": "https://github.com/pallets/flask"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/fastapi/fastapi.git",
+      "commit_sha": "48f3584d8bf2326e26b5ccd4fc26156a49e6937b",
+      "default_branch": "master",
+      "description": "FastAPI framework, high performance, easy to learn, fast to code, ready for production",
+      "framework": "fastapi",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/fastapi/fastapi",
+      "id": "fastapi",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "fastapi/fastapi",
+      "url": "https://github.com/fastapi/fastapi"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/gin-gonic/gin.git",
+      "commit_sha": "fb80bbdcf8d22f4e2fdc49adaae49ea2b58509f7",
+      "default_branch": "master",
+      "description": "Gin is a high-performance HTTP web framework written in Go. It provides a Martini-like API but with significantly better performance\u2014up to 40 times faster\u2014thanks to httprouter. Gin is designed for building REST APIs, web applications, and m",
+      "framework": "gin-go",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/gin-gonic/gin",
+      "id": "gin",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "gin-gonic/gin",
+      "url": "https://github.com/gin-gonic/gin"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/gofiber/fiber.git",
+      "commit_sha": "adf3c354ad9f5fd39f330cb83f809c271a05e061",
+      "default_branch": "main",
+      "description": "\u26a1\ufe0f Express inspired web framework written in Go",
+      "framework": "fiber-go",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/gofiber/fiber",
+      "id": "fiber",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "gofiber/fiber",
+      "url": "https://github.com/gofiber/fiber"
+    },
+    {
+      "accepted": true,
+      "category": "web",
+      "clone_url": "https://github.com/fastify/fastify.git",
+      "commit_sha": "823281459d16e34e69bea3c72d013348b0a3c979",
+      "default_branch": "main",
+      "description": "Fast and low overhead web framework, for Node.js",
+      "framework": "fastify-node",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/fastify/fastify",
+      "id": "fastify",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "fastify/fastify",
+      "url": "https://github.com/fastify/fastify"
+    },
+    {
+      "accepted": true,
+      "category": "python",
+      "clone_url": "https://github.com/psf/requests.git",
+      "commit_sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+      "default_branch": "main",
+      "description": "A simple, yet elegant, HTTP library.",
+      "framework": "python-lib",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/psf/requests",
+      "id": "requests",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "psf/requests",
+      "url": "https://github.com/psf/requests"
+    },
+    {
+      "accepted": true,
+      "category": "python",
+      "clone_url": "https://github.com/pallets/click.git",
+      "commit_sha": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+      "default_branch": "main",
+      "description": "Python composable command line interface toolkit",
+      "framework": "python-cli",
+      "github_spdx": "BSD-3-Clause",
+      "html_url": "https://github.com/pallets/click",
+      "id": "click",
+      "license": "BSD-3-Clause",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "license_source": "github-spdx",
+      "repo": "pallets/click",
+      "url": "https://github.com/pallets/click"
+    },
+    {
+      "accepted": true,
+      "category": "python",
+      "clone_url": "https://github.com/httpie/cli.git",
+      "commit_sha": "5b604c37c6c67e18e7c3e9aee6c88a8c22b98345",
+      "default_branch": "master",
+      "description": "\ud83e\udd67 HTTPie CLI  \u2014 modern, user-friendly command-line HTTP client for the API era. JSON support, colors, sessions, downloads, plugins & more.",
+      "framework": "python-cli",
+      "github_spdx": "BSD-3-Clause",
+      "html_url": "https://github.com/httpie/cli",
+      "id": "httpie",
+      "license": "BSD-3-Clause",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "httpie/cli",
+      "url": "https://github.com/httpie/cli"
+    },
+    {
+      "accepted": true,
+      "category": "rust",
+      "clone_url": "https://github.com/BurntSushi/ripgrep.git",
+      "commit_sha": "3e85c6c148fdce38a99ceeb9d2780dc7b03b4a4f",
+      "default_branch": "master",
+      "description": "ripgrep recursively searches directories for a regex pattern while respecting your gitignore",
+      "framework": "rust-cli",
+      "github_spdx": "Unlicense",
+      "html_url": "https://github.com/BurntSushi/ripgrep",
+      "id": "ripgrep",
+      "license": "MIT",
+      "license_files": [
+        "COPYING",
+        "LICENSE-MIT",
+        "UNLICENSE"
+      ],
+      "license_source": "license-file-mit-dual",
+      "repo": "BurntSushi/ripgrep",
+      "url": "https://github.com/BurntSushi/ripgrep"
+    },
+    {
+      "accepted": true,
+      "category": "rust",
+      "clone_url": "https://github.com/sharkdp/fd.git",
+      "commit_sha": "d5e53849ce96ee1dd8a9a8daa50942bc820d7811",
+      "default_branch": "master",
+      "description": "A simple, fast and user-friendly alternative to 'find'",
+      "framework": "rust-cli",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/sharkdp/fd",
+      "id": "fd",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "license_source": "github-spdx",
+      "repo": "sharkdp/fd",
+      "url": "https://github.com/sharkdp/fd"
+    },
+    {
+      "accepted": true,
+      "category": "rust",
+      "clone_url": "https://github.com/sharkdp/bat.git",
+      "commit_sha": "486090bdb6aa222eef5fe41dc5d7b10315ba0ba2",
+      "default_branch": "master",
+      "description": "A cat(1) clone with wings.",
+      "framework": "rust-cli",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/sharkdp/bat",
+      "id": "bat",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "license_source": "github-spdx",
+      "repo": "sharkdp/bat",
+      "url": "https://github.com/sharkdp/bat"
+    },
+    {
+      "accepted": true,
+      "category": "rust",
+      "clone_url": "https://github.com/clap-rs/clap.git",
+      "commit_sha": "275db34ea9ac56b0f07bba784ab77a535bb492cc",
+      "default_branch": "main",
+      "description": "A full featured, fast Command Line Argument Parser for Rust",
+      "framework": "rust-lib",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/clap-rs/clap",
+      "id": "clap",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE-APACHE",
+        "LICENSE-MIT"
+      ],
+      "license_source": "github-spdx",
+      "repo": "clap-rs/clap",
+      "url": "https://github.com/clap-rs/clap"
+    },
+    {
+      "accepted": true,
+      "category": "rust",
+      "clone_url": "https://github.com/tokio-rs/tokio.git",
+      "commit_sha": "cd3089e91e79332cf1764a5eed8aada9354dce42",
+      "default_branch": "master",
+      "description": "A runtime for writing reliable asynchronous applications with Rust. Provides I/O, networking, scheduling, timers, ...",
+      "framework": "rust-lib",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/tokio-rs/tokio",
+      "id": "tokio",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "tokio-rs/tokio",
+      "url": "https://github.com/tokio-rs/tokio"
+    },
+    {
+      "accepted": true,
+      "category": "rust",
+      "clone_url": "https://github.com/helix-editor/helix.git",
+      "commit_sha": "ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4",
+      "default_branch": "master",
+      "description": "A post-modern modal text editor.",
+      "framework": "rust-cli",
+      "github_spdx": "MPL-2.0",
+      "html_url": "https://github.com/helix-editor/helix",
+      "id": "helix",
+      "license": "MPL-2.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "helix-editor/helix",
+      "url": "https://github.com/helix-editor/helix"
+    },
+    {
+      "accepted": true,
+      "category": "go",
+      "clone_url": "https://github.com/junegunn/fzf.git",
+      "commit_sha": "9438a918fbdefe05b1ead1fcfe598d906c3011f1",
+      "default_branch": "master",
+      "description": ":cherry_blossom: A command-line fuzzy finder",
+      "framework": "go-cli",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/junegunn/fzf",
+      "id": "fzf",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "junegunn/fzf",
+      "url": "https://github.com/junegunn/fzf"
+    },
+    {
+      "accepted": true,
+      "category": "go",
+      "clone_url": "https://github.com/cli/cli.git",
+      "commit_sha": "c74e78b8edd6d50cc41e4db2be4865513e43ee9b",
+      "default_branch": "trunk",
+      "description": "GitHub\u2019s official command line tool",
+      "framework": "go-cli",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/cli/cli",
+      "id": "gh-cli",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "cli/cli",
+      "url": "https://github.com/cli/cli"
+    },
+    {
+      "accepted": true,
+      "category": "go",
+      "clone_url": "https://github.com/jesseduffield/lazygit.git",
+      "commit_sha": "34d4b7a193383191ca6b36e918c53ac4a03be60a",
+      "default_branch": "master",
+      "description": "simple terminal UI for git commands",
+      "framework": "go-cli",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/jesseduffield/lazygit",
+      "id": "lazygit",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "jesseduffield/lazygit",
+      "url": "https://github.com/jesseduffield/lazygit"
+    },
+    {
+      "accepted": true,
+      "category": "rust",
+      "clone_url": "https://github.com/starship/starship.git",
+      "commit_sha": "0b9c6b0643738603475aed2a887e0be8e620d217",
+      "default_branch": "main",
+      "description": "\u2604\ud83c\udf0c\ufe0f  The minimal, blazing-fast, and infinitely customizable prompt for any shell!",
+      "framework": "rust-cli",
+      "github_spdx": "ISC",
+      "html_url": "https://github.com/starship/starship",
+      "id": "starship",
+      "license": "ISC",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "starship/starship",
+      "url": "https://github.com/starship/starship"
+    },
+    {
+      "accepted": true,
+      "category": "java",
+      "clone_url": "https://github.com/google/gson.git",
+      "commit_sha": "e44a74aa314719656369f5f6773fe0d358f8a8cd",
+      "default_branch": "main",
+      "description": "A Java serialization/deserialization library to convert Java Objects into JSON and back",
+      "framework": "java-lib",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/google/gson",
+      "id": "gson",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "google/gson",
+      "url": "https://github.com/google/gson"
+    },
+    {
+      "accepted": true,
+      "category": "java",
+      "clone_url": "https://github.com/lysine-dev/okhttp.git",
+      "commit_sha": "c7ec98ed33c57ffe64e1696f0f6e7b4c807fcdc5",
+      "default_branch": "main",
+      "description": "A meticulous HTTP client for the JVM, Android, and GraalVM.",
+      "framework": "kotlin-java",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/lysine-dev/okhttp",
+      "id": "okhttp",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "license_source": "github-spdx",
+      "repo": "square/okhttp",
+      "url": "https://github.com/square/okhttp"
+    },
+    {
+      "accepted": true,
+      "category": "java",
+      "clone_url": "https://github.com/spring-projects/spring-petclinic.git",
+      "commit_sha": "3be767b4d6ebde5e331302c546d31a3e6884737c",
+      "default_branch": "main",
+      "description": "A sample Spring-based application",
+      "framework": "spring-boot",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/spring-projects/spring-petclinic",
+      "id": "spring-petclinic",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "license_source": "github-spdx",
+      "repo": "spring-projects/spring-petclinic",
+      "url": "https://github.com/spring-projects/spring-petclinic"
+    },
+    {
+      "accepted": true,
+      "category": "dotnet",
+      "clone_url": "https://github.com/PowerShell/PowerShell.git",
+      "commit_sha": "6460b241f9291c850a0df92000b3544191739748",
+      "default_branch": "master",
+      "description": "PowerShell for every system!",
+      "framework": "dotnet-cli",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/PowerShell/PowerShell",
+      "id": "powershell",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE.txt"
+      ],
+      "license_source": "github-spdx",
+      "repo": "PowerShell/PowerShell",
+      "url": "https://github.com/PowerShell/PowerShell"
+    },
+    {
+      "accepted": true,
+      "category": "c-cpp",
+      "clone_url": "https://github.com/nginx/nginx.git",
+      "commit_sha": "b4cf1d277be301a7d2df170eeab65d469230ba21",
+      "default_branch": "master",
+      "description": "The official NGINX Open Source repository.",
+      "framework": "c-server",
+      "github_spdx": "BSD-2-Clause",
+      "html_url": "https://github.com/nginx/nginx",
+      "id": "nginx",
+      "license": "BSD-2-Clause",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "nginx/nginx",
+      "url": "https://github.com/nginx/nginx"
+    },
+    {
+      "accepted": true,
+      "category": "c-cpp",
+      "clone_url": "https://github.com/git/git.git",
+      "commit_sha": "be38539fbd77a80afb21fa2096ac8d85c762a077",
+      "default_branch": "master",
+      "description": "Git Source Code Mirror - This is a publish-only repository but pull requests can be turned into patches to the mailing list via GitGitGadget (https://gitgitgadget.github.io/). Please follow Documentation/SubmittingPatches procedure for any ",
+      "framework": "c-cli",
+      "github_spdx": "NOASSERTION",
+      "html_url": "https://github.com/git/git",
+      "id": "git",
+      "license": "GPL-2.0",
+      "license_files": [
+        "COPYING"
+      ],
+      "license_source": "license-file-heuristic",
+      "repo": "git/git",
+      "url": "https://github.com/git/git"
+    },
+    {
+      "accepted": true,
+      "category": "c-cpp",
+      "clone_url": "https://github.com/jqlang/jq.git",
+      "commit_sha": "dd3604ae37f8c0790590aa6c61feefb447ee15a5",
+      "default_branch": "master",
+      "description": "Command-line JSON processor",
+      "framework": "c-cli",
+      "github_spdx": "NOASSERTION",
+      "html_url": "https://github.com/jqlang/jq",
+      "id": "jq",
+      "license": "MIT",
+      "license_files": [
+        "COPYING"
+      ],
+      "license_source": "license-file-heuristic",
+      "repo": "jqlang/jq",
+      "url": "https://github.com/jqlang/jq"
+    },
+    {
+      "accepted": true,
+      "category": "mobile",
+      "clone_url": "https://github.com/flutter/samples.git",
+      "commit_sha": "6e54d9000b5d39be3e29c4938a248da570579347",
+      "default_branch": "main",
+      "description": "A collection of Flutter examples and demos",
+      "framework": "flutter",
+      "github_spdx": "NOASSERTION",
+      "html_url": "https://github.com/flutter/samples",
+      "id": "flutter-samples",
+      "license": "BSD-3-Clause",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "license-file-heuristic",
+      "repo": "flutter/samples",
+      "url": "https://github.com/flutter/samples"
+    },
+    {
+      "accepted": true,
+      "category": "mobile",
+      "clone_url": "https://github.com/android/architecture-samples.git",
+      "commit_sha": "ee66e1526b84c026615df032c705842b7d2a521f",
+      "default_branch": "main",
+      "description": "A collection of samples to discuss and showcase different architectural tools and patterns for Android apps.",
+      "framework": "android",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/android/architecture-samples",
+      "id": "android-architecture-samples",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "android/architecture-samples",
+      "url": "https://github.com/android/architecture-samples"
+    },
+    {
+      "accepted": true,
+      "category": "mobile",
+      "clone_url": "https://github.com/android/sunflower.git",
+      "commit_sha": "2a357a31551bb53f3fe80382a9ce6d30bcc8b960",
+      "default_branch": "main",
+      "description": "A gardening app illustrating Android development best practices with migrating a View-based app to Jetpack Compose.",
+      "framework": "android",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/android/sunflower",
+      "id": "android-sunflower",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "android/sunflower",
+      "url": "https://github.com/android/sunflower"
+    },
+    {
+      "accepted": true,
+      "category": "mobile",
+      "clone_url": "https://github.com/android/compose-samples.git",
+      "commit_sha": "924e1b5587f54f1a8b48c39aee0f30c2f503f97d",
+      "default_branch": "main",
+      "description": "Official Jetpack Compose samples.",
+      "framework": "android-compose",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/android/compose-samples",
+      "id": "android-compose-samples",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "android/compose-samples",
+      "url": "https://github.com/android/compose-samples"
+    },
+    {
+      "accepted": true,
+      "category": "mobile",
+      "clone_url": "https://github.com/android/nowinandroid.git",
+      "commit_sha": "2982e63cb691ad49cd009aab43dc206fee6699c2",
+      "default_branch": "main",
+      "description": "A fully functional Android app built entirely with Kotlin and Jetpack Compose",
+      "framework": "android-compose",
+      "github_spdx": "Apache-2.0",
+      "html_url": "https://github.com/android/nowinandroid",
+      "id": "nowinandroid",
+      "license": "Apache-2.0",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "android/nowinandroid",
+      "url": "https://github.com/android/nowinandroid"
+    },
+    {
+      "accepted": true,
+      "category": "mobile",
+      "clone_url": "https://github.com/ionic-team/ionic-framework.git",
+      "commit_sha": "8f055aa32b12a0fd7c4601a14f277c697eb58eb9",
+      "default_branch": "main",
+      "description": "A powerful cross-platform UI toolkit for building native-quality iOS, Android, and Progressive Web Apps with HTML, CSS, and JavaScript.",
+      "framework": "ionic",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/ionic-team/ionic-framework",
+      "id": "ionic-framework",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE"
+      ],
+      "license_source": "github-spdx",
+      "repo": "ionic-team/ionic-framework",
+      "url": "https://github.com/ionic-team/ionic-framework"
+    },
+    {
+      "accepted": true,
+      "category": "mobile",
+      "clone_url": "https://github.com/callstack/react-native-paper.git",
+      "commit_sha": "0df5e655bf872b83a17248404a30d64b74c792a2",
+      "default_branch": "main",
+      "description": "Material Design for React Native (Android & iOS)",
+      "framework": "react-native",
+      "github_spdx": "MIT",
+      "html_url": "https://github.com/callstack/react-native-paper",
+      "id": "react-native-paper",
+      "license": "MIT",
+      "license_files": [
+        "LICENSE.md"
+      ],
+      "license_source": "github-spdx",
+      "repo": "callstack/react-native-paper",
+      "url": "https://github.com/callstack/react-native-paper"
+    }
+  ],
+  "rejected": [],
+  "rejected_count": 0,
+  "schema": "nrea-real-world-oss-manifest/v1",
+  "source": "public GitHub API; default-branch HEAD at pin time"
+}

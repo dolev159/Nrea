@@ -1,0 +1,1158 @@
+{
+  "commercial": {
+    "preemptive": {
+      "reason": "NOT_MEASURED (no license): PreEmptive Dotfuscator is a commercial .NET obfuscator and was not installed or executed on this VM.",
+      "status": "NOT_MEASURED"
+    },
+    "themida": {
+      "reason": "NOT_MEASURED (no license): Themida is a commercial native protector and was not installed or executed on this VM.",
+      "status": "NOT_MEASURED"
+    },
+    "vmprotect": {
+      "reason": "NOT_MEASURED (no license): VMProtect is a commercial native protector and was not installed or executed on this VM.",
+      "status": "NOT_MEASURED"
+    }
+  },
+  "coverage_sample": [
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.202572,
+      "nrea_complete": true,
+      "nrea_findings": 16,
+      "nrea_seconds": 1.957136,
+      "project_id": "javascript-alpha"
+    },
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.186823,
+      "nrea_complete": true,
+      "nrea_findings": 19,
+      "nrea_seconds": 1.996427,
+      "project_id": "typescript-charlie"
+    },
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.179913,
+      "nrea_complete": false,
+      "nrea_findings": 21,
+      "nrea_seconds": 1.880056,
+      "project_id": "wasm-bravo"
+    },
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.186334,
+      "nrea_complete": true,
+      "nrea_findings": 18,
+      "nrea_seconds": 1.919151,
+      "project_id": "godot-alpha"
+    },
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.193979,
+      "nrea_complete": true,
+      "nrea_findings": 18,
+      "nrea_seconds": 2.056183,
+      "project_id": "native-alpha"
+    },
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.215855,
+      "nrea_complete": true,
+      "nrea_findings": 16,
+      "nrea_seconds": 2.002077,
+      "project_id": "electron-alpha"
+    }
+  ],
+  "generated_utc": "2026-12-20T13:21:44Z",
+  "host": {
+    "cpu_count": 4,
+    "os": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "labeled_tree": {
+    "files": 17,
+    "labels": {
+      ".env": "dotenv-secret",
+      ".env.example": null,
+      "README.md": null,
+      "assets/readme.txt": null,
+      "bin/game.pdb": "debug-symbols",
+      "config/dev.json": "dev-config",
+      "config/secrets.json": "hardcoded-secret",
+      "dist/app.js": null,
+      "dist/app.js.map": "source-map",
+      "dist/clean.js": null,
+      "dist/inline.js": "inline-source-map",
+      "docs/SOLUTION.md": "internal-doc",
+      "docs/design-notes.md": "internal-doc",
+      "keys/server.key": "private-key",
+      "package-lock.json": null,
+      "package.json": null,
+      "src/game.js": "source-exposure"
+    },
+    "negatives": 7,
+    "note": "Author-written synthetic tree. Scores are not independent real-world accuracy.",
+    "positives": 10
+  },
+  "limitations": [
+    "Labeled tree is small and author-written.",
+    "BLA, Gitleaks, and TruffleHog are different products; shared-category scores are the fair slice.",
+    "Syft and Trivy inventory or scan vulnerabilities; exposure F1 is NOT_MEASURED for those tools.",
+    "Commercial protectors were not installed.",
+    "Finding counts on coverage samples are not precision or recall.",
+    "NREA path-level all-labeled scoring can count a filename advisory as a hit; category-aware scoring is the stricter NREA slice.",
+    "Peak RSS is wait4/rusage ru_maxrss from a tiny helper process, because wait4 from the Python parent can inherit the parent high-water mark."
+  ],
+  "measurement": "MEASURED",
+  "results": {
+    "bla": {
+      "all_labeled": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "fn"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "fn"
+          }
+        ],
+        "f1": 0.75,
+        "fn": 4,
+        "fnr": 0.4,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.6,
+        "tn": 7,
+        "tp": 6
+      },
+      "hit_paths": [
+        ".env",
+        "bin/game.pdb",
+        "dist/app.js.map",
+        "dist/inline.js",
+        "docs/SOLUTION.md",
+        "keys/server.key"
+      ],
+      "inspect_parsed": true,
+      "inspect_peak_rss_kb": 92392,
+      "inspect_seconds": 0.212909,
+      "intersection": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "fn"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": 0.857143,
+        "fn": 2,
+        "fnr": 0.25,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.75,
+        "tn": 7,
+        "tp": 6
+      },
+      "lint_exit": 2,
+      "lint_parsed": true,
+      "lint_seconds": 0.212652,
+      "status": "EVALUATED"
+    },
+    "gitleaks": {
+      "exit": 1,
+      "hit_paths": [
+        ".env",
+        "keys/server.key"
+      ],
+      "peak_rss_kb": 65260,
+      "raw_findings": 2,
+      "scope": "secret-scanner; not scored on maps, source, or debug symbols",
+      "seconds": 0.417733,
+      "secrets": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": 0.8,
+        "fn": 1,
+        "fnr": 0.333333,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.666667,
+        "tn": 7,
+        "tp": 2
+      },
+      "status": "EVALUATED"
+    },
+    "nrea": {
+      "all_labeled": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "tp"
+          }
+        ],
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 7,
+        "tp": 10
+      },
+      "category_aware": {
+        "details": [
+          {
+            "label": "dotenv-secret",
+            "path": ".env",
+            "rules": [
+              "NREA-CFG-001",
+              "NREA-EXT-GITLEAKS",
+              "NREA-SEC-002"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": null,
+            "path": ".env.example",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": null,
+            "path": "README.md",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": null,
+            "path": "assets/readme.txt",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "rules": [
+              "NREA-DBG-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "rules": [
+              "NREA-CFG-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "rules": [
+              "NREA-ASSET-001"
+            ],
+            "verdict": "fn"
+          },
+          {
+            "label": null,
+            "path": "dist/app.js",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "rules": [
+              "NREA-MAP-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": null,
+            "path": "dist/clean.js",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "rules": [
+              "NREA-MAP-002"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "rules": [
+              "NREA-DOC-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "rules": [
+              "NREA-DOC-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": "private-key",
+            "path": "keys/server.key",
+            "rules": [
+              "NREA-EXT-GITLEAKS",
+              "NREA-SEC-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": null,
+            "path": "package-lock.json",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": null,
+            "path": "package.json",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "rules": [
+              "NREA-SRC-001"
+            ],
+            "verdict": "tp"
+          }
+        ],
+        "f1": 0.947368,
+        "fn": 1,
+        "fnr": 0.1,
+        "fp": 0,
+        "fpr": 0.0,
+        "note": "A hit counts only when the NREA rule category matches the independent label. Filename-only advisories such as NREA-ASSET-001 do not convert a secret miss into a true positive.",
+        "precision": 1.0,
+        "recall": 0.9,
+        "tn": 7,
+        "tp": 9
+      },
+      "complete": true,
+      "intersection": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": 0.933333,
+        "fn": 1,
+        "fnr": 0.125,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.875,
+        "tn": 7,
+        "tp": 7
+      },
+      "peak_rss_kb": 196160,
+      "raw_findings": 14,
+      "seconds": 1.915779,
+      "secrets": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": true,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": 0.8,
+        "fn": 1,
+        "fnr": 0.333333,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.666667,
+        "tn": 7,
+        "tp": 2
+      },
+      "secrets_json_note": "Path-level all-labeled scoring counts any non-INT finding. On this tree NREA hit config/secrets.json as NREA-ASSET-001 because the filename matches a sensitive-asset glob; NREA-SEC-004 did not match the JSON assignment form.",
+      "secrets_json_rules": [
+        "NREA-ASSET-001"
+      ],
+      "status": "EVALUATED"
+    },
+    "syft": {
+      "component_count": 1,
+      "exposure_f1": "NOT_MEASURED",
+      "peak_rss_kb": 187812,
+      "scope": "SCA/SBOM; not an exposure-detection competitor on this labeled tree",
+      "seconds": 1.114526,
+      "status": "EVALUATED"
+    },
+    "trivy": {
+      "exposure_f1": "NOT_MEASURED",
+      "peak_rss_kb": 112128,
+      "result_count": 2,
+      "scope": "vulnerability/SCA scanner; not an exposure-detection competitor on this labeled tree",
+      "seconds": 0.090643,
+      "status": "EVALUATED"
+    },
+    "trufflehog": {
+      "exit": 0,
+      "hit_paths": [],
+      "peak_rss_kb": 207104,
+      "scope": "secret-scanner; not scored on maps, source, or debug symbols",
+      "seconds": 2.379704,
+      "secrets": {
+        "details": [
+          {
+            "found": false,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": null,
+        "fn": 3,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "tn": 7,
+        "tp": 0
+      },
+      "status": "EVALUATED"
+    }
+  },
+  "schema": "nrea-competitor-summary/v1",
+  "tools": {
+    "bla": {
+      "installed": true,
+      "path": "/tmp/nrea-tools/bla/node_modules/bla-agents/dist/cli.js"
+    },
+    "gitleaks": {
+      "installed": true,
+      "path": "/home/ubuntu/.local/bin/gitleaks"
+    },
+    "nrea": {
+      "installed": true,
+      "path": "target/release/nrea"
+    },
+    "syft": {
+      "installed": true,
+      "path": "/home/ubuntu/.local/bin/syft"
+    },
+    "trivy": {
+      "installed": true,
+      "path": "/home/ubuntu/.local/bin/trivy"
+    },
+    "trufflehog": {
+      "installed": true,
+      "path": "/home/ubuntu/.local/bin/trufflehog"
+    }
+  },
+  "versions": {
+    "bla": "3.10.16",
+    "gitleaks": "8.30.1",
+    "nrea": "nrea 2.0.0",
+    "syft": "1.58.0",
+    "trivy": "0.77.0",
+    "trufflehog": "trufflehog 3.100.2"
+  }
+}

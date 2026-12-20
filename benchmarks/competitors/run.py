@@ -23,7 +23,8 @@ sys.path.insert(0, str(ROOT / "benchmarks"))
 from measure_cmd import run_measured  # noqa: E402
 
 WORK = ROOT / "benchmarks" / "raw" / "competitors"
-JSON_OUT = ROOT / "benchmarks" / "results" / "competitor-summary.json"
+JSON_OUT = ROOT / "benchmarks" / "results" / "competitors-summary.json"
+MD_OUT = ROOT / "benchmarks" / "results" / "competitors-summary.md"
 BLA_CLI = Path("/tmp/nrea-tools/bla/node_modules/bla-agents/dist/cli.js")
 GITLEAKS = Path("/home/ubuntu/.local/bin/gitleaks")
 TRUFFLEHOG = Path("/home/ubuntu/.local/bin/trufflehog")
@@ -80,6 +81,136 @@ def measure(cmd: list[str], cwd: Path | None = None, timeout: int = 120) -> dict
     measured = run_measured(cmd, cwd=cwd, timeout=timeout, stdin_devnull=True)
     measured["seconds"] = round(measured["seconds"], 6)
     return measured
+
+
+def resolve_tool(pinned: Path, binary_name: str) -> Path:
+    if pinned.is_file():
+        return pinned
+    found = shutil.which(binary_name)
+    if found:
+        return Path(found)
+    local = Path.home() / ".local" / "bin" / binary_name
+    if local.is_file():
+        return local
+    return pinned
+
+
+def resolve_bla() -> Path:
+    if BLA_CLI.is_file():
+        return BLA_CLI
+    candidates = [
+        ROOT / "node_modules" / "bla-agents" / "dist" / "cli.js",
+        Path("/tmp/nrea-tools/bla/node_modules/bla-agents/dist/cli.js"),
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return BLA_CLI
+
+
+def render_markdown(summary: dict) -> str:
+    versions = summary.get("versions") or {}
+    results = summary.get("results") or {}
+    commercial = summary.get("commercial") or {}
+    lines = [
+        "# Competitor comparison results",
+        "",
+        f"Generated: `{summary.get('generated_utc')}`  ",
+        f"Measurement: **{summary.get('measurement')}**  ",
+        f"NREA: `{versions.get('nrea', 'unknown')}`",
+        "",
+        "Scores below are from the author-written labeled tree. They are not",
+        "independent real-world accuracy. Secret scanners are scored only on",
+        "secret categories. Syft and Trivy are coverage observations.",
+        "",
+        "## Tool versions",
+        "",
+        "| Tool | Version | Status |",
+        "|---|---|---|",
+    ]
+    for name in ("nrea", "bla", "gitleaks", "trufflehog", "syft", "trivy"):
+        status = (results.get(name) or {}).get("status", "NOT_MEASURED")
+        lines.append(f"| {name} | `{versions.get(name, 'n/a')}` | {status} |")
+    lines.extend(["", "## Labeled-tree scores", ""])
+    nrea = results.get("nrea") or {}
+    if nrea:
+        for label, key in (
+            ("NREA path-level all-labeled", "all_labeled"),
+            ("NREA category-aware", "category_aware"),
+            ("NREA intersection", "intersection"),
+            ("NREA secrets", "secrets"),
+        ):
+            score = nrea.get(key) or {}
+            lines.append(
+                f"- {label}: TP {score.get('tp')} / FP {score.get('fp')} / FN {score.get('fn')} / "
+                f"TN {score.get('tn')} / F1 {score.get('f1')} / {nrea.get('seconds')} s"
+            )
+    bla = results.get("bla") or {}
+    if bla.get("status") != "NOT_MEASURED":
+        for label, key in (("BLA all-labeled", "all_labeled"), ("BLA intersection", "intersection")):
+            score = bla.get(key) or {}
+            lines.append(
+                f"- {label}: TP {score.get('tp')} / FP {score.get('fp')} / FN {score.get('fn')} / "
+                f"TN {score.get('tn')} / F1 {score.get('f1')}"
+            )
+    else:
+        lines.append(f"- BLA: NOT_MEASURED ({bla.get('reason')})")
+    for name in ("gitleaks", "trufflehog"):
+        row = results.get(name) or {}
+        if row.get("status") == "NOT_MEASURED":
+            lines.append(f"- {name}: NOT_MEASURED ({row.get('reason')})")
+            continue
+        score = row.get("secrets") or {}
+        lines.append(
+            f"- {name} secrets: TP {score.get('tp')} / FP {score.get('fp')} / FN {score.get('fn')} / "
+            f"TN {score.get('tn')} / F1 {score.get('f1')} / {row.get('seconds')} s"
+        )
+    for name in ("syft", "trivy"):
+        row = results.get(name) or {}
+        lines.append(
+            f"- {name}: status {row.get('status', 'NOT_MEASURED')}; exposure F1 "
+            f"{row.get('exposure_f1', 'NOT_MEASURED')}"
+        )
+    coverage = summary.get("coverage_sample") or []
+    if coverage:
+        lines.extend(
+            [
+                "",
+                "## Coverage sample (finding counts, not accuracy)",
+                "",
+                "| Project | NREA findings | NREA complete | NREA s | BLA findings | BLA status | BLA s |",
+                "|---|---:|---|---:|---:|---|---:|",
+            ]
+        )
+        for row in coverage:
+            lines.append(
+                "| `{id}` | {nf} | {nc} | {ns} | {bf} | {bs} | {bsec} |".format(
+                    id=row.get("project_id"),
+                    nf=row.get("nrea_findings"),
+                    nc=row.get("nrea_complete"),
+                    ns=row.get("nrea_seconds"),
+                    bf=row.get("bla_findings"),
+                    bs=row.get("bla_inspect_status"),
+                    bsec=row.get("bla_seconds"),
+                )
+            )
+    lines.extend(["", "## Commercial protectors", ""])
+    for name in ("vmprotect", "themida", "preemptive"):
+        row = commercial.get(name) or {}
+        lines.append(f"- {name}: **{row.get('status', 'NOT_MEASURED')}** — {row.get('reason')}")
+    lines.extend(
+        [
+            "",
+            "## Reproduce",
+            "",
+            "```sh",
+            "cargo build --release --locked --bin nrea",
+            "python3 benchmarks/competitors/run.py --nrea ./target/release/nrea",
+            "```",
+            "",
+        ]
+    )
+    return "\n".join(lines) + "\n"
 
 
 def tool_version(cmd: list[str]) -> str:
@@ -341,36 +472,42 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--nrea", type=Path, default=ROOT / "target" / "release" / "nrea")
     parser.add_argument("--json-out", type=Path, default=JSON_OUT)
+    parser.add_argument("--md-out", type=Path, default=MD_OUT)
     args = parser.parse_args()
+    bla_cli = resolve_bla()
+    gitleaks = resolve_tool(GITLEAKS, "gitleaks")
+    trufflehog = resolve_tool(TRUFFLEHOG, "trufflehog")
+    syft = resolve_tool(SYFT, "syft")
+    trivy = resolve_tool(TRIVY, "trivy")
     WORK.mkdir(parents=True, exist_ok=True)
     labeled = WORK / "labeled-release"
     labels = materialize(labeled)
 
     tools = {
         "nrea": {"path": str(args.nrea), "installed": args.nrea.is_file()},
-        "bla": {"path": str(BLA_CLI), "installed": BLA_CLI.is_file()},
-        "gitleaks": {"path": str(GITLEAKS), "installed": GITLEAKS.is_file()},
-        "trufflehog": {"path": str(TRUFFLEHOG), "installed": TRUFFLEHOG.is_file()},
-        "syft": {"path": str(SYFT), "installed": SYFT.is_file()},
-        "trivy": {"path": str(TRIVY), "installed": TRIVY.is_file()},
+        "bla": {"path": str(bla_cli), "installed": bla_cli.is_file()},
+        "gitleaks": {"path": str(gitleaks), "installed": gitleaks.is_file()},
+        "trufflehog": {"path": str(trufflehog), "installed": trufflehog.is_file()},
+        "syft": {"path": str(syft), "installed": syft.is_file()},
+        "trivy": {"path": str(trivy), "installed": trivy.is_file()},
     }
     versions = {}
     if tools["nrea"]["installed"]:
         versions["nrea"] = tool_version([str(args.nrea), "--version"])
     if tools["bla"]["installed"]:
-        bla_pkg = BLA_CLI.parents[1] / "package.json"
+        bla_pkg = bla_cli.parents[1] / "package.json"
         if bla_pkg.is_file():
             versions["bla"] = json.loads(bla_pkg.read_text(encoding="utf-8")).get("version", "unknown")
         else:
             versions["bla"] = "unknown"
     if tools["gitleaks"]["installed"]:
-        versions["gitleaks"] = tool_version([str(GITLEAKS), "version"])
+        versions["gitleaks"] = tool_version([str(gitleaks), "version"])
     if tools["trufflehog"]["installed"]:
-        versions["trufflehog"] = tool_version([str(TRUFFLEHOG), "--version"])
+        versions["trufflehog"] = tool_version([str(trufflehog), "--version"])
     if tools["syft"]["installed"]:
-        versions["syft"] = tool_version([str(SYFT), "version"])
+        versions["syft"] = tool_version([str(syft), "version"])
     if tools["trivy"]["installed"]:
-        versions["trivy"] = tool_version([str(TRIVY), "--version"])
+        versions["trivy"] = tool_version([str(trivy), "--version"])
 
     results = {}
     # NREA
@@ -406,8 +543,8 @@ def main() -> int:
     }
 
     if tools["bla"]["installed"]:
-        inspect = measure(["node", str(BLA_CLI), "inspect-release", str(labeled), "--json"])
-        lint = measure(["node", str(BLA_CLI), "lint", str(labeled), "--json"])
+        inspect = measure(["node", str(bla_cli), "inspect-release", str(labeled), "--json"])
+        lint = measure(["node", str(bla_cli), "lint", str(labeled), "--json"])
         inspect_report = parse_json_blob(inspect["stdout"])
         lint_report = parse_json_blob(lint["stdout"])
         hits = bla_paths(inspect_report, lint_report)
@@ -439,7 +576,7 @@ def main() -> int:
         report_path = WORK / "gitleaks.json"
         run = measure(
             [
-                str(GITLEAKS),
+                str(gitleaks),
                 "detect",
                 "--no-git",
                 "--redact",
@@ -468,7 +605,7 @@ def main() -> int:
 
     if tools["trufflehog"]["installed"]:
         run = measure(
-            [str(TRUFFLEHOG), "filesystem", str(labeled), "--json", "--no-update", "--no-verification"],
+            [str(trufflehog), "filesystem", str(labeled), "--json", "--no-update", "--no-verification"],
             timeout=180,
         )
         hits = {normalize_hit(path, labeled) for path in trufflehog_paths(run["stdout"])}
@@ -485,7 +622,7 @@ def main() -> int:
         results["trufflehog"] = {"status": "NOT_MEASURED", "reason": "trufflehog not installed"}
 
     if tools["syft"]["installed"]:
-        run = measure([str(SYFT), "scan", f"dir:{labeled}", "-o", "json"], timeout=180)
+        run = measure([str(syft), "scan", f"dir:{labeled}", "-o", "json"], timeout=180)
         parsed = parse_json_blob(run["stdout"])
         results["syft"] = {
             "status": run["status"],
@@ -500,7 +637,7 @@ def main() -> int:
 
     if tools["trivy"]["installed"]:
         run = measure(
-            [str(TRIVY), "fs", "--quiet", "--format", "json", str(labeled)],
+            [str(trivy), "fs", "--quiet", "--format", "json", str(labeled)],
             timeout=180,
         )
         parsed = parse_json_blob(run["stdout"])
@@ -541,7 +678,7 @@ def main() -> int:
                 "nrea_seconds": nrea_m["seconds"],
             }
             if tools["bla"]["installed"]:
-                bla_m = measure(["node", str(BLA_CLI), "inspect-release", str(target), "--json"])
+                bla_m = measure(["node", str(bla_cli), "inspect-release", str(target), "--json"])
                 bla_rep = parse_json_blob(bla_m["stdout"]) or {}
                 row["bla_inspect_status"] = bla_rep.get("status") if isinstance(bla_rep, dict) else None
                 row["bla_seconds"] = bla_m["seconds"]
@@ -566,9 +703,18 @@ def main() -> int:
         "results": results,
         "coverage_sample": coverage,
         "commercial": {
-            "vmprotect": {"status": "NOT_MEASURED", "reason": "NOT_MEASURED (no license)"},
-            "themida": {"status": "NOT_MEASURED", "reason": "NOT_MEASURED (no license)"},
-            "preemptive": {"status": "NOT_MEASURED", "reason": "NOT_MEASURED (no license)"},
+            "vmprotect": {
+                "status": "NOT_MEASURED",
+                "reason": "NOT_MEASURED (no license): VMProtect is a commercial native protector and was not installed or executed on this VM.",
+            },
+            "themida": {
+                "status": "NOT_MEASURED",
+                "reason": "NOT_MEASURED (no license): Themida is a commercial native protector and was not installed or executed on this VM.",
+            },
+            "preemptive": {
+                "status": "NOT_MEASURED",
+                "reason": "NOT_MEASURED (no license): PreEmptive Dotfuscator is a commercial .NET obfuscator and was not installed or executed on this VM.",
+            },
         },
         "limitations": [
             "Labeled tree is small and author-written.",
@@ -582,6 +728,7 @@ def main() -> int:
     }
     args.json_out.parent.mkdir(parents=True, exist_ok=True)
     args.json_out.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    args.md_out.write_text(render_markdown(summary), encoding="utf-8")
     print(json.dumps({key: {k: results[key].get(k) for k in ("status", "all_labeled", "intersection", "secrets") if k in results[key]} for key in results}, indent=2)[:4000])
     return 0
 
