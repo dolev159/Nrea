@@ -258,7 +258,7 @@ fn oversized_text_content_marks_scan_incomplete() {
     let t = TempDir::new("oversize");
     let rel = t.path.join("release");
     make_clean_release(&rel);
-    fs::write(rel.join("bundle.js"), "x".repeat(4096)).unwrap();
+    fs::write(rel.join("bundle.min.js"), "x".repeat(4096)).unwrap();
     let policy = t.path.join("policy.json");
     let mut p = Policy::for_profile(Profile::Audit);
     p.limits.max_file_read_bytes = 1024;
@@ -283,7 +283,7 @@ fn oversized_text_content_marks_scan_incomplete() {
         .as_array()
         .unwrap()
         .iter()
-        .any(|s| s["path"] == "bundle.js"));
+        .any(|s| s["path"] == "bundle.min.js"));
 }
 
 #[test]
@@ -291,13 +291,13 @@ fn protect_honors_policy_strict_completeness() {
     let t = TempDir::new("protect");
     let rel = t.path.join("release");
     make_clean_release(&rel);
-    fs::write(rel.join("bundle.js"), "x".repeat(4096)).unwrap();
+    fs::write(rel.join("bundle.min.js"), "x".repeat(4096)).unwrap();
     let policy = t.path.join("policy.json");
     let mut p = Policy::for_profile(Profile::Standard);
     p.limits.max_file_read_bytes = 1024;
     p.verification.fail_on_incomplete = true;
     fs::write(&policy, p.to_pretty_json()).unwrap();
-    let before: Vec<u8> = fs::read(rel.join("bundle.js")).unwrap();
+    let before: Vec<u8> = fs::read(rel.join("bundle.min.js")).unwrap();
     let out = run_in(
         &t.path,
         &[
@@ -312,7 +312,7 @@ fn protect_honors_policy_strict_completeness() {
     );
     assert_eq!(code(&out), EXIT_INCOMPLETE, "{}", stderr(&out));
     // The original release is never modified.
-    assert_eq!(fs::read(rel.join("bundle.js")).unwrap(), before);
+    assert_eq!(fs::read(rel.join("bundle.min.js")).unwrap(), before);
 }
 
 #[cfg(unix)]
@@ -361,7 +361,7 @@ fn protect_honors_flag_and_config_strict_completeness() {
     let t = TempDir::new("protect-flag");
     let rel = t.path.join("release");
     make_clean_release(&rel);
-    fs::write(rel.join("bundle.js"), "x".repeat(4096)).unwrap();
+    fs::write(rel.join("bundle.min.js"), "x".repeat(4096)).unwrap();
     let policy = t.path.join("policy.json");
     let mut p = Policy::for_profile(Profile::Standard);
     p.limits.max_file_read_bytes = 1024;

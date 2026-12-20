@@ -412,8 +412,7 @@ fn audit_archive<R: Read + Seek>(
             ));
         }
 
-        let is_source = path_has_extension(&entry_lower, &policy.scan.deny_source_extensions)
-            || any_glob(&policy.scan.deny_source_globs, &entry_lower)
+        let is_source = crate::source::matches_shipped_source(&entry_lower, policy)
             || entry_lower.ends_with(".java");
         if is_source {
             entry_findings.push(entry_finding(

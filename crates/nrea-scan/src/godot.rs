@@ -581,6 +581,7 @@ fn audit_pck(
         }
 
         let mut map_known_non_source_map = false;
+        let mut inspected_js: Option<String> = None;
         let content_readable =
             !encrypted && !delta && unknown_flags == 0 && data_in_bounds && !overlaps_layout;
         if content_readable && is_pck_text_like(&entry_lower) {
@@ -638,6 +639,9 @@ fn audit_pck(
                         if entry_lower.ends_with(".map") {
                             map_known_non_source_map = !looks_like_source_map(&text);
                         }
+                        if crate::source::is_javascript_path(&entry_lower) {
+                            inspected_js = Some(text.into_owned());
+                        }
                     }
                     Err(e) => {
                         audit.incomplete = true;
@@ -649,9 +653,11 @@ fn audit_pck(
             }
         }
 
-        let is_source = path_has_extension(&entry_lower, &policy.scan.deny_source_extensions)
-            || any_glob(&policy.scan.deny_source_globs, &entry_lower)
-            || entry_lower.ends_with(".gd");
+        let is_source = crate::source::matches_shipped_source_content(
+            &entry_lower,
+            policy,
+            inspected_js.as_deref(),
+        ) || entry_lower.ends_with(".gd");
         if is_source {
             entry_findings.push(entry_finding(
                 &RULE_SOURCE,

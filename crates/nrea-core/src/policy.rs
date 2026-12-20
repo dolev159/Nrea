@@ -162,16 +162,12 @@ impl Default for ScanRules {
             deny_source_extensions: vec![
                 ".cs", ".c", ".cc", ".cpp", ".cxx", ".h", ".hpp", ".rs", ".go", ".java", ".kt",
                 ".kts", ".swift", ".m", ".mm", ".py", ".rb", ".php", ".scala", ".ts", ".tsx",
-                ".jsx", ".vue", ".svelte",
+                ".jsx", ".vue", ".svelte", ".gd",
             ]
             .into_iter()
             .map(String::from)
             .collect(),
-            deny_source_globs: vec![
-                "**/src/**/*.js".into(),
-                "**/src/**/*.mjs".into(),
-                "**/src/**/*.cjs".into(),
-            ],
+            deny_source_globs: vec!["**/*.js".into(), "**/*.mjs".into(), "**/*.cjs".into()],
             debug_symbol_extensions: vec![
                 ".pdb".into(),
                 ".debug".into(),

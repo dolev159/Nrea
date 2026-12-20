@@ -45,7 +45,7 @@ pub fn sha256_bytes(data: &[u8]) -> String {
 pub fn sha256_file(path: &Path) -> NreaResult<(String, u64)> {
     let mut f = File::open(path).map_err(|e| format!("open {}: {e}", path.display()))?;
     let mut h = Sha256::new();
-    let mut buf = [0u8; 64 * 1024];
+    let mut buf = [0u8; 128 * 1024];
     let mut total = 0u64;
     loop {
         let n = f

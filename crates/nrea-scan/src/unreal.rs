@@ -1176,7 +1176,7 @@ fn scan_pak_file_with_limits(
             "ies are"
         };
         audit.notes.push(format!(
-            "archive {rel}: {} entr{suffix} compressed or encrypted; contents were not inspected (path rules only)",
+            "archive {rel}: {} entr{suffix} compressed or encrypted; contents were not inspected (path rules only). Encrypted payloads stay unread; compressed payloads are reported as coverage gaps rather than treated as clean.",
             audit.entries_uninspected
         ));
     }

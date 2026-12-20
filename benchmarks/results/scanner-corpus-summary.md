@@ -1,7 +1,7 @@
 # Scanner corpus results
 
-Generated: `2026-12-20T01:27:12Z`  
-Scanner: `nrea 1.3.1`  
+Generated: `2026-12-20T13:23:18Z`  
+Scanner: `nrea 2.0.0`  
 Measurement: **MEASURED**
 
 This corpus is first-party and synthetic. Scores are regression evidence, not independent real-world accuracy.
@@ -15,24 +15,24 @@ This corpus is first-party and synthetic. Scores are regression evidence, not in
 
 ## Headline metrics (labeled cases only)
 
-- TP 780 / FP 0 / FN 37 / TN 602
-- Precision 1.0 (Wilson 95% 0.995099–1.0)
-- Recall 0.954712 (Wilson 95% 0.938201–0.966967)
-- F1 0.976832
-- FPR 0.0 / FNR 0.045288
+- TP 817 / FP 0 / FN 0 / TN 602
+- Precision 1.0 (Wilson 95% 0.99532–1.0)
+- Recall 1.0 (Wilson 95% 0.99532–1.0)
+- F1 1.0
+- FPR 0.0 / FNR 0.0
 
 ## Scan accounting
 
-- Complete scans: 56 / 60
-- Incomplete scans: 4
-- Raw findings: 915
-- Unique findings: 915
+- Complete scans: 59 / 60
+- Incomplete scans: 1
+- Raw findings: 957
+- Unique findings: 957
 - Duplicate findings: 0
 - Unlabeled observations: 0
 - Unsupported files recorded: 4
-- Wall time: 0.27437 s
-- Peak RSS: 8260 KiB
-- Throughput: 7974.623 files/s, 0.882 MiB/s
+- Wall time: 0.302155 s
+- Peak RSS: 8788 KiB
+- Throughput: 7241.328 files/s, 0.801 MiB/s
 
 ## Unsupported formats
 
@@ -43,7 +43,7 @@ This corpus is first-party and synthetic. Scores are regression evidence, not in
 
 ## Previously investigated public cases
 
-- MDN WebAssembly v13: NREA accepts only core WebAssembly v1. MDN other-examples/simple.wasm is version 13 (00 61 73 6d 0d 00 00 00) and fail-closes the scan as incomplete rather than classifying the file as unsupported.
+- MDN WebAssembly v13: NREA accepts only core WebAssembly v1. MDN other-examples/simple.wasm is version 13 (00 61 73 6d 0d 00 00 00). The scanner now classifies a readable non-v1 header as unsupported without marking the rest of the scan incomplete; truncated modules still fail closed.
 - Phaser 3.80.1: Default max_file_read_bytes of 1 MiB skipped 28 Phaser files. Raising the limit to 64 MiB completed the scan with 2085 findings, mostly NREA-SRC-001 on shipped source. Finding counts are not precision/recall.
 
 ## Reproduce

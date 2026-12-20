@@ -1813,10 +1813,12 @@ fn parse_elf(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, S
         .filter(|s| s.name.eq_ignore_ascii_case(".gnu_debuglink"))
     {
         if section.size == 0 {
-            audit.incomplete = true;
-            audit
-                .notes
-                .push("ELF section '.gnu_debuglink' is empty".into());
+            // An empty debuglink carries no companion name. The rest of the
+            // image can still be audited; record the diagnostic without
+            // treating the scan as incomplete.
+            audit.notes.push(
+                "ELF section '.gnu_debuglink' is empty; no separate debug file is named".into(),
+            );
             continue;
         }
         let in_bounds = section
@@ -1864,10 +1866,10 @@ fn parse_elf(rel: &str, file: &mut File, file_len: u64) -> Result<NativeAudit, S
         let raw_name = String::from_utf8_lossy(name_bytes);
         let trimmed = raw_name.trim_matches(|c: char| c == '\0' || c.is_whitespace());
         if trimmed.is_empty() {
-            audit.incomplete = true;
-            audit
-                .notes
-                .push("ELF section '.gnu_debuglink' contains an empty debug file name".into());
+            audit.notes.push(
+                "ELF section '.gnu_debuglink' contains an empty debug file name; no separate debug file is named"
+                    .into(),
+            );
             continue;
         }
         let (basename, had_dirs) = sanitize_debug_path(trimmed);
@@ -3912,6 +3914,25 @@ mod tests {
         );
         let debug_text = format!("{:?}", audit);
         assert!(!debug_text.contains("secret"));
+
+        let empty_link = build_test_elf(
+            true,
+            false,
+            &[
+                elf_sec(".text", 1, &[0x90; 16], 0),
+                elf_sec(".gnu_debuglink", 1, &[], 0),
+            ],
+        );
+        let empty_audit = audit_bytes("elf-empty-debuglink", "app.so", &empty_link).unwrap();
+        assert!(
+            !empty_audit.incomplete,
+            "empty debuglink should not mark the image incomplete: {:?}",
+            empty_audit.notes
+        );
+        assert!(empty_audit
+            .notes
+            .iter()
+            .any(|n| n.contains(".gnu_debuglink") && n.contains("empty")));
         let syms = audit
             .findings
             .iter()

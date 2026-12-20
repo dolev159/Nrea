@@ -156,14 +156,9 @@ pub fn preflight_zip_file(
     })
 }
 
-/// True for packed containers the built-in Rust scanner does not inspect.
+/// True for packed containers the built-in Rust scanner still does not inspect.
 pub fn is_uninspected_packed_archive(rel: &str) -> bool {
-    let lower = rel.to_ascii_lowercase();
-    lower.ends_with(".apk")
-        || lower.ends_with(".aab")
-        || lower.ends_with(".ipa")
-        || lower.ends_with(".asar")
-        || (lower.ends_with(".zip") && !lower.ends_with(".jar") && !lower.ends_with(".war"))
+    crate::packed::is_compressed_tar(rel)
 }
 
 /// True for nested archive names found inside an inspected JAR/WAR.
@@ -263,11 +258,12 @@ mod tests {
 
     #[test]
     fn packed_archive_detection() {
-        assert!(is_uninspected_packed_archive("app.apk"));
-        assert!(is_uninspected_packed_archive("game.aab"));
-        assert!(is_uninspected_packed_archive("ios/app.ipa"));
-        assert!(is_uninspected_packed_archive("resources/app.asar"));
-        assert!(is_uninspected_packed_archive("bundle.zip"));
+        assert!(!is_uninspected_packed_archive("app.apk"));
+        assert!(!is_uninspected_packed_archive("game.aab"));
+        assert!(!is_uninspected_packed_archive("ios/app.ipa"));
+        assert!(!is_uninspected_packed_archive("resources/app.asar"));
+        assert!(!is_uninspected_packed_archive("bundle.zip"));
+        assert!(is_uninspected_packed_archive("bundle.tar.gz"));
         assert!(!is_uninspected_packed_archive("lib.jar"));
         assert!(is_nested_archive_entry("BOOT-INF/lib/dep.jar"));
     }

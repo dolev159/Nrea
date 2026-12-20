@@ -105,17 +105,63 @@ fn inspect(reader: &mut (impl Read + Seek), size: u64) -> Result<Metadata> {
     Ok(metadata)
 }
 
+#[cfg(test)]
 pub(crate) fn scan(path: &Path) -> Result<Metadata> {
-    let mut file = File::open(path).map_err(|_| "cannot open module")?;
-    let info = file.metadata().map_err(|_| "cannot stat module")?;
+    match classify(path) {
+        WasmClass::Complete(metadata) => Ok(metadata),
+        WasmClass::Unsupported(reason) | WasmClass::Incomplete(reason) => Err(reason),
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum WasmClass {
+    Complete(Metadata),
+    Unsupported(&'static str),
+    Incomplete(&'static str),
+}
+
+/// Classify a `.wasm` file as a fully inspected core v1 module, an unsupported
+/// but identified format, or an incomplete/corrupt module.
+pub(crate) fn classify(path: &Path) -> WasmClass {
+    let mut file = match File::open(path) {
+        Ok(file) => file,
+        Err(_) => return WasmClass::Incomplete("cannot open module"),
+    };
+    let info = match file.metadata() {
+        Ok(info) => info,
+        Err(_) => return WasmClass::Incomplete("cannot stat module"),
+    };
     if !info.is_file() {
-        return Err("not a regular file");
+        return WasmClass::Incomplete("not a regular file");
     }
-    let metadata = inspect(&mut file, info.len())?;
-    if file.metadata().map_err(|_| "cannot recheck module")?.len() != info.len() {
-        return Err("module size changed during inspection");
+    let size = info.len();
+    if size < 8 {
+        return WasmClass::Incomplete("truncated header");
     }
-    Ok(metadata)
+    let mut header = [0u8; 8];
+    if file.read_exact(&mut header).is_err() {
+        return WasmClass::Incomplete("truncated header");
+    }
+    if &header[..4] != b"\0asm" {
+        return WasmClass::Incomplete("not a core WebAssembly version 1 module");
+    }
+    let version = u32::from_le_bytes(header[4..8].try_into().unwrap());
+    if version != 1 {
+        return WasmClass::Unsupported("not a core WebAssembly version 1 module");
+    }
+    if file.seek(SeekFrom::Start(0)).is_err() {
+        return WasmClass::Incomplete("cannot locate payload");
+    }
+    match inspect(&mut file, size) {
+        Ok(metadata) => {
+            if file.metadata().map(|m| m.len()).ok() != Some(size) {
+                WasmClass::Incomplete("module size changed during inspection")
+            } else {
+                WasmClass::Complete(metadata)
+            }
+        }
+        Err(reason) => WasmClass::Incomplete(reason),
+    }
 }
 
 #[cfg(test)]

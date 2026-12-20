@@ -259,7 +259,7 @@ def public_corpus_notes(nrea: Path, work: Path) -> dict:
             "status": "DOCUMENTED",
             "measurement": "See synthetic bin/legacy-v13.wasm cases in this corpus.",
             "prior_investigation": "docs/COMPETITOR-COMPARISON.md and docs/INDEPENDENT-VALIDATION.md",
-            "issue": "NREA accepts only core WebAssembly v1. MDN other-examples/simple.wasm is version 13 (00 61 73 6d 0d 00 00 00) and fail-closes the scan as incomplete rather than classifying the file as unsupported.",
+            "issue": "NREA accepts only core WebAssembly v1. MDN other-examples/simple.wasm is version 13 (00 61 73 6d 0d 00 00 00). The scanner now classifies a readable non-v1 header as unsupported without marking the rest of the scan incomplete; truncated modules still fail closed.",
         },
         "phaser_3_80_1": {
             "status": "DOCUMENTED",
@@ -499,7 +499,7 @@ def main() -> int:
         "public_notes": public_corpus_notes(args.nrea, args.corpus),
         "limitations": manifest["limitations"]
         + [
-            "Labels follow the independent policy in labeling-policy.md, which is stricter than NREA's default JS path globs.",
+            "Labels follow the independent policy in labeling-policy.md. Default NREA source rules now flag readable JavaScript and Godot .gd files, excluding *.min.js runtime bundles.",
             "NREA-INT-001, NREA-ARCH-001, and native export advisories are excluded from precision/recall.",
             "Unsupported cases are excluded from TP/FP/FN/TN and are never treated as clean.",
             "Peak RSS is wait4/rusage ru_maxrss from a tiny helper process, because wait4 from the Python parent can inherit the parent high-water mark.",

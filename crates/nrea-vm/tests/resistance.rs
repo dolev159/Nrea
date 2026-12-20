@@ -209,6 +209,9 @@ fn strict_runtime_fails_closed_when_debugger_is_present() {
     assert!(err.contains("debugger attached"));
     nrea_vm::guards::enforce_runtime_checked(true, false).unwrap();
     nrea_vm::guards::enforce_runtime_checked(false, true).unwrap();
+    let unknown =
+        nrea_vm::guards::enforce_runtime_probe(true, nrea_vm::DebuggerProbe::Unknown).unwrap_err();
+    assert!(unknown.contains("debugger probe unavailable"));
 }
 
 #[test]
