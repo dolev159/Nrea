@@ -503,7 +503,7 @@ fn corrupt_native_candidates_mark_scan_incomplete_and_are_not_silently_clean() {
         [0xcf, 0xfa, 0xed, 0xfe, 0, 0, 0, 0],
     )
     .unwrap();
-    fs::write(release.join("notelf.out"), b"plain text with .out suffix").unwrap();
+    fs::write(release.join("a.out"), b"plain text with a.out name").unwrap();
     let json_out = tmp.path.join("scan.json");
 
     let out = run(&[
@@ -532,7 +532,7 @@ fn corrupt_native_candidates_mark_scan_incomplete_and_are_not_silently_clean() {
         "truncated.dll",
         "empty.so",
         "future.dylib",
-        "notelf.out",
+        "a.out",
     ] {
         assert!(
             notes
@@ -568,6 +568,46 @@ fn corrupt_native_candidates_mark_scan_incomplete_and_are_not_silently_clean() {
         findings(&report)
     );
     assert_no_local_paths(&report);
+}
+
+#[test]
+fn text_out_and_git_bundle_are_not_treated_as_native_binaries() {
+    let tmp = TempDir::new("non-native-suffix");
+    let release = tmp.path.join("release");
+    fs::create_dir_all(&release).unwrap();
+    fs::write(
+        release.join("analyzer.out"),
+        b"GDTEST_ANALYZER_ERROR\nexpected output\n",
+    )
+    .unwrap();
+    fs::write(
+        release.join("git-repo.bundle"),
+        b"# v2 git bundle\n0000000000000000000000000000000000000000 refs/heads/master\n\nPACK",
+    )
+    .unwrap();
+    fs::write(release.join("readme.txt"), b"ok\n").unwrap();
+    let json_out = tmp.path.join("scan.json");
+    let out = run(&[
+        "scan",
+        release.to_str().unwrap(),
+        "--json",
+        json_out.to_str().unwrap(),
+    ]);
+    assert_eq!(
+        out.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let report = load_json(&json_out);
+    assert_eq!(report["completeness"]["complete"], true);
+    let notes = strings(&report, "notes");
+    assert!(
+        notes
+            .iter()
+            .all(|n| !n.contains("could not be inspected") || !n.contains("native binary")),
+        "notes: {notes:?}"
+    );
 }
 
 #[test]

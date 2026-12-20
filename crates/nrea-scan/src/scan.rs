@@ -1594,7 +1594,7 @@ fn scan_directory_with_worker_limit(
     }
     if uninspected_archives > 0 {
         limitations.push(format!(
-            "{uninspected_archives} packed archive(s) were present but not inspected by the built-in scanner (compressed tar, corrupt ZIP-family/ASAR, or unrecognized pak/utoc). Their contents are unsupported/uninspected; the scan is incomplete and is not reported as fully clean."
+            "{uninspected_archives} packed archive(s) were present but not inspected by the built-in scanner (corrupt ZIP-family/ASAR/TAR, or unrecognized pak/utoc). Their contents are unsupported/uninspected; the scan is incomplete and is not reported as fully clean."
         ));
         notes.push(format!(
             "{uninspected_archives} packed archive(s) were not inspected; see completeness.skipped."

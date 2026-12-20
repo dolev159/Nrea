@@ -14,6 +14,10 @@ serde_json.workspace = true
 regex.workspace = true
 # JAR/WAR inspection. MIT licensed; deflate-only, no encryption/compression writers needed at runtime.
 zip = { version = "9.5", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+# gzip members for .tar.gz/.tgz inspection. MIT/Apache-2.0.
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+# bzip2 members for .tar.bz2 inspection. MIT/Apache-2.0.
+bzip2 = "0.5"
 # Unreal .pak index/FDI integrity checks (RustCrypto, Apache-2.0/MIT).
 sha1 = "0.10.7"
 

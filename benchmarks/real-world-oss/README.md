@@ -28,6 +28,7 @@ Results:
 
 - `benchmarks/results/real-world-oss-results.json`
 - `benchmarks/results/real-world-oss-summary.md`
+- `incomplete-root-causes.md` — original 18 incomplete scans, fixes, and remaining fail-closed fixtures
 
 Finding counts on public source checkouts are exposure observations, not
 precision or recall. Secret-looking evidence is redacted before summaries
