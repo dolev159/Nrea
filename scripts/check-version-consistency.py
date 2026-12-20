@@ -7,7 +7,7 @@ and optional CLI `--version` / `doctor --json` output.
 
 Usage (from the repository root):
     python3 scripts/check-version-consistency.py
-    python3 scripts/check-version-consistency.py --tag v2.0.0 --binary ./target/release/nrea
+    python3 scripts/check-version-consistency.py --tag v2.1.0 --binary ./target/release/nrea
     python3 scripts/check-version-consistency.py --release --tag "$GITHUB_REF_NAME"
 """
 from __future__ import annotations
@@ -358,7 +358,7 @@ def detect_release_tag(explicit: str | None) -> str | None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--root", type=Path, default=None, help="repository root (default: parent of scripts/)")
-    parser.add_argument("--tag", default=None, help="Git tag to require, e.g. v2.0.0")
+    parser.add_argument("--tag", default=None, help="Git tag to require, e.g. v2.1.0")
     parser.add_argument("--binary", type=Path, default=None, help="nrea binary whose --version and doctor output must match")
     parser.add_argument("--release", action="store_true", help="require a Git tag and treat this as a release invocation")
     parser.add_argument("--json", action="store_true", help="print a JSON report")

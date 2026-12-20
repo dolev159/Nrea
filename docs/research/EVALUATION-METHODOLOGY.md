@@ -54,43 +54,35 @@ a separate product constraint and is not hidden.
 
 ### MEASURED scanner-corpus result
 
-Generated `2026-12-20T01:27:12Z`.
+Generated `2026-12-20T13:23:18Z` with `nrea 2.0.0`. Source:
+[`benchmarks/results/scanner-corpus-summary.md`](../../benchmarks/results/scanner-corpus-summary.md).
 
 - Projects: 60
 - Labeled cases: 1,423 (817 positive / 602 negative / 4 unsupported)
-- TP 780 / FP 0 / FN 37 / TN 602
-- Precision 1.0 (Wilson 95% 0.995099–1.0)
-- Recall 0.954712 (Wilson 95% 0.938201–0.966967)
-- F1 0.976832
-- FPR 0.0 / FNR 0.045288
-- Complete scans: 56 / 60
-- Raw findings 915 / unique findings 915 / duplicate findings 0
+- TP 817 / FP 0 / FN 0 / TN 602
+- Precision 1.0 (Wilson 95% 0.99532–1.0)
+- Recall 1.0 (Wilson 95% 0.99532–1.0)
+- F1 1.0
+- FPR 0.0 / FNR 0.0
+- Complete scans: 59 / 60
+- Raw findings 957 / unique findings 957 / duplicate findings 0
 - Unlabeled observations: 0
-- Scan time 0.27437 s, peak RSS 8,260 KiB
-- Throughput 7,974.623 files/s, 0.882 MiB/s over 2,188 files / 253,649 bytes
+- Scan time 0.302155 s, peak RSS 8,788 KiB
+- Throughput 7,241.328 files/s, 0.801 MiB/s
 
-All 37 false negatives are `source-exposure` misses:
-
-| Count | Path | Why the independent policy labels it positive |
-|---:|---|---|
-| 10 | `dist/runtime.js` | Readable non-minified runtime JavaScript |
-| 6 | `scripts/Main.gd` | Loose Godot script in the export directory |
-| 6 | `resources/app/main.js` | Readable Electron main-process JavaScript |
-| 5 | `lib/engine.js` | Readable JavaScript outside `src/` |
-| 5 | `resources/app/debug.js` | Readable Electron debug helper |
-| 5 | `assets/www/app.js` | Readable hybrid JavaScript in Android assets |
-
-NREA `NREA-SRC-001` is scoped to configured source globs such as
-`**/src/**/*.js`. The independent policy is stricter. These misses are
-reported as losses, not rewritten as out of scope.
+The earlier Wave 1D run recorded FN 37 on readable JavaScript and Godot
+scripts outside the default source globs. PR #261 closed those misses.
+The remaining incomplete scan is intentionally truncated
+`wasm-delta` `bin/truncated.wasm`.
 
 Unsupported / incomplete:
 
 - WebAssembly version 13 (`bin/legacy-v13.wasm`) on `wasm-bravo`,
   `wasm-echo`, and `wasm-foxtrot`. Same class as the previously investigated
   MDN `other-examples/simple.wasm` case (`00 61 73 6d 0d 00 00 00`). NREA
-  accepts only core v1 and fail-closes the scan as incomplete.
-- Truncated WASM header on `wasm-delta`.
+  accepts only core WebAssembly v1. A readable non-v1 header is classified
+  as unsupported without marking the rest of the scan incomplete.
+- Truncated WASM header on `wasm-delta`. Truncated modules still fail closed.
 
 Previously investigated Phaser 3.80.1 result, documented from
 `docs/COMPETITOR-COMPARISON.md` and not re-downloaded in this wave: default

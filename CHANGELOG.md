@@ -5,6 +5,30 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-20
+
+Preparation release consolidating the v2.1 Wave 1 streams and this Wave 2 independent internal review. This changelog entry does not itself tag or publish a GitHub Release.
+
+### Added
+- PR #259: tag CI and release preflight guards, plus installer compatibility fixes for the published `v2.0.0` assets.
+- PR #260: polished self-contained HTML dashboard, regenerated charts from committed `benchmarks/results/`, and refreshed competition demo materials.
+- PR #261: closed 37 scanner-corpus false negatives and hardened defensive, archive, and runtime coverage.
+- PR #262: MEASURED scans of 70 real public licensed GitHub repositories, plus a refreshed competitor comparison.
+- Wave 2: independent internal review, unified README/charts/docs reconciliation, and `v2.1.0` release preparation.
+
+### Changed
+- Workspace version and internal crate dependency versions bumped from `2.0.0` to `2.1.0`. `nrea --version` now prints `nrea 2.1.0`.
+- Default `install.sh`, `scripts/install.sh`, `install.ps1`, `scripts/install.ps1`, `scripts/verify-release.sh`, and `scripts/verify-release.ps1` tags now point at `v2.1.0`.
+- README, charts, and competition docs now cite the unified committed results: scanner corpus TP 817 / FP 0 / FN 0 / TN 602, F1 1.0, 59/60 complete scans; 70-repository public OSS benchmark with 349,961 files, 0 failures, and 52/70 complete scans; scalability 100,000 files in 1.382973 s and 500 MiB in 0.722155 s.
+
+### Fixed
+- README no longer warns that `docs/charts/` still plots earlier 100-program / BLA 3.10.15 measurements.
+- Chart generation now reads `scanner-corpus-summary.json`, `scalability-summary.json`, `competitors-summary.json`, and `real-world-oss-results.json`, matching the unified committed evidence.
+
+### Security
+- Honest limitation statements remain: client-side protection is not absolute secrecy; frontier LLMs on the held-out split are **NOT_MEASURED**; unlicensed commercial protectors are **NOT_MEASURED (no license)**.
+- This changelog entry does not itself tag or publish a GitHub Release.
+
 ## [2.0.0] - 2026-12-20
 
 Stable release of the v2.0 campaign merged in PRs #251–#255 and prepared as `v2.0.0-rc.1`. Owner authorization on 2026-12-20 promotes NREA to `v2.0.0` as the latest stable release. Tagging `v2.0.0` must run the release signing step and publish a GitHub Latest release. `--prerelease` must not be set for `v2.0.0`. This changelog entry does not itself tag or publish a GitHub Release.

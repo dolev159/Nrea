@@ -1,7 +1,7 @@
 # Three-minute demonstration
 
 Sample: original MIT app `examples/real-world/10-typescript-web-app` (Atlas Board).  
-Binary: `nrea 2.0.0` built from this repository.  
+Binary: `nrea 2.1.0` built from this repository.  
 Host: Linux x86_64, 2026-12-20.  
 All excerpts below were captured from that run. Temporary signing keys stayed in a scratch directory and were not committed.
 
@@ -19,7 +19,7 @@ built /agent/repos/Nrea/examples/real-world/10-typescript-web-app/dist/release (
 ATLAS_BOARD_PASS checksum=32
 ```
 
-The leaky release still contained `src/app.ts`, `src/board.ts`, `js/app.js.map`, `js/board.js.map`, `config/dev.json`, and `docs/design-notes.md`.
+The leaky release still contained `src/app.ts`, `src/board.ts`, readable `js/app.js`, readable `js/board.js`, `js/app.js.map`, `js/board.js.map`, `config/dev.json`, and `docs/design-notes.md`.
 
 ## 2. NREA inspect
 
@@ -28,8 +28,8 @@ The leaky release still contained `src/app.ts`, `src/board.ts`, `js/app.js.map`,
 ```
 
 ```text
-scanned 10 files (4862 bytes) in 'release': 7 findings (critical 0, high 3, medium 3, low 1, info 0)
-policy gate: 3 finding(s) at or above 'high'
+scanned 10 files (4862 bytes) in 'release': 9 findings (critical 0, high 5, medium 3, low 1, info 0)
+policy gate: 5 finding(s) at or above 'high'
 ```
 
 Scan exit code: `1`. Completeness: `true`.
@@ -38,6 +38,8 @@ Scan exit code: `1`. Completeness: `true`.
 
 ```text
 high     NREA-CFG-001   config/dev.json  Development configuration shipped in release artifact
+high     NREA-SRC-001   js/app.js  Source code file shipped in release artifact
+high     NREA-SRC-001   js/board.js  Source code file shipped in release artifact
 high     NREA-SRC-001   src/app.ts  Source code file shipped in release artifact
 high     NREA-SRC-001   src/board.ts  Source code file shipped in release artifact
 medium   NREA-DOC-001   docs/design-notes.md  Internal design or developer notes shipped in release artifact
@@ -53,20 +55,22 @@ low      NREA-INT-001   .  No NREA integrity manifest found in release root
 ```
 
 ```text
-plan 7b0072af985c: 'release' (platform web, policy standard): risk high, 7 findings, 11 actions (P0 3, P1 5, P2 3, P3 0; automated 9)
+plan 7360f35128ce: 'release' (platform web, policy standard): risk high, 9 findings, 13 actions (P0 5, P1 5, P2 3, P3 0; automated 11)
 ```
 
 Excerpt from the Markdown plan:
 
 ```text
-- Planner: `nrea-plan 2.0.0` (advisory only; nothing is executed or modified)
-Findings: 7 (critical 0, high 3, medium 3, low 1, info 0)
-Actions: 11 (P0 3, P1 5, P2 3, P3 0; automated by NREA: 9)
+- Planner: `nrea-plan 2.1.0` (advisory only; nothing is executed or modified)
+Findings: 9 (critical 0, high 5, medium 3, low 1, info 0)
+Actions: 13 (P0 5, P1 5, P2 3, P3 0; automated by NREA: 11)
 P0 — remove — Remove development configuration from the release
   Targets: `config/dev.json`
 P0 — remove — Remove shipped source files from the release
   Targets: `src/app.ts`
 ```
+
+The planner also lists `js/app.js` and `js/board.js`. Protect keeps those runtime entry points so the app can still run; they remain scan findings after staging.
 
 ## 5. Hygiene improvements applied
 
@@ -81,13 +85,14 @@ P0 — remove — Remove shipped source files from the release
 virtualized 1 logic file(s) into signed bytecode modules
   logic/lane.nrea -> logic/lane.nrea.nreavm
 native hardening: stripped debug/symbol metadata where safe and wrote a signed integrity manifest (not native lifting)
-protected 'release' -> 'protected': copied 4 files (1705 bytes), removed 4, archived 2, manifest written: true, signed: true
-findings: 7 -> 0 (critical 0, high 0, medium 0, low 0, info 0)
-scanned 10 files (274569 bytes) in 'protected': 0 findings (critical 0, high 0, medium 0, low 0, info 0)
-compare 'release' vs 'protected': files 10 -> 4, bytes 4862 -> 268301 (delta 263439), findings 7 -> 0 (resolved 6, remaining 0)
+protected 'release' -> 'atlas-protected': copied 4 files (1705 bytes), removed 4, archived 2, manifest written: true, signed: true
+findings: 9 -> 2 (critical 0, high 2, medium 0, low 0, info 0)
+policy gate: 2 finding(s) at or above 'high' remain in staged output
+scanned 10 files (274829 bytes) in 'atlas-protected': 2 findings (critical 0, high 2, medium 0, low 0, info 0)
+compare 'release' vs 'atlas-protected': files 10 -> 4, bytes 4862 -> 268297 (delta 263435), findings 9 -> 2 (resolved 6, remaining 2)
 ```
 
-The protected tree is larger because it includes the signed VM runtime module. Finding count, not byte size, is the exposure measure.
+The remaining findings are `NREA-SRC-001` on readable `js/app.js` and `js/board.js`. Protect does not auto-remove shipped JavaScript runtime entry points. The protected tree is larger because it includes the signed VM runtime module. Finding count, not byte size, is the exposure measure.
 
 ## 6. Verified release
 
@@ -96,7 +101,7 @@ The protected tree is larger because it includes the signed VM runtime module. F
 ```
 
 ```text
-verify 'protected': OK (expected 4, verified 4, missing 0, modified 0, unexpected 0, signature: valid, trusted)
+verify 'atlas-protected': OK (expected 4, verified 4, missing 0, modified 0, unexpected 0, signature: valid, trusted)
 native integrity: OK (0 artifact(s); stripping + signed seal, not native lifting)
 ```
 
@@ -121,40 +126,41 @@ ATLAS_BOARD_PASS checksum=32
 
 ## 8. HTML dashboard explains measured improvement
 
-The self-contained HTML report is generated locally with no CDN. Open `/tmp/atlas-before.html` in a browser.
+The self-contained HTML report is generated locally with no CDN. Open `/tmp/atlas-before.html` in a browser. Preview: [`docs/assets/dashboard-preview.png`](../assets/dashboard-preview.png).
 
 Before report, MEASURED:
 
 ```text
 NREA exposure report — release
-generated 2026-12-20  nrea 2.0.0  profile standard  target release
+generated 2026-12-20T13:33:54Z  nrea 2.1.0  profile standard  target release
 Verdict: HIGH RISK
-Executive summary: Artifact release · Files scanned 10 · Findings 7 · Completeness complete
-Findings by severity: Critical 0 · High 3 · Medium 3 · Low 1 · Info 0
-Findings by category: config-exposure 1 · documentation-exposure 1 · integrity-missing 1 · source-exposure 2 · source-map-exposure 2
+Executive summary: Artifact release · Files scanned 10 · Findings 9 · Completeness complete
+Findings by severity: Critical 0 · High 5 · Medium 3 · Low 1 · Info 0
+Findings by category: config-exposure 1 · documentation-exposure 1 · integrity-missing 1 · source-exposure 4 · source-map-exposure 2
 ```
 
 After report:
 
 ```text
-Verdict: CLEAN UNDER POLICY
-Findings 0 · Completeness complete
-No findings matched the configured policy.
+Verdict: HIGH RISK
+Findings 2 · Completeness complete
+Remaining findings: NREA-SRC-001 on js/app.js and js/board.js
 ```
 
 The HTML file includes a verdict badge, KPI cards, severity donut and stacked bar, search, severity and category filters, sort, collapsible finding cards with remediation, export JSON/CSV, and a theme toggle. Footer: no telemetry, no cloud upload.
 
 ## 9. CI prevents regressions
 
-A leaky Atlas Board tree fails the high gate. The protected tree passes:
+A leaky Atlas Board tree fails the high gate. After this scanner change, the protected tree also fails `--fail-on high` because readable runtime JavaScript remains:
 
 ```text
-scanned 10 files (4862 bytes) in 'release': 7 findings (critical 0, high 3, medium 3, low 1, info 0)
-policy gate: 3 finding(s) at or above 'high'
+scanned 10 files (4862 bytes) in 'release': 9 findings (critical 0, high 5, medium 3, low 1, info 0)
+policy gate: 5 finding(s) at or above 'high'
 # exit 1
 
-scanned 10 files (274569 bytes) in 'protected': 0 findings (critical 0, high 0, medium 0, low 0, info 0)
-# exit 0
+scanned 10 files (274829 bytes) in 'atlas-protected': 2 findings (critical 0, high 2, medium 0, low 0, info 0)
+policy gate: 2 finding(s) at or above 'high'
+# exit 1
 ```
 
 Consumers can call the reusable workflow, which never requests publishing credentials:
@@ -166,7 +172,7 @@ uses: dolev159/Nrea/.github/workflows/nrea-reusable-scan.yml@main
   profile: standard
 ```
 
-Repository CI also runs `cargo fmt`, Clippy `-D warnings`, `cargo test --workspace --locked`, and `scripts/check-version-consistency.py`.
+A high gate on a web release that must ship readable JavaScript will fail until those files are minified, hardened, or otherwise brought under policy. Repository CI also runs `cargo fmt`, Clippy `-D warnings`, `cargo test --workspace --locked`, and `scripts/check-version-consistency.py`.
 
 Reproduce:
 
