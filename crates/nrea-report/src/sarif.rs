@@ -231,7 +231,7 @@ mod tests {
             schema_version: "1.0".into(),
             tool: ToolInfo {
                 name: "nrea".into(),
-                version: "2.1.0".into(),
+                version: "2.1.1".into(),
             },
             generated_utc: "2026-01-01T00:00:00Z".into(),
             root_label: "release".into(),

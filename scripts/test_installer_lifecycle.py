@@ -277,7 +277,7 @@ class WindowsInstallerLifecycle(unittest.TestCase):
         self.assertIn("supported: Windows x86_64", text)
         self.assertIn("Get-ReleaseSha256", text)
         root = (ROOT / "install.ps1").read_text(encoding="utf-8")
-        self.assertIn('[string]$Version = "v2.1.0"', root)
+        self.assertIn('[string]$Version = "v2.1.1"', root)
         self.assertIn("MetadataPublicKey", root)
 
 

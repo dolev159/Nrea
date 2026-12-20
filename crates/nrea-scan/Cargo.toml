@@ -8,7 +8,7 @@ rust-version.workspace = true
 description = "Intellectual-property exposure scanner and asset inventory for NREA."
 
 [dependencies]
-nrea-core = { path = "../nrea-core", version = "2.1.0" }
+nrea-core = { path = "../nrea-core", version = "2.1.1" }
 serde.workspace = true
 serde_json.workspace = true
 regex.workspace = true

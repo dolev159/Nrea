@@ -8,7 +8,7 @@ rust-version.workspace = true
 description = "Deterministic SHA-256 manifests, Ed25519 signing, and integrity verification for NREA."
 
 [dependencies]
-nrea-core = { path = "../nrea-core", version = "2.1.0" }
+nrea-core = { path = "../nrea-core", version = "2.1.1" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
