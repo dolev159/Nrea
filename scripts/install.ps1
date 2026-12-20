@@ -1,15 +1,24 @@
 # Installs the NREA CLI on Windows with SHA-256 verification.
+# SHA-256 proves integrity of the downloaded bytes. It does not prove publisher
+# authenticity. Optional signed metadata verification uses a caller-supplied
+# trust root; see scripts/installer-trust-root.md.
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Version v1.3.1 -InstallDir "$env:LOCALAPPDATA\Nrea\bin" -Force
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -LocalBinary .\target\release\nrea.exe
+#   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Offline -Archive .\nrea-windows-x86_64.exe -Checksum .\nrea-windows-x86_64.exe.sha256
 [CmdletBinding()]
 param(
     [string]$Version = "v1.3.1",
     [string]$InstallDir = "",
     [switch]$Force,
     [string]$LocalBinary = "",
-    [string]$LocalChecksum = ""
+    [string]$LocalChecksum = "",
+    [switch]$Offline,
+    [string]$Archive = "",
+    [string]$Checksum = "",
+    [string]$Metadata = "",
+    [string]$MetadataPublicKey = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -18,6 +27,29 @@ $ProgressPreference = "SilentlyContinue"
 function Fail {
     param([string]$Message)
     throw $Message
+}
+
+function Normalize-Version {
+    param([string]$Value)
+    $raw = $Value.Trim()
+    if (-not $raw) {
+        Fail "-Version must not be empty."
+    }
+    if ($raw -match '^(latest|LATEST)$') {
+        Fail "Invalid -Version '$Value'. Exact requested version required, e.g. v1.3.1."
+    }
+    if ($raw -notmatch '^[0-9A-Za-z._-]+$') {
+        Fail "Invalid -Version '$Value'. Use a release tag such as v1.3.1."
+    }
+    if ($raw -match '^[vV]') {
+        $raw = "v" + $raw.Substring(1)
+    } else {
+        $raw = "v$raw"
+    }
+    if ($raw -cnotmatch '^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+        Fail "Invalid -Version '$Value'. Expected exact vMAJOR.MINOR.PATCH."
+    }
+    return $raw
 }
 
 function Get-ExpectedSha256 {
@@ -48,7 +80,26 @@ function Assert-Sha256 {
     if ($actual -ne $expected) {
         Fail "SHA-256 mismatch for $(Split-Path -Leaf $FilePath): expected $expected, got $actual. Nothing was installed."
     }
-    Write-Host "SHA-256 verified: $actual"
+    Write-Host "SHA-256 checksum verified: $actual"
+    Write-Host "Integrity check only: SHA-256 does not prove publisher authenticity."
+    Write-Host "Cryptographic authenticity requires signed release metadata and a trusted public key."
+    return $actual
+}
+
+function Assert-SignedMetadata {
+    param([string]$AssetFile, [string]$AssetName, [string]$Tag)
+    $python = Get-Command python3 -ErrorAction SilentlyContinue
+    if (-not $python) { $python = Get-Command python -ErrorAction SilentlyContinue }
+    if (-not $python) { Fail "Signed metadata verification requires Python 3." }
+    $helper = Join-Path $PSScriptRoot "verify_installer_metadata.py"
+    if (-not (Test-Path -LiteralPath $helper -PathType Leaf)) {
+        Fail "Signed metadata helper not found: $helper"
+    }
+    $output = & $python.Source -I $helper --metadata $Metadata --public-key $MetadataPublicKey --tag $Tag --asset $AssetName --asset-file $AssetFile 2>&1
+    if ($LASTEXITCODE -ne 0) {
+        Fail "Signed metadata verification failed: $output"
+    }
+    Write-Host ($output | Out-String).Trim()
 }
 
 if (-not $InstallDir) {
@@ -67,6 +118,43 @@ if ((Test-Path -LiteralPath $destination) -and -not $Force) {
 if ($LocalChecksum -and -not $LocalBinary) {
     Fail "-LocalChecksum requires -LocalBinary."
 }
+if ($Checksum -and -not $Archive) {
+    Fail "-Checksum requires -Archive."
+}
+if ($Archive -and $LocalBinary) {
+    Fail "Use either -Archive or -LocalBinary, not both."
+}
+if ($Metadata -and -not $MetadataPublicKey) {
+    Fail "-Metadata requires -MetadataPublicKey (caller-supplied trust root)."
+}
+if ($MetadataPublicKey -and -not $Metadata) {
+    Fail "-MetadataPublicKey requires -Metadata."
+}
+if ($Offline) {
+    if (-not $Archive -and -not $LocalBinary) {
+        Fail "-Offline requires -Archive and -Checksum (or -LocalBinary and -LocalChecksum)."
+    }
+    if ($Archive -and -not $Checksum) {
+        Fail "-Offline -Archive requires -Checksum."
+    }
+}
+
+$versionExplicit = $PSBoundParameters.ContainsKey("Version")
+$asset = "nrea-windows-x86_64.exe"
+if ($Archive) {
+    if (Test-Path -LiteralPath $Archive -PathType Container) {
+        $candidateArchive = Join-Path $Archive $asset
+        if (-not (Test-Path -LiteralPath $candidateArchive -PathType Leaf)) {
+            Fail "Offline archive directory does not contain ${asset}: $Archive"
+        }
+        $LocalBinary = $candidateArchive
+    } elseif (Test-Path -LiteralPath $Archive -PathType Leaf) {
+        $LocalBinary = $Archive
+    } else {
+        Fail "Offline archive not found: $Archive"
+    }
+    if ($Checksum) { $LocalChecksum = $Checksum }
+}
 
 if ($LocalBinary) {
     if (-not (Test-Path -LiteralPath $LocalBinary -PathType Leaf)) {
@@ -78,27 +166,27 @@ if ($LocalBinary) {
             Fail "Local checksum file not found: $LocalChecksum"
         }
         $LocalChecksum = (Resolve-Path -LiteralPath $LocalChecksum).Path
+    } elseif ($Offline -and -not (Test-Path -LiteralPath ($LocalBinary + ".sha256") -PathType Leaf)) {
+        Fail "Offline installation requires a SHA-256 checksum file."
+    }
+    if ($versionExplicit) {
+        $Version = Normalize-Version -Value $Version
     }
 } else {
-    $Version = $Version.Trim()
-    if (-not $Version) {
-        Fail "-Version must not be empty."
+    if ($Offline) {
+        Fail "Offline installation refused network download."
     }
-    if ($Version -notmatch '^[0-9A-Za-z._-]+$') {
-        Fail "Invalid -Version '$Version'. Use a release tag such as v1.3.1."
-    }
-    if ($Version -match '^[vV]') {
-        $Version = "v" + $Version.Substring(1)
-    } else {
-        $Version = "v$Version"
-    }
+    $Version = Normalize-Version -Value $Version
 }
 
 $work = Join-Path ([IO.Path]::GetTempPath()) ("nrea-install-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $work -Force | Out-Null
 $staged = $null
+$backup = $null
+$activated = $false
 try {
     $candidate = Join-Path $work "nrea.exe"
+    $verifiedDigest = $null
 
     if ($LocalBinary) {
         Copy-Item -LiteralPath $LocalBinary -Destination $candidate -Force
@@ -109,15 +197,18 @@ try {
             $checksumToUse = $LocalBinary + ".sha256"
         }
         if ($checksumToUse) {
-            Assert-Sha256 -FilePath $candidate -ChecksumFile $checksumToUse
+            $verifiedDigest = Assert-Sha256 -FilePath $candidate -ChecksumFile $checksumToUse
         } else {
             Write-Warning "No local .sha256 file found next to $LocalBinary; installing without checksum verification."
+            Write-Warning "Integrity and authenticity were not verified."
+        }
+        if ($Metadata) {
+            Assert-SignedMetadata -AssetFile $candidate -AssetName $asset -Tag $Version
         }
         Write-Host "Using local binary: $LocalBinary"
     } else {
         [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         $baseUrl = "https://github.com/dolev159/Nrea/releases/download/$Version"
-        $asset = "nrea-windows-x86_64.exe"
         $binaryUrl = "$baseUrl/$asset"
         $checksumUrl = "$baseUrl/$asset.sha256"
         $checksumPath = "$candidate.sha256"
@@ -129,7 +220,13 @@ try {
         } catch {
             Fail "Download failed for NREA ${Version}: $($_.Exception.Message)"
         }
-        Assert-Sha256 -FilePath $candidate -ChecksumFile $checksumPath
+        $verifiedDigest = Assert-Sha256 -FilePath $candidate -ChecksumFile $checksumPath
+        if ($Metadata) {
+            if (-not (Test-Path -LiteralPath $Metadata -PathType Leaf)) {
+                Fail "Metadata file not found: $Metadata"
+            }
+            Assert-SignedMetadata -AssetFile $candidate -AssetName $asset -Tag $Version
+        }
     }
 
     if (-not (Test-Path -LiteralPath $InstallDir -PathType Container)) {
@@ -137,15 +234,50 @@ try {
     }
     $staged = Join-Path $InstallDir (".nrea-" + [guid]::NewGuid().ToString("N") + ".tmp")
     Copy-Item -LiteralPath $candidate -Destination $staged -Force
+    if ($verifiedDigest) {
+        $stagedDigest = Get-FileSha256 -Path $staged
+        if ($stagedDigest -ne $verifiedDigest) {
+            Fail "Staged binary checksum changed. Previous installation was left unchanged."
+        }
+    }
+
+    $versionOutput = & $staged --version
+    if ($LASTEXITCODE -ne 0) {
+        Fail "Staged binary failed to run (--version exit code $LASTEXITCODE). Previous installation was left unchanged."
+    }
+    $versionOutput = ($versionOutput | Out-String).Trim()
+    if ((-not $LocalBinary) -or $versionExplicit -or $Archive) {
+        $expectedVersion = "nrea " + $Version.TrimStart("v")
+        if ($versionOutput -ne $expectedVersion) {
+            Fail "Installed binary version mismatch: requested $Version, staged binary reported '$versionOutput'. Previous installation was left unchanged."
+        }
+    }
+
+    if (Test-Path -LiteralPath $destination -PathType Leaf) {
+        $backup = Join-Path $InstallDir (".nrea-previous-" + [guid]::NewGuid().ToString("N"))
+        Copy-Item -LiteralPath $destination -Destination $backup -Force
+    }
+
     Move-Item -LiteralPath $staged -Destination $destination -Force
     $staged = $null
+    $activated = $true
 
-    Write-Host "Installed: $destination"
-    $versionOutput = & $destination --version
+    $installedOutput = & $destination --version
     if ($LASTEXITCODE -ne 0) {
         Fail "Installed binary failed to run (--version exit code $LASTEXITCODE)."
     }
-    Write-Host "Verified installed binary: $versionOutput"
+    if ($verifiedDigest) {
+        $installedDigest = Get-FileSha256 -Path $destination
+        if ($installedDigest -ne $verifiedDigest) {
+            Fail "Installed binary checksum changed after activation."
+        }
+    }
+
+    Write-Host "Installed: $destination"
+    Write-Host "Verified staged binary: $versionOutput"
+    if (-not $Metadata) {
+        Write-Host "Authenticity: not verified (no signed metadata / trust root supplied)."
+    }
 
     $pathEntries = @()
     if ($env:PATH) {
@@ -176,9 +308,18 @@ try {
         Write-Host "For this session only:"
         Write-Host "  `$env:PATH = '$InstallDir;' + `$env:PATH"
     }
+} catch {
+    if ($activated -and $backup -and (Test-Path -LiteralPath $backup -PathType Leaf)) {
+        Copy-Item -LiteralPath $backup -Destination $destination -Force
+        Write-Host "Previous working binary restored: $destination"
+    }
+    throw
 } finally {
     if ($staged -and (Test-Path -LiteralPath $staged)) {
         Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
+    }
+    if ($backup -and (Test-Path -LiteralPath $backup)) {
+        Remove-Item -LiteralPath $backup -Force -ErrorAction SilentlyContinue
     }
     if (Test-Path -LiteralPath $work) {
         Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue

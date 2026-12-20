@@ -2,11 +2,15 @@ name: ci
 on:
   push:
   pull_request:
+# Least privilege for untrusted pull requests. This workflow never reads
+# publishing credentials or signing secrets.
 permissions:
   contents: read
 jobs:
   rust:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -22,8 +26,16 @@ jobs:
         run: cargo test --workspace --locked
       - name: Build release
         run: cargo build --release --locked -p nrea-cli
+      - name: Version consistency
+        run: python3 scripts/check-version-consistency.py --binary ./target/release/nrea
       - name: Workspace dependency SBOM
         run: python3 scripts/generate_workspace_sbom.py --output /tmp/nrea-workspace-sbom.cdx.json
+      - name: Upload workspace SBOM
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nrea-workspace-sbom
+          path: /tmp/nrea-workspace-sbom.cdx.json
+          if-no-files-found: error
       - name: CLI smoke test
         run: |
           ./target/release/nrea --version
@@ -42,6 +54,33 @@ jobs:
           python3 -c "import json; r=json.load(open('/tmp/current.json')); assert r['summary']['total']==0; assert any('Suppressed' in n for n in r['completeness']['notes'])"
           ./target/release/nrea ai scan fixtures/generic-release --baseline /tmp/baseline.json --tasks benchmarks/tasks/generic-release.json --json /tmp/ai-current.json
           python3 -c "import json; r=json.load(open('/tmp/ai-current.json')); assert r['summary']['findings_total']==0; assert r['summary']['logic_markers_exposed']==8; assert any('logic marker(s) remain exposed' in x for x in r['recommendations'])"
+  windows-smoke:
+    if: ${{ github.event_name != 'push' || (!startsWith(github.ref, 'refs/heads/agentrun/') && !startsWith(github.ref, 'refs/heads/nexus/')) }}
+    timeout-minutes: 30
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Tests
+        env:
+          # Debug nrea.exe overflows the default 1 MiB Windows main-thread stack.
+          # /STACK raises the PE reserve used by the CLI child process; RUST_MIN_STACK
+          # covers spawned Rust threads.
+          RUST_MIN_STACK: "8388608"
+          RUSTFLAGS: "-C link-arg=/STACK:8388608"
+        run: cargo test --workspace --locked
+      - name: Build release
+        run: cargo build --release --locked -p nrea-cli
+      - name: CLI smoke test
+        shell: pwsh
+        run: |
+          .\target\release\nrea.exe --version
+          .\target\release\nrea.exe doctor
+          python scripts/check-version-consistency.py --binary .\target\release\nrea.exe
   macos-smoke:
     if: ${{ github.event_name != 'push' || (!startsWith(github.ref, 'refs/heads/agentrun/') && !startsWith(github.ref, 'refs/heads/nexus/')) }}
     concurrency:
@@ -49,6 +88,8 @@ jobs:
       cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     timeout-minutes: 30
     runs-on: macos-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -71,6 +112,7 @@ jobs:
         run: |
           ./target/release/nrea --version
           ./target/release/nrea doctor
+          python3 scripts/check-version-consistency.py --binary ./target/release/nrea
           tmp="$(python3 -c 'import os,tempfile; print(os.path.realpath(tempfile.mkdtemp(prefix="nrea-macos-")))')"
           trap 'rm -rf "$tmp"' EXIT
           set +e
@@ -85,6 +127,8 @@ jobs:
           bash scripts/quickstart.sh ./target/release/nrea
   schemas-and-secrets:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -108,10 +152,24 @@ jobs:
           if git rev-parse --verify origin/main >/dev/null 2>&1; then
             python tools/secret_scan.py --range origin/main..HEAD
           fi
-      - name: Install jsonschema
-        run: python -m pip install jsonschema
+      - name: Install jsonschema and PyYAML
+        run: python -m pip install jsonschema pyyaml
       - name: Validate committed raw reports against schemas
-        run: python scripts/validate-schemas.py
+        run: |
+          if [ -d schemas ]; then
+            python scripts/validate-schemas.py
+          else
+            echo "schemas/ is absent; skipping schema validation"
+          fi
+      - name: Version consistency, installer lifecycle, and workflow hardening
+        run: |
+          python scripts/check-version-consistency.py
+          python scripts/test_version_consistency.py
+          python scripts/test_installer_lifecycle.py
+          python scripts/test_install_shell.py
+          python scripts/test_install_arguments.py
+          python scripts/test_install_download.py
+          python scripts/check-workflow-hardening.py
       - name: Signed download and offline Linux installer tests
         run: |
           python -m venv "$RUNNER_TEMP/signed-tests"
@@ -127,6 +185,8 @@ jobs:
     if: ${{ github.event_name != 'push' || (!startsWith(github.ref, 'refs/heads/agentrun/') && !startsWith(github.ref, 'refs/heads/nexus/')) }}
     timeout-minutes: 30
     runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -142,9 +202,12 @@ jobs:
           file ./target/release/nrea
           ./target/release/nrea --version
           ./target/release/nrea doctor
+          python3 scripts/check-version-consistency.py --binary ./target/release/nrea
           bash scripts/quickstart.sh ./target/release/nrea
   dependency-audit:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -154,3 +217,5 @@ jobs:
         run: cargo install cargo-audit --locked
       - name: Audit locked dependencies
         run: cargo audit --deny warnings
+      - name: License compatibility
+        run: python3 scripts/check-license-compat.py
