@@ -986,6 +986,20 @@ mod tests {
     use std::path::PathBuf;
     use std::time::{SystemTime, UNIX_EPOCH};
 
+    /// Python 3 for fixture generation; `python3` on Windows may be the Store stub.
+    fn python_cmd() -> std::process::Command {
+        for name in ["python3", "python"] {
+            let ok = std::process::Command::new(name)
+                .args(["-c", "import sys; assert sys.version_info[0] == 3"])
+                .output()
+                .is_ok_and(|o| o.status.success());
+            if ok {
+                return std::process::Command::new(name);
+            }
+        }
+        std::process::Command::new("python3")
+    }
+
     fn temp_path(tag: &str) -> PathBuf {
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -999,7 +1013,7 @@ mod tests {
         let dir = temp_path("zip");
         std::fs::create_dir_all(&dir).unwrap();
         let zip_path = dir.join("app.zip");
-        let status = std::process::Command::new("python3")
+        let status = python_cmd()
             .args([
                 "-c",
                 &format!(
@@ -1044,7 +1058,7 @@ mod tests {
         let dir = temp_path("nested-zip");
         std::fs::create_dir_all(&dir).unwrap();
         let zip_path = dir.join("outer.zip");
-        let status = std::process::Command::new("python3")
+        let status = python_cmd()
             .args([
                 "-c",
                 &format!(
@@ -1075,7 +1089,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let tgz = dir.join("app.tar.gz");
         let pax = dir.join("pax.tar");
-        let status = std::process::Command::new("python3")
+        let status = python_cmd()
             .args([
                 "-c",
                 &format!(
