@@ -16,6 +16,7 @@ Original, authorized sample release artifacts for release-validation. These tree
 | Linux native | `examples/native-linux/` | `gcc -g` ELF |
 | Windows native | `examples/native-windows/` | Synthetic PE with CodeView PDB path |
 | macOS native | `examples/native-macos/` | Synthetic Mach-O app bundle and dSYM placeholder |
+| Real-world lab | `examples/real-world/` | 12 original buildable applications; see that directory's README |
 
 ## Run everything
 

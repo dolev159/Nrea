@@ -1,0 +1,19 @@
+{
+  "artifact_type": "real_compiled_build",
+  "genuine_engine_export": true,
+  "genuine_engine_export_kind": "aapt-javac-dx-apk",
+  "id": "09-android-app",
+  "license": "MIT",
+  "name": "Pocket Grove",
+  "notes": "Genuine APK built with aapt, javac, dx, and zipalign. No emulator is required; smoke checks APK badging and runs the same GroveRules on the desktop JVM.",
+  "provenance": "Original first-party Android application written for the NREA real-world lab. No third-party app assets.",
+  "smoke": "aapt dump badging pocket-grove.apk && java Smoke",
+  "toolchain": {
+    "aapt": "Android Asset Packaging Tool, v0.2-debian",
+    "android_sdk": "/usr/lib/android-sdk",
+    "build_tools": "29.0.3",
+    "java": "openjdk version \"21.0.13.0.3\" 2026-10-24",
+    "javac": "javac 21.0.13.0.3",
+    "platform": "android-23"
+  }
+}

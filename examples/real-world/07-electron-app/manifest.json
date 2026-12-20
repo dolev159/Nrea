@@ -1,0 +1,23 @@
+{
+  "artifact_type": "real_compiled_build",
+  "genuine_engine_export": false,
+  "id": "07-electron-app",
+  "license": "MIT",
+  "name": "Harbor Notes",
+  "notes": "Packaged unpacked Electron layout resources/app with compiled JS and source maps. Chromium runtime is installed at build time and is not copied into the scan tree because it is a large third-party binary.",
+  "provenance": "Original first-party Electron application. Electron is MIT-licensed public open source and is installed at build time, not committed.",
+  "smoke": "node resources/app/main.js",
+  "third_party": [
+    {
+      "license": "MIT",
+      "name": "electron",
+      "url": "https://github.com/electron/electron",
+      "version": "v33.2.1"
+    }
+  ],
+  "toolchain": {
+    "electron": "v33.2.1",
+    "node": "v22.24.0",
+    "typescript": "Version 5.6.3"
+  }
+}

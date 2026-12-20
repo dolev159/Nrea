@@ -1,0 +1,6 @@
+fn member_unit(member) {
+  if member == 1 {
+    return 180
+  }
+  return 220
+}

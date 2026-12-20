@@ -1,0 +1,17 @@
+{
+  "artifact_type": "real_compiled_build",
+  "genuine_engine_export": true,
+  "genuine_engine_export_kind": "godot-export-pack-pck",
+  "id": "02-godot-inventory-demo",
+  "license": "MIT",
+  "name": "Packwright",
+  "notes": "Genuine Godot 4.3 --export-pack produced packwright.pck. Smoke runs the exported pack with the Godot editor binary.",
+  "provenance": "Original first-party Godot 4 inventory project written for the NREA real-world lab. No third-party game assets.",
+  "smoke": "godot --headless --main-pack packwright.pck",
+  "toolchain": {
+    "godot": "4.3.stable.official.77dcf97d8",
+    "required": [
+      "Godot 4.3+ editor binary for --export-pack and headless smoke"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "artifact_type": "real_compiled_build",
+  "genuine_engine_export": false,
+  "id": "11-cpp-desktop-utility",
+  "license": "MIT",
+  "name": "Cask Meter",
+  "notes": "Leaky release ships an unstripped -g ELF plus a split debug file. nrea protect --vm strips and seals the binary; smoke re-runs --self-test afterwards.",
+  "provenance": "Original first-party C++ desktop utility written for the NREA real-world lab.",
+  "smoke": "cask-meter.elf --self-test",
+  "toolchain": {
+    "build": "g++ -g -O0",
+    "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "artifact_type": "real_compiled_build",
+  "genuine_engine_export": false,
+  "id": "04-rust-game",
+  "license": "MIT",
+  "name": "Tideclock",
+  "notes": "Release binary kept unstripped with debug info so nrea protect --vm can strip and seal it.",
+  "provenance": "Original first-party Rust game loop. No Bevy crate is vendored; the sample is a CLI-verifiable Bevy-style simulation.",
+  "smoke": "tideclock.elf --self-test",
+  "toolchain": {
+    "build": "cargo build --release",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  }
+}

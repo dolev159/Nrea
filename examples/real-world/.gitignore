@@ -1,0 +1,8 @@
+.tools/
+dist/
+.godot/
+node_modules/
+target/
+bin/
+obj/
+*.import

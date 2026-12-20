@@ -1,0 +1,9 @@
+fn rank_token(count) {
+  if count >= 3 {
+    return 2
+  }
+  if count >= 1 {
+    return 1
+  }
+  return 0
+}

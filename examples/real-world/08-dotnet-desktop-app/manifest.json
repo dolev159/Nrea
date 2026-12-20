@@ -1,0 +1,15 @@
+{
+  "artifact_type": "real_compiled_build",
+  "genuine_engine_export": false,
+  "id": "08-dotnet-desktop-app",
+  "license": "MIT",
+  "name": "Quote Desk",
+  "notes": "Cloud smoke uses the published QuoteDesk.dll with --self-test. WinForms/WPF UI is not required for the functional check.",
+  "provenance": "Original first-party C# desktop-style quote application written for the NREA real-world lab.",
+  "smoke": "dotnet QuoteDesk.dll --self-test",
+  "toolchain": {
+    "build": "dotnet publish -c Release",
+    "dotnet": "8.0.428",
+    "target": "net8.0"
+  }
+}

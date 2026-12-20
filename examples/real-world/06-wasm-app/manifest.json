@@ -1,0 +1,15 @@
+{
+  "artifact_type": "real_compiled_build",
+  "genuine_engine_export": false,
+  "id": "06-wasm-app",
+  "license": "MIT",
+  "name": "Prism Gate",
+  "notes": "prism.wasm is a real WASM binary in the NREA i32 subset so protect --vm can virtualize it. After protection the smoke test runs the signed .nreavm module.",
+  "provenance": "Original first-party WAT module compiled to real WebAssembly for the NREA real-world lab.",
+  "smoke_after": "nrea vm run prism.wasm.nreavm --func mix --arg 4 --arg 5",
+  "smoke_before": "node loader.js dist/release",
+  "toolchain": {
+    "node": "v22.24.0",
+    "wat2wasm": "1.0.34"
+  }
+}

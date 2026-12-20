@@ -1,0 +1,23 @@
+{
+  "artifact_type": "real_compiled_build",
+  "genuine_engine_export": false,
+  "id": "03-phaser-browser-game",
+  "license": "MIT",
+  "name": "Orbit Garden",
+  "notes": "TypeScript compiled with source maps. Phaser runtime is copied into the generated release tree.",
+  "provenance": "Original first-party Phaser game. Phaser 3.80.1 is MIT-licensed public open source and is installed at build time, not committed.",
+  "smoke": "node smoke.js dist/release",
+  "third_party": [
+    {
+      "license": "MIT",
+      "name": "phaser",
+      "url": "https://github.com/phaserjs/phaser",
+      "version": "3.80.1"
+    }
+  ],
+  "toolchain": {
+    "node": "v22.24.0",
+    "phaser": "3.80.1",
+    "typescript": "Version 5.6.3"
+  }
+}
