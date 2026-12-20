@@ -1,5 +1,28 @@
 # V2 quality gates
 
+## v2.1.0 Wave 2 gates
+
+Independent internal review of the unified `main` `079da2c` tree plus this `v2.1.0` preparation branch. This is an independent internal AI review, not third-party certification.
+
+| ID | Gate | Result | Evidence | Remaining limitation |
+|---|---|---|---|---|
+| V21-G01 | Unified scanner-corpus numbers | PASS | `benchmarks/results/scanner-corpus-summary.json`: TP 817 / FP 0 / FN 0 / TN 602, F1 1.0, complete 59/60 | Synthetic first-party corpus; remaining incomplete scan is truncated WASM |
+| V21-G02 | Real-world public OSS | PASS | 70 repos, 349,961 files, 0 failures, 52/70 complete; SHAs and licenses in `benchmarks/real-world-oss/manifest.json` | Finding counts are not precision/recall; 18 incomplete scans |
+| V21-G03 | Scalability | PASS | `scalability-summary.json`: 100,000 files 1.382973 s; 500 MiB 0.722155 s | Timings are host-specific |
+| V21-G04 | Charts match committed results | PASS after Wave 2 regeneration | `docs/charts/` regenerated from unified JSON | Charts are generated artifacts |
+| V21-G05 | Honest NOT_MEASURED disclosures | PASS | Frontier LLMs and unlicensed commercial protectors remain NOT_MEASURED | External evaluation still absent |
+| V21-G06 | Version bump to 2.1.0 without tagging | PASS as preparation | Workspace `2.1.0`; no tag or GitHub Release from this branch | Tag `v2.1.0` on `main` after merge |
+
+| V21-G07 | `cargo fmt --all -- --check` | PASS | exit 0 | One Linux VM |
+| V21-G08 | Clippy `-D warnings` | PASS | `cargo clippy --workspace --all-targets --locked -- -D warnings` exit 0 | One Linux VM |
+| V21-G09 | Workspace tests, 5 consecutive runs | PASS | 58 suites, 483 passed, 0 failed each run. Times: 47.665s, 19.571s, 19.918s, 19.898s, 19.881s | One Linux VM |
+| V21-G10 | Version consistency at 2.1.0 | PASS | checker, `--release --tag v2.1.0 --binary`, and tag-env unit tests | Tag is applied on `main` after merge, not from this branch |
+| V21-G11 | Demo commands | PASS | `demo_60s.sh` and `quickstart.sh` PASS with `nrea 2.1.0`; sample-game 8 → 0 | Atlas Board after protect still has 2 readable runtime JS findings |
+
+Full command log: [V2-RELEASE-READINESS.md](V2-RELEASE-READINESS.md).
+
+## Historical v2.0 Wave 2 gates
+
 Honest Wave 2 evaluation of G01–G25. `main` did not contain a committed numbered G01–G25 list for this campaign. The IDs below map the v2.0 campaign requirements, including the named G19 privacy rule and G24 claim-honesty rule from the Wave 2 instructions.
 
 Review baseline: `17e9a4c13c0f12c8e7b133ce51703dc826e79b48`.  
