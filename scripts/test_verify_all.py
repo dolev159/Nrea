@@ -38,7 +38,7 @@ class VerifyAllTests(unittest.TestCase):
         result = self.run_verifier({"python3": 0})
         self.assert_failed(result, "cargo not found on PATH")
         self.assertEqual(result.stdout.count("FAIL: cargo not found on PATH"), 4)
-        self.assertIn("$ python3 tools/secret_scan.py --all", result.stdout)
+        self.assertIn("$ python3 tools/secret_scan.py --worktree", result.stdout)
 
     def test_skip_build_does_not_waive_other_rust_gates(self):
         result = self.run_verifier({"python3": 0}, "--skip-build")

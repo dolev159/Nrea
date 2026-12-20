@@ -175,14 +175,15 @@ fi
 echo
 echo "=== Repository hygiene, schema validation and docs links (mandatory) ==="
 if [ -z "$PYTHON_CMD" ]; then
-  record_fail "secret scan (tools/secret_scan.py --all)" "python not found on PATH"
+  record_fail "secret scan (tools/secret_scan.py --worktree)" "python not found on PATH"
   record_fail "schema validation (scripts/validate-schemas.py)" "python not found on PATH"
   record_fail "docs link check (scripts/check-docs-links.py)" "python not found on PATH"
 else
   if [ -f tools/secret_scan.py ]; then
-    run_step "secret scan (tools/secret_scan.py --all)" "$PYTHON_CMD" tools/secret_scan.py --all
+    run_step "secret scan (tools/secret_scan.py --worktree)" "$PYTHON_CMD" tools/secret_scan.py --worktree
+    run_step "secret scan (tools/secret_scan.py --rev HEAD)" "$PYTHON_CMD" tools/secret_scan.py --rev HEAD
   else
-    record_fail "secret scan (tools/secret_scan.py --all)" "missing tools/secret_scan.py"
+    record_fail "secret scan (tools/secret_scan.py --worktree)" "missing tools/secret_scan.py"
   fi
   if [ -f scripts/validate-schemas.py ]; then
     run_step "schema validation (scripts/validate-schemas.py)" "$PYTHON_CMD" scripts/validate-schemas.py

@@ -151,34 +151,33 @@ def chart_public_corpus() -> None:
 
 
 def llm_tier_scores() -> list[float]:
-    """Read the published per-tier averages from benchmarks/llm-re-resistance.md."""
-    text = (ROOT / "benchmarks" / "llm-re-resistance.md").read_text(encoding="utf-8")
+    """Read 100-program static-extractor logic-equivalence rates from committed JSON."""
+    data = load_json("benchmarks/llm-re-benchmark/suite/results/baseline-summary.json")
+    tiers = data["static_baselines"]["static_extractor"]["by_tier"]
     wanted = ("tier0_plaintext", "tier1_obfuscated", "tier2_nrea_vm")
-    found: dict[str, float] = {}
-    for line in text.splitlines():
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) >= 5 and cells[0] in wanted:
-            found[cells[0]] = float(cells[4])
-    missing = [name for name in wanted if name not in found]
-    if missing:
-        raise SystemExit(f"llm-re-resistance.md is missing tier rows: {missing}")
-    return [found[name] for name in wanted]
+    scores: list[float] = []
+    for name in wanted:
+        if name not in tiers:
+            raise SystemExit(f"baseline-summary.json is missing tier {name}")
+        rate = tiers[name]["logic_equivalent"]["rate"]
+        scores.append(float(rate) * 100.0)
+    return scores
 
 
 def chart_llm_tiers() -> None:
-    # Scores published in benchmarks/llm-re-resistance.md from the committed
-    # blind submission. Predicate wording is part of that scorer.
+    # Functional-equivalence headline from the 100-program suite.
+    # Predicate wording is ignored by scripts/score_llm_re.py.
     labels = ["tier0 plaintext", "tier1 obfuscated", "tier2 NREA VM"]
     scores = llm_tier_scores()
     fig, ax = plt.subplots(figsize=(8.4, 4.8), facecolor=BG)
     bars = ax.bar(labels, scores, color=[BLUE, TEAL, ORANGE], width=0.62)
-    style_axes(ax, "Blind LLM reverse-engineering score by tier", "Score %")
+    style_axes(ax, "100-program static logic equivalence by tier", "Logic equivalence %")
     ax.set_ylim(0, 100)
     for bar, value in zip(bars, scores):
         ax.text(
             bar.get_x() + bar.get_width() / 2,
             value + 2,
-            f"{value:.2f}%",
+            f"{value:.0f}%",
             ha="center",
             color=TEXT,
             fontsize=11,
@@ -186,11 +185,49 @@ def chart_llm_tiers() -> None:
     fig.text(
         0.01,
         -0.02,
-        "MEASURED  ·  benchmarks/llm-re-resistance.md  ·  predicate component requires exact wording",
+        "MEASURED  ·  suite/results/baseline-summary.json  ·  static extractor, not a live LLM run",
         color=MUTED,
         fontsize=8,
     )
     save(fig, "llm-re-resistance-tiers")
+
+
+def chart_competitor_f1() -> None:
+    data = load_json("benchmarks/competitor/comparison.json")
+    scores = data["labeled"]["scores"]
+    labels = [
+        "NREA\nall labeled",
+        "NREA\nintersection",
+        "BLA 3.10.15\nintersection",
+        "BLA 3.10.15\nall labeled",
+    ]
+    values = [
+        scores["nrea_all_labeled_categories"]["f1"],
+        scores["nrea_intersection"]["f1"],
+        scores["bla_intersection"]["f1"],
+        scores["bla_all_labeled_categories"]["f1"],
+    ]
+    fig, ax = plt.subplots(figsize=(8.8, 4.8), facecolor=BG)
+    bars = ax.bar(labels, values, color=[ORANGE, TEAL, BLUE, BLUE], width=0.62)
+    style_axes(ax, "Labeled detection F1 on the 14-file competitor corpus", "F1")
+    ax.set_ylim(0, 1.15)
+    for bar, value in zip(bars, values):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            value + 0.03,
+            f"{value:.3f}",
+            ha="center",
+            color=TEXT,
+            fontsize=11,
+        )
+    fig.text(
+        0.01,
+        -0.02,
+        "MEASURED  ·  benchmarks/competitor/comparison.json  ·  author-written corpus, not independent accuracy",
+        color=MUTED,
+        fontsize=8,
+    )
+    save(fig, "nrea-vs-bla-f1")
 
 
 def chart_vm_resistance() -> None:
@@ -306,7 +343,8 @@ Do not treat public-corpus finding counts as precision or recall.
 | [nrea-vs-bla-detection](nrea-vs-bla-detection.svg) | `benchmarks/results/nrea-vs-bla.json` |
 | [detection-metrics-synthetic](detection-metrics-synthetic.svg) | `benchmarks/results/detection-metrics-synthetic.json` |
 | [public-corpus-findings](public-corpus-findings.svg) | `benchmarks/results/public-corpus.json` |
-| [llm-re-resistance-tiers](llm-re-resistance-tiers.svg) | `benchmarks/llm-re-resistance.md` |
+| [llm-re-resistance-tiers](llm-re-resistance-tiers.svg) | `benchmarks/llm-re-benchmark/suite/results/baseline-summary.json` |
+| [nrea-vs-bla-f1](nrea-vs-bla-f1.svg) | `benchmarks/competitor/comparison.json` |
 | [vm-resistance](vm-resistance.svg) | `benchmarks/results/vm-resistance.json` |
 | [large-build-256mb](large-build-256mb.svg) | `benchmarks/raw/large-build-256mb/summary.json` |
 | [scan-performance-labelled-corpus](scan-performance-labelled-corpus.svg) | `benchmarks/results/nrea-vs-bla.json` |
@@ -319,6 +357,7 @@ def main() -> None:
     chart_detection_metrics()
     chart_public_corpus()
     chart_llm_tiers()
+    chart_competitor_f1()
     chart_vm_resistance()
     chart_large_build()
     chart_scan_performance()
