@@ -7,9 +7,9 @@ Statuses: **Supported** (implemented and exercised), **Experimental** (implement
 | Host | Status | Notes |
 |---|---|---|
 | Linux x86_64 | Supported | CI and the examples in this checkout |
-| Linux aarch64 | Supported in CI smoke | `v1.3.1` publishes `nrea-linux-aarch64`; CI runs tests and CLI smoke |
-| macOS arm64 | Supported in CI smoke | `TMPDIR` must be a real path (`pwd -P`); `v1.3.1` publishes `nrea-macos-aarch64` |
-| macOS x86_64 | Cross-built in CI | Runtime on Intel hardware is NOT MEASURED for 1.3.1 |
+| Linux aarch64 | Supported in CI smoke | `v2.0.0` publishes `nrea-linux-aarch64`; CI runs tests and CLI smoke |
+| macOS arm64 | Supported in CI smoke | `TMPDIR` must be a real path (`pwd -P`); `v2.0.0` publishes `nrea-macos-aarch64` |
+| macOS x86_64 | Cross-built in CI | Runtime on Intel hardware is NOT MEASURED for 2.0.0 |
 | Windows x86_64 | Supported in CI | `windows-smoke` runs `cargo test --workspace --locked` and a CLI smoke test. Wave 2 local validation ran on Linux x86_64 |
 
 ## Release formats

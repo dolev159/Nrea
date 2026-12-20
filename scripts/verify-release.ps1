@@ -5,7 +5,7 @@
 #
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1
-#   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v2.0.0-rc.1
+#   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -Version v2.0.0
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -KeepDownloads
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke
 #   powershell -ExecutionPolicy Bypass -File scripts\verify-release.ps1 -SkipSmoke -Metadata ./release-metadata.json -MetadataPublicKey ./public.pem
@@ -13,7 +13,7 @@
 # Exit codes: 0 all checks passed, 1 any check failed.
 [CmdletBinding()]
 param(
-    [string]$Version = "v2.0.0-rc.1",
+    [string]$Version = "v2.0.0",
     [string]$WorkDir = "",
     [switch]$KeepDownloads,
     [switch]$SkipSmoke,

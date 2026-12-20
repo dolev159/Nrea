@@ -3,12 +3,12 @@
 Independent internal review date: 2026-12-20.  
 Reviewer role: Wave 2 Independent Internal Final Reviewer. This review did not implement Wave 1.  
 Baseline: `main` at `17e9a4c13c0f12c8e7b133ce51703dc826e79b48` after PRs #251, #252, #253, and #254.  
-Workspace version: **2.0.0-rc.1**.  
+Workspace version: **2.0.0**.  
 This document is an **internal AI review**. It is **not** independent third-party certification and not a published release.
 
 ## Verdict
 
-Owner authorization was granted on 2026-12-20 for the `v2.0.0-rc.1` version bump and for PR #243 / leftover `cursor/*` branch cleanup. This tree records that authorization and bumps the workspace to `2.0.0-rc.1`. It is not tagged yet. No GitHub Release was published from this branch. Competition materials were not submitted. `v1.3.1` remains the latest stable release until a later stable 2.0.0 decision.
+Owner authorization was granted on 2026-12-20 to promote NREA from `2.0.0-rc.1` to stable `v2.0.0` as the new Latest GitHub Release. This tree records that authorization and bumps the workspace to `2.0.0`. It is not tagged yet. No GitHub Release was published from this branch. Competition materials were not submitted. After this PR merges, tag `v2.0.0` on `main`. The tag workflow must run the signing step and publish `v2.0.0` as Latest. `--prerelease` must not be set for `v2.0.0`.
 
 NREA remains a local defensive CLI. Client-side protection is not absolute secrecy.
 
@@ -50,21 +50,21 @@ Cited from [`scripts/branch-audit-report.md`](../scripts/branch-audit-report.md)
 
 The Wave 1 audit was taken at `537c16b`. Wave 2 left those refs untouched pending authorization. Authorization is now recorded.
 
-## Exact `v2.0.0-rc.1` plan, owner authorization granted 2026-12-20
+## Exact `v2.0.0` plan, owner authorization granted 2026-12-20
 
-Owner authorization was granted on 2026-12-20 for the version bump to `2.0.0-rc.1` and for PR #243 / branch cleanup.
+Owner authorization was granted on 2026-12-20 to promote the workspace from `2.0.0-rc.1` to stable `2.0.0`.
 
-1. Wave 2 PR #255 is merged to `main`.
-2. Workspace and crate versions are bumped from `1.3.1` to `2.0.0-rc.1` on this authorized branch.
-3. CHANGELOG, README release references, installer defaults, and verifier defaults are updated in the same change. README keeps `v1.3.1` as the latest stable release and names `v2.0.0-rc.1` as the current prerelease candidate.
-4. Run `python3 scripts/check-version-consistency.py --release --tag v2.0.0-rc.1 --binary ./target/release/nrea`.
-5. After this PR is merged to `main`, tag `v2.0.0-rc.1` on that `main` commit. Do not tag from this branch before merge.
-6. The tag workflow must publish a GitHub **prerelease**. Tags containing `-` are marked `--prerelease` and `--latest=false`, so `v1.3.1` stays Latest stable.
-7. Keep `v1.3.1` as the latest stable release until a later stable 2.0.0 decision.
+1. The `v2.0.0-rc.1` bump is merged to `main`.
+2. Workspace and crate versions are bumped from `2.0.0-rc.1` to `2.0.0` on this authorized branch.
+3. CHANGELOG, README release references, installer defaults, and verifier defaults are updated in the same change. README names `v2.0.0` as the latest stable release.
+4. Run `python3 scripts/check-version-consistency.py --release --tag v2.0.0 --binary ./target/release/nrea`.
+5. After this PR is merged to `main`, tag `v2.0.0` on that `main` commit. Do not tag from this branch before merge.
+6. The tag workflow must run the signing step for stable tag `v2.0.0` and publish it as GitHub Latest. `--prerelease` must not be set for `v2.0.0`. Tags containing `-` remain prereleases.
+7. `v2.0.0` is the latest stable release.
 
 ## Remaining blockers
 
-- Merge this version-bump PR to `main`, then tag `v2.0.0-rc.1` on `main`. Do not tag from the PR branch.
-- Publish the GitHub prerelease only after the tag workflow produces checksums.
+- Merge this version-bump PR to `main`, then tag `v2.0.0` on `main`. Do not tag from the PR branch.
+- Publish the GitHub Latest release only after the tag workflow produces checksums and signed metadata.
 - Optional competitor CLI reinstall if a fresh Wave 2 competitor rerun is required.
 - Open P2 product limitations listed on the engineering board.

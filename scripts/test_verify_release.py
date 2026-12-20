@@ -91,7 +91,7 @@ class ReleaseChecks(unittest.TestCase):
     def test_default_verifies_installer_release_not_previous_tag(self):
         self.verify('--skip-smoke', default_tag=True)
         self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
-        tag = 'v2.0.0-rc.1'
+        tag = 'v2.0.0'
         self.metadata['tag_name'] = tag
         curl = FAKE_CURL.replace('releases/*)', f'releases/tags/{tag})').replace('/v0.9.0/', f'/{tag}/')
         (self.root / 'curl').write_text(curl, newline='\n')

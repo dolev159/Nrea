@@ -1,6 +1,6 @@
 # NREA — HackerSquad / Fireworks Ultra-fast Buildathon submission write-up
 
-> Historical draft. The version claims below describe the v1.1.0 submission window. The latest published release is [`v1.3.1`](https://github.com/dolev159/Nrea/releases/tag/v1.3.1). Current competition materials are in [`docs/competition/SUBMISSION.md`](competition/SUBMISSION.md). This campaign did not submit an entry.
+> Historical draft. The version claims below describe the v1.1.0 submission window. The latest published stable release is [`v2.0.0`](https://github.com/dolev159/Nrea/releases/tag/v2.0.0). Current competition materials are in [`docs/competition/SUBMISSION.md`](competition/SUBMISSION.md). This campaign did not submit an entry.
 
 Submission status: **NOT SUBMITTED** to HackerSquad yet. This document is the complete draft
 submission write-up grounded in committed repository evidence; the remaining owner actions (demo
