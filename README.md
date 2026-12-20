@@ -8,11 +8,11 @@
 
 <img src="docs/assets/nrea-emblem.webp" alt="NREA scorpion emblem" width="138" />
 
-# NREA v2.0.0
+# NREA v2.1.0
 
 <img src="docs/assets/nrea-tagline.svg" alt="Open-source Anti-Reverse-Engineering and AI-Reconstruction Resistance" width="820" />
 
-**NREA v2.0.0** is the latest stable release. **Open-source Anti-Reverse-Engineering & AI-Reconstruction Resistance for Games, Apps, and Software.**
+**NREA v2.1.0** is the latest stable release. **Open-source Anti-Reverse-Engineering & AI-Reconstruction Resistance for Games, Apps, and Software.**
 
 Local-first. MIT. One Rust CLI. Scan what you ship, harden it, virtualize critical logic, sign the result, and prove tampering.
 
@@ -53,7 +53,7 @@ Windows:
 irm https://raw.githubusercontent.com/dolev159/Nrea/main/install.ps1 | iex
 ```
 
-The latest release, [`v2.0.0`](https://github.com/dolev159/Nrea/releases/tag/v2.0.0), is the latest stable release. It publishes Windows x86_64, Linux x86_64 and aarch64, and macOS x86_64 and Apple Silicon binaries, each with a `.sha256` file. The one-line installers and the release verifier default to `v2.0.0`, and `nrea --version` prints `nrea 2.0.0`. Details: [installation](docs/installation.md).
+The latest release, [`v2.1.0`](https://github.com/dolev159/Nrea/releases/tag/v2.1.0), is the latest stable release. It publishes Windows x86_64, Linux x86_64 and aarch64, and macOS x86_64 and Apple Silicon binaries, each with a `.sha256` file. The one-line installers and the release verifier default to `v2.1.0`, and `nrea --version` prints `nrea 2.1.0`. Details: [installation](docs/installation.md).
 
 ## 60-second demo
 
@@ -70,7 +70,7 @@ MEASURED on this Linux checkout, 2026-12-20, with the CLI built from this reposi
 
 ```text
 $ nrea scan fixtures/sample-game
-scanned 11 files (1351 bytes) in 'sample-game': 7 findings (critical 0, high 3, medium 2, low 2, info 0)
+scanned 11 files (1351 bytes) in 'sample-game': 8 findings (critical 0, high 4, medium 2, low 2, info 0)
 
 $ nrea protect fixtures/sample-game --output protected --vm --sign-key private.json
 virtualized 3 logic file(s) into signed bytecode modules
@@ -79,7 +79,7 @@ virtualized 3 logic file(s) into signed bytecode modules
   logic/score.wasm -> logic/score.wasm.nreavm
 native hardening: stripped debug/symbol metadata where safe and wrote a signed integrity manifest (not native lifting)
 protected 'sample-game' -> 'protected': copied 6 files (852 bytes), removed 3, archived 2, manifest written: true, signed: true
-findings: 7 -> 0
+findings: 8 -> 0
 
 $ nrea vm run protected/logic/license.nrea.nreavm --func check_license --arg 424242 --public-key public.json
 check_license(424242) = 1
@@ -109,36 +109,45 @@ Runtime guards in `nrea-vm` check Ed25519 signatures, AES-GCM authentication, mo
 
 ## Results that are actually measured
 
-Workspace gates on this tree: **473** tests in 58 suites, `cargo fmt`, Clippy `-D warnings`, and `cargo audit --deny warnings` clean. Wave 2 independently re-ran five consecutive `cargo test --workspace` passes on `main` `17e9a4c` (473 passed / 0 failed each run).
+Workspace gates on this tree: **483** tests in 58 suites, `cargo fmt`, and Clippy `-D warnings` clean. Wave 2 independently re-ran five consecutive `cargo test --workspace` passes on this `v2.1.0` branch (483 passed / 0 failed each run). Exact timings are in [`docs/V2-RELEASE-READINESS.md`](docs/V2-RELEASE-READINESS.md).
 
 | Area | Result | Source |
 |---|---|---|
-| 100-program functional equivalence | Three seeds: plaintext static **100/100**, sealed static **0/100**, runtime oracle **100/100**. External frontier LLMs: **NOT_MEASURED** | [`docs/research/EVALUATION-METHODOLOGY.md`](docs/research/EVALUATION-METHODOLOGY.md) |
-| Scanner corpus | 60 synthetic projects, 1,423 labeled cases: **TP 780 / FP 0 / FN 37 / TN 602**, precision **1.0**, recall **0.954712**, F1 **0.976832** | [`benchmarks/results/scanner-corpus-summary.md`](benchmarks/results/scanner-corpus-summary.md) |
-| Fair competitor matrix | NREA category-aware F1 **0.947368** on the 17-file labeled tree. Commercial protectors: **NOT_MEASURED (no license)** | [`docs/research/COMPETITOR-MATRIX.md`](docs/research/COMPETITOR-MATRIX.md) |
+| 100-program functional equivalence | Three seeds: plaintext static **100/100**, sealed static **0/100**, runtime oracle **100/100**. External frontier LLMs: **NOT_MEASURED** | [`benchmarks/results/scientific-eval-summary.json`](benchmarks/results/scientific-eval-summary.json) |
+| Scanner corpus | 60 synthetic projects, 1,423 labeled cases: **TP 817 / FP 0 / FN 0 / TN 602**, precision **1.0**, recall **1.0**, F1 **1.0**. **59/60 complete scans**; the remaining incomplete scan is intentionally truncated `wasm-delta/bin/truncated.wasm` | [`benchmarks/results/scanner-corpus-summary.md`](benchmarks/results/scanner-corpus-summary.md) |
+| Fair competitor matrix | NREA category-aware F1 **0.947368** on the 17-file labeled tree. BLA 3.10.16 all-labeled F1 **0.75**. Commercial protectors: **NOT_MEASURED (no license)** | [`benchmarks/results/competitors-summary.md`](benchmarks/results/competitors-summary.md) |
 | Earlier BLA 3.10.15 corpus | Historical labeled F1 **1.00** vs **0.857** on a different author-written 14-file tree | [`COMPETITOR-COMPARISON.md`](docs/COMPETITOR-COMPARISON.md) |
+| Real-world public OSS | **70** real, public, licensed GitHub repositories, **349,961** files, **0** failures, **52/70** complete scans. Pinned commit SHAs and licenses: [`benchmarks/real-world-oss/`](benchmarks/real-world-oss/README.md) | [`benchmarks/results/real-world-oss-summary.md`](benchmarks/results/real-world-oss-summary.md) |
 | Real-world lab | 12 original compiled/exported samples, smoke + signed verify + tamper PASS | [`examples/real-world/`](examples/real-world/README.md) |
-| Sample-game demo | scan 7 findings → `protect --vm` 3 modules → verify OK → 1-byte tamper FAIL | `scripts/demo_60s.sh` |
+| Sample-game demo | scan 8 findings → `protect --vm` 3 modules → verify OK → 1-byte tamper FAIL | `scripts/demo_60s.sh` |
 | Synthetic examples | 12 synthetic samples, `bash examples/validate-all.sh` PASS | [`examples/`](examples/README.md) |
-| Scalability | 100–100,000 files and 10–500 MB scans completed on the measurement VM | [`benchmarks/performance/SCALABILITY-RESULTS.md`](benchmarks/performance/SCALABILITY-RESULTS.md) |
+| Scalability | **100,000 files** in **1.382973 s** (**72,307.992 files/s**, peak RSS median **156,604 KiB**); **500 MiB** in **0.722155 s** (**692.372 MiB/s**, peak RSS median **28,168 KiB**) | [`benchmarks/results/scalability-summary.md`](benchmarks/results/scalability-summary.md) |
 | Reports and inventory | SARIF 2.1.0, offline HTML dashboard, file SBOM, workspace SBOM | [`QUALITY-GATES.md`](docs/QUALITY-GATES.md) |
 | VM static-analysis resistance | 100/100 unique opcode maps, 0.00% fixed-opcode predictability, 0 plaintext leak hits | [`benchmarks/vm-resistance.md`](benchmarks/vm-resistance.md) |
 
-<p align="center"><img src="docs/charts/llm-re-resistance-tiers.png" alt="100-program static logic equivalence: 100 percent plaintext, 100 percent obfuscated, 0 percent sealed VM" width="820"></p>
+<p align="center"><img src="docs/charts/scanner-corpus-f1.png" alt="Scanner corpus precision, recall, and F1 all 1.0 on 1,423 labeled cases" width="820"></p>
 
-<p align="center"><img src="docs/charts/nrea-vs-bla-f1.png" alt="Labeled detection F1: NREA 1.00 versus BLA 3.10.15 0.857 on all labeled categories" width="820"></p>
+<p align="center"><img src="docs/charts/llm-re-resistance-tiers.png" alt="3-seed 300-program logic equivalence: 300/300 plaintext, 300/300 obfuscated, 0/300 sealed VM static, 300/300 runtime oracle" width="820"></p>
 
-The 100-program suite and the 1,423-case scanner corpus are first-party and synthetic. They are regression evidence, not independent real-world accuracy. The static extractor is not a live LLM. A frontier-model run on the held-out split is **NOT_MEASURED**. Charts in [`docs/charts/`](docs/charts/README.md) still plot the earlier committed 100-program and BLA 3.10.15 measurements.
+<p align="center"><img src="docs/charts/competitor-matrix-f1.png" alt="Competitor matrix F1: NREA category-aware 0.947368, BLA 3.10.16 all-labeled 0.75" width="820"></p>
+
+<p align="center"><img src="docs/assets/dashboard-preview.png" alt="Self-contained NREA HTML exposure report for the Atlas Board release: HIGH RISK, 10 files, 9 findings" width="820"></p>
+
+The 100-program suite and the 1,423-case scanner corpus are first-party and synthetic. They are regression evidence, not independent real-world accuracy. The static extractor is not a live LLM. A frontier-model run on the held-out split is **NOT_MEASURED**. Charts in [`docs/charts/`](docs/charts/README.md) plot the unified committed `benchmarks/results/` files. The HTML dashboard preview above is a Wave 2 capture of the Atlas Board before-scan with `nrea 2.1.0`: 10 files, 9 findings, HIGH RISK. The dashboard is a local self-contained report with no CDN.
 
 The historical five-target 70% / 70% / 0% scores were a wording-match artifact. Current headline scoring executes recovered logic against oracle vectors. Method: [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md).
 
-**NOT_MEASURED:** independent third-party precision/recall on public production trees, human analysts, a live frontier LLM on the held-out set, runtime extraction from a live host, commercial protector runtimes, an independent third-party security audit.
+**NOT_MEASURED:** independent third-party precision/recall on public production trees, human analysts, a live frontier LLM on the held-out set, runtime extraction from a live host, commercial protector runtimes, an independent third-party security audit. The 70-repository public OSS run records finding counts and completeness, not labelled precision or recall.
 
 ## NREA vs other scanners
 
-Current fair matrix, MEASURED locally with pinned tools and no LLM: [competitor matrix](docs/research/COMPETITOR-MATRIX.md). On that 17-file author-written tree, NREA category-aware F1 is **0.947368** because `config/secrets.json` did not match `NREA-SEC-004`. Path-level F1 1.00 on the same tree is inflated by an asset finding on that filename.
+Current fair matrix, MEASURED locally with pinned tools and no LLM: [`benchmarks/results/competitors-summary.md`](benchmarks/results/competitors-summary.md). On that 17-file author-written tree, NREA category-aware F1 is **0.947368** because `config/secrets.json` did not match `NREA-SEC-004`. Path-level F1 1.00 on the same tree is inflated by an asset finding on that filename.
 
 The earlier BLA 3.10.15 comparison on a different 14-file tree remains historical MEASURED evidence: NREA F1 **1.00** vs BLA **0.857**. Full method: [competitor comparison](docs/COMPETITOR-COMPARISON.md). The 29-file 19/19 corpus remains in [`docs/nrea-vs-bla.md`](docs/nrea-vs-bla.md). Those corpora are author-written.
+
+### Real-world public OSS benchmark
+
+MEASURED scans of **70** public GitHub repositories pinned to exact commit SHAs and SPDX licenses in [`benchmarks/real-world-oss/manifest.json`](benchmarks/real-world-oss/manifest.json). Aggregate: 349,961 files, 0 clone or scan failures, 52 complete scans, 18 incomplete scans. Finding counts on source checkouts are exposure observations, not precision or recall. Summary: [`benchmarks/results/real-world-oss-summary.md`](benchmarks/results/real-world-oss-summary.md).
 
 ### Public open-source corpus
 
@@ -205,8 +214,8 @@ bash examples/validate-all.sh
 - **Start:** [getting started](docs/first-run.md) · [installation](docs/installation.md) · [configuration](configs/README.md) · [CLI reference](docs/cli-reference.md) · [FAQ](docs/FAQ.md) · [troubleshooting](docs/TROUBLESHOOTING.md)
 - **Use:** [architecture](docs/ARCHITECTURE.md) · [threat model](docs/THREAT-MODEL.md) · [supported formats and platforms](docs/PLATFORMS.md) · [integration examples](docs/integrations/README.md) · [real-world lab](examples/real-world/README.md) · [migration](docs/MIGRATION.md)
 - **Assurance:** [limitations and server-side requirements](docs/LIMITATIONS.md) · [defensive boundaries](docs/DEFENSIVE-BOUNDARIES.md) · [server isolation](docs/server-isolation.md) · [security policy](SECURITY.md) · [quality gates](docs/QUALITY-GATES.md) · [v2 quality gates](docs/V2-QUALITY-GATES.md)
-- **Measurement:** [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) · [scanner corpus](benchmarks/results/scanner-corpus-summary.md) · [scalability](benchmarks/performance/SCALABILITY-RESULTS.md) · [competitor matrix](docs/research/COMPETITOR-MATRIX.md) · [evaluation methodology](docs/research/EVALUATION-METHODOLOGY.md)
-- **Release candidate:** [engineering board](docs/V2-ENGINEERING-BOARD.md) · [release readiness](docs/V2-RELEASE-READINESS.md) · [evidence index](docs/V2-EVIDENCE-INDEX.md) · [competition pack](docs/competition/SUBMISSION.md)
+- **Measurement:** [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) · [scanner corpus](benchmarks/results/scanner-corpus-summary.md) · [real-world OSS](benchmarks/results/real-world-oss-summary.md) · [scalability](benchmarks/results/scalability-summary.md) · [competitor comparison](benchmarks/results/competitors-summary.md) · [evaluation methodology](docs/research/EVALUATION-METHODOLOGY.md) · [charts](docs/charts/README.md)
+- **Release:** [engineering board](docs/V2-ENGINEERING-BOARD.md) · [release readiness](docs/V2-RELEASE-READINESS.md) · [evidence index](docs/V2-EVIDENCE-INDEX.md) · [competition pack](docs/competition/SUBMISSION.md)
 - **Project:** [changelog](CHANGELOG.md) · [contributing](CONTRIBUTING.md) · [docs index](docs/index.md) · [archive](docs/archive/README.md)
 
 ## License

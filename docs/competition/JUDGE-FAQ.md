@@ -16,11 +16,13 @@ No. It is a deterministic exposure oracle. Live frontier LLM runs on the held-ou
 
 The scanner corpus, scientific eval, and labeled competitor trees are first-party and synthetic. They are MEASURED regression evidence, not independent real-world accuracy.
 
-Committed v2.0.0 evidence in `benchmarks/results/`:
+Committed unified evidence in `benchmarks/results/`:
 
-- Scanner corpus: 60 projects, 1,423 labeled cases, TP 780 / FP 0 / FN 37 / TN 602, F1 **0.976832**.
+- Scanner corpus: 60 projects, 1,423 labeled cases, TP 817 / FP 0 / FN 0 / TN 602, F1 **1.0**. Complete scans: **59/60**. The remaining incomplete scan is intentionally truncated `wasm-delta/bin/truncated.wasm`.
 - Scientific eval, three seeds / 300 programs: plaintext static **300/300**, sealed static **0/300**, runtime oracle **300/300**.
 - Competitor matrix on the 17-file labeled tree: NREA category-aware F1 **0.947368**, BLA 3.10.16 all-labeled F1 **0.75**. Path-level NREA F1 1.00 on that tree is inflated by a filename advisory on `config/secrets.json`.
+- Real-world public OSS: 70 licensed GitHub repositories, 349,961 files, 0 failures, 52/70 complete scans. Finding counts are not precision or recall.
+- Scalability: 100,000-file median **1.382973 s**; 500 MiB median **0.722155 s**.
 
 Charts and exact source files: [docs/charts/README.md](../charts/README.md).
 
@@ -34,7 +36,7 @@ No. Wave 2 is an independent internal AI review. It is not third-party certifica
 
 ## What is the current version?
 
-Workspace version is `2.0.0`. `nrea --version` prints `nrea 2.0.0`. [`v2.0.0`](https://github.com/dolev159/Nrea/releases/tag/v2.0.0) is the latest published stable release. This competition pack is v2.1-ready documentation on top of that stable tree; it does not bump the workspace version.
+Workspace version is `2.1.0`. `nrea --version` prints `nrea 2.1.0`. This branch prepares [`v2.1.0`](https://github.com/dolev159/Nrea/releases/tag/v2.1.0). Tagging and the GitHub Release happen only after this PR merges to `main`. The currently published GitHub Latest release remains `v2.0.0` until that tag workflow finishes.
 
 ## Was a competition entry submitted?
 
@@ -42,7 +44,7 @@ No. [SUBMISSION.md](SUBMISSION.md) is a draft pack only.
 
 ## What remains unfixed?
 
-Documented P2 items include best-effort debugger probes, unread Unreal compressed/encrypted payloads, and IoStore chunk unreadability. Cask Meter can report an incomplete native scan when an ELF `.gnu_debuglink` name is empty. Scanner-corpus recall is 0.954712 because 37 independent-policy source-exposure cases sit outside NREA's default JS/Godot globs. See [V2-ENGINEERING-BOARD.md](../V2-ENGINEERING-BOARD.md).
+Documented P2 items include best-effort debugger probes, unread Unreal compressed/encrypted payloads, and IoStore chunk unreadability. Cask Meter can report an incomplete native scan when an ELF `.gnu_debuglink` name is empty. 18 of 70 public OSS scans are incomplete because archives, nested jars, truncated WASM, or unreadable native candidates cannot be fully inspected. See [V2-ENGINEERING-BOARD.md](../V2-ENGINEERING-BOARD.md) and [`benchmarks/results/real-world-oss-summary.md`](../../benchmarks/results/real-world-oss-summary.md).
 
 ## Can I trust the HTML dashboard offline?
 

@@ -113,7 +113,9 @@ def chart_scanner_corpus_f1() -> None:
         )
     footer(
         fig,
-        "MEASURED  ·  benchmarks/results/scanner-corpus-summary.json  ·  F1 0.976832 on 60 projects / 1,423 cases",
+        "MEASURED  ·  benchmarks/results/scanner-corpus-summary.json  ·  "
+        f"F1 {metrics['f1']} on {data['corpus']['project_count']} projects / "
+        f"{data['corpus']['labeled_cases']} cases",
     )
     save(fig, "scanner-corpus-f1")
 
@@ -229,7 +231,7 @@ def chart_scientific_seeds() -> None:
 
 
 def chart_competitor_f1() -> None:
-    data = load_results("competitor-summary.json")
+    data = load_results("competitors-summary.json")
     results = data["results"]
     labels = [
         "NREA\ncategory-aware",
@@ -258,13 +260,13 @@ def chart_competitor_f1() -> None:
         )
     footer(
         fig,
-        "MEASURED  ·  benchmarks/results/competitor-summary.json  ·  BLA 3.10.16  ·  author-written tree, not independent accuracy",
+        "MEASURED  ·  benchmarks/results/competitors-summary.json  ·  BLA 3.10.16  ·  author-written tree, not independent accuracy",
     )
     save(fig, "nrea-vs-bla-f1")
 
 
 def chart_competitor_detection() -> None:
-    data = load_results("competitor-summary.json")
+    data = load_results("competitors-summary.json")
     results = data["results"]
     positives = data["labeled_tree"]["positives"]
     labels = [
@@ -293,13 +295,13 @@ def chart_competitor_detection() -> None:
         )
     footer(
         fig,
-        "MEASURED  ·  benchmarks/results/competitor-summary.json  ·  path-level NREA 10/10 includes a filename advisory on config/secrets.json",
+        "MEASURED  ·  benchmarks/results/competitors-summary.json  ·  path-level NREA 10/10 includes a filename advisory on config/secrets.json",
     )
     save(fig, "nrea-vs-bla-detection")
 
 
 def chart_competitor_matrix() -> None:
-    data = load_results("competitor-summary.json")
+    data = load_results("competitors-summary.json")
     results = data["results"]
     labels = [
         "NREA\ncategory-aware",
@@ -334,7 +336,7 @@ def chart_competitor_matrix() -> None:
         )
     footer(
         fig,
-        "MEASURED  ·  benchmarks/results/competitor-summary.json  ·  Gitleaks/TruffleHog scored on secrets only  ·  commercial protectors NOT_MEASURED",
+        "MEASURED  ·  benchmarks/results/competitors-summary.json  ·  Gitleaks/TruffleHog scored on secrets only  ·  commercial protectors NOT_MEASURED",
     )
     save(fig, "competitor-matrix-f1")
 
@@ -411,7 +413,7 @@ def chart_vm_resistance() -> None:
 
 
 def chart_file_count_scaling() -> None:
-    data = load_results("performance-scalability.json")
+    data = load_results("scalability-summary.json")
     rows = data["file_count_scaling"]
     labels = [str(row["files"]) for row in rows]
     seconds = [row["scan"]["seconds"]["median"] for row in rows]
@@ -427,15 +429,17 @@ def chart_file_count_scaling() -> None:
             color=TEXT,
             fontsize=9,
         )
+    hundred_k = next(row for row in rows if row["files"] == 100000)
     footer(
         fig,
-        "MEASURED  ·  benchmarks/results/performance-scalability.json  ·  100,000-file scan completed on the measurement VM",
+        "MEASURED  ·  benchmarks/results/scalability-summary.json  ·  "
+        f"100,000-file median {hundred_k['scan']['seconds']['median']} s",
     )
     save(fig, "scan-performance-labelled-corpus", extra_stems=("scalability-100k-files",))
 
 
 def chart_byte_size_scaling() -> None:
-    data = load_results("performance-scalability.json")
+    data = load_results("scalability-summary.json")
     rows = data["byte_size_scaling"]
     labels = [f"{row['bytes'] // (1024 * 1024)} MiB" for row in rows]
     seconds = [row["scan"]["seconds"]["median"] for row in rows]
@@ -451,15 +455,63 @@ def chart_byte_size_scaling() -> None:
             color=TEXT,
             fontsize=10,
         )
+    large = next(row for row in rows if row["bytes"] == 524288000)
     footer(
         fig,
-        "MEASURED  ·  benchmarks/results/performance-scalability.json  ·  500 MiB / 524288000-byte tree completed",
+        "MEASURED  ·  benchmarks/results/scalability-summary.json  ·  "
+        f"500 MiB median {large['scan']['seconds']['median']} s / {large['mib_per_sec']} MiB/s",
     )
     save(fig, "large-build-256mb", extra_stems=("scalability-500mb",))
 
 
+def chart_real_world_oss() -> None:
+    data = load_results("real-world-oss-results.json")
+    aggregate = data["aggregate"]
+    labels = ["Projects scanned", "Complete scans", "Incomplete scans", "Failures"]
+    values = [
+        aggregate["scanned"],
+        aggregate["complete"],
+        aggregate["incomplete"],
+        aggregate["failed"],
+    ]
+    fig, ax = plt.subplots(figsize=(8.8, 4.8), facecolor=BG)
+    bars = ax.bar(labels, values, color=[ORANGE, TEAL, BLUE, MUTED], width=0.62)
+    style_axes(
+        ax,
+        "Real-world public OSS scans (finding counts are not precision/recall)",
+        "Count",
+    )
+    ax.set_ylim(0, max(values) + 12)
+    for bar, value in zip(bars, values):
+        ax.text(
+            bar.get_x() + bar.get_width() / 2,
+            value + 1.5,
+            str(value),
+            ha="center",
+            color=TEXT,
+            fontsize=11,
+        )
+    footer(
+        fig,
+        "MEASURED  ·  benchmarks/results/real-world-oss-results.json  ·  "
+        f"{aggregate['file_count']} files  ·  pinned SHAs in benchmarks/real-world-oss/manifest.json",
+    )
+    save(fig, "real-world-oss-completeness")
+
+
 def write_index() -> None:
-    text = """# NREA benchmark charts
+    scanner = load_results("scanner-corpus-summary.json")
+    metrics = scanner["metrics"]
+    scientific = load_results("scientific-eval-summary.json")
+    totals = scientific_totals(scientific)
+    competitors = load_results("competitors-summary.json")
+    results = competitors["results"]
+    scalability = load_results("scalability-summary.json")
+    hundred_k = next(row for row in scalability["file_count_scaling"] if row["files"] == 100000)
+    large = next(row for row in scalability["byte_size_scaling"] if row["bytes"] == 524288000)
+    oss = load_results("real-world-oss-results.json")["aggregate"]
+    vm = load_results("vm-resistance.json")
+    text = f"""# NREA benchmark charts
 
 These charts are generated from committed MEASURED evidence in
 `benchmarks/results/` by `python3 docs/charts/generate_charts.py`.
@@ -467,7 +519,7 @@ They keep the dark/orange NREA palette. Do not treat public-corpus finding
 counts as precision or recall. Do not treat first-party synthetic scores as
 independent real-world accuracy.
 
-Reproduce from a clone of `main` (`32f688a` or later) after installing
+Reproduce from a clone of `main` (`079da2c` or later) after installing
 matplotlib:
 
 ```bash
@@ -477,34 +529,36 @@ python3 docs/charts/generate_charts.py
 
 Every plotted number is loaded from the cited JSON file. Historical charts
 that previously plotted the 100-program `baseline-summary.json` suite, the
-BLA 3.10.15 14-file tree, or the 256 MiB Windows large-build run have been
-replaced with the v2.0.0 committed results below.
+BLA 3.10.15 14-file tree, or the 256 MiB Windows large-build run plot the
+unified committed `benchmarks/results/` files below.
 
 | Chart | Source file | Fields used |
 |---|---|---|
-| [detection-metrics-synthetic](detection-metrics-synthetic.svg) | `benchmarks/results/scanner-corpus-summary.json` | `metrics.tp` 780, `metrics.fp` 0, `metrics.fn` 37, `metrics.tn` 602 |
-| [scanner-corpus-f1](scanner-corpus-f1.svg) | `benchmarks/results/scanner-corpus-summary.json` | `metrics.precision` 1.0, `metrics.recall` 0.954712, `metrics.f1` 0.976832 |
+| [detection-metrics-synthetic](detection-metrics-synthetic.svg) | `benchmarks/results/scanner-corpus-summary.json` | `metrics.tp` {metrics['tp']}, `metrics.fp` {metrics['fp']}, `metrics.fn` {metrics['fn']}, `metrics.tn` {metrics['tn']} |
+| [scanner-corpus-f1](scanner-corpus-f1.svg) | `benchmarks/results/scanner-corpus-summary.json` | `metrics.precision` {metrics['precision']}, `metrics.recall` {metrics['recall']}, `metrics.f1` {metrics['f1']} |
 | [llm-re-resistance-tiers](llm-re-resistance-tiers.svg) | `benchmarks/results/scientific-eval-summary.json` | per-seed `logic_equivalence.static_extractor` and `runtime_oracle`; 3 seeds × 100 programs |
 | [scientific-eval-3seed](scientific-eval-3seed.svg) | `benchmarks/results/scientific-eval-summary.json` | `evaluations[].seed` and per-seed successes |
-| [nrea-vs-bla-f1](nrea-vs-bla-f1.svg) | `benchmarks/results/competitor-summary.json` | NREA category-aware F1 0.947368, NREA intersection 0.933333, BLA 3.10.16 intersection 0.857143, BLA all-labeled 0.75 |
-| [nrea-vs-bla-detection](nrea-vs-bla-detection.svg) | `benchmarks/results/competitor-summary.json` | `labeled_tree.positives` 10; NREA category-aware TP 9; NREA path-level TP 10; BLA all-labeled TP 6 |
-| [competitor-matrix-f1](competitor-matrix-f1.svg) | `benchmarks/results/competitor-summary.json` | NREA category-aware F1 0.947368; BLA 3.10.16 all-labeled F1 0.75; Gitleaks secrets F1 0.8; TruffleHog secrets F1 `null`, recall 0.0 |
+| [nrea-vs-bla-f1](nrea-vs-bla-f1.svg) | `benchmarks/results/competitors-summary.json` | NREA category-aware F1 {results['nrea']['category_aware']['f1']}, NREA intersection {results['nrea']['intersection']['f1']}, BLA 3.10.16 intersection {results['bla']['intersection']['f1']}, BLA all-labeled {results['bla']['all_labeled']['f1']} |
+| [nrea-vs-bla-detection](nrea-vs-bla-detection.svg) | `benchmarks/results/competitors-summary.json` | `labeled_tree.positives` {competitors['labeled_tree']['positives']}; NREA category-aware TP {results['nrea']['category_aware']['tp']}; NREA path-level TP {results['nrea']['all_labeled']['tp']}; BLA all-labeled TP {results['bla']['all_labeled']['tp']} |
+| [competitor-matrix-f1](competitor-matrix-f1.svg) | `benchmarks/results/competitors-summary.json` | NREA category-aware F1 {results['nrea']['category_aware']['f1']}; BLA 3.10.16 all-labeled F1 {results['bla']['all_labeled']['f1']}; Gitleaks secrets F1 {results['gitleaks']['secrets']['f1']}; TruffleHog secrets F1 `{results['trufflehog']['secrets']['f1']}`, recall {results['trufflehog']['secrets']['recall']} |
 | [public-corpus-findings](public-corpus-findings.svg) | `benchmarks/results/public-corpus.json` | `results[].nrea_findings` and `results[].bla_findings` |
-| [vm-resistance](vm-resistance.svg) | `benchmarks/results/vm-resistance.json` | `unique_opcode_maps` 100, `tamper_rejection_percent` 100.0, `plaintext_leak_count` 0 |
-| [scan-performance-labelled-corpus](scan-performance-labelled-corpus.svg) | `benchmarks/results/performance-scalability.json` | `file_count_scaling[].scan.seconds.median` for 100–100,000 files |
-| [scalability-100k-files](scalability-100k-files.svg) | `benchmarks/results/performance-scalability.json` | same file-count medians; 100,000-file median 1.449567 s |
-| [large-build-256mb](large-build-256mb.svg) | `benchmarks/results/performance-scalability.json` | `byte_size_scaling[].scan.seconds.median` for 10 MiB, 100 MiB, and 500 MiB trees |
-| [scalability-500mb](scalability-500mb.svg) | `benchmarks/results/performance-scalability.json` | 500 MiB (`524288000` bytes) median 1.07048 s |
+| [real-world-oss-completeness](real-world-oss-completeness.svg) | `benchmarks/results/real-world-oss-results.json` | `aggregate.scanned` {oss['scanned']}, `complete` {oss['complete']}, `incomplete` {oss['incomplete']}, `failed` {oss['failed']}, `file_count` {oss['file_count']} |
+| [vm-resistance](vm-resistance.svg) | `benchmarks/results/vm-resistance.json` | `unique_opcode_maps` {vm['unique_opcode_maps']}, `tamper_rejection_percent` {vm['tamper_rejection_percent']}, `plaintext_leak_count` {vm['plaintext_leak_count']} |
+| [scan-performance-labelled-corpus](scan-performance-labelled-corpus.svg) | `benchmarks/results/scalability-summary.json` | `file_count_scaling[].scan.seconds.median` for 100–100,000 files |
+| [scalability-100k-files](scalability-100k-files.svg) | `benchmarks/results/scalability-summary.json` | same file-count medians; 100,000-file median {hundred_k['scan']['seconds']['median']} s |
+| [large-build-256mb](large-build-256mb.svg) | `benchmarks/results/scalability-summary.json` | `byte_size_scaling[].scan.seconds.median` for 10 MiB, 100 MiB, and 500 MiB trees |
+| [scalability-500mb](scalability-500mb.svg) | `benchmarks/results/scalability-summary.json` | 500 MiB (`524288000` bytes) median {large['scan']['seconds']['median']} s |
 
 Headline MEASURED claims those files support:
 
-- Scanner corpus: 60 projects, 1,423 labeled cases, TP 780 / FP 0 / FN 37 / TN 602, F1 0.976832.
-- Scientific eval: three seeds, 300 programs; plaintext static 300/300, obfuscated static 300/300, sealed VM static 0/300, runtime oracle 300/300. External frontier LLMs: `NOT_MEASURED` in `benchmarks/results/external-model-eval.json`.
-- Competitor matrix: BLA 3.10.16, Gitleaks 8.30.1, TruffleHog 3.100.2. NREA category-aware F1 0.947368. Path-level F1 1.00 is inflated by `NREA-ASSET-001` on `config/secrets.json`.
-- Scalability: 100,000-file scan median 1.449567 s; 500 MiB scan median 1.07048 s.
+- Scanner corpus: {scanner['corpus']['project_count']} projects, {scanner['corpus']['labeled_cases']} labeled cases, TP {metrics['tp']} / FP {metrics['fp']} / FN {metrics['fn']} / TN {metrics['tn']}, F1 {metrics['f1']}. Complete scans: {scanner['scan']['complete_projects']} / {scanner['scan']['projects']}. The remaining incomplete scan is `wasm-delta` `bin/truncated.wasm`.
+- Scientific eval: three seeds, 300 programs; plaintext static {totals['tier0_plaintext'][0]}/{totals['tier0_plaintext'][1]}, obfuscated static {totals['tier1_obfuscated'][0]}/{totals['tier1_obfuscated'][1]}, sealed VM static {totals['tier2_nrea_vm'][0]}/{totals['tier2_nrea_vm'][1]}, runtime oracle {totals['runtime_oracle'][0]}/{totals['runtime_oracle'][1]}. External frontier LLMs: `NOT_MEASURED` in `benchmarks/results/external-model-eval.json`.
+- Competitor matrix: BLA 3.10.16, Gitleaks 8.30.1, TruffleHog 3.100.2. NREA category-aware F1 {results['nrea']['category_aware']['f1']}. Path-level F1 1.00 is inflated by `NREA-ASSET-001` on `config/secrets.json`. Commercial protectors: `NOT_MEASURED (no license)`.
+- Real-world public OSS: {oss['scanned']} licensed GitHub repositories, {oss['file_count']} files, {oss['failed']} failures, {oss['complete']}/{oss['scanned']} complete scans. Finding counts are not precision or recall.
+- Scalability: 100,000-file scan median {hundred_k['scan']['seconds']['median']} s ({hundred_k['files_per_sec']} files/s, peak RSS median {hundred_k['scan']['peak_rss_kb']['median']} KiB); 500 MiB scan median {large['scan']['seconds']['median']} s ({large['mib_per_sec']} MiB/s, peak RSS median {large['scan']['peak_rss_kb']['median']} KiB).
 
 The earlier 100-program suite and BLA 3.10.15 comparison remain historical
-MEASURED evidence in other documents. These charts plot the later committed
+MEASURED evidence in other documents. These charts plot the unified committed
 `benchmarks/results/` files.
 """
     (OUT / "README.md").write_text(text, encoding="utf-8")
@@ -519,6 +573,7 @@ def main() -> None:
     chart_competitor_detection()
     chart_competitor_matrix()
     chart_public_corpus()
+    chart_real_world_oss()
     chart_vm_resistance()
     chart_file_count_scaling()
     chart_byte_size_scaling()
