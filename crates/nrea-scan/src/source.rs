@@ -55,6 +55,47 @@ pub fn matches_shipped_source(path: &str, policy: &Policy) -> bool {
         || any_glob(&policy.scan.deny_source_globs, path)
 }
 
+/// True when JavaScript content is a collapsed production bundle rather than
+/// readable source. Filename-only `*.min.js` checks miss fixtures such as
+/// `app.js` that ship a single long minified line plus a sourceMappingURL.
+pub fn looks_like_minified_js(text: &str) -> bool {
+    let mut lines = Vec::new();
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        if trimmed.starts_with("//# sourceMappingURL=")
+            || trimmed.starts_with("//@ sourceMappingURL=")
+            || (trimmed.starts_with("/*# sourceMappingURL=") && trimmed.ends_with("*/"))
+        {
+            continue;
+        }
+        lines.push(trimmed);
+    }
+    if lines.is_empty() {
+        return false;
+    }
+    let joined = lines.join("\n");
+    let longest = lines.iter().map(|line| line.len()).max().unwrap_or(0);
+    let whitespace = joined.chars().filter(|ch| ch.is_whitespace()).count();
+    let ratio = whitespace as f64 / joined.len() as f64;
+    longest >= 120 && ratio <= 0.08 && lines.len() <= 8
+}
+
+/// Content-aware shipped-source check used after a bounded text read.
+pub fn matches_shipped_source_content(path: &str, policy: &Policy, text: Option<&str>) -> bool {
+    if !matches_shipped_source(path, policy) {
+        return false;
+    }
+    if is_javascript_path(path) {
+        if let Some(text) = text {
+            return !looks_like_minified_js(text);
+        }
+    }
+    true
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -73,5 +114,32 @@ mod tests {
         assert!(should_remove_shipped_source("src/game.js"));
         assert!(!should_remove_shipped_source("app.js"));
         assert!(should_remove_shipped_source("scripts/Main.gd"));
+    }
+
+    #[test]
+    fn minified_bundle_content_is_not_readable_source() {
+        let policy = Policy::for_profile(Profile::Standard);
+        let bundle = "const MEMBER_DISCOUNT_RATE=.15;function calculateTotal(t,e){const n=Math.max(0,Math.round(Number(t)||0)),o=e?Math.round(n*MEMBER_DISCOUNT_RATE):0;return{subtotal:n,discount:o,total:n-o}}\"undefined\"!=typeof module&&module.exports&&(module.exports={MEMBER_DISCOUNT_RATE,calculateTotal});\n//# sourceMappingURL=app.js.map\n";
+        assert!(looks_like_minified_js(bundle));
+        assert!(!matches_shipped_source_content(
+            "app.js",
+            &policy,
+            Some(bundle)
+        ));
+        assert!(matches_shipped_source_content(
+            "dist/runtime.js",
+            &policy,
+            Some("export const ready=true;\n")
+        ));
+        assert!(matches_shipped_source_content(
+            "lib/engine.js",
+            &policy,
+            Some("export function engine(){ return 7; }\n")
+        ));
+        assert!(matches_shipped_source_content(
+            "src/app.js",
+            &policy,
+            Some("const MEMBER_DISCOUNT_RATE = 0.15;\nfunction calculateTotal(subtotalCents, isMember) {\n  return subtotalCents;\n}\n")
+        ));
     }
 }

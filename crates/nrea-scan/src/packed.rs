@@ -360,6 +360,13 @@ fn scan_zip(rel: &str, abs: &Path, policy: &Policy) -> Result<PackedAudit, Strin
         }
         budget = budget.saturating_sub(buf.len() as u64);
         let text = String::from_utf8_lossy(&buf);
+        if crate::source::is_javascript_path(&entry) && crate::source::looks_like_minified_js(&text)
+        {
+            let finding_path = format!("{rel}!{entry}");
+            audit.findings.retain(|finding| {
+                !(finding.rule_id == "NREA-SRC-001" && finding.path == finding_path)
+            });
+        }
         audit
             .findings
             .extend(scan_text_secrets(rel, &entry, &text, policy));

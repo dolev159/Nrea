@@ -514,6 +514,20 @@ fn debug_posture_findings(rel: &str, text: &str) -> Vec<Finding> {
         .collect()
 }
 
+fn source_finding(rel: &str, size: u64) -> Finding {
+    Finding {
+        id: format!("NREA-SRC-001:{rel}"),
+        rule_id: "NREA-SRC-001".into(),
+        title: "Source code file shipped in release artifact".into(),
+        severity: Severity::High,
+        category: "source-exposure".into(),
+        path: rel.to_string(),
+        origin: "builtin-scanner".into(),
+        evidence: format!("File matches shipped-source policy ({size}-byte text source)."),
+        remediation: "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository.".into(),
+    }
+}
+
 fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     let policy = shared.policy;
     let mut out = FileInspection::default();
@@ -626,22 +640,12 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
         });
     }
 
-    // Source code exposure.
-    if crate::source::matches_shipped_source(rel, policy) {
-        out.findings.push(Finding {
-            id: format!("NREA-SRC-001:{rel}"),
-            rule_id: "NREA-SRC-001".into(),
-            title: "Source code file shipped in release artifact".into(),
-            severity: Severity::High,
-            category: "source-exposure".into(),
-            path: rel.clone(),
-            origin: "builtin-scanner".into(),
-            evidence: format!(
-                "File matches shipped-source policy ({}-byte text source).",
-                file.size
-            ),
-            remediation: "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository.".into(),
-        });
+    // Source code exposure. Readable JavaScript is confirmed after the bounded
+    // content read so collapsed production bundles are not treated as source.
+    let source_path_match = crate::source::matches_shipped_source(rel, policy);
+    let defer_js_source = source_path_match && crate::source::is_javascript_path(rel);
+    if source_path_match && !defer_js_source {
+        out.findings.push(source_finding(rel, file.size));
     }
 
     // Debug symbols.
@@ -839,6 +843,9 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
                 file.size, policy.limits.max_file_read_bytes
             ),
         });
+        if defer_js_source {
+            out.findings.push(source_finding(rel, file.size));
+        }
     }
     if is_text_like(rel) && file.size > 0 && file.size <= policy.limits.max_file_read_bytes {
         let content = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes);
@@ -847,6 +854,12 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
                 path: rel.clone(),
                 reason: format!("content not inspected: {e}"),
             });
+        }
+        if defer_js_source {
+            let text = content.as_ref().ok().map(String::as_str);
+            if crate::source::matches_shipped_source_content(rel, policy, text) {
+                out.findings.push(source_finding(rel, file.size));
+            }
         }
         if let Ok(text) = content {
             if policy.scan.secret_scan {
@@ -2145,6 +2158,19 @@ mod tests {
         assert!(src.iter().any(|p| p == "scripts/Main.gd"), "{src:?}");
         assert!(src.iter().any(|p| p == "resources/app/main.js"), "{src:?}");
         assert!(!src.iter().any(|p| p == "dist/app.min.js"), "{src:?}");
+        write_file(
+            &rel.join("app.js"),
+            "const MEMBER_DISCOUNT_RATE=.15;function calculateTotal(t,e){const n=Math.max(0,Math.round(Number(t)||0)),o=e?Math.round(n*MEMBER_DISCOUNT_RATE):0;return{subtotal:n,discount:o,total:n-o}}\"undefined\"!=typeof module&&module.exports&&(module.exports={MEMBER_DISCOUNT_RATE,calculateTotal});\n//# sourceMappingURL=app.js.map\n",
+        );
+        let bundled = scan_normalized(&rel, &policy, Some(1));
+        assert!(
+            !bundled
+                .findings
+                .iter()
+                .any(|f| f.rule_id == "NREA-SRC-001" && f.path == "app.js"),
+            "{:?}",
+            bundled.findings
+        );
     }
 
     #[test]
