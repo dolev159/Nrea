@@ -5,6 +5,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+rust-version.workspace = true
 description = "NREA command-line interface: scan, protect, virtualize, verify, and measure reconstruction resistance."
 readme = "../../README.md"
 keywords = ["anti-reverse-engineering", "integrity", "games", "security"]

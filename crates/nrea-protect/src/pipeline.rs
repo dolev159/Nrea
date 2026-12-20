@@ -295,11 +295,10 @@ impl Drop for DirCleanup {
     }
 }
 
-fn predicted_remaining(
+pub fn predicted_remaining_findings(
     before: &ScanReport,
     actions: &[ProtectionAction],
-    policy: &Policy,
-) -> SeverityCounts {
+) -> Vec<nrea_core::model::Finding> {
     let removed: std::collections::BTreeSet<&str> = actions
         .iter()
         .filter(|a| a.kind == "remove" || a.kind == "archive")
@@ -310,7 +309,7 @@ fn predicted_remaining(
         .filter(|a| a.kind == "strip_inline_map")
         .map(|a| a.path.as_str())
         .collect();
-    let remaining: Vec<_> = before
+    before
         .findings
         .iter()
         .filter(|f| {
@@ -319,7 +318,15 @@ fn predicted_remaining(
                 && f.rule_id != "NREA-INT-001"
         })
         .cloned()
-        .collect();
+        .collect()
+}
+
+fn predicted_remaining(
+    before: &ScanReport,
+    actions: &[ProtectionAction],
+    policy: &Policy,
+) -> SeverityCounts {
+    let remaining = predicted_remaining_findings(before, actions);
     let mut counts = SeverityCounts::from_findings(&remaining);
     if !policy.protect.write_manifest {
         // Missing-manifest finding would remain.

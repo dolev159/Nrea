@@ -1,11 +1,11 @@
 //! Decoded-bytecode interpreter for flattened, integrity-checked modules.
 
-use crate::compile::{decode_function, DecodedInst, EncodedFunction, EncodedProgram};
+use crate::compile::{decode_function, DecodedInst, EncodedProgram};
 use crate::guards::enforce_runtime;
 use crate::ir::{
     initial_memory, mem_copy, mem_fill, mem_grow, mem_load, mem_store, pop_addr, pop_usize, Value,
 };
-use crate::opcode::MAX_CALL_DEPTH;
+use crate::opcode::{check_jump, MAX_CALL_DEPTH, MAX_STEPS};
 
 #[derive(Default)]
 pub struct RunOptions {
@@ -33,7 +33,8 @@ pub fn run_encoded(
         .iter()
         .position(|f| f.name == func)
         .ok_or_else(|| format!("unknown function '{func}'"))?;
-    let mut frames = vec![make_frame(program, idx as u16, args)?];
+    let decoded_fns = decode_all(program)?;
+    let mut frames = vec![make_frame(program, &decoded_fns, idx as u16, args)?];
     let mut memory = if program.memory.is_empty() {
         initial_memory(&crate::ir::Program {
             functions: Vec::new(),
@@ -48,7 +49,6 @@ pub fn run_encoded(
         program.memory.clone()
     };
     let mut steps = 0usize;
-    const MAX_STEPS: usize = 2_000_000;
     loop {
         steps += 1;
         if steps > MAX_STEPS {
@@ -69,7 +69,7 @@ pub fn run_encoded(
             continue;
         }
         let pc = frames[fi].pc;
-        let inst = frames[fi].decoded[pc].clone();
+        let inst = frames[fi].decoded[pc];
         match inst {
             DecodedInst::Nop => frames[fi].pc += 1,
             DecodedInst::HostCheck => {
@@ -185,11 +185,15 @@ pub fn run_encoded(
                 frames[fi].stack.push(Value::I64(i64::from(r)));
                 frames[fi].pc += 1;
             }
-            DecodedInst::Jmp(t) => frames[fi].pc = t,
+            DecodedInst::Jmp(t) => {
+                let len = frames[fi].decoded.len();
+                frames[fi].pc = check_jump(t, len)?;
+            }
             DecodedInst::Jz(t) => {
                 let v = frames[fi].stack.pop().ok_or("stack underflow on jz")?;
                 if !v.truthy()? {
-                    frames[fi].pc = t;
+                    let len = frames[fi].decoded.len();
+                    frames[fi].pc = check_jump(t, len)?;
                 } else {
                     frames[fi].pc += 1;
                 }
@@ -197,7 +201,8 @@ pub fn run_encoded(
             DecodedInst::Jnz(t) => {
                 let v = frames[fi].stack.pop().ok_or("stack underflow on jnz")?;
                 if v.truthy()? {
-                    frames[fi].pc = t;
+                    let len = frames[fi].decoded.len();
+                    frames[fi].pc = check_jump(t, len)?;
                 } else {
                     frames[fi].pc += 1;
                 }
@@ -216,7 +221,7 @@ pub fn run_encoded(
                 }
                 call_args.reverse();
                 frames[fi].pc += 1;
-                frames.push(make_frame(program, target, &call_args)?);
+                frames.push(make_frame(program, &decoded_fns, target, &call_args)?);
             }
             DecodedInst::Ret => {
                 let name = program.functions[frames[fi].func as usize].name.clone();
@@ -265,7 +270,8 @@ pub fn run_encoded(
                     .find(|(id, _)| *id == state)
                     .map(|(_, pc)| *pc as usize)
                     .ok_or_else(|| format!("unknown dispatcher state {state}"))?;
-                frames[fi].pc = target;
+                let len = frames[fi].decoded.len();
+                frames[fi].pc = check_jump(target, len)?;
             }
             DecodedInst::Load8 => {
                 let addr = pop_addr(&mut frames[fi].stack)?;
@@ -354,8 +360,31 @@ pub fn run_encoded(
     }
 }
 
-fn make_frame(program: &EncodedProgram, idx: u16, args: &[Value]) -> Result<Frame, String> {
-    let func: &EncodedFunction = program
+fn decode_all(program: &EncodedProgram) -> Result<Vec<Vec<DecodedInst>>, String> {
+    let mut decoded = Vec::with_capacity(program.functions.len());
+    for func in &program.functions {
+        let insts = decode_function(func, &program.map, &program.seed)?;
+        let len = insts.len();
+        for inst in &insts {
+            match inst {
+                DecodedInst::Jmp(t) | DecodedInst::Jz(t) | DecodedInst::Jnz(t) => {
+                    check_jump(*t, len)?;
+                }
+                _ => {}
+            }
+        }
+        decoded.push(insts);
+    }
+    Ok(decoded)
+}
+
+fn make_frame(
+    program: &EncodedProgram,
+    decoded_fns: &[Vec<DecodedInst>],
+    idx: u16,
+    args: &[Value],
+) -> Result<Frame, String> {
+    let func = program
         .functions
         .get(idx as usize)
         .ok_or_else(|| format!("function index {idx} out of range"))?;
@@ -367,7 +396,10 @@ fn make_frame(program: &EncodedProgram, idx: u16, args: &[Value]) -> Result<Fram
             args.len()
         ));
     }
-    let decoded = decode_function(func, &program.map, &program.seed)?;
+    let decoded = decoded_fns
+        .get(idx as usize)
+        .cloned()
+        .ok_or_else(|| format!("function index {idx} out of range"))?;
     let mut locals = vec![Value::I64(0); func.locals.max(func.arity) as usize];
     for (i, arg) in args.iter().enumerate() {
         if i < locals.len() {

@@ -327,10 +327,12 @@ fn audit_archive<R: Read + Seek>(
             "central directory contains duplicate entry names; duplicate entries are ambiguous across ZIP readers"
                 .into(),
         );
-    } else if total_entries <= MAX_JAR_ENTRIES {
+    } else {
         // Detects overlapping entries, local/central header mismatches, and
         // unlisted local headers hidden between entries. The archive is
-        // already bounded by MAX_ARCHIVE_BYTES before this runs.
+        // already bounded by MAX_ARCHIVE_BYTES before this runs. Validation
+        // still runs when the entry-inspection cap is exceeded so oversized
+        // archives cannot skip consistency checks.
         if let Err(e) = archive.validate_header_consistency() {
             audit.incomplete = true;
             audit.notes.push(format!(

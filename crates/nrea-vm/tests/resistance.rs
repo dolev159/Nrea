@@ -1,13 +1,14 @@
 //! Equivalence, fail-closed tamper, and static-inspection resistance tests.
 
 use ed25519_dalek::SigningKey;
+use getrandom::SysRng;
 use nrea_vm::dsl::compile_dsl;
 use nrea_vm::ir::{eval_program, Value};
 use nrea_vm::js::compile_js;
 use nrea_vm::module::{compile_source, module_contains, open_module, run_module, seal_program};
 use nrea_vm::runtime::RunOptions;
 use nrea_vm::wasm::{compile_wasm, encode_i32_binop_module, encode_license_wasm};
-use rand_core::OsRng;
+use rand_core::UnwrapErr;
 use std::path::Path;
 
 const LICENSE_DSL: &str = r#"
@@ -30,7 +31,7 @@ fn loot_tier(score) {
 "#;
 
 fn sign_key() -> SigningKey {
-    SigningKey::generate(&mut OsRng)
+    SigningKey::generate(&mut UnwrapErr(SysRng))
 }
 
 #[test]

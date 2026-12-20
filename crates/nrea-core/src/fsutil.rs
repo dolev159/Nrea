@@ -60,13 +60,40 @@ pub fn sha256_file(path: &Path) -> NreaResult<(String, u64)> {
     Ok((hex::encode(h.finalize()), total))
 }
 
-/// Read at most `max_bytes` of a file as lossy UTF-8 text.
+/// Read a regular file as lossy UTF-8 text, failing closed when the file
+/// exceeds `max_bytes` or is a symlink/reparse point.
 pub fn read_text_bounded(path: &Path, max_bytes: u64) -> NreaResult<String> {
+    reject_link_components(path).map_err(|e| format!("read {}: {e}", path.display()))?;
+    let link_meta =
+        fs::symlink_metadata(path).map_err(|e| format!("stat {}: {e}", path.display()))?;
+    if is_link_or_reparse(&link_meta) {
+        return Err(format!(
+            "refusing to read symlink or reparse point: {}",
+            path.display()
+        ));
+    }
+    if !link_meta.is_file() {
+        return Err(format!("not a regular file: {}", path.display()));
+    }
+    if link_meta.len() > max_bytes {
+        return Err(format!(
+            "file {} exceeds size limit ({} bytes)",
+            path.display(),
+            max_bytes
+        ));
+    }
     let f = File::open(path).map_err(|e| format!("open {}: {e}", path.display()))?;
     let mut buf = Vec::new();
-    f.take(max_bytes)
+    f.take(max_bytes.saturating_add(1))
         .read_to_end(&mut buf)
         .map_err(|e| format!("read {}: {e}", path.display()))?;
+    if buf.len() as u64 > max_bytes {
+        return Err(format!(
+            "file {} exceeds size limit ({} bytes)",
+            path.display(),
+            max_bytes
+        ));
+    }
     Ok(String::from_utf8_lossy(&buf).into_owned())
 }
 
@@ -757,5 +784,60 @@ mod tests {
         res.unreadable = 0;
         res.truncated = true;
         assert!(res.is_partial());
+    }
+
+    #[test]
+    fn read_text_bounded_fails_closed_on_oversize_and_non_files() {
+        let base = std::env::temp_dir().join(format!(
+            "nrea-core-read-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        fs::create_dir_all(&base).unwrap();
+        let path = base.join("note.txt");
+        fs::write(&path, b"abcdef").unwrap();
+        assert_eq!(read_text_bounded(&path, 6).unwrap(), "abcdef");
+        let err = read_text_bounded(&path, 5).unwrap_err();
+        assert!(err.contains("exceeds size limit"), "{err}");
+        let err = read_text_bounded(&base, 100).unwrap_err();
+        assert!(err.contains("not a regular file"), "{err}");
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn read_text_bounded_property_never_returns_truncated_oversize() {
+        let base = std::env::temp_dir().join(format!(
+            "nrea-core-read-prop-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        fs::create_dir_all(&base).unwrap();
+        let mut seed = 0x9E37_79B9_7F4A_7C15u64;
+        for i in 0..64 {
+            seed ^= seed >> 12;
+            seed ^= seed << 25;
+            seed ^= seed >> 27;
+            let len = (seed % 48) as usize;
+            let max = seed % 32;
+            let path = base.join(format!("f{i}.txt"));
+            fs::write(&path, vec![b'a'; len]).unwrap();
+            match read_text_bounded(&path, max) {
+                Ok(text) => {
+                    assert!(len as u64 <= max, "accepted oversize file");
+                    assert_eq!(text.len(), len);
+                }
+                Err(err) => {
+                    assert!(len as u64 > max, "rejected in-limit file: {err}");
+                    assert!(err.contains("exceeds size limit"), "{err}");
+                }
+            }
+        }
+        let _ = fs::remove_dir_all(&base);
     }
 }

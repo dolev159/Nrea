@@ -86,8 +86,15 @@ fn task_eval(root: &Path, task: &AiTask, policy: &Policy) -> (bool, String) {
     };
     let walked = match walk(root, &opts) {
         Ok(w) => w,
-        Err(e) => return (false, format!("walk error: {e}")),
+        Err(e) => return (true, format!("walk error: {e}")),
     };
+    if walked.is_partial() {
+        return (
+            true,
+            "incomplete walk: policy limits or unreadable entries prevented a complete exposure check"
+                .into(),
+        );
+    }
     let files: Vec<_> = walked
         .files
         .into_iter()
@@ -128,15 +135,26 @@ fn task_eval(root: &Path, task: &AiTask, policy: &Policy) -> (bool, String) {
             }
             let mut hits = Vec::new();
             for f in &files {
-                if f.size > policy.limits.max_file_read_bytes {
-                    continue;
-                }
                 if !is_text_like(&f.rel) {
                     continue;
                 }
-                if let Ok(text) = read_text_bounded(&f.abs, policy.limits.max_file_read_bytes) {
-                    if text.contains(&marker) {
-                        hits.push(f.rel.clone());
+                if f.size > policy.limits.max_file_read_bytes {
+                    return (
+                        true,
+                        format!(
+                            "incomplete marker check: '{}' exceeds max_file_read_bytes {}",
+                            f.rel, policy.limits.max_file_read_bytes
+                        ),
+                    );
+                }
+                match read_text_bounded(&f.abs, policy.limits.max_file_read_bytes) {
+                    Ok(text) => {
+                        if text.contains(&marker) {
+                            hits.push(f.rel.clone());
+                        }
+                    }
+                    Err(e) => {
+                        return (true, format!("incomplete marker check: {e}"));
                     }
                 }
             }

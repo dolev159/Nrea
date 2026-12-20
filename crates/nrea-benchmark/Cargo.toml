@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+rust-version.workspace = true
 description = "Functional, performance, and AI Shield reconstruction-resistance benchmark harness for NREA."
 
 [dependencies]

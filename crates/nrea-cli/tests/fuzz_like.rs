@@ -848,3 +848,56 @@ fn fuzz_policy_validate_random_malformed_fields() {
         }
     }
 }
+
+#[test]
+fn fuzz_malformed_vm_modules_and_scan_formats_never_panic() {
+    let work = TempDir::new("vm-format");
+    let mut rng = Rng::new(0xC0FFEE_u64);
+    for i in 0..24 {
+        let path = work.path.join(format!("mod-{i}.nreavm"));
+        let bytes = if i % 3 == 0 {
+            let max_len = 1 + rng.below(512);
+            random_bytes(&mut rng, max_len)
+        } else if i % 3 == 1 {
+            let mut b = b"NREAVM1\n".to_vec();
+            let max_len = rng.below(256);
+            b.extend(random_bytes(&mut rng, max_len));
+            b
+        } else {
+            Vec::new()
+        };
+        fs::write(&path, bytes).unwrap();
+        let inspect = run(&["--no-config", "vm", "inspect", path.to_str().unwrap()]);
+        assert_clean_exit(&inspect, &format!("vm inspect {i}"));
+        let run_out = run(&[
+            "--no-config",
+            "vm",
+            "run",
+            path.to_str().unwrap(),
+            "--func",
+            "main",
+        ]);
+        assert_clean_exit(&run_out, &format!("vm run {i}"));
+    }
+
+    let fixture = work.path.join("release");
+    fs::create_dir_all(fixture.join("src")).unwrap();
+    fs::write(fixture.join("src/main.c"), b"int x;\n").unwrap();
+    for format in ["json", "sarif", "html", "xml", ""] {
+        let output = work.path.join(format!("scan-{format}.out"));
+        let mut args = vec![
+            "--no-config".to_string(),
+            "scan".to_string(),
+            fixture.to_string_lossy().into_owned(),
+            "--format".to_string(),
+            format.to_string(),
+        ];
+        if format == "sarif" || format == "html" {
+            args.push("--output".into());
+            args.push(output.to_string_lossy().into_owned());
+        }
+        let arg_refs: Vec<&str> = args.iter().map(String::as_str).collect();
+        let out = run(&arg_refs);
+        assert_clean_exit(&out, &format!("scan format {format:?}"));
+    }
+}

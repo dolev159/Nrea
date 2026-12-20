@@ -581,7 +581,15 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     // not JavaScript source maps, and must not be archived or removed.
     if path_has_extension(rel, &policy.scan.source_map_extensions) {
         let mut source_map_finding: Option<Finding> = None;
-        if let Ok(text) = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes) {
+        if file.size > policy.limits.max_file_read_bytes {
+            out.content_skipped = Some(SkippedItem {
+                path: rel.clone(),
+                reason: format!(
+                    "source map content not inspected: {} bytes exceeds max_file_read_bytes {}",
+                    file.size, policy.limits.max_file_read_bytes
+                ),
+            });
+        } else if let Ok(text) = read_text_bounded(&file.abs, policy.limits.max_file_read_bytes) {
             let cleaned = text.trim_start_matches(|c: char| c.is_whitespace() || c == '\u{feff}');
             let (value_opt, duplicate_keys, parse_failed) = match parse_unique_json(cleaned) {
                 Ok(v) => (Some(v), false, false),
@@ -1194,7 +1202,7 @@ fn scan_directory_with_worker_limit(
                 "No .pak archives present; Unreal pak index inspection did not run for this release.".into()
             } else if unreal_truncated || unreal_incomplete {
                 format!(
-                    "Audited {} Unreal pak archive(s) ({} entries; {} archive(s) could not be inspected); bounds or format errors made pak results incomplete. Path/metadata findings only; archive contents are not extracted or rewritten.",
+                    "Audited {} Unreal pak archive(s) ({} entries; {} archive(s) could not be inspected); bounds, format errors, or uninspected compressed/encrypted entries made pak results incomplete. Path/metadata findings only; archive contents are not extracted or rewritten.",
                     unreal_paks_scanned, unreal_entries, unreal_failures
                 )
             } else {

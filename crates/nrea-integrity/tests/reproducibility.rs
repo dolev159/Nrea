@@ -1,8 +1,9 @@
 use ed25519_dalek::SigningKey;
+use getrandom::SysRng;
 use nrea_core::METADATA_PREFIX;
 use nrea_integrity::manifest::default_walk_opts;
 use nrea_integrity::{build_manifest, canonical_manifest_bytes, sign_manifest, write_manifest};
-use rand_core::{OsRng, RngCore};
+use rand_core::{Rng, UnwrapErr};
 use std::fs;
 use std::path::PathBuf;
 
@@ -27,10 +28,11 @@ fn creation_order_and_hash_strategy_do_not_change_signed_inventory() {
         ("assets/scene 10.txt", b"hello\n"),
         ("assets/scene 2.txt", b"hello\n"),
     ];
-    let key = SigningKey::generate(&mut OsRng);
+    let mut rng = UnwrapErr(SysRng);
+    let key = SigningKey::generate(&mut rng);
     let mut signatures = Vec::new();
     for compute_hashes in [false, true] {
-        let path = std::env::temp_dir().join(format!("nrea-contract-{}", OsRng.next_u64()));
+        let path = std::env::temp_dir().join(format!("nrea-contract-{}", rng.next_u64()));
         fs::create_dir(&path).unwrap();
         let root = Release(path.canonicalize().unwrap());
         let mut options = default_walk_opts();

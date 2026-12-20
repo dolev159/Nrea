@@ -2,4 +2,6 @@
 
 pub mod pipeline;
 
-pub use pipeline::{plan_actions, protect_release, ProtectOptions, ProtectOutcome};
+pub use pipeline::{
+    plan_actions, predicted_remaining_findings, protect_release, ProtectOptions, ProtectOutcome,
+};

@@ -21,7 +21,7 @@ pub use guards::{debugger_present, enforce_runtime, sha256_hex, verify_checksum}
 pub use ir::{eval_program, Program, Value};
 pub use module::{
     compile_file, compile_source, module_contains, module_sha256, open_module, run_module,
-    seal_program, unprotected_eval, CompiledModule, MODULE_MAGIC,
+    seal_program, unprotected_eval, CompiledModule, MAX_MODULE_BYTES, MODULE_MAGIC,
 };
 pub use native::{
     harden_native_release, verify_native_release, NativeIntegrityManifest, NATIVE_MANIFEST_FILE,

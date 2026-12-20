@@ -2,7 +2,8 @@
 
 use crate::ir::{Function, Inst, Program};
 use crate::opcode::{xor_imm64, Op, OpcodeMap};
-use rand_core::{OsRng, RngCore};
+use getrandom::SysRng;
+use rand_core::{Rng, UnwrapErr};
 
 #[derive(Debug, Clone)]
 pub struct EncodedProgram {
@@ -24,7 +25,7 @@ pub struct EncodedFunction {
 
 pub fn encode_program(program: &Program) -> Result<EncodedProgram, String> {
     let mut seed = [0u8; 32];
-    OsRng.fill_bytes(&mut seed);
+    UnwrapErr(SysRng).fill_bytes(&mut seed);
     let map = OpcodeMap::random();
     let mut dispatch_tables = Vec::new();
     let mut functions = Vec::new();
@@ -86,10 +87,11 @@ fn flatten_function(
     blocks.push((start, func.code.len()));
 
     let mut state_ids = Vec::new();
+    let mut rng = UnwrapErr(SysRng);
     for _ in 0..blocks.len() {
-        let mut id = OsRng.next_u64() | 1;
+        let mut id = rng.next_u64() | 1;
         while state_ids.contains(&id) {
-            id = OsRng.next_u64() | 1;
+            id = rng.next_u64() | 1;
         }
         state_ids.push(id);
     }
@@ -385,7 +387,7 @@ pub fn decode_function(
     Ok(out)
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 pub enum DecodedInst {
     Nop,
     Halt,

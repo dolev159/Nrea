@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+rust-version.workspace = true
 description = "JSON, SARIF 2.1.0, and self-contained HTML reporting for NREA."
 
 [dependencies]

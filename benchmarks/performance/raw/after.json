@@ -1,0 +1,1300 @@
+{
+  "schema_version": "1.0",
+  "label": "after",
+  "measured_utc": "2026-12-19T23:57:26Z",
+  "binary": "/agent/repos/Nrea/target/release/nrea",
+  "git_head": "c124bc48414fc299e5226a1e8824e1537e0f630f",
+  "machine": {
+    "hostname": "cursor",
+    "os": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "system": "Linux",
+    "release": "6.12.120+",
+    "machine": "x86_64",
+    "python": "3.12.3",
+    "cpu_model": "Intel(R) Xeon(R) Processor",
+    "cpu_count": 4,
+    "mem_total_kb": 16387308,
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+  },
+  "runs": 5,
+  "startup": {
+    "runs": 7,
+    "wall_seconds_min": 0.0012363979999463481,
+    "wall_seconds_median": 0.0012597439999808557,
+    "wall_seconds_mean": 0.0013090192856972343,
+    "wall_seconds_max": 0.001610279000033188,
+    "peak_rss_kb_max": 18156,
+    "peak_rss_kb_median": 18156,
+    "cpu_utilization_median": 0.7477709757016627,
+    "exit_codes": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "command": "nrea --no-config --version",
+    "samples": [
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "--version"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.001610279000033188,
+        "cpu_seconds": 0.001287,
+        "cpu_utilization": 0.7992403800667306,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 11,
+        "stderr_bytes": 0,
+        "stdout_tail": "nrea 1.2.0\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "--version"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0012926399999741989,
+        "cpu_seconds": 0.001067,
+        "cpu_utilization": 0.8254425052770279,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 11,
+        "stderr_bytes": 0,
+        "stdout_tail": "nrea 1.2.0\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "--version"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0012597439999808557,
+        "cpu_seconds": 0.0009419999999999999,
+        "cpu_utilization": 0.7477709757016627,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 11,
+        "stderr_bytes": 0,
+        "stdout_tail": "nrea 1.2.0\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "--version"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.001246504999926401,
+        "cpu_seconds": 0.0009109999999999999,
+        "cpu_utilization": 0.7308434382965084,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 11,
+        "stderr_bytes": 0,
+        "stdout_tail": "nrea 1.2.0\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "--version"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0012400119999256276,
+        "cpu_seconds": 0.0008839999999999999,
+        "cpu_utilization": 0.7128963268524979,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 11,
+        "stderr_bytes": 0,
+        "stdout_tail": "nrea 1.2.0\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "--version"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0012363979999463481,
+        "cpu_seconds": 0.00089,
+        "cpu_utilization": 0.7198329340864514,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 11,
+        "stderr_bytes": 0,
+        "stdout_tail": "nrea 1.2.0\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "--version"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0012775570000940206,
+        "cpu_seconds": 0.001057,
+        "cpu_utilization": 0.8273603447221619,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 11,
+        "stderr_bytes": 0,
+        "stdout_tail": "nrea 1.2.0\n",
+        "stderr_tail": ""
+      }
+    ]
+  },
+  "scans": {
+    "small": {
+      "runs": 5,
+      "wall_seconds_min": 0.0034702119999110437,
+      "wall_seconds_median": 0.0035447889999886684,
+      "wall_seconds_mean": 0.003741763599964543,
+      "wall_seconds_max": 0.0045574910000141244,
+      "peak_rss_kb_max": 18156,
+      "peak_rss_kb_median": 18156,
+      "cpu_utilization_median": 1.1035917793731884,
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "artifact": "/agent/repos/Nrea/fixtures/generic-release",
+      "artifact_files": 11,
+      "artifact_bytes": 2605,
+      "throughput_files_per_s": 3103.14661889189,
+      "throughput_mib_per_s": 0.7008376504909666,
+      "json_output_bytes_median": 13500,
+      "json_overhead_ratio": 5.182341650671785,
+      "samples": [
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/agent/repos/Nrea/fixtures/generic-release",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-generic-release-0.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.0045574910000141244,
+          "cpu_seconds": 0.004102,
+          "cpu_utilization": 0.9000566320344433,
+          "peak_rss_kb": 18156,
+          "stdout_bytes": 109,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 11 files (2605 bytes) in 'generic-release': 7 findings (critical 0, high 3, medium 3, low 1, info 0)\n",
+          "stderr_tail": ""
+        },
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/agent/repos/Nrea/fixtures/generic-release",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-generic-release-1.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.0036323439999250695,
+          "cpu_seconds": 0.004091,
+          "cpu_utilization": 1.1262699788578372,
+          "peak_rss_kb": 18156,
+          "stdout_bytes": 109,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 11 files (2605 bytes) in 'generic-release': 7 findings (critical 0, high 3, medium 3, low 1, info 0)\n",
+          "stderr_tail": ""
+        },
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/agent/repos/Nrea/fixtures/generic-release",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-generic-release-2.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.0034702119999110437,
+          "cpu_seconds": 0.003988,
+          "cpu_utilization": 1.1492093278745592,
+          "peak_rss_kb": 18156,
+          "stdout_bytes": 109,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 11 files (2605 bytes) in 'generic-release': 7 findings (critical 0, high 3, medium 3, low 1, info 0)\n",
+          "stderr_tail": ""
+        },
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/agent/repos/Nrea/fixtures/generic-release",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-generic-release-3.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.0035447889999886684,
+          "cpu_seconds": 0.003912,
+          "cpu_utilization": 1.1035917793731884,
+          "peak_rss_kb": 18156,
+          "stdout_bytes": 109,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 11 files (2605 bytes) in 'generic-release': 7 findings (critical 0, high 3, medium 3, low 1, info 0)\n",
+          "stderr_tail": ""
+        },
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/agent/repos/Nrea/fixtures/generic-release",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-generic-release-4.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.0035039819999838073,
+          "cpu_seconds": 0.0038039999999999997,
+          "cpu_utilization": 1.0856220151866016,
+          "peak_rss_kb": 18156,
+          "stdout_bytes": 109,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 11 files (2605 bytes) in 'generic-release': 7 findings (critical 0, high 3, medium 3, low 1, info 0)\n",
+          "stderr_tail": ""
+        }
+      ]
+    },
+    "medium": {
+      "runs": 5,
+      "wall_seconds_min": 0.009636085000011008,
+      "wall_seconds_median": 0.00968278300001657,
+      "wall_seconds_mean": 0.00989132980002978,
+      "wall_seconds_max": 0.010659441000143488,
+      "peak_rss_kb_max": 18156,
+      "peak_rss_kb_median": 18156,
+      "cpu_utilization_median": 2.1299106431685226,
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "artifact": "/tmp/nrea-perf-35g4je17/medium",
+      "artifact_files": 401,
+      "artifact_bytes": 819267,
+      "throughput_files_per_s": 41413.71339203964,
+      "throughput_mib_per_s": 80.69104679696551,
+      "json_output_bytes_median": 104431,
+      "json_overhead_ratio": 0.12746882274032764,
+      "samples": [
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/tmp/nrea-perf-35g4je17/medium",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-medium-0.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.010659441000143488,
+          "cpu_seconds": 0.021977999999999998,
+          "cpu_utilization": 2.0618341993453644,
+          "peak_rss_kb": 18156,
+          "stdout_bytes": 103,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+          "stderr_tail": ""
+        },
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/tmp/nrea-perf-35g4je17/medium",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-medium-1.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.009814329999926485,
+          "cpu_seconds": 0.020912999999999998,
+          "cpu_utilization": 2.130863747210115,
+          "peak_rss_kb": 18156,
+          "stdout_bytes": 103,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+          "stderr_tail": ""
+        },
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/tmp/nrea-perf-35g4je17/medium",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-medium-2.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.00968278300001657,
+          "cpu_seconds": 0.020516,
+          "cpu_utilization": 2.1188123290550753,
+          "peak_rss_kb": 18156,
+          "stdout_bytes": 103,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+          "stderr_tail": ""
+        },
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/tmp/nrea-perf-35g4je17/medium",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-medium-3.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.009636085000011008,
+          "cpu_seconds": 0.020524,
+          "cpu_utilization": 2.1299106431685226,
+          "peak_rss_kb": 18156,
+          "stdout_bytes": 103,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+          "stderr_tail": ""
+        },
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/tmp/nrea-perf-35g4je17/medium",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-medium-4.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.009664010000051348,
+          "cpu_seconds": 0.020742999999999998,
+          "cpu_utilization": 2.1464174809307712,
+          "peak_rss_kb": 18156,
+          "stdout_bytes": 103,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+          "stderr_tail": ""
+        }
+      ]
+    },
+    "large": {
+      "runs": 3,
+      "wall_seconds_min": 0.08502524599998651,
+      "wall_seconds_median": 0.08600656199996592,
+      "wall_seconds_mean": 0.08717660366664859,
+      "wall_seconds_max": 0.09049800299999333,
+      "peak_rss_kb_max": 18344,
+      "peak_rss_kb_median": 18344,
+      "cpu_utilization_median": 2.5366583473340873,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "artifact": "/tmp/nrea-perf-35g4je17/large",
+      "artifact_files": 4001,
+      "artifact_bytes": 16384067,
+      "throughput_files_per_s": 46519.70625219952,
+      "throughput_mib_per_s": 181.6729274236702,
+      "json_output_bytes_median": 975637,
+      "json_overhead_ratio": 0.05954791322569665,
+      "samples": [
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/tmp/nrea-perf-35g4je17/large",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-large-0.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.09049800299999333,
+          "cpu_seconds": 0.223705,
+          "cpu_utilization": 2.471932999449905,
+          "peak_rss_kb": 18344,
+          "stdout_bytes": 105,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 4001 files (16384067 bytes) in 'large': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+          "stderr_tail": ""
+        },
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/tmp/nrea-perf-35g4je17/large",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-large-1.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.08600656199996592,
+          "cpu_seconds": 0.21892,
+          "cpu_utilization": 2.545387176388782,
+          "peak_rss_kb": 18344,
+          "stdout_bytes": 105,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 4001 files (16384067 bytes) in 'large': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+          "stderr_tail": ""
+        },
+        {
+          "argv": [
+            "/agent/repos/Nrea/target/release/nrea",
+            "--no-config",
+            "scan",
+            "/tmp/nrea-perf-35g4je17/large",
+            "--json",
+            "/tmp/nrea-perf-35g4je17/scan-large-2.json",
+            "--fail-on",
+            "critical"
+          ],
+          "exit_code": 0,
+          "wall_seconds": 0.08502524599998651,
+          "cpu_seconds": 0.21567999999999998,
+          "cpu_utilization": 2.5366583473340873,
+          "peak_rss_kb": 18344,
+          "stdout_bytes": 105,
+          "stderr_bytes": 0,
+          "stdout_tail": "scanned 4001 files (16384067 bytes) in 'large': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+          "stderr_tail": ""
+        }
+      ]
+    }
+  },
+  "protect_verify": {
+    "protect": {
+      "runs": 3,
+      "wall_seconds_min": 0.00580823500013139,
+      "wall_seconds_median": 0.005823985999995784,
+      "wall_seconds_mean": 0.005829052000080992,
+      "wall_seconds_max": 0.005854935000115802,
+      "peak_rss_kb_max": 18156,
+      "peak_rss_kb_median": 18156,
+      "cpu_utilization_median": 1.0844946872599865,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ]
+    },
+    "verify": {
+      "runs": 3,
+      "wall_seconds_min": 0.0012981899999431334,
+      "wall_seconds_median": 0.0013129750000189233,
+      "wall_seconds_mean": 0.0013100476666447018,
+      "wall_seconds_max": 0.0013189779999720486,
+      "peak_rss_kb_max": 18156,
+      "peak_rss_kb_median": 18156,
+      "cpu_utilization_median": 0.8847759401784796,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ]
+    },
+    "output_overhead": [
+      {
+        "output_bytes": 6255,
+        "source_bytes": 2605,
+        "delta_bytes": 3650,
+        "ratio": 2.401151631477927
+      },
+      {
+        "output_bytes": 6255,
+        "source_bytes": 2605,
+        "delta_bytes": 3650,
+        "ratio": 2.401151631477927
+      },
+      {
+        "output_bytes": 6255,
+        "source_bytes": 2605,
+        "delta_bytes": 3650,
+        "ratio": 2.401151631477927
+      }
+    ],
+    "protect_samples": [
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "protect",
+          "/agent/repos/Nrea/fixtures/generic-release",
+          "--output",
+          "/tmp/nrea-perf-35g4je17/protect-generic-release-0"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.00580823500013139,
+        "cpu_seconds": 0.006299,
+        "cpu_utilization": 1.0844946872599865,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 213,
+        "stderr_bytes": 0,
+        "stdout_tail": "protected 'generic-release' -> 'protect-generic-release-0': copied 5 files (1034 bytes), removed 3, archived 3, manifest written: true, signed: false\nfindings: 7 -> 0 (critical 0, high 0, medium 0, low 0, info 0)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "protect",
+          "/agent/repos/Nrea/fixtures/generic-release",
+          "--output",
+          "/tmp/nrea-perf-35g4je17/protect-generic-release-1"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.005823985999995784,
+        "cpu_seconds": 0.0063679999999999995,
+        "cpu_utilization": 1.0934092217949372,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 213,
+        "stderr_bytes": 0,
+        "stdout_tail": "protected 'generic-release' -> 'protect-generic-release-1': copied 5 files (1034 bytes), removed 3, archived 3, manifest written: true, signed: false\nfindings: 7 -> 0 (critical 0, high 0, medium 0, low 0, info 0)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "protect",
+          "/agent/repos/Nrea/fixtures/generic-release",
+          "--output",
+          "/tmp/nrea-perf-35g4je17/protect-generic-release-2"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.005854935000115802,
+        "cpu_seconds": 0.006254,
+        "cpu_utilization": 1.068158741280015,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 213,
+        "stderr_bytes": 0,
+        "stdout_tail": "protected 'generic-release' -> 'protect-generic-release-2': copied 5 files (1034 bytes), removed 3, archived 3, manifest written: true, signed: false\nfindings: 7 -> 0 (critical 0, high 0, medium 0, low 0, info 0)\n",
+        "stderr_tail": ""
+      }
+    ],
+    "verify_samples": [
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "verify",
+          "/tmp/nrea-perf-35g4je17/protect-generic-release-0"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0012981899999431334,
+        "cpu_seconds": 0.001162,
+        "cpu_utilization": 0.8950923979162533,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 315,
+        "stderr_bytes": 0,
+        "stdout_tail": "verify 'protect-generic-release-0': OK (expected 5, verified 5, missing 0, modified 0, unexpected 0, signature: none)\n  note: Manifest is unsigned; integrity only (no authenticity). Use protect --sign-key to sign.\nprovenance: none\n  provenance note: nrea-provenance.json is not present; provenance was not checked.\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "verify",
+          "/tmp/nrea-perf-35g4je17/protect-generic-release-1"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0013129750000189233,
+        "cpu_seconds": 0.00116,
+        "cpu_utilization": 0.8834897846366316,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 315,
+        "stderr_bytes": 0,
+        "stdout_tail": "verify 'protect-generic-release-1': OK (expected 5, verified 5, missing 0, modified 0, unexpected 0, signature: none)\n  note: Manifest is unsigned; integrity only (no authenticity). Use protect --sign-key to sign.\nprovenance: none\n  provenance note: nrea-provenance.json is not present; provenance was not checked.\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "verify",
+          "/tmp/nrea-perf-35g4je17/protect-generic-release-2"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0013189779999720486,
+        "cpu_seconds": 0.0011669999999999999,
+        "cpu_utilization": 0.8847759401784796,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 315,
+        "stderr_bytes": 0,
+        "stdout_tail": "verify 'protect-generic-release-2': OK (expected 5, verified 5, missing 0, modified 0, unexpected 0, signature: none)\n  note: Manifest is unsigned; integrity only (no authenticity). Use protect --sign-key to sign.\nprovenance: none\n  provenance note: nrea-provenance.json is not present; provenance was not checked.\n",
+        "stderr_tail": ""
+      }
+    ],
+    "output_overhead_ratio_median": 2.401151631477927
+  },
+  "concurrent": {
+    "workers": 4,
+    "jobs": 8,
+    "wall_seconds": 0.044796309000048495,
+    "jobs_per_second": 178.5861419964609,
+    "summary": {
+      "runs": 8,
+      "wall_seconds_min": 0.01914594400000169,
+      "wall_seconds_median": 0.021749457500050084,
+      "wall_seconds_mean": 0.021471972000028927,
+      "wall_seconds_max": 0.023923792999994475,
+      "peak_rss_kb_max": 18208,
+      "peak_rss_kb_median": 18182.0,
+      "cpu_utilization_median": 0.9328457805291093,
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "samples": [
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "scan",
+          "/tmp/nrea-perf-35g4je17/medium",
+          "--json",
+          "/tmp/nrea-perf-35g4je17/concurrent-0.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.02017764700008229,
+        "cpu_seconds": 0.019861,
+        "cpu_utilization": 0.9843070403560437,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 103,
+        "stderr_bytes": 0,
+        "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "scan",
+          "/tmp/nrea-perf-35g4je17/medium",
+          "--json",
+          "/tmp/nrea-perf-35g4je17/concurrent-3.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.021913224000172704,
+        "cpu_seconds": 0.020055,
+        "cpu_utilization": 0.9152007938148189,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 103,
+        "stderr_bytes": 0,
+        "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "scan",
+          "/tmp/nrea-perf-35g4je17/medium",
+          "--json",
+          "/tmp/nrea-perf-35g4je17/concurrent-2.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.02219812900011675,
+        "cpu_seconds": 0.019985999999999997,
+        "cpu_utilization": 0.9003461507902256,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 103,
+        "stderr_bytes": 0,
+        "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "scan",
+          "/tmp/nrea-perf-35g4je17/medium",
+          "--json",
+          "/tmp/nrea-perf-35g4je17/concurrent-1.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.023293229000046267,
+        "cpu_seconds": 0.020132999999999998,
+        "cpu_utilization": 0.8643284278001993,
+        "peak_rss_kb": 18156,
+        "stdout_bytes": 103,
+        "stderr_bytes": 0,
+        "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "scan",
+          "/tmp/nrea-perf-35g4je17/medium",
+          "--json",
+          "/tmp/nrea-perf-35g4je17/concurrent-5.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.01914594400000169,
+        "cpu_seconds": 0.020416999999999998,
+        "cpu_utilization": 1.0663877424899078,
+        "peak_rss_kb": 18208,
+        "stdout_bytes": 103,
+        "stderr_bytes": 0,
+        "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "scan",
+          "/tmp/nrea-perf-35g4je17/medium",
+          "--json",
+          "/tmp/nrea-perf-35g4je17/concurrent-7.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.019538118999889775,
+        "cpu_seconds": 0.020303999999999996,
+        "cpu_utilization": 1.0391993210868733,
+        "peak_rss_kb": 18208,
+        "stdout_bytes": 103,
+        "stderr_bytes": 0,
+        "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "scan",
+          "/tmp/nrea-perf-35g4je17/medium",
+          "--json",
+          "/tmp/nrea-perf-35g4je17/concurrent-4.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.023923792999994475,
+        "cpu_seconds": 0.020048,
+        "cpu_utilization": 0.8379942093632322,
+        "peak_rss_kb": 18208,
+        "stdout_bytes": 103,
+        "stderr_bytes": 0,
+        "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "scan",
+          "/tmp/nrea-perf-35g4je17/medium",
+          "--json",
+          "/tmp/nrea-perf-35g4je17/concurrent-6.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.021585690999927465,
+        "cpu_seconds": 0.020517,
+        "cpu_utilization": 0.9504907672433995,
+        "peak_rss_kb": 18208,
+        "stdout_bytes": 103,
+        "stderr_bytes": 0,
+        "stdout_tail": "scanned 401 files (819267 bytes) in 'medium': 1 findings (critical 0, high 0, medium 0, low 1, info 0)\n",
+        "stderr_tail": ""
+      }
+    ]
+  },
+  "vm": {
+    "source": "/agent/repos/Nrea/fixtures/sample-game/logic/license.nrea",
+    "source_bytes": 232,
+    "module_bytes": 269438,
+    "module_overhead_ratio": 1161.3706896551723,
+    "keygen": {
+      "argv": [
+        "/agent/repos/Nrea/target/release/nrea",
+        "--no-config",
+        "keygen",
+        "--out",
+        "/tmp/nrea-perf-35g4je17/vm-private.json",
+        "--public-out",
+        "/tmp/nrea-perf-35g4je17/vm-public.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.0013285349998568563,
+      "cpu_seconds": 0.001184,
+      "cpu_utilization": 0.891207232122278,
+      "peak_rss_kb": 18344,
+      "stdout_bytes": 150,
+      "stderr_bytes": 0,
+      "stdout_tail": "wrote private key /tmp/nrea-perf-35g4je17/vm-private.json (KEEP SECRET, never commit or ship)\nwrote public key /tmp/nrea-perf-35g4je17/vm-public.json\n",
+      "stderr_tail": ""
+    },
+    "compile": {
+      "runs": 3,
+      "wall_seconds_min": 0.004497035999975196,
+      "wall_seconds_median": 0.004503155999827868,
+      "wall_seconds_mean": 0.004510574333304855,
+      "wall_seconds_max": 0.0045315310001114995,
+      "peak_rss_kb_max": 18344,
+      "peak_rss_kb_median": 18344,
+      "cpu_utilization_median": 0.8646084512946278,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ]
+    },
+    "eval": {
+      "runs": 6,
+      "wall_seconds_min": 0.0012479629999688768,
+      "wall_seconds_median": 0.0012588915000151246,
+      "wall_seconds_mean": 0.0014405891666532018,
+      "wall_seconds_max": 0.0023567860000639484,
+      "peak_rss_kb_max": 18344,
+      "peak_rss_kb_median": 18344.0,
+      "cpu_utilization_median": 0.8686181605684662,
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "run": {
+      "runs": 6,
+      "wall_seconds_min": 0.004492109000011624,
+      "wall_seconds_median": 0.0044950799999696756,
+      "wall_seconds_mean": 0.004678602333380392,
+      "wall_seconds_max": 0.005599817000074836,
+      "peak_rss_kb_max": 18344,
+      "peak_rss_kb_median": 18344.0,
+      "cpu_utilization_median": 0.9510934879762053,
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "run_vs_eval_overhead": 3.570665144625784,
+    "correctness": [
+      {
+        "eval_ok": "1",
+        "run_ok": "1",
+        "eval_bad": "0",
+        "run_bad": "0",
+        "match": true
+      },
+      {
+        "eval_ok": "1",
+        "run_ok": "1",
+        "eval_bad": "0",
+        "run_bad": "0",
+        "match": true
+      },
+      {
+        "eval_ok": "1",
+        "run_ok": "1",
+        "eval_bad": "0",
+        "run_bad": "0",
+        "match": true
+      }
+    ],
+    "all_correct": true,
+    "compile_samples": [
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "compile",
+          "/agent/repos/Nrea/fixtures/sample-game/logic/license.nrea",
+          "--output",
+          "/tmp/nrea-perf-35g4je17/license-0.nreavm",
+          "--sign-key",
+          "/tmp/nrea-perf-35g4je17/vm-private.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.004503155999827868,
+        "cpu_seconds": 0.004007999999999999,
+        "cpu_utilization": 0.8900424502622615,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 134,
+        "stderr_bytes": 0,
+        "stdout_tail": "compiled 'license.nrea' -> 'license-0.nreavm' (269438 bytes, pubkey 38a00818067b42c8f3220b74d6888ba21498924c527a21aeb6544ca47b8413ee)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "compile",
+          "/agent/repos/Nrea/fixtures/sample-game/logic/license.nrea",
+          "--output",
+          "/tmp/nrea-perf-35g4je17/license-1.nreavm",
+          "--sign-key",
+          "/tmp/nrea-perf-35g4je17/vm-private.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0045315310001114995,
+        "cpu_seconds": 0.003918,
+        "cpu_utilization": 0.8646084512946278,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 134,
+        "stderr_bytes": 0,
+        "stdout_tail": "compiled 'license.nrea' -> 'license-1.nreavm' (269436 bytes, pubkey 38a00818067b42c8f3220b74d6888ba21498924c527a21aeb6544ca47b8413ee)\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "compile",
+          "/agent/repos/Nrea/fixtures/sample-game/logic/license.nrea",
+          "--output",
+          "/tmp/nrea-perf-35g4je17/license-2.nreavm",
+          "--sign-key",
+          "/tmp/nrea-perf-35g4je17/vm-private.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.004497035999975196,
+        "cpu_seconds": 0.003833,
+        "cpu_utilization": 0.8523391851924559,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 134,
+        "stderr_bytes": 0,
+        "stdout_tail": "compiled 'license.nrea' -> 'license-2.nreavm' (269456 bytes, pubkey 38a00818067b42c8f3220b74d6888ba21498924c527a21aeb6544ca47b8413ee)\n",
+        "stderr_tail": ""
+      }
+    ],
+    "eval_samples": [
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "eval",
+          "/agent/repos/Nrea/fixtures/sample-game/logic/license.nrea",
+          "--func",
+          "check_license",
+          "--arg",
+          "424242"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0012547859998903732,
+        "cpu_seconds": 0.001096,
+        "cpu_utilization": 0.873455712843269,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "1\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "eval",
+          "/agent/repos/Nrea/fixtures/sample-game/logic/license.nrea",
+          "--func",
+          "check_license",
+          "--arg",
+          "1"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.001257787999975335,
+        "cpu_seconds": 0.001088,
+        "cpu_utilization": 0.865010637739695,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "0\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "eval",
+          "/agent/repos/Nrea/fixtures/sample-game/logic/license.nrea",
+          "--func",
+          "check_license",
+          "--arg",
+          "424242"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0023567860000639484,
+        "cpu_seconds": 0.001224,
+        "cpu_utilization": 0.5193513539060349,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "1\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "eval",
+          "/agent/repos/Nrea/fixtures/sample-game/logic/license.nrea",
+          "--func",
+          "check_license",
+          "--arg",
+          "1"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0012479629999688768,
+        "cpu_seconds": 0.001073,
+        "cpu_utilization": 0.859801131946027,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "0\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "eval",
+          "/agent/repos/Nrea/fixtures/sample-game/logic/license.nrea",
+          "--func",
+          "check_license",
+          "--arg",
+          "424242"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0012662169999657635,
+        "cpu_seconds": 0.0011849999999999999,
+        "cpu_utilization": 0.9358585455984562,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "1\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "eval",
+          "/agent/repos/Nrea/fixtures/sample-game/logic/license.nrea",
+          "--func",
+          "check_license",
+          "--arg",
+          "1"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.0012599950000549143,
+        "cpu_seconds": 0.001099,
+        "cpu_utilization": 0.8722256833972375,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "0\n",
+        "stderr_tail": ""
+      }
+    ],
+    "run_samples": [
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "run",
+          "/tmp/nrea-perf-35g4je17/license-0.nreavm",
+          "--func",
+          "check_license",
+          "--arg",
+          "424242",
+          "--public-key",
+          "/tmp/nrea-perf-35g4je17/vm-public.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.005599817000074836,
+        "cpu_seconds": 0.004578,
+        "cpu_utilization": 0.8175267155942452,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "1\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "run",
+          "/tmp/nrea-perf-35g4je17/license-0.nreavm",
+          "--func",
+          "check_license",
+          "--arg",
+          "1",
+          "--public-key",
+          "/tmp/nrea-perf-35g4je17/vm-public.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.00449741600004927,
+        "cpu_seconds": 0.0042959999999999995,
+        "cpu_utilization": 0.9552151724352241,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "0\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "run",
+          "/tmp/nrea-perf-35g4je17/license-1.nreavm",
+          "--func",
+          "check_license",
+          "--arg",
+          "424242",
+          "--public-key",
+          "/tmp/nrea-perf-35g4je17/vm-public.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.004495381999959136,
+        "cpu_seconds": 0.0042569999999999995,
+        "cpu_utilization": 0.9469718035171865,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "1\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "run",
+          "/tmp/nrea-perf-35g4je17/license-1.nreavm",
+          "--func",
+          "check_license",
+          "--arg",
+          "1",
+          "--public-key",
+          "/tmp/nrea-perf-35g4je17/vm-public.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.004494777999980215,
+        "cpu_seconds": 0.004256,
+        "cpu_utilization": 0.9468765754434889,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "0\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "run",
+          "/tmp/nrea-perf-35g4je17/license-2.nreavm",
+          "--func",
+          "check_license",
+          "--arg",
+          "424242",
+          "--public-key",
+          "/tmp/nrea-perf-35g4je17/vm-public.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.004492112000207271,
+        "cpu_seconds": 0.004298,
+        "cpu_utilization": 0.9567882545674918,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "1\n",
+        "stderr_tail": ""
+      },
+      {
+        "argv": [
+          "/agent/repos/Nrea/target/release/nrea",
+          "--no-config",
+          "vm",
+          "run",
+          "/tmp/nrea-perf-35g4je17/license-2.nreavm",
+          "--func",
+          "check_license",
+          "--arg",
+          "1",
+          "--public-key",
+          "/tmp/nrea-perf-35g4je17/vm-public.json"
+        ],
+        "exit_code": 0,
+        "wall_seconds": 0.004492109000011624,
+        "cpu_seconds": 0.004298,
+        "cpu_utilization": 0.9567888935884855,
+        "peak_rss_kb": 18344,
+        "stdout_bytes": 2,
+        "stderr_bytes": 0,
+        "stdout_tail": "0\n",
+        "stderr_tail": ""
+      }
+    ]
+  }
+}

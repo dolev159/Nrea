@@ -10,6 +10,7 @@ use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
 use nrea_core::fsutil::sha256_bytes;
 use serde::{Deserialize, Serialize};
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 pub const NATIVE_MANIFEST_FILE: &str = "nrea-native-integrity.json";
@@ -174,6 +175,18 @@ fn walk_native(root: &Path, dir: &Path, out: &mut Vec<NativeArtifact>) -> Result
             continue;
         }
         if meta.len() > MAX_NATIVE_BYTES {
+            let mut probe = [0u8; 4];
+            let mut file =
+                fs::File::open(&path).map_err(|e| format!("open {}: {e}", path.display()))?;
+            let n = file
+                .read(&mut probe)
+                .map_err(|e| format!("read {}: {e}", path.display()))?;
+            if detect_native(&probe[..n]).is_some() {
+                return Err(format!(
+                    "native binary {} exceeds size limit ({MAX_NATIVE_BYTES} bytes)",
+                    rel(root, &path)
+                ));
+            }
             continue;
         }
         let mut bytes = fs::read(&path).map_err(|e| format!("read {}: {e}", path.display()))?;
@@ -214,29 +227,34 @@ fn strip_elf(bytes: &mut [u8]) -> Result<(bool, bool), String> {
         return Err("truncated ELF".into());
     }
     let class = bytes[4];
-    let little = bytes[5] == 1;
-    if !little {
-        return Ok((false, false));
-    }
+    let little = match bytes[5] {
+        1 => true,
+        2 => false,
+        other => {
+            return Err(format!(
+                "unsupported ELF data encoding {other} (only little-endian and big-endian are supported)"
+            ));
+        }
+    };
     let (shoff, shentsize, shnum, shstrndx) = if class == 2 {
         if bytes.len() < 64 {
             return Err("truncated ELF64".into());
         }
         (
-            u64::from_le_bytes(bytes[40..48].try_into().unwrap()) as usize,
-            u16::from_le_bytes(bytes[58..60].try_into().unwrap()) as usize,
-            u16::from_le_bytes(bytes[60..62].try_into().unwrap()) as usize,
-            u16::from_le_bytes(bytes[62..64].try_into().unwrap()) as usize,
+            read_u64(&bytes[40..48], little) as usize,
+            read_u16(&bytes[58..60], little) as usize,
+            read_u16(&bytes[60..62], little) as usize,
+            read_u16(&bytes[62..64], little) as usize,
         )
     } else if class == 1 {
         if bytes.len() < 52 {
             return Err("truncated ELF32".into());
         }
         (
-            u32::from_le_bytes(bytes[32..36].try_into().unwrap()) as usize,
-            u16::from_le_bytes(bytes[46..48].try_into().unwrap()) as usize,
-            u16::from_le_bytes(bytes[48..50].try_into().unwrap()) as usize,
-            u16::from_le_bytes(bytes[50..52].try_into().unwrap()) as usize,
+            read_u32(&bytes[32..36], little) as usize,
+            read_u16(&bytes[46..48], little) as usize,
+            read_u16(&bytes[48..50], little) as usize,
+            read_u16(&bytes[50..52], little) as usize,
         )
     } else {
         return Err("unsupported ELF class".into());
@@ -250,12 +268,12 @@ fn strip_elf(bytes: &mut [u8]) -> Result<(bool, bool), String> {
     if table_end > bytes.len() {
         return Err("ELF section table out of bounds".into());
     }
-    let shstr = elf_section(bytes, class, shoff, shentsize, shstrndx)?;
+    let shstr = elf_section(bytes, class, little, shoff, shentsize, shstrndx)?;
     let mut debug = false;
     let mut symbols = false;
     for i in 0..shnum {
         let (name_off, sh_type, offset, size) =
-            elf_section_fields(bytes, class, shoff, shentsize, i)?;
+            elf_section_fields(bytes, class, little, shoff, shentsize, i)?;
         let name = elf_name(bytes, shstr.0, shstr.1, name_off);
         let is_debug = name.starts_with(".debug")
             || name.starts_with(".zdebug")
@@ -283,20 +301,49 @@ fn strip_elf(bytes: &mut [u8]) -> Result<(bool, bool), String> {
     Ok((debug, symbols))
 }
 
+fn read_u16(bytes: &[u8], little: bool) -> u16 {
+    let arr = bytes.try_into().unwrap();
+    if little {
+        u16::from_le_bytes(arr)
+    } else {
+        u16::from_be_bytes(arr)
+    }
+}
+
+fn read_u32(bytes: &[u8], little: bool) -> u32 {
+    let arr = bytes.try_into().unwrap();
+    if little {
+        u32::from_le_bytes(arr)
+    } else {
+        u32::from_be_bytes(arr)
+    }
+}
+
+fn read_u64(bytes: &[u8], little: bool) -> u64 {
+    let arr = bytes.try_into().unwrap();
+    if little {
+        u64::from_le_bytes(arr)
+    } else {
+        u64::from_be_bytes(arr)
+    }
+}
+
 fn elf_section(
     bytes: &[u8],
     class: u8,
+    little: bool,
     shoff: usize,
     shentsize: usize,
     idx: usize,
 ) -> Result<(usize, usize), String> {
-    let (_, _, offset, size) = elf_section_fields(bytes, class, shoff, shentsize, idx)?;
+    let (_, _, offset, size) = elf_section_fields(bytes, class, little, shoff, shentsize, idx)?;
     Ok((offset, size))
 }
 
 fn elf_section_fields(
     bytes: &[u8],
     class: u8,
+    little: bool,
     shoff: usize,
     shentsize: usize,
     idx: usize,
@@ -310,20 +357,20 @@ fn elf_section_fields(
             return Err("short ELF64 section header".into());
         }
         Ok((
-            u32::from_le_bytes(hdr[0..4].try_into().unwrap()),
-            u32::from_le_bytes(hdr[4..8].try_into().unwrap()),
-            u64::from_le_bytes(hdr[24..32].try_into().unwrap()) as usize,
-            u64::from_le_bytes(hdr[32..40].try_into().unwrap()) as usize,
+            read_u32(&hdr[0..4], little),
+            read_u32(&hdr[4..8], little),
+            read_u64(&hdr[24..32], little) as usize,
+            read_u64(&hdr[32..40], little) as usize,
         ))
     } else {
         if hdr.len() < 40 {
             return Err("short ELF32 section header".into());
         }
         Ok((
-            u32::from_le_bytes(hdr[0..4].try_into().unwrap()),
-            u32::from_le_bytes(hdr[4..8].try_into().unwrap()),
-            u32::from_le_bytes(hdr[16..20].try_into().unwrap()) as usize,
-            u32::from_le_bytes(hdr[20..24].try_into().unwrap()) as usize,
+            read_u32(&hdr[0..4], little),
+            read_u32(&hdr[4..8], little),
+            read_u32(&hdr[16..20], little) as usize,
+            read_u32(&hdr[20..24], little) as usize,
         ))
     }
 }
@@ -636,13 +683,61 @@ pub fn find_native_files(root: &Path) -> Result<Vec<PathBuf>, String> {
 mod tests {
     use super::*;
     use ed25519_dalek::SigningKey;
-    use rand_core::OsRng;
+    use getrandom::SysRng;
+    use rand_core::UnwrapErr;
 
     #[test]
     fn elf_strip_removes_debug_marker_and_symbol() {
         let mut bytes = encode_elf_fixture("NREA-DEBUG-MARKER", "secret_symbol");
         assert!(bytes.windows(17).any(|w| w == b"NREA-DEBUG-MARKER"));
         assert!(bytes.windows(13).any(|w| w == b"secret_symbol"));
+        let (fmt, debug, symbols) = strip_native(&mut bytes).unwrap();
+        assert_eq!(fmt, NativeFormat::Elf);
+        assert!(debug);
+        assert!(symbols);
+        assert!(!bytes.windows(17).any(|w| w == b"NREA-DEBUG-MARKER"));
+        assert!(!bytes.windows(13).any(|w| w == b"secret_symbol"));
+    }
+
+    fn elf64_le_to_be(mut bytes: Vec<u8>) -> Vec<u8> {
+        bytes[5] = 2;
+        bytes[16..18].reverse();
+        bytes[18..20].reverse();
+        bytes[20..24].reverse();
+        bytes[24..32].reverse();
+        bytes[32..40].reverse();
+        bytes[40..48].reverse();
+        bytes[48..52].reverse();
+        bytes[52..54].reverse();
+        bytes[54..56].reverse();
+        bytes[56..58].reverse();
+        bytes[58..60].reverse();
+        bytes[60..62].reverse();
+        bytes[62..64].reverse();
+        let shoff = u64::from_be_bytes(bytes[40..48].try_into().unwrap()) as usize;
+        let shentsize = u16::from_be_bytes(bytes[58..60].try_into().unwrap()) as usize;
+        let shnum = u16::from_be_bytes(bytes[60..62].try_into().unwrap()) as usize;
+        for i in 0..shnum {
+            let start = shoff + i * shentsize;
+            bytes[start..start + 4].reverse();
+            bytes[start + 4..start + 8].reverse();
+            bytes[start + 8..start + 16].reverse();
+            bytes[start + 16..start + 24].reverse();
+            bytes[start + 24..start + 32].reverse();
+            bytes[start + 32..start + 40].reverse();
+            bytes[start + 40..start + 44].reverse();
+            bytes[start + 44..start + 48].reverse();
+            bytes[start + 48..start + 56].reverse();
+            bytes[start + 56..start + 64].reverse();
+        }
+        bytes
+    }
+
+    #[test]
+    fn elf_strip_supports_big_endian() {
+        let mut bytes = elf64_le_to_be(encode_elf_fixture("NREA-DEBUG-MARKER", "secret_symbol"));
+        assert_eq!(bytes[5], 2);
+        assert!(bytes.windows(17).any(|w| w == b"NREA-DEBUG-MARKER"));
         let (fmt, debug, symbols) = strip_native(&mut bytes).unwrap();
         assert_eq!(fmt, NativeFormat::Elf);
         assert!(debug);
@@ -709,7 +804,7 @@ mod tests {
         fs::create_dir_all(&dir).unwrap();
         let elf = encode_elf_fixture("DBG", "sym");
         fs::write(dir.join("game.bin"), elf).unwrap();
-        let key = SigningKey::generate(&mut OsRng);
+        let key = SigningKey::generate(&mut UnwrapErr(SysRng));
         harden_native_release(&dir, &key).unwrap();
         verify_native_release(&dir, Some(&key.verifying_key())).unwrap();
         let mut tampered = fs::read(dir.join("game.bin")).unwrap();
@@ -717,6 +812,29 @@ mod tests {
         fs::write(dir.join("game.bin"), tampered).unwrap();
         let err = verify_native_release(&dir, Some(&key.verifying_key())).unwrap_err();
         assert!(err.contains("mismatch") || err.contains("modified"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn oversized_native_binary_fails_closed() {
+        let dir = std::env::temp_dir().join(format!(
+            "nrea-native-oversize-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("huge.bin");
+        let mut file = fs::File::create(&path).unwrap();
+        use std::io::Write;
+        file.write_all(b"\x7fELF").unwrap();
+        file.set_len(MAX_NATIVE_BYTES + 1).unwrap();
+        drop(file);
+        let key = SigningKey::generate(&mut UnwrapErr(SysRng));
+        let err = harden_native_release(&dir, &key).unwrap_err();
+        assert!(err.contains("exceeds size limit"), "{err}");
         let _ = fs::remove_dir_all(&dir);
     }
 }
