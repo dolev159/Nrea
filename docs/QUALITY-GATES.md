@@ -1,6 +1,6 @@
 # Quality gates
 
-This page records the gates that currently pass on the workstream A tree and the limitations that remain. Results below were executed on Linux 6.12.120+, 4x Intel Xeon, rustc 1.100.1.
+This page records the gates that currently pass and the limitations that remain. Wave 2 independently re-ran the Linux gates on `17e9a4c`. Campaign-level G01–G25 evaluation: [V2-QUALITY-GATES.md](V2-QUALITY-GATES.md).
 
 ## Required commands
 
@@ -8,7 +8,7 @@ This page records the gates that currently pass on the workstream A tree and the
 |---|---|---|
 | Format | `cargo fmt --all -- --check` | Pass |
 | Clippy | `cargo clippy --workspace --all-targets --locked -- -D warnings` | Pass |
-| Tests | `cargo test --workspace --locked` | Pass (444 tests) |
+| Tests | `cargo test --workspace --locked` | Pass (473 tests, 58 suites). Wave 2 re-ran this five consecutive times |
 | Release build | `cargo build --release --workspace --locked` | Pass |
 | Dependency audit | `cargo audit --deny warnings` | Pass after `ed25519-dalek` 3.0.0 / `curve25519-dalek` 5.1.0 |
 | Workspace SBOM | `SOURCE_DATE_EPOCH=1700000000 python3 scripts/generate_workspace_sbom.py` | Pass (136 components) |
@@ -43,7 +43,7 @@ Existing tests were kept. Unreal assertions that previously treated unread compr
 
 ## JSON schemas
 
-Committed schemas in `schemas/` cover scan reports, protect, plan, policy, config, assets, manifests, provenance, harden, and AI benchmark output. Verify, compare, benchmark, and doctor JSON still lack dedicated schema files (P2-06 in `docs/ENGINEERING-STATUS.md`).
+Committed schemas in `schemas/` cover scan, verify, compare, benchmark, doctor, protect, plan, policy, config, assets, manifests, provenance, harden, SBOM, SARIF, and AI output. Valid and invalid examples live in `schemas/examples/`. Rust tests in `crates/nrea-cli/tests/schemas.rs` validate live CLI JSON. `python3 scripts/validate-schemas.py` now checks dedicated schemas, committed `scan-baseline.json`, and the example fixtures.
 
 ## Limitations
 

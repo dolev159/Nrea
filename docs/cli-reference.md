@@ -4,6 +4,9 @@
 prints a shell completion script on demand. No external crates, network calls,
 or telemetry are involved.
 
+Global flags: `--config PATH`, `--no-config`, and `--color auto|always|never`.
+`NO_COLOR` disables color in `auto` mode.
+
 ## Starter policy presets (`nrea init`)
 
 `nrea init` writes a full starter `nrea.policy.json` (schema version `1.0`) in
@@ -294,6 +297,8 @@ Top level: `init`, `doctor`, `keygen`, `scan`, `plan`, `protect`, `vm`, `harden`
 - `protect --vm`: virtualize `.nrea`, `// nrea-vm` JavaScript, and supported `.wasm` logic into signed `.nreavm` modules. Requires `--sign-key`. Also strips ELF/PE/Mach-O debug metadata where safe and writes a signed native integrity manifest. This is not native lifting.
 - `scan --format json|sarif|html` with `--output PATH` (required for SARIF and HTML). Legacy `--json`, `--sarif`, and `--html` remain supported.
 - `protect --format json|sarif|html` with `--format-output PATH` (required for SARIF and HTML). Dry-run formats use the predicted remaining findings.
+- `--dry-run` is available on modifying operations including `init`, `keygen`, `protect`, `harden`, `attest`, `vm compile`, and `assets keygen`. Dry-run plans the work and writes no release outputs.
+- Starter configs for indie games, web apps, desktop apps, Android apps, OSS release pipelines, and CI live in [`templates/`](../templates/).
 - `vm`: `compile`, `run`, `eval`, `inspect`
 - `assets`: `manifest`, `verify`, `keygen`, `encrypt`, `decrypt`, `rotate`
 - `ai`: `scan`, `benchmark`, `compare`, `report` — `nrea ai scan` is a deterministic exposure oracle and does not run an LLM.

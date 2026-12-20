@@ -26,15 +26,18 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Testing and verification](testing.md) — `verify-all` harnesses, individual suites, and evidence
   hygiene.
 - [Public roadmap](roadmap.md) — current priorities, research gaps, and non-goals.
-- [Competition demo](COMPETITION-DEMO.md) — 60-second walkthrough, three-minute script, and before/after samples.
-- [Independent validation](INDEPENDENT-VALIDATION.md) — Phase 9 reproduction, command checks, and Definition of Done.
+- [Competition demo](COMPETITION-DEMO.md) — historical 1.2.0 walkthrough. Current pack: [competition/SUBMISSION.md](competition/SUBMISSION.md).
+- [Independent validation](INDEPENDENT-VALIDATION.md) — historical Phase 9 record for 1.2.0. Current review: [V2-RELEASE-READINESS.md](V2-RELEASE-READINESS.md).
 - [Engineering status](ENGINEERING-STATUS.md) — audit findings, fixed P1 defects, and remaining backlog.
 - [Quality gates](QUALITY-GATES.md) — format, Clippy, tests, audit, SBOM, and SARIF/HTML evidence.
+- [v2 engineering board](V2-ENGINEERING-BOARD.md) · [v2 quality gates](V2-QUALITY-GATES.md) · [v2 evidence index](V2-EVIDENCE-INDEX.md)
 - [Benchmark methodology](BENCHMARK-METHODOLOGY.md) — 100-program functional-equivalence suite.
-- [Competitor comparison](COMPETITOR-COMPARISON.md) — labeled BLA 3.10.15 comparison and public-corpus limits.
+- [Competitor comparison](COMPETITOR-COMPARISON.md) — historical labeled BLA 3.10.15 comparison. Current matrix: [research/COMPETITOR-MATRIX.md](research/COMPETITOR-MATRIX.md).
 - [Production readiness](PRODUCTION-READINESS.md) — engineering self-assessment, not third-party certification.
+- [Troubleshooting](TROUBLESHOOTING.md) · [migration](MIGRATION.md) · [configuration](../configs/README.md) · [FAQ](FAQ.md)
 - [Threat model](THREAT-MODEL.md) — assets, adversaries, and residual risk.
 - [Known limitations](LIMITATIONS.md) — honest protection, detection, and measurement limits.
+- [Defensive boundaries](DEFENSIVE-BOUNDARIES.md) — in-scope release integrity and what must stay server-side.
 - [Supported platforms](PLATFORMS.md) — host and format matrix.
 - [Examples](../examples/README.md) — authorized Unity, Unreal, Godot, Electron, WASM, Rust, .NET, JavaScript, Android, and native samples.
 

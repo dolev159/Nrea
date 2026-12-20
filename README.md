@@ -109,41 +109,36 @@ Runtime guards in `nrea-vm` check Ed25519 signatures, AES-GCM authentication, mo
 
 ## Results that are actually measured
 
-Workspace gates on merged `main`: **444** tests, `cargo fmt`, Clippy `-D warnings`, and `cargo audit --deny warnings` clean.
+Workspace gates on this tree: **473** tests in 58 suites, `cargo fmt`, Clippy `-D warnings`, and `cargo audit --deny warnings` clean. Wave 2 independently re-ran five consecutive `cargo test --workspace` passes on `main` `17e9a4c` (473 passed / 0 failed each run).
 
 | Area | Result | Source |
 |---|---|---|
-| 100-program functional equivalence | Static extractor: plaintext **100/100**, hex-obfuscated **100/100**, sealed VM **0/100**. Runtime oracle of sealed modules: **100/100** | [`llm-re-resistance.md`](benchmarks/llm-re-resistance.md) |
-| Fair BLA 3.10.15 comparison | Labeled F1 **1.00** vs **0.857** on all labeled categories | [`COMPETITOR-COMPARISON.md`](docs/COMPETITOR-COMPARISON.md) |
-| Detection, synthetic corpus | 135 files: **TP 53 / FP 0 / FN 0** | [`detection-metrics-synthetic.md`](benchmarks/results/detection-metrics-synthetic.md) |
+| 100-program functional equivalence | Three seeds: plaintext static **100/100**, sealed static **0/100**, runtime oracle **100/100**. External frontier LLMs: **NOT_MEASURED** | [`docs/research/EVALUATION-METHODOLOGY.md`](docs/research/EVALUATION-METHODOLOGY.md) |
+| Scanner corpus | 60 synthetic projects, 1,423 labeled cases: **TP 780 / FP 0 / FN 37 / TN 602**, precision **1.0**, recall **0.954712**, F1 **0.976832** | [`benchmarks/results/scanner-corpus-summary.md`](benchmarks/results/scanner-corpus-summary.md) |
+| Fair competitor matrix | NREA category-aware F1 **0.947368** on the 17-file labeled tree. Commercial protectors: **NOT_MEASURED (no license)** | [`docs/research/COMPETITOR-MATRIX.md`](docs/research/COMPETITOR-MATRIX.md) |
+| Earlier BLA 3.10.15 corpus | Historical labeled F1 **1.00** vs **0.857** on a different author-written 14-file tree | [`COMPETITOR-COMPARISON.md`](docs/COMPETITOR-COMPARISON.md) |
+| Real-world lab | 12 original compiled/exported samples, smoke + signed verify + tamper PASS | [`examples/real-world/`](examples/real-world/README.md) |
 | Sample-game demo | scan 7 findings → `protect --vm` 3 modules → verify OK → 1-byte tamper FAIL | `scripts/demo_60s.sh` |
-| Game and app examples | 12 synthetic samples, `bash examples/validate-all.sh` PASS | [`examples/`](examples/README.md) |
-| Performance | Startup 0.001260 s; small/medium/large scan 0.0035 / 0.0097 / 0.0860 s; VM correctness PASS | [`benchmarks/performance/RESULTS.md`](benchmarks/performance/RESULTS.md) |
-| Reports and inventory | SARIF 2.1.0, HTML, file SBOM, deterministic workspace SBOM (136 components) | [`QUALITY-GATES.md`](docs/QUALITY-GATES.md) |
+| Synthetic examples | 12 synthetic samples, `bash examples/validate-all.sh` PASS | [`examples/`](examples/README.md) |
+| Scalability | 100–100,000 files and 10–500 MB scans completed on the measurement VM | [`benchmarks/performance/SCALABILITY-RESULTS.md`](benchmarks/performance/SCALABILITY-RESULTS.md) |
+| Reports and inventory | SARIF 2.1.0, offline HTML dashboard, file SBOM, workspace SBOM | [`QUALITY-GATES.md`](docs/QUALITY-GATES.md) |
 | VM static-analysis resistance | 100/100 unique opcode maps, 0.00% fixed-opcode predictability, 0 plaintext leak hits | [`benchmarks/vm-resistance.md`](benchmarks/vm-resistance.md) |
 
 <p align="center"><img src="docs/charts/llm-re-resistance-tiers.png" alt="100-program static logic equivalence: 100 percent plaintext, 100 percent obfuscated, 0 percent sealed VM" width="820"></p>
 
 <p align="center"><img src="docs/charts/nrea-vs-bla-f1.png" alt="Labeled detection F1: NREA 1.00 versus BLA 3.10.15 0.857 on all labeled categories" width="820"></p>
 
-The 100-program suite is synthetic. The static extractor is not a live LLM. A frontier-model run on the held-out split is **NOT MEASURED**. The labeled BLA corpus was written by the NREA authors. Charts are generated from committed measurements in [`docs/charts/`](docs/charts/README.md).
+The 100-program suite and the 1,423-case scanner corpus are first-party and synthetic. They are regression evidence, not independent real-world accuracy. The static extractor is not a live LLM. A frontier-model run on the held-out split is **NOT_MEASURED**. Charts in [`docs/charts/`](docs/charts/README.md) still plot the earlier committed 100-program and BLA 3.10.15 measurements.
 
 The historical five-target 70% / 70% / 0% scores were a wording-match artifact. Current headline scoring executes recovered logic against oracle vectors. Method: [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md).
 
-**NOT MEASURED:** independent real-world precision/recall, human analysts, a live frontier LLM on the 100-program held-out set, runtime extraction from a live host, an independent third-party security audit.
+**NOT_MEASURED:** independent third-party precision/recall on public production trees, human analysts, a live frontier LLM on the held-out set, runtime extraction from a live host, commercial protector runtimes, an independent third-party security audit.
 
-## NREA vs BLA
+## NREA vs other scanners
 
-Fair labeled comparison, BLA 3.10.15, identical 14-file inputs. MEASURED, local, no LLM.
+Current fair matrix, MEASURED locally with pinned tools and no LLM: [competitor matrix](docs/research/COMPETITOR-MATRIX.md). On that 17-file author-written tree, NREA category-aware F1 is **0.947368** because `config/secrets.json` did not match `NREA-SEC-004`. Path-level F1 1.00 on the same tree is inflated by an asset finding on that filename.
 
-| Tool / scope | Precision | Recall | F1 |
-|---|---:|---:|---:|
-| NREA, all labeled categories | 1.00 | 1.00 | **1.00** |
-| BLA inspect-release + lint, all labeled categories | 1.00 | 0.75 | **0.857** |
-
-BLA missed the shipped `src/game.js` file and `config/dev.json`. Intersection categories that both tools can reasonably detect scored F1 1.00 for both tools. Full method: [competitor comparison](docs/COMPETITOR-COMPARISON.md).
-
-The earlier 29-file 19/19 corpus remains in [`docs/nrea-vs-bla.md`](docs/nrea-vs-bla.md). That corpus is also author-written.
+The earlier BLA 3.10.15 comparison on a different 14-file tree remains historical MEASURED evidence: NREA F1 **1.00** vs BLA **0.857**. Full method: [competitor comparison](docs/COMPETITOR-COMPARISON.md). The 29-file 19/19 corpus remains in [`docs/nrea-vs-bla.md`](docs/nrea-vs-bla.md). Those corpora are author-written.
 
 ### Public open-source corpus
 
@@ -207,10 +202,11 @@ bash examples/validate-all.sh
 
 ## Documentation
 
-- **Start:** [first run](docs/first-run.md) · [install](docs/installation.md) · [CLI](docs/cli-reference.md) · [VM](docs/vm.md) · [examples](examples/README.md)
-- **Buildathon:** [competition demo](docs/COMPETITION-DEMO.md) · [engineering status](docs/ENGINEERING-STATUS.md) · [quality gates](docs/QUALITY-GATES.md) · [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) · [competitor comparison](docs/COMPETITOR-COMPARISON.md) · [production readiness](docs/PRODUCTION-READINESS.md) · [independent validation](docs/INDEPENDENT-VALIDATION.md)
-- **Assurance:** [architecture](docs/ARCHITECTURE.md) · [threat model](docs/THREAT-MODEL.md) · [limitations](docs/LIMITATIONS.md) · [platforms](docs/PLATFORMS.md) · [charts](docs/charts/README.md)
-- **Evidence:** [100-program suite](benchmarks/llm-re-resistance.md) · [performance](benchmarks/performance/RESULTS.md) · [VM resistance](benchmarks/vm-resistance.md)
+- **Start:** [getting started](docs/first-run.md) · [installation](docs/installation.md) · [configuration](configs/README.md) · [CLI reference](docs/cli-reference.md) · [FAQ](docs/FAQ.md) · [troubleshooting](docs/TROUBLESHOOTING.md)
+- **Use:** [architecture](docs/ARCHITECTURE.md) · [threat model](docs/THREAT-MODEL.md) · [supported formats and platforms](docs/PLATFORMS.md) · [integration examples](docs/integrations/README.md) · [real-world lab](examples/real-world/README.md) · [migration](docs/MIGRATION.md)
+- **Assurance:** [limitations and server-side requirements](docs/LIMITATIONS.md) · [defensive boundaries](docs/DEFENSIVE-BOUNDARIES.md) · [server isolation](docs/server-isolation.md) · [security policy](SECURITY.md) · [quality gates](docs/QUALITY-GATES.md) · [v2 quality gates](docs/V2-QUALITY-GATES.md)
+- **Measurement:** [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) · [scanner corpus](benchmarks/results/scanner-corpus-summary.md) · [scalability](benchmarks/performance/SCALABILITY-RESULTS.md) · [competitor matrix](docs/research/COMPETITOR-MATRIX.md) · [evaluation methodology](docs/research/EVALUATION-METHODOLOGY.md)
+- **Release candidate:** [engineering board](docs/V2-ENGINEERING-BOARD.md) · [release readiness](docs/V2-RELEASE-READINESS.md) · [evidence index](docs/V2-EVIDENCE-INDEX.md) · [competition pack](docs/competition/SUBMISSION.md)
 - **Project:** [changelog](CHANGELOG.md) · [contributing](CONTRIBUTING.md) · [docs index](docs/index.md) · [archive](docs/archive/README.md)
 
 ## License

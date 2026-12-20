@@ -158,6 +158,7 @@ jobs:
         run: |
           if [ -d schemas ]; then
             python scripts/validate-schemas.py
+            python scripts/test_validate_schemas.py
           else
             echo "schemas/ is absent; skipping schema validation"
           fi

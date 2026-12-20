@@ -5,6 +5,19 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
+Workspace version remains `1.3.1`. `v2.0.0-rc.1` is not tagged.
+
+### Added
+- Wave 2 independent review artifacts: engineering board, quality gates, release readiness, evidence index, and competition presentation under `docs/competition/`.
+- `scripts/validate-schemas.py` now checks dedicated CLI schemas and `schemas/examples/` valid/invalid fixtures. `scripts/test_validate_schemas.py` covers that gate.
+
+### Fixed
+- Python schema validation previously matched only a narrow set of committed filenames, so dedicated scan/verify/doctor/SARIF schemas were not exercised by the default CI command.
+- Current-facing docs no longer present 1.2.0, 444 tests, or missing verify/compare/benchmark/doctor schemas as the live workspace status.
+
+### Security
+- Documentation restates that client-side scanning, stripping, VM modules, and signed manifests are tamper evidence and exposure reduction. Secrets, licensing authority, and economy rules stay on a trusted server.
+
 ## [1.3.1] - 2026-12-20
 
 Patch release so the published binaries report the release version. `v1.3.0` was tagged without bumping the workspace version, so its binaries print `nrea 1.2.0` and the release verifier smoke check rejects them with `Unexpected CLI version`.

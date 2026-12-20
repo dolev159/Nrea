@@ -91,12 +91,12 @@ G-01 (`require_signature` without a trusted key) was already fail-closed on the 
 |---|---|---|---|---|---|
 | P2-01 | P2 | `crates/nrea-vm/src/guards.rs:30-38,59,71` | Debugger probe returns false when `/proc` or `proc_pidinfo` fails | nrea-vm | Strict runtime fails closed when the probe cannot run |
 | P2-02 | P2 | `crates/nrea-vm/src/module.rs:189-191` | AES key is XOR-wrapped with a header nonce; this is obfuscation | nrea-vm | Documented limitation remains; confidentiality still depends on AES-GCM plus signature |
-| P2-03 | P2 | `crates/nrea-scan/src/jar.rs:316-323` | ZIP central directory is parsed before the 10,000-entry inspection cap | nrea-scan | Entry-count cap applies before allocating the full directory, while archive size remains capped |
+| P2-03 | P2 | `crates/nrea-scan/src/jar.rs` | ZIP central directory was parsed before the entry cap | nrea-scan | **Implemented in Wave 1A:** `zip_preflight` runs before `ZipArchive::new`; `max_archive_entries` is a policy limit |
 | P2-04 | P2 | `crates/nrea-scan/src/unreal.rs:5-9,1387-1390` | Compressed/encrypted pak payloads are not decompressed or decrypted | nrea-scan | Completeness is false (fixed); content findings still require an uncompressed unencrypted entry |
 | P2-05 | P2 | `crates/nrea-scan/src/unreal_iostore.rs` | IoStore auditing reports container flags; `.ucas` chunk payloads are unread | nrea-scan | Documented experimental adapter limitation |
-| P2-06 | P2 | `schemas/` | Scan/protect/plan/assets schemas exist; verify, compare, benchmark, and doctor JSON lack committed schemas | nrea-cli | Add schemas and `scripts/validate-schemas.py` coverage |
-| P2-07 | P2 | `crates/nrea-report/src/sarif.rs:10-21` | First finding title/remediation wins for a repeated `ruleId` | nrea-report | Rule metadata stays stable when later findings share a rule id |
-| P2-08 | P2 | `crates/nrea-vm/src/native.rs:141-150` | Native verify hashes listed artifacts and does not re-walk for extra native files | nrea-vm | Unexpected native files fail verification |
+| P2-06 | P2 | `schemas/` | Dedicated verify/compare/benchmark/doctor schemas were missing | nrea-cli | **Implemented in Wave 1A.** Wave 2 wired those schemas into `scripts/validate-schemas.py` |
+| P2-07 | P2 | `crates/nrea-report/src/sarif.rs` | First finding title/remediation won for a repeated `ruleId` | nrea-report | **Implemented in Wave 1A:** rule metadata is chosen from a stable sort |
+| P2-08 | P2 | `crates/nrea-vm/src/native.rs` | Native verify hashed listed artifacts and did not re-walk for extra native files | nrea-vm | **Implemented in Wave 1A:** unexpected native files fail verification |
 | P2-09 | P2 | Debugger/runtime docs vs implementation | Strict debugger checks are best-effort on unsupported OS targets | nrea-vm | Unsupported targets fail closed when strict runtime is requested |
 | P3-01 | P3 | `crates/nrea-cli/Cargo.toml:32-33` | `sha2`/`hex` are unused by the CLI library sources; integration tests still import them | nrea-cli | Move test-only deps or keep them with a recorded reason |
 | P3-02 | P3 | Test suite | Randomized/property loops exist; `proptest`/`cargo-fuzz` are not wired | workspace | Optional dedicated fuzz targets without weakening current tests |

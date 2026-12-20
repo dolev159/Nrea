@@ -27,14 +27,27 @@ def main():
         sys.exit("jsonschema package is required: pip install jsonschema")
 
     report_schema = load(SCHEMAS / "report.schema.json")
+    scan_schema = load(SCHEMAS / "scan.schema.json")
     ai_schema = load(SCHEMAS / "ai-benchmark.schema.json")
+    ai_scan_schema = load(SCHEMAS / "ai-scan.schema.json")
     manifest_schema = load(SCHEMAS / "manifest.schema.json")
     policy_schema = load(SCHEMAS / "policy.schema.json")
     plan_schema = load(SCHEMAS / "plan.schema.json")
     config_schema = load(SCHEMAS / "config.schema.json")
     assets_schema = load(SCHEMAS / "assets.schema.json")
+    assets_cli_schema = load(SCHEMAS / "assets-cli.schema.json")
+    assets_verify_schema = load(SCHEMAS / "assets-verify.schema.json")
+    assets_encrypt_schema = load(SCHEMAS / "assets-encrypt.schema.json")
+    assets_decrypt_schema = load(SCHEMAS / "assets-decrypt.schema.json")
+    assets_rotate_schema = load(SCHEMAS / "assets-rotate.schema.json")
     harden_schema = load(SCHEMAS / "harden.schema.json")
     protect_schema = load(SCHEMAS / "protect.schema.json")
+    verify_schema = load(SCHEMAS / "verify.schema.json")
+    compare_schema = load(SCHEMAS / "compare.schema.json")
+    benchmark_schema = load(SCHEMAS / "benchmark.schema.json")
+    doctor_schema = load(SCHEMAS / "doctor.schema.json")
+    sbom_schema = load(SCHEMAS / "sbom.schema.json")
+    sarif_schema = load(SCHEMAS / "sarif.schema.json")
     provenance_schema = load(SCHEMAS / "provenance.schema.json")
     provenance_verify_schema = load(SCHEMAS / "provenance-verify.schema.json")
 
@@ -87,12 +100,16 @@ def main():
             continue
         name = path.name
         schema = None
-        if name.startswith("scan-"):
-            schema = report_schema
+        extra_schema = None
+        if name.startswith("scan-") or name in ("scan.json", "report.json"):
+            schema = scan_schema
+            extra_schema = report_schema
         elif name.startswith("protect") and name.endswith(".json"):
             schema = protect_schema
         elif name == "ai-benchmark.json":
             schema = ai_schema
+        elif name in ("ai-scan.json",) or name.startswith("ai-scan"):
+            schema = ai_scan_schema
         elif name == "nrea-manifest.json":
             schema = manifest_schema
         elif name == "nrea.policy.json":
@@ -107,10 +124,40 @@ def main():
             schema = provenance_verify_schema
         elif provenance_schema_kind(name) == "provenance":
             schema = provenance_schema
+        elif name in ("verify.json",) or (
+            name.startswith("verify-")
+            and name.endswith(".json")
+            and provenance_schema_kind(name) is None
+        ):
+            schema = verify_schema
+        elif name == "compare.json" or name.startswith("compare-"):
+            schema = compare_schema
+        elif name == "benchmark.json" or (
+            name.startswith("benchmark-") and name.endswith(".json")
+        ):
+            schema = benchmark_schema
+        elif name == "doctor.json" or name.startswith("doctor-"):
+            schema = doctor_schema
+        elif name in ("sbom.json", "nrea-sbom.json") or name.startswith("sbom-"):
+            schema = sbom_schema
+        elif name.endswith(".sarif") or name.endswith(".sarif.json") or name == "sarif.json":
+            schema = sarif_schema
+        elif name in ("assets.json", "assets-cli.json") or name.startswith("assets-cli"):
+            schema = assets_cli_schema
+        elif name in ("assets-verify.json",) or name.startswith("assets-verify"):
+            schema = assets_verify_schema
+        elif name in ("encrypt.json", "assets-encrypt.json") or name.startswith("assets-encrypt"):
+            schema = assets_encrypt_schema
+        elif name in ("decrypt.json", "assets-decrypt.json") or name.startswith("assets-decrypt"):
+            schema = assets_decrypt_schema
+        elif name in ("rotate.json", "assets-rotate.json") or name.startswith("assets-rotate"):
+            schema = assets_rotate_schema
         if schema is None:
             continue
         try:
             jsonschema.validate(instance=data, schema=schema)
+            if extra_schema is not None:
+                jsonschema.validate(instance=data, schema=extra_schema)
             checked += 1
         except jsonschema.ValidationError as exc:
             failed += 1
@@ -437,6 +484,36 @@ def main():
         if pvv.is_valid(verify_mutated(fn)):
             print(f"FAIL schema provenance-verify negative self-check accepted {label}")
             failed += 1
+
+    examples_root = SCHEMAS / "examples"
+    if examples_root.is_dir() and len(sys.argv) == 1:
+        for kind, expect_valid in (("valid", True), ("invalid", False)):
+            folder = examples_root / kind
+            if not folder.is_dir():
+                print(f"FAIL missing schema examples directory {folder}")
+                failed += 1
+                continue
+            for path in sorted(folder.glob("*.json")):
+                schema_path = SCHEMAS / f"{path.stem}.schema.json"
+                if not schema_path.is_file():
+                    failed += 1
+                    print(f"FAIL {path}: no matching schema {schema_path.name}")
+                    continue
+                try:
+                    instance = load(path)
+                    schema = load(schema_path)
+                    validator = jsonschema.Draft202012Validator(schema)
+                    is_valid = validator.is_valid(instance)
+                except Exception as exc:  # noqa: BLE001
+                    failed += 1
+                    print(f"FAIL {path}: example check error ({type(exc).__name__}: {exc})")
+                    continue
+                if is_valid != expect_valid:
+                    failed += 1
+                    expectation = "valid" if expect_valid else "invalid"
+                    print(f"FAIL {path}: expected {expectation} example")
+                else:
+                    checked += 1
 
     print(f"schema validation: checked={checked} failed={failed}")
     return 1 if failed else 0

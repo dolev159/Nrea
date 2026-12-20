@@ -23,6 +23,8 @@ python scripts/test_compare_competitors.py
 Host for the recorded run: Linux 6.12, CPython 3.12.3, Node v22.24.0,
 `nrea 1.2.0`, `bla-agents 3.10.15`.
 
+> Historical comparison. Current pinned matrix, including NREA 1.3.1 category-aware F1 0.947368 and BLA 3.10.16, is [research/COMPETITOR-MATRIX.md](research/COMPETITOR-MATRIX.md).
+
 ## What is being compared
 
 NREA `scan` and BLA are not the same product.
