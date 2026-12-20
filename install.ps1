@@ -7,7 +7,12 @@ param(
     [string]$InstallDir = "",
     [switch]$Force,
     [string]$LocalBinary = "",
-    [string]$LocalChecksum = ""
+    [string]$LocalChecksum = "",
+    [switch]$Offline,
+    [string]$Archive = "",
+    [string]$Checksum = "",
+    [string]$Metadata = "",
+    [string]$MetadataPublicKey = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -19,6 +24,11 @@ if ($InstallDir) { $argsList["InstallDir"] = $InstallDir }
 if ($Force) { $argsList["Force"] = $true }
 if ($LocalBinary) { $argsList["LocalBinary"] = $LocalBinary }
 if ($LocalChecksum) { $argsList["LocalChecksum"] = $LocalChecksum }
+if ($Offline) { $argsList["Offline"] = $true }
+if ($Archive) { $argsList["Archive"] = $Archive }
+if ($Checksum) { $argsList["Checksum"] = $Checksum }
+if ($Metadata) { $argsList["Metadata"] = $Metadata }
+if ($MetadataPublicKey) { $argsList["MetadataPublicKey"] = $MetadataPublicKey }
 
 if (Test-Path -LiteralPath $local -PathType Leaf) {
     & $local @argsList

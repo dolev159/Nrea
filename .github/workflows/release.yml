@@ -3,6 +3,9 @@ on:
   push:
     tags:
       - 'v*'
+# Untrusted pull requests never trigger this workflow and never receive
+# publishing credentials or signing secrets. Signing keys are available only
+# to the publish job through the protected release-signing environment.
 permissions:
   contents: read
 jobs:
@@ -12,6 +15,13 @@ jobs:
       contents: read
       actions: read
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Version consistency for the tagged commit
+        env:
+          TAG: ${{ github.ref_name }}
+        run: python3 scripts/check-version-consistency.py --release --tag "$TAG"
       - name: Require green CI for the tagged commit
         env:
           GH_TOKEN: ${{ github.token }}
@@ -113,8 +123,25 @@ jobs:
           path: |
             ${{ matrix.artifact }}
             ${{ matrix.artifact }}.sha256
+  sbom:
+    needs: preflight
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+      - name: Generate workspace SBOM
+        run: python3 scripts/generate_workspace_sbom.py --output nrea-workspace-sbom.cdx.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nrea-workspace-sbom
+          path: nrea-workspace-sbom.cdx.json
+          if-no-files-found: error
   publish:
-    needs: [preflight, build]
+    needs: [preflight, build, sbom]
     runs-on: ubuntu-latest
     environment: release-signing
     permissions:
@@ -126,6 +153,11 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           path: dist
+      - name: Separate SBOM from binary artifacts
+        run: |
+          set -euo pipefail
+          mkdir -p sbom
+          find dist -name nrea-workspace-sbom.cdx.json -exec mv {} sbom/ \;
       - name: Collect and verify release assets
         run: python3 scripts/prepare_release_assets.py --dist dist --out-dir release-assets
       - name: Sign release metadata (required for stable tags; requires environment secrets)
@@ -181,5 +213,8 @@ jobs:
           fi
           if [ -f nrea-release-provenance.json ]; then
             assets+=(nrea-release-provenance.json)
+          fi
+          if [ -f sbom/nrea-workspace-sbom.cdx.json ]; then
+            assets+=(sbom/nrea-workspace-sbom.cdx.json)
           fi
           gh release upload "$TAG" "${assets[@]}"
