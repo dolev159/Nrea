@@ -3,11 +3,11 @@
 ## From a clean checkout
 
 If you already have an approved CLI, skip to **Manual walkthrough**. Otherwise use
-Git to check out the [stable example](https://github.com/dolev159/Nrea/releases/tag/v1.2.0)
+Git to check out the [stable example](https://github.com/dolev159/Nrea/releases/tag/v1.3.0)
 in a new folder. If you're already at the root of a trusted checkout, skip this block.
 
 ```sh
-git clone --depth 1 --branch v1.2.0 https://github.com/dolev159/Nrea.git nrea-demo
+git clone --depth 1 --branch v1.3.0 https://github.com/dolev159/Nrea.git nrea-demo
 cd nrea-demo
 ```
 
