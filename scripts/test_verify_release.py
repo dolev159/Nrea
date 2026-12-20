@@ -91,7 +91,7 @@ class ReleaseChecks(unittest.TestCase):
     def test_default_verifies_installer_release_not_previous_tag(self):
         self.verify('--skip-smoke', default_tag=True)
         self.assertEqual(self.downloads.read_text().splitlines(), ['release.json'])
-        tag = 'v1.2.0'
+        tag = 'v1.3.1'
         self.metadata['tag_name'] = tag
         curl = FAKE_CURL.replace('releases/*)', f'releases/tags/{tag})').replace('/v0.9.0/', f'/{tag}/')
         (self.root / 'curl').write_text(curl, newline='\n')
@@ -99,12 +99,9 @@ class ReleaseChecks(unittest.TestCase):
         self.assertIn(f'RESULT: PASS - release {tag} ', out)
         help_text = subprocess.check_output([BASH, str(SCRIPT), '--help'], text=True, timeout=10)
         self.assertIn(f'default: {tag};', help_text)
-        self.assertIn('[string]$Version = "v1.2.0"', SCRIPT.with_name('verify-release.ps1').read_text(encoding='utf-8'))
-        # The installers default to the latest published release, v1.3.0. Its binaries
-        # print `nrea 1.2.0`, so the verifier smoke default stays at v1.2.0.
-        installer_tag = 'v1.3.0'
-        self.assertIn(f'DEFAULT_VERSION="{installer_tag}"', SCRIPT.with_name('install.sh').read_text())
-        self.assertIn(f'[string]$Version = "{installer_tag}"', SCRIPT.with_name('install.ps1').read_text(encoding='utf-8'))
+        self.assertIn(f'DEFAULT_VERSION="{tag}"', SCRIPT.with_name('install.sh').read_text())
+        for script in ('install.ps1', 'verify-release.ps1'):
+            self.assertIn(f'[string]$Version = "{tag}"', SCRIPT.with_name(script).read_text(encoding='utf-8'))
 
     def test_valid_pin_smoke_and_extras(self):
         self.metadata['assets'].append({'name': 'unrelated'})

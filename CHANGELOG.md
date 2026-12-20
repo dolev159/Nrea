@@ -5,12 +5,15 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
-### Changed
-- README, `docs/installation.md`, `docs/FAQ.md`, `docs/first-run.md`, and `docs/PLATFORMS.md` now name the published [`v1.3.0`](https://github.com/dolev159/Nrea/releases/tag/v1.3.0) release instead of `v1.2.0`.
-- Default `install.sh`, `scripts/install.sh`, `install.ps1`, and `scripts/install.ps1` tags now point at `v1.3.0`. The installers verify SHA-256 and run `--version` without requiring it to equal the tag.
+## [1.3.1] - 2026-12-20
 
-### Known issue
-- The `v1.3.0` tag was cut without bumping the workspace version, so `Cargo.toml` is still `1.2.0` and the published `v1.3.0` binaries print `nrea 1.2.0`. `scripts/verify-release.sh` / `verify-release.ps1` smoke checks require `nrea <tag version>`, so their defaults stay at `v1.2.0`. For `v1.3.0`, checksum verification passes (`--skip-smoke`); the full smoke check reports `Unexpected CLI version`.
+Patch release so the published binaries report the release version. `v1.3.0` was tagged without bumping the workspace version, so its binaries print `nrea 1.2.0` and the release verifier smoke check rejects them with `Unexpected CLI version`.
+
+### Changed
+- Workspace version and internal crate dependency versions bumped from `1.2.0` to `1.3.1`. `nrea --version` now prints `nrea 1.3.1`.
+- Default `install.sh`, `scripts/install.sh`, `install.ps1`, `scripts/install.ps1`, `scripts/verify-release.sh`, and `scripts/verify-release.ps1` tags now point at `v1.3.1`.
+- README, `docs/installation.md`, `docs/FAQ.md`, `docs/first-run.md`, and `docs/PLATFORMS.md` name `v1.3.1` as the current release. The v1.3.0 version-mismatch notes added after that release are removed.
+- No feature or behavior changes beyond the version string. The v1.3.0 docs polish (#249) is included: README, install docs, and installers were updated to name the then-current `v1.3.0`.
 
 ## [1.3.0] - 2026-12-20
 
