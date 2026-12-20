@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Fair competitor measurements on identical synthetic inputs.
+"""Fair 6-tool competitor measurements on identical labeled inputs.
 
-Pinned tools only. Secret scanners are scored on secret categories.
-SCA tools are recorded as coverage observations, not exposure F1.
-Commercial protectors are not executed.
+NREA, BLA, Gitleaks, TruffleHog, Syft, and Trivy are executed as real CLI
+binaries. Secret scanners are scored only on secret categories. Exposure
+tools are scored on maps, symbols, source, keys, and related release
+hygiene. SBOM tools are scored on CycloneDX validity, component count, and
+speed. Capabilities a product does not claim are OUT_OF_SCOPE, not zero.
 """
 from __future__ import annotations
 
@@ -25,6 +27,11 @@ from measure_cmd import run_measured  # noqa: E402
 WORK = ROOT / "benchmarks" / "raw" / "competitors"
 JSON_OUT = ROOT / "benchmarks" / "results" / "competitors-summary.json"
 MD_OUT = ROOT / "benchmarks" / "results" / "competitors-summary.md"
+SIX_JSON = ROOT / "benchmarks" / "results" / "competitor-6tool-summary.json"
+SIX_MD = ROOT / "benchmarks" / "results" / "competitor-6tool-summary.md"
+UNSEEN_LABELS = ROOT / "benchmarks" / "unseen-public" / "labels.json"
+UNSEEN_MANIFEST = ROOT / "benchmarks" / "unseen-public" / "manifest.json"
+UNSEEN_WORK = Path("/tmp/nrea-unseen-public")
 BLA_CLI = Path("/tmp/nrea-tools/bla/node_modules/bla-agents/dist/cli.js")
 GITLEAKS = Path("/home/ubuntu/.local/bin/gitleaks")
 TRUFFLEHOG = Path("/home/ubuntu/.local/bin/trufflehog")
@@ -55,6 +62,29 @@ NREA_LABEL_RULES = {
     "dev-config": {"NREA-CFG-001"},
     "hardcoded-secret": NREA_SECRET_RULES,
 }
+UNSEEN_COMPATIBLE = {
+    "source-exposure": {"NREA-SRC-001", "NREA-PCK-001", "NREA-JAR-001"},
+    "archive-source": {"NREA-SRC-001", "NREA-PCK-001", "NREA-JAR-001"},
+    "source-map": {"NREA-MAP-001", "NREA-MAP-002"},
+    "inline-source-map": {"NREA-MAP-001", "NREA-MAP-002"},
+    "debug-symbols": {"NREA-DBG-001", "NREA-NATIVE-001", "NREA-NATIVE-002", "NREA-NATIVE-003", "NREA-NATIVE-004", "NREA-NATIVE-005"},
+    "private-key": {"NREA-SEC-001"},
+    "hardcoded-secret": NREA_SECRET_RULES,
+    "dotenv-secret": NREA_SECRET_RULES | {"NREA-CFG-001"},
+}
+SECRET_LABELS = {"dotenv-secret", "private-key", "hardcoded-secret"}
+EXPOSURE_LABELS = {
+    "source-map",
+    "inline-source-map",
+    "debug-symbols",
+    "source-exposure",
+    "archive-source",
+    "private-key",
+    "internal-doc",
+    "dev-config",
+    "dotenv-secret",
+    "hardcoded-secret",
+}
 
 
 def utc_now() -> str:
@@ -77,9 +107,10 @@ def parse_json_blob(text: str):
         return None
 
 
-def measure(cmd: list[str], cwd: Path | None = None, timeout: int = 120) -> dict:
+def measure(cmd: list[str], cwd: Path | None = None, timeout: int = 180) -> dict:
     measured = run_measured(cmd, cwd=cwd, timeout=timeout, stdin_devnull=True)
     measured["seconds"] = round(measured["seconds"], 6)
+    measured["cli"] = cmd
     return measured
 
 
@@ -106,111 +137,6 @@ def resolve_bla() -> Path:
         if candidate.is_file():
             return candidate
     return BLA_CLI
-
-
-def render_markdown(summary: dict) -> str:
-    versions = summary.get("versions") or {}
-    results = summary.get("results") or {}
-    commercial = summary.get("commercial") or {}
-    lines = [
-        "# Competitor comparison results",
-        "",
-        f"Generated: `{summary.get('generated_utc')}`  ",
-        f"Measurement: **{summary.get('measurement')}**  ",
-        f"NREA: `{versions.get('nrea', 'unknown')}`",
-        "",
-        "Scores below are from the author-written labeled tree. They are not",
-        "independent real-world accuracy. Secret scanners are scored only on",
-        "secret categories. Syft and Trivy are coverage observations.",
-        "",
-        "## Tool versions",
-        "",
-        "| Tool | Version | Status |",
-        "|---|---|---|",
-    ]
-    for name in ("nrea", "bla", "gitleaks", "trufflehog", "syft", "trivy"):
-        status = (results.get(name) or {}).get("status", "NOT_MEASURED")
-        lines.append(f"| {name} | `{versions.get(name, 'n/a')}` | {status} |")
-    lines.extend(["", "## Labeled-tree scores", ""])
-    nrea = results.get("nrea") or {}
-    if nrea:
-        for label, key in (
-            ("NREA path-level all-labeled", "all_labeled"),
-            ("NREA category-aware", "category_aware"),
-            ("NREA intersection", "intersection"),
-            ("NREA secrets", "secrets"),
-        ):
-            score = nrea.get(key) or {}
-            lines.append(
-                f"- {label}: TP {score.get('tp')} / FP {score.get('fp')} / FN {score.get('fn')} / "
-                f"TN {score.get('tn')} / F1 {score.get('f1')} / {nrea.get('seconds')} s"
-            )
-    bla = results.get("bla") or {}
-    if bla.get("status") != "NOT_MEASURED":
-        for label, key in (("BLA all-labeled", "all_labeled"), ("BLA intersection", "intersection")):
-            score = bla.get(key) or {}
-            lines.append(
-                f"- {label}: TP {score.get('tp')} / FP {score.get('fp')} / FN {score.get('fn')} / "
-                f"TN {score.get('tn')} / F1 {score.get('f1')}"
-            )
-    else:
-        lines.append(f"- BLA: NOT_MEASURED ({bla.get('reason')})")
-    for name in ("gitleaks", "trufflehog"):
-        row = results.get(name) or {}
-        if row.get("status") == "NOT_MEASURED":
-            lines.append(f"- {name}: NOT_MEASURED ({row.get('reason')})")
-            continue
-        score = row.get("secrets") or {}
-        lines.append(
-            f"- {name} secrets: TP {score.get('tp')} / FP {score.get('fp')} / FN {score.get('fn')} / "
-            f"TN {score.get('tn')} / F1 {score.get('f1')} / {row.get('seconds')} s"
-        )
-    for name in ("syft", "trivy"):
-        row = results.get(name) or {}
-        lines.append(
-            f"- {name}: status {row.get('status', 'NOT_MEASURED')}; exposure F1 "
-            f"{row.get('exposure_f1', 'NOT_MEASURED')}"
-        )
-    coverage = summary.get("coverage_sample") or []
-    if coverage:
-        lines.extend(
-            [
-                "",
-                "## Coverage sample (finding counts, not accuracy)",
-                "",
-                "| Project | NREA findings | NREA complete | NREA s | BLA findings | BLA status | BLA s |",
-                "|---|---:|---|---:|---:|---|---:|",
-            ]
-        )
-        for row in coverage:
-            lines.append(
-                "| `{id}` | {nf} | {nc} | {ns} | {bf} | {bs} | {bsec} |".format(
-                    id=row.get("project_id"),
-                    nf=row.get("nrea_findings"),
-                    nc=row.get("nrea_complete"),
-                    ns=row.get("nrea_seconds"),
-                    bf=row.get("bla_findings"),
-                    bs=row.get("bla_inspect_status"),
-                    bsec=row.get("bla_seconds"),
-                )
-            )
-    lines.extend(["", "## Commercial protectors", ""])
-    for name in ("vmprotect", "themida", "preemptive"):
-        row = commercial.get(name) or {}
-        lines.append(f"- {name}: **{row.get('status', 'NOT_MEASURED')}** — {row.get('reason')}")
-    lines.extend(
-        [
-            "",
-            "## Reproduce",
-            "",
-            "```sh",
-            "cargo build --release --locked --bin nrea",
-            "python3 benchmarks/competitors/run.py --nrea ./target/release/nrea",
-            "```",
-            "",
-        ]
-    )
-    return "\n".join(lines) + "\n"
 
 
 def tool_version(cmd: list[str]) -> str:
@@ -298,11 +224,9 @@ def score_paths(labels: dict[str, str | None], hit_paths: set[str], categories: 
         if relevant:
             verdict = "tp" if found else "fn"
         else:
-            # Clean files and out-of-scope positives for this category slice.
             if label is None:
                 verdict = "fp" if found else "tn"
             else:
-                # Labeled positive outside this tool's scored categories: ignore for this slice.
                 details.append({"path": path, "label": label, "found": found, "verdict": "out-of-slice"})
                 continue
         if verdict == "tp":
@@ -338,11 +262,12 @@ def score_paths(labels: dict[str, str | None], hit_paths: set[str], categories: 
 def nrea_category_hits(report: dict) -> dict[str, set[str]]:
     by_path: dict[str, set[str]] = {}
     for finding in report.get("findings") or []:
-        if finding.get("rule_id") == "NREA-INT-001":
+        rule = str(finding.get("rule_id") or "")
+        if rule == "NREA-INT-001" or rule.startswith("NREA-EXT-"):
             continue
         path = str(finding.get("path", ""))
         if path and path != ".":
-            by_path.setdefault(path, set()).add(str(finding.get("rule_id")))
+            by_path.setdefault(path, set()).add(rule)
     return by_path
 
 
@@ -371,8 +296,6 @@ def score_nrea_category_aware(labels: dict[str, str | None], report: dict) -> di
     f1 = None
     if precision is not None and recall is not None and precision + recall:
         f1 = 2 * precision * recall / (precision + recall)
-    fpr = fp / (fp + tn) if (fp + tn) else None
-    fnr = fn / (fn + tp) if (fn + tp) else None
     return {
         "tp": tp,
         "fp": fp,
@@ -381,8 +304,6 @@ def score_nrea_category_aware(labels: dict[str, str | None], report: dict) -> di
         "precision": None if precision is None else round(precision, 6),
         "recall": None if recall is None else round(recall, 6),
         "f1": None if f1 is None else round(f1, 6),
-        "fpr": None if fpr is None else round(fpr, 6),
-        "fnr": None if fnr is None else round(fnr, 6),
         "details": details,
         "note": "A hit counts only when the NREA rule category matches the independent label. Filename-only advisories such as NREA-ASSET-001 do not convert a secret miss into a true positive.",
     }
@@ -391,9 +312,10 @@ def score_nrea_category_aware(labels: dict[str, str | None], report: dict) -> di
 def nrea_hits(report: dict, rules: set[str] | None = None) -> set[str]:
     paths = set()
     for finding in report.get("findings") or []:
-        if finding.get("rule_id") == "NREA-INT-001":
+        rule = str(finding.get("rule_id") or "")
+        if rule == "NREA-INT-001" or rule.startswith("NREA-EXT-"):
             continue
-        if rules is not None and finding.get("rule_id") not in rules:
+        if rules is not None and rule not in rules:
             continue
         path = str(finding.get("path", ""))
         if path and path != ".":
@@ -431,7 +353,6 @@ def bla_paths(inspect_report, lint_report) -> set[str]:
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            # inspect-release map-reference advisories are recorded, not scored as hits.
             if row.get("kind") == "unverified-map-reference":
                 continue
             path = row.get("relativePath") or row.get("file") or row.get("path") or row.get("target")
@@ -468,12 +389,236 @@ def trufflehog_paths(stdout: str) -> set[str]:
     return paths
 
 
+def trivy_secret_paths(report) -> set[str]:
+    paths = set()
+    if not isinstance(report, dict):
+        return paths
+    for result in report.get("Results") or []:
+        target = result.get("Target")
+        secrets = result.get("Secrets") or []
+        if secrets and target:
+            paths.add(str(target))
+        for secret in secrets:
+            if isinstance(secret, dict) and secret.get("Target"):
+                paths.add(str(secret["Target"]))
+    return paths
+
+
+def cyclonedx_status(doc) -> dict:
+    if not isinstance(doc, dict):
+        return {"valid": False, "reason": "not-json-object", "component_count": None, "bomFormat": None, "specVersion": None}
+    components = doc.get("components")
+    if components is None:
+        components = []
+    valid = doc.get("bomFormat") == "CycloneDX" and bool(doc.get("specVersion")) and isinstance(components, list)
+    return {
+        "valid": valid,
+        "cyclonedx_valid": valid,
+        "reason": None if valid else "missing-cyclonedx-fields",
+        "component_count": len(components) if isinstance(components, list) else None,
+        "bomFormat": doc.get("bomFormat"),
+        "specVersion": doc.get("specVersion"),
+        "inventory_kind": "file" if isinstance(components, list) and components and all((c or {}).get("type") == "file" for c in components[:20]) else "package-or-mixed",
+    }
+
+
+def unseen_scan_root(project_id: str) -> Path | None:
+    dest = UNSEEN_WORK / "trees" / project_id
+    if not dest.is_dir():
+        return None
+    children = [path for path in dest.iterdir() if path.is_dir() and path.name != ".git"]
+    files = [path for path in dest.iterdir() if path.is_file()]
+    if not files and len(children) == 1:
+        return children[0]
+    return dest
+
+
+def score_unseen_cases(cases: list[dict], hit_paths: set[str], categories: set[str] | None) -> dict:
+    labels = {}
+    for case in cases:
+        if case.get("polarity") == "unsupported":
+            continue
+        labels[case["path"]] = case["label"] if case.get("polarity") == "positive" else None
+    return score_paths(labels, hit_paths, categories)
+
+
+def render_markdown(summary: dict) -> str:
+    versions = summary.get("versions") or {}
+    results = summary.get("results") or {}
+    lines = [
+        "# Competitor comparison results",
+        "",
+        f"Generated: `{summary.get('generated_utc')}`  ",
+        f"Measurement: **{summary.get('measurement')}**  ",
+        f"NREA: `{versions.get('nrea', 'unknown')}`",
+        "",
+        "Scores below are from the author-written labeled tree plus unseen",
+        "public labeled cases. Secret scanners are scored only on secret",
+        "categories. Syft is OUT_OF_SCOPE for secrets and exposure. BLA is",
+        "OUT_OF_SCOPE for CycloneDX SBOM generation.",
+        "",
+        "## Tool versions",
+        "",
+        "| Tool | Version | Status |",
+        "|---|---|---|",
+    ]
+    for name in ("nrea", "bla", "gitleaks", "trufflehog", "syft", "trivy"):
+        status = (results.get(name) or {}).get("status", "NOT_MEASURED")
+        lines.append(f"| {name} | `{versions.get(name, 'n/a')}` | {status} |")
+    lines.extend(["", "## CLI flags", ""])
+    for name, flags in (summary.get("cli_flags") or {}).items():
+        lines.append(f"- `{name}`: `{flags}`")
+    lines.extend(["", "## Labeled-tree scores", ""])
+    nrea = results.get("nrea") or {}
+    if nrea:
+        for label, key in (
+            ("NREA path-level all-labeled", "all_labeled"),
+            ("NREA category-aware", "category_aware"),
+            ("NREA intersection", "intersection"),
+            ("NREA secrets", "secrets"),
+        ):
+            score = nrea.get(key) or {}
+            lines.append(
+                f"- {label}: TP {score.get('tp')} / FP {score.get('fp')} / FN {score.get('fn')} / "
+                f"TN {score.get('tn')} / F1 {score.get('f1')} / {nrea.get('seconds')} s / RSS {nrea.get('peak_rss_kb')} KiB"
+            )
+    bla = results.get("bla") or {}
+    if bla.get("status") != "NOT_MEASURED":
+        for label, key in (("BLA all-labeled", "all_labeled"), ("BLA intersection", "intersection")):
+            score = bla.get(key) or {}
+            lines.append(
+                f"- {label}: TP {score.get('tp')} / FP {score.get('fp')} / FN {score.get('fn')} / "
+                f"TN {score.get('tn')} / F1 {score.get('f1')}"
+            )
+        lines.append("- BLA SBOM: **OUT_OF_SCOPE**")
+    else:
+        lines.append(f"- BLA: NOT_MEASURED ({bla.get('reason')})")
+    for name in ("gitleaks", "trufflehog", "trivy"):
+        row = results.get(name) or {}
+        if row.get("status") == "NOT_MEASURED":
+            lines.append(f"- {name}: NOT_MEASURED ({row.get('reason')})")
+            continue
+        score = row.get("secrets") or {}
+        if score:
+            lines.append(
+                f"- {name} secrets: TP {score.get('tp')} / FP {score.get('fp')} / FN {score.get('fn')} / "
+                f"TN {score.get('tn')} / F1 {score.get('f1')} / {row.get('seconds')} s / RSS {row.get('peak_rss_kb')} KiB"
+            )
+    syft = results.get("syft") or {}
+    lines.append(
+        f"- syft SBOM: status {syft.get('status')}; components {syft.get('component_count')}; "
+        f"CycloneDX valid {syft.get('cyclonedx_valid')}; {syft.get('seconds')} s; secrets/exposure **OUT_OF_SCOPE**"
+    )
+    trivy = results.get("trivy") or {}
+    sbom = trivy.get("sbom") or {}
+    lines.append(
+        f"- trivy SBOM: components {sbom.get('component_count')}; CycloneDX valid {sbom.get('cyclonedx_valid', sbom.get('valid'))}; "
+        f"{sbom.get('seconds')} s"
+    )
+    nrea_sbom = (results.get("nrea") or {}).get("sbom") or {}
+    lines.append(
+        f"- nrea SBOM: components {nrea_sbom.get('component_count')}; CycloneDX valid {nrea_sbom.get('cyclonedx_valid', nrea_sbom.get('valid'))}; "
+        f"{nrea_sbom.get('seconds')} s; inventory kind {nrea_sbom.get('inventory_kind')}"
+    )
+    unseen = summary.get("unseen_public") or {}
+    if unseen:
+        lines.extend(["", "## Unseen public labeled cases", ""])
+        for slice_name, rows in (unseen.get("slices") or {}).items():
+            lines.append(f"### {slice_name}")
+            lines.append("")
+            lines.append("| Tool | Scope | TP | FP | FN | TN | F1 | Seconds |")
+            lines.append("|---|---|---:|---:|---:|---:|---:|---:|")
+            for tool, row in rows.items():
+                if row.get("scope") == "OUT_OF_SCOPE":
+                    lines.append(f"| {tool} | OUT_OF_SCOPE |  |  |  |  |  |  |")
+                    continue
+                score = row.get("score") or {}
+                lines.append(
+                    f"| {tool} | MEASURED | {score.get('tp')} | {score.get('fp')} | {score.get('fn')} | {score.get('tn')} | {score.get('f1')} | {row.get('seconds')} |"
+                )
+            lines.append("")
+        lines.extend(["## Unseen SBOM sample", ""])
+        lines.append("| Tree | Tool | Components | CycloneDX valid | Seconds | Scope |")
+        lines.append("|---|---|---:|---|---:|---|")
+        for row in unseen.get("sbom") or []:
+            lines.append(
+                f"| `{row.get('tree')}` | {row.get('tool')} | {row.get('component_count')} | {row.get('cyclonedx_valid')} | {row.get('seconds')} | {row.get('scope')} |"
+            )
+    coverage = summary.get("coverage_sample") or []
+    if coverage:
+        lines.extend(
+            [
+                "",
+                "## Coverage sample (finding counts, not accuracy)",
+                "",
+                "| Project | NREA findings | NREA complete | NREA s | BLA findings | BLA status | BLA s |",
+                "|---|---:|---|---:|---:|---|---:|",
+            ]
+        )
+        for row in coverage:
+            lines.append(
+                "| `{id}` | {nf} | {nc} | {ns} | {bf} | {bs} | {bsec} |".format(
+                    id=row.get("project_id"),
+                    nf=row.get("nrea_findings"),
+                    nc=row.get("nrea_complete"),
+                    ns=row.get("nrea_seconds"),
+                    bf=row.get("bla_findings"),
+                    bs=row.get("bla_inspect_status"),
+                    bsec=row.get("bla_seconds"),
+                )
+            )
+    commercial = summary.get("commercial") or {}
+    lines.extend(["", "## Commercial protectors", ""])
+    for name in ("vmprotect", "themida", "preemptive"):
+        row = commercial.get(name) or {}
+        lines.append(f"- {name}: **{row.get('status', 'NOT_MEASURED')}** — {row.get('reason')}")
+    lines.extend(
+        [
+            "",
+            "## Reproduce",
+            "",
+            "```sh",
+            "cargo build --release --locked --bin nrea",
+            "python3 benchmarks/competitors/run.py --nrea ./target/release/nrea",
+            "```",
+            "",
+        ]
+    )
+    return "\n".join(lines) + "\n"
+
+
+def run_nrea_scan(nrea: Path, target: Path, json_path: Path) -> tuple[dict, dict]:
+    measured = measure([str(nrea), "--no-config", "scan", str(target), "--json", str(json_path)])
+    report = json.loads(json_path.read_text(encoding="utf-8")) if json_path.is_file() else {}
+    return measured, report
+
+
+def run_sbom_nrea(nrea: Path, target: Path, json_path: Path) -> dict:
+    measured = measure([str(nrea), "--no-config", "sbom", str(target), "--output", str(json_path)])
+    doc = json.loads(json_path.read_text(encoding="utf-8")) if json_path.is_file() else None
+    status = cyclonedx_status(doc)
+    return {**status, "seconds": measured["seconds"], "peak_rss_kb": measured["peak_rss_kb"], "cli": measured["cli"], "status": measured["status"]}
+
+
+def run_sbom_syft(syft: Path, target: Path) -> dict:
+    measured = measure([str(syft), "scan", f"dir:{target}", "-o", "cyclonedx-json", "-q"], timeout=180)
+    status = cyclonedx_status(parse_json_blob(measured["stdout"]))
+    return {**status, "seconds": measured["seconds"], "peak_rss_kb": measured["peak_rss_kb"], "cli": measured["cli"], "status": measured["status"]}
+
+
+def run_sbom_trivy(trivy: Path, target: Path) -> dict:
+    measured = measure([str(trivy), "fs", "--quiet", "--format", "cyclonedx", str(target)], timeout=180)
+    status = cyclonedx_status(parse_json_blob(measured["stdout"]))
+    return {**status, "seconds": measured["seconds"], "peak_rss_kb": measured["peak_rss_kb"], "cli": measured["cli"], "status": measured["status"]}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--nrea", type=Path, default=ROOT / "target" / "release" / "nrea")
     parser.add_argument("--json-out", type=Path, default=JSON_OUT)
     parser.add_argument("--md-out", type=Path, default=MD_OUT)
     args = parser.parse_args()
+    os.environ["PATH"] = str(Path.home() / ".local" / "bin") + os.pathsep + os.environ.get("PATH", "")
     bla_cli = resolve_bla()
     gitleaks = resolve_tool(GITLEAKS, "gitleaks")
     trufflehog = resolve_tool(TRUFFLEHOG, "trufflehog")
@@ -496,10 +641,7 @@ def main() -> int:
         versions["nrea"] = tool_version([str(args.nrea), "--version"])
     if tools["bla"]["installed"]:
         bla_pkg = bla_cli.parents[1] / "package.json"
-        if bla_pkg.is_file():
-            versions["bla"] = json.loads(bla_pkg.read_text(encoding="utf-8")).get("version", "unknown")
-        else:
-            versions["bla"] = "unknown"
+        versions["bla"] = json.loads(bla_pkg.read_text(encoding="utf-8")).get("version", "unknown") if bla_pkg.is_file() else "unknown"
     if tools["gitleaks"]["installed"]:
         versions["gitleaks"] = tool_version([str(gitleaks), "version"])
     if tools["trufflehog"]["installed"]:
@@ -509,15 +651,26 @@ def main() -> int:
     if tools["trivy"]["installed"]:
         versions["trivy"] = tool_version([str(trivy), "--version"])
 
+    cli_flags = {
+        "nrea_scan": f"{args.nrea} --no-config scan <tree> --json <out>",
+        "nrea_sbom": f"{args.nrea} --no-config sbom <tree> --output <out>",
+        "bla": f"node {bla_cli} inspect-release <tree> --json && node {bla_cli} lint <tree> --json",
+        "gitleaks": f"{gitleaks} detect --no-git --redact --source <tree> --report-format json --report-path <out>",
+        "trufflehog": f"{trufflehog} filesystem <tree> --json --no-update --no-verification",
+        "syft": f"{syft} scan dir:<tree> -o cyclonedx-json -q",
+        "trivy_secrets": f"{trivy} fs --quiet --format json --scanners secret <tree>",
+        "trivy_sbom": f"{trivy} fs --quiet --format cyclonedx <tree>",
+    }
+
     results = {}
-    # NREA
     nrea_json = WORK / "nrea-scan.json"
-    nrea_run = measure([str(args.nrea), "--no-config", "scan", str(labeled), "--json", str(nrea_json)])
-    nrea_report = json.loads(nrea_json.read_text(encoding="utf-8")) if nrea_json.is_file() else {}
+    nrea_run, nrea_report = run_nrea_scan(args.nrea, labeled, nrea_json)
+    nrea_sbom = run_sbom_nrea(args.nrea, labeled, WORK / "nrea-sbom.json")
     results["nrea"] = {
         "status": nrea_run["status"],
         "seconds": nrea_run["seconds"],
         "peak_rss_kb": nrea_run["peak_rss_kb"],
+        "cli": nrea_run["cli"],
         "complete": (nrea_report.get("completeness") or {}).get("complete"),
         "raw_findings": len(nrea_report.get("findings") or []),
         "all_labeled": score_paths(labels, nrea_hits(nrea_report), None),
@@ -529,7 +682,6 @@ def main() -> int:
                 if finding.get("path") == "config/secrets.json"
             }
         ),
-        "secrets_json_note": "Path-level all-labeled scoring counts any non-INT finding. On this tree NREA hit config/secrets.json as NREA-ASSET-001 because the filename matches a sensitive-asset glob; NREA-SEC-004 did not match the JSON assignment form.",
         "intersection": score_paths(
             labels,
             nrea_hits(nrea_report, NREA_INTERSECTION),
@@ -540,6 +692,10 @@ def main() -> int:
             nrea_hits(nrea_report, NREA_SECRET_RULES | {"NREA-CFG-001"}),
             {"dotenv-secret", "private-key", "hardcoded-secret"},
         ),
+        "sbom": nrea_sbom,
+        "exposure_scope": "MEASURED",
+        "secrets_scope": "MEASURED",
+        "sbom_scope": "MEASURED",
     }
 
     if tools["bla"]["installed"]:
@@ -548,23 +704,26 @@ def main() -> int:
         inspect_report = parse_json_blob(inspect["stdout"])
         lint_report = parse_json_blob(lint["stdout"])
         hits = bla_paths(inspect_report, lint_report)
-        # Normalize absolute paths to relative.
         rel_hits = {normalize_hit(path, labeled) for path in hits}
         results["bla"] = {
             "status": "EVALUATED" if inspect["status"] == "EVALUATED" else inspect["status"],
             "inspect_seconds": inspect["seconds"],
             "lint_seconds": lint["seconds"],
+            "seconds": round(inspect["seconds"] + lint["seconds"], 6),
             "inspect_peak_rss_kb": inspect["peak_rss_kb"],
-            "lint_exit": lint["exit"],
+            "lint_peak_rss_kb": lint["peak_rss_kb"],
+            "cli": {"inspect": inspect["cli"], "lint": lint["cli"]},
             "hit_paths": sorted(rel_hits),
-            "inspect_parsed": inspect_report is not None,
-            "lint_parsed": lint_report is not None,
             "all_labeled": score_paths(labels, rel_hits, None),
             "intersection": score_paths(
                 labels,
                 rel_hits,
                 {"source-map", "inline-source-map", "debug-symbols", "dotenv-secret", "private-key", "internal-doc", "hardcoded-secret"},
             ),
+            "exposure_scope": "MEASURED",
+            "secrets_scope": "MEASURED",
+            "sbom_scope": "OUT_OF_SCOPE",
+            "sbom_reason": "BLA inspect-release/lint does not generate CycloneDX SBOMs.",
         }
         (WORK / "bla-inspect.json").write_text(json.dumps(inspect_report, indent=2) + "\n" if inspect_report else inspect["stdout"], encoding="utf-8")
         (WORK / "bla-lint.json").write_text(json.dumps(lint_report, indent=2) + "\n" if lint_report else lint["stdout"], encoding="utf-8")
@@ -575,18 +734,7 @@ def main() -> int:
     if tools["gitleaks"]["installed"]:
         report_path = WORK / "gitleaks.json"
         run = measure(
-            [
-                str(gitleaks),
-                "detect",
-                "--no-git",
-                "--redact",
-                "--source",
-                str(labeled),
-                "--report-format",
-                "json",
-                "--report-path",
-                str(report_path),
-            ]
+            [str(gitleaks), "detect", "--no-git", "--redact", "--source", str(labeled), "--report-format", "json", "--report-path", str(report_path)]
         )
         report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else []
         hits = {normalize_hit(path, labeled) for path in gitleaks_paths(report)}
@@ -594,83 +742,189 @@ def main() -> int:
             "status": run["status"],
             "seconds": run["seconds"],
             "peak_rss_kb": run["peak_rss_kb"],
+            "cli": run["cli"],
             "exit": run["exit"],
             "raw_findings": len(report) if isinstance(report, list) else None,
             "hit_paths": sorted(hits),
             "secrets": score_paths(labels, hits, secret_categories),
+            "secrets_scope": "MEASURED",
+            "exposure_scope": "OUT_OF_SCOPE",
+            "sbom_scope": "OUT_OF_SCOPE",
             "scope": "secret-scanner; not scored on maps, source, or debug symbols",
         }
     else:
         results["gitleaks"] = {"status": "NOT_MEASURED", "reason": "gitleaks not installed"}
 
     if tools["trufflehog"]["installed"]:
-        run = measure(
-            [str(trufflehog), "filesystem", str(labeled), "--json", "--no-update", "--no-verification"],
-            timeout=180,
-        )
+        run = measure([str(trufflehog), "filesystem", str(labeled), "--json", "--no-update", "--no-verification"], timeout=180)
         hits = {normalize_hit(path, labeled) for path in trufflehog_paths(run["stdout"])}
         results["trufflehog"] = {
             "status": run["status"],
             "seconds": run["seconds"],
             "peak_rss_kb": run["peak_rss_kb"],
+            "cli": run["cli"],
             "exit": run["exit"],
             "hit_paths": sorted(hits),
             "secrets": score_paths(labels, hits, secret_categories),
+            "secrets_scope": "MEASURED",
+            "exposure_scope": "OUT_OF_SCOPE",
+            "sbom_scope": "OUT_OF_SCOPE",
             "scope": "secret-scanner; not scored on maps, source, or debug symbols",
         }
     else:
         results["trufflehog"] = {"status": "NOT_MEASURED", "reason": "trufflehog not installed"}
 
     if tools["syft"]["installed"]:
-        run = measure([str(syft), "scan", f"dir:{labeled}", "-o", "json"], timeout=180)
-        parsed = parse_json_blob(run["stdout"])
+        sbom = run_sbom_syft(syft, labeled)
         results["syft"] = {
-            "status": run["status"],
-            "seconds": run["seconds"],
-            "peak_rss_kb": run["peak_rss_kb"],
-            "component_count": len((parsed or {}).get("artifacts") or []) if isinstance(parsed, dict) else None,
-            "scope": "SCA/SBOM; not an exposure-detection competitor on this labeled tree",
-            "exposure_f1": "NOT_MEASURED",
+            "status": sbom["status"],
+            "seconds": sbom["seconds"],
+            "peak_rss_kb": sbom["peak_rss_kb"],
+            "cli": sbom["cli"],
+            "component_count": sbom["component_count"],
+            "cyclonedx_valid": sbom["valid"],
+            "valid": sbom["valid"],
+            "specVersion": sbom["specVersion"],
+            "inventory_kind": sbom["inventory_kind"],
+            "sbom_scope": "MEASURED",
+            "secrets_scope": "OUT_OF_SCOPE",
+            "exposure_scope": "OUT_OF_SCOPE",
+            "exposure_f1": "OUT_OF_SCOPE",
+            "scope": "SCA/SBOM generator; not a secrets or exposure scanner",
         }
     else:
         results["syft"] = {"status": "NOT_MEASURED"}
 
     if tools["trivy"]["installed"]:
-        run = measure(
-            [str(trivy), "fs", "--quiet", "--format", "json", str(labeled)],
-            timeout=180,
-        )
-        parsed = parse_json_blob(run["stdout"])
+        secret_run = measure([str(trivy), "fs", "--quiet", "--format", "json", "--scanners", "secret", str(labeled)], timeout=180)
+        secret_report = parse_json_blob(secret_run["stdout"]) or {}
+        secret_hits = {normalize_hit(path, labeled) for path in trivy_secret_paths(secret_report)}
+        sbom = run_sbom_trivy(trivy, labeled)
         results["trivy"] = {
-            "status": run["status"],
-            "seconds": run["seconds"],
-            "peak_rss_kb": run["peak_rss_kb"],
-            "result_count": len((parsed or {}).get("Results") or []) if isinstance(parsed, dict) else None,
-            "scope": "vulnerability/SCA scanner; not an exposure-detection competitor on this labeled tree",
-            "exposure_f1": "NOT_MEASURED",
+            "status": secret_run["status"],
+            "seconds": secret_run["seconds"],
+            "peak_rss_kb": secret_run["peak_rss_kb"],
+            "cli": secret_run["cli"],
+            "hit_paths": sorted(secret_hits),
+            "secrets": score_paths(labels, secret_hits, secret_categories),
+            "sbom": sbom,
+            "secrets_scope": "MEASURED",
+            "sbom_scope": "MEASURED",
+            "exposure_scope": "OUT_OF_SCOPE",
+            "exposure_f1": "OUT_OF_SCOPE",
+            "scope": "secret scanner and SBOM/SCA; source-map and debug-symbol exposure are OUT_OF_SCOPE",
         }
     else:
         results["trivy"] = {"status": "NOT_MEASURED"}
 
-    # Scanner-corpus coverage sample: finding counts only, not accuracy.
+    unseen = {"status": "NOT_MEASURED", "reason": "unseen labels or trees missing"}
+    if UNSEEN_LABELS.is_file() and UNSEEN_WORK.is_dir():
+        labels_doc = json.loads(UNSEEN_LABELS.read_text(encoding="utf-8"))
+        cases_by_project: dict[str, list[dict]] = {}
+        for case in labels_doc.get("cases") or []:
+            cases_by_project.setdefault(case["project_id"], []).append(case)
+        sample_ids = ["axios", "jquery-npm-3.7.1", "preact-npm-10.26.4", "esbuild", "serde-json", "jquery"]
+        secret_cases = []
+        exposure_cases = []
+        secret_hits = {name: set() for name in ("nrea", "gitleaks", "trufflehog", "trivy")}
+        exposure_hits = {name: set() for name in ("nrea", "bla", "trivy")}
+        timings = {name: 0.0 for name in ("nrea", "bla", "gitleaks", "trufflehog", "trivy")}
+        sbom_rows = []
+        scanned_ids = []
+        for project_id in sample_ids:
+            root = unseen_scan_root(project_id)
+            if root is None:
+                continue
+            scanned_ids.append(project_id)
+            cases = cases_by_project.get(project_id) or []
+            for case in cases:
+                tagged = {**case, "path": f"{project_id}:{case['path']}"}
+                if case.get("label") in SECRET_LABELS:
+                    secret_cases.append(tagged)
+                if case.get("polarity") in {"positive", "negative"}:
+                    exposure_cases.append(tagged)
+            nrea_out = WORK / f"unseen-{project_id}-nrea.json"
+            nrea_m, nrea_rep = run_nrea_scan(args.nrea, root, nrea_out)
+            timings["nrea"] += nrea_m["seconds"]
+            for path in nrea_hits(nrea_rep, NREA_SECRET_RULES | {"NREA-CFG-001"}):
+                secret_hits["nrea"].add(f"{project_id}:{path}")
+            for path in nrea_hits(nrea_rep):
+                exposure_hits["nrea"].add(f"{project_id}:{path}")
+            if tools["bla"]["installed"]:
+                inspect = measure(["node", str(bla_cli), "inspect-release", str(root), "--json"])
+                lint = measure(["node", str(bla_cli), "lint", str(root), "--json"])
+                timings["bla"] += inspect["seconds"] + lint["seconds"]
+                rel = {normalize_hit(path, root) for path in bla_paths(parse_json_blob(inspect["stdout"]), parse_json_blob(lint["stdout"]))}
+                for path in rel:
+                    exposure_hits["bla"].add(f"{project_id}:{path}")
+            if tools["gitleaks"]["installed"]:
+                report_path = WORK / f"unseen-{project_id}-gitleaks.json"
+                run = measure([str(gitleaks), "detect", "--no-git", "--redact", "--source", str(root), "--report-format", "json", "--report-path", str(report_path)])
+                timings["gitleaks"] += run["seconds"]
+                report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.is_file() else []
+                for path in gitleaks_paths(report):
+                    secret_hits["gitleaks"].add(f"{project_id}:{normalize_hit(path, root)}")
+            if tools["trufflehog"]["installed"]:
+                run = measure([str(trufflehog), "filesystem", str(root), "--json", "--no-update", "--no-verification"], timeout=180)
+                timings["trufflehog"] += run["seconds"]
+                for path in trufflehog_paths(run["stdout"]):
+                    secret_hits["trufflehog"].add(f"{project_id}:{normalize_hit(path, root)}")
+            if tools["trivy"]["installed"]:
+                run = measure([str(trivy), "fs", "--quiet", "--format", "json", "--scanners", "secret", str(root)], timeout=180)
+                timings["trivy"] += run["seconds"]
+                for path in trivy_secret_paths(parse_json_blob(run["stdout"]) or {}):
+                    secret_hits["trivy"].add(f"{project_id}:{normalize_hit(path, root)}")
+                    exposure_hits["trivy"].add(f"{project_id}:{normalize_hit(path, root)}")
+            if project_id in {"jquery-npm-3.7.1", "serde-json", "preact-npm-10.26.4"}:
+                nrea_sbom_row = run_sbom_nrea(args.nrea, root, WORK / f"unseen-{project_id}-nrea-sbom.json")
+                sbom_rows.append({"tree": project_id, "tool": "nrea", "scope": "MEASURED", **{k: nrea_sbom_row[k] for k in ("component_count", "seconds")}, "cyclonedx_valid": nrea_sbom_row["valid"], "inventory_kind": nrea_sbom_row["inventory_kind"]})
+                if tools["syft"]["installed"]:
+                    syft_row = run_sbom_syft(syft, root)
+                    sbom_rows.append({"tree": project_id, "tool": "syft", "scope": "MEASURED", "component_count": syft_row["component_count"], "cyclonedx_valid": syft_row["valid"], "seconds": syft_row["seconds"], "inventory_kind": syft_row["inventory_kind"]})
+                if tools["trivy"]["installed"]:
+                    trivy_row = run_sbom_trivy(trivy, root)
+                    sbom_rows.append({"tree": project_id, "tool": "trivy", "scope": "MEASURED", "component_count": trivy_row["component_count"], "cyclonedx_valid": trivy_row["valid"], "seconds": trivy_row["seconds"], "inventory_kind": trivy_row["inventory_kind"]})
+                sbom_rows.append({"tree": project_id, "tool": "bla", "scope": "OUT_OF_SCOPE", "component_count": None, "cyclonedx_valid": None, "seconds": None, "reason": "BLA does not generate CycloneDX SBOMs"})
+        secret_labels = {case["path"]: case["label"] for case in secret_cases}
+        # Include labeled negatives from the same trees for secret FP/TN.
+        for case in exposure_cases:
+            if case.get("polarity") == "negative":
+                secret_labels.setdefault(case["path"], None)
+        exposure_labels = {case["path"]: (case["label"] if case.get("polarity") == "positive" else None) for case in exposure_cases}
+        unseen = {
+            "status": "MEASURED",
+            "trees": scanned_ids,
+            "slices": {
+                "secrets": {
+                    "nrea": {"scope": "MEASURED", "seconds": round(timings["nrea"], 6), "score": score_paths(secret_labels, secret_hits["nrea"], SECRET_LABELS)},
+                    "gitleaks": {"scope": "MEASURED", "seconds": round(timings["gitleaks"], 6), "score": score_paths(secret_labels, secret_hits["gitleaks"], SECRET_LABELS)},
+                    "trufflehog": {"scope": "MEASURED", "seconds": round(timings["trufflehog"], 6), "score": score_paths(secret_labels, secret_hits["trufflehog"], SECRET_LABELS)},
+                    "trivy": {"scope": "MEASURED", "seconds": round(timings["trivy"], 6), "score": score_paths(secret_labels, secret_hits["trivy"], SECRET_LABELS)},
+                    "syft": {"scope": "OUT_OF_SCOPE", "reason": "Syft is an SBOM generator, not a secrets scanner"},
+                    "bla": {"scope": "OUT_OF_SCOPE", "reason": "BLA is scored on the exposure slice, not the secrets-only slice"},
+                },
+                "exposure": {
+                    "nrea": {"scope": "MEASURED", "seconds": round(timings["nrea"], 6), "score": score_paths(exposure_labels, exposure_hits["nrea"], None)},
+                    "bla": {"scope": "MEASURED", "seconds": round(timings["bla"], 6), "score": score_paths(exposure_labels, exposure_hits["bla"], None)},
+                    "trivy": {"scope": "OUT_OF_SCOPE", "reason": "Trivy is scored on secrets and SBOM; source-map/debug/source exposure is OUT_OF_SCOPE"},
+                    "gitleaks": {"scope": "OUT_OF_SCOPE", "reason": "Gitleaks is a secret scanner"},
+                    "trufflehog": {"scope": "OUT_OF_SCOPE", "reason": "TruffleHog is a secret scanner"},
+                    "syft": {"scope": "OUT_OF_SCOPE", "reason": "Syft is an SBOM generator"},
+                },
+            },
+            "sbom": sbom_rows,
+        }
+
     coverage = []
     corpus_root = ROOT / "benchmarks" / "raw" / "scanner-corpus" / "projects"
-    sample_ids = [
-        "javascript-alpha",
-        "typescript-charlie",
-        "wasm-bravo",
-        "godot-alpha",
-        "native-alpha",
-        "electron-alpha",
-    ]
+    sample_ids = ["javascript-alpha", "typescript-charlie", "wasm-bravo", "godot-alpha", "native-alpha", "electron-alpha"]
     if corpus_root.is_dir():
         for project_id in sample_ids:
             target = corpus_root / project_id
             if not target.is_dir():
                 continue
             nrea_out = WORK / f"coverage-{project_id}-nrea.json"
-            nrea_m = measure([str(args.nrea), "--no-config", "scan", str(target), "--json", str(nrea_out)])
-            nrea_rep = json.loads(nrea_out.read_text(encoding="utf-8")) if nrea_out.is_file() else {}
+            nrea_m, nrea_rep = run_nrea_scan(args.nrea, target, nrea_out)
             row = {
                 "project_id": project_id,
                 "nrea_findings": len(nrea_rep.get("findings") or []),
@@ -687,11 +941,12 @@ def main() -> int:
             coverage.append(row)
 
     summary = {
-        "schema": "nrea-competitor-summary/v1",
+        "schema": "nrea-competitor-summary/v2",
         "generated_utc": utc_now(),
         "measurement": "MEASURED",
         "host": {"os": platform.platform(), "python": sys.version.split()[0], "cpu_count": os.cpu_count()},
         "versions": versions,
+        "cli_flags": cli_flags,
         "tools": tools,
         "labeled_tree": {
             "files": len(labels),
@@ -701,35 +956,37 @@ def main() -> int:
             "note": "Author-written synthetic tree. Scores are not independent real-world accuracy.",
         },
         "results": results,
+        "unseen_public": unseen,
         "coverage_sample": coverage,
         "commercial": {
-            "vmprotect": {
-                "status": "NOT_MEASURED",
-                "reason": "NOT_MEASURED (no license): VMProtect is a commercial native protector and was not installed or executed on this VM.",
-            },
-            "themida": {
-                "status": "NOT_MEASURED",
-                "reason": "NOT_MEASURED (no license): Themida is a commercial native protector and was not installed or executed on this VM.",
-            },
-            "preemptive": {
-                "status": "NOT_MEASURED",
-                "reason": "NOT_MEASURED (no license): PreEmptive Dotfuscator is a commercial .NET obfuscator and was not installed or executed on this VM.",
-            },
+            "vmprotect": {"status": "NOT_MEASURED", "reason": "NOT_MEASURED (no license): VMProtect is a commercial native protector and was not installed or executed on this VM."},
+            "themida": {"status": "NOT_MEASURED", "reason": "NOT_MEASURED (no license): Themida is a commercial native protector and was not installed or executed on this VM."},
+            "preemptive": {"status": "NOT_MEASURED", "reason": "NOT_MEASURED (no license): PreEmptive Dotfuscator is a commercial .NET obfuscator and was not installed or executed on this VM."},
         },
         "limitations": [
             "Labeled tree is small and author-written.",
-            "BLA, Gitleaks, and TruffleHog are different products; shared-category scores are the fair slice.",
-            "Syft and Trivy inventory or scan vulnerabilities; exposure F1 is NOT_MEASURED for those tools.",
+            "BLA, Gitleaks, TruffleHog, and Trivy are different products; shared-category scores are the fair slice.",
+            "Syft is OUT_OF_SCOPE for secrets and exposure. BLA is OUT_OF_SCOPE for CycloneDX SBOMs.",
+            "NREA SBOM is a file inventory; Syft and Trivy SBOMs are package inventories. Component counts are not interchangeable accuracy scores.",
+            "NREA native scores exclude NREA-EXT-* adapter findings.",
             "Commercial protectors were not installed.",
-            "Finding counts on coverage samples are not precision or recall.",
-            "NREA path-level all-labeled scoring can count a filename advisory as a hit; category-aware scoring is the stricter NREA slice.",
-            "Peak RSS is wait4/rusage ru_maxrss from a tiny helper process, because wait4 from the Python parent can inherit the parent high-water mark.",
+            "Peak RSS is wait4/rusage ru_maxrss from a tiny helper process.",
         ],
     }
+    markdown = render_markdown(summary)
     args.json_out.parent.mkdir(parents=True, exist_ok=True)
     args.json_out.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    args.md_out.write_text(render_markdown(summary), encoding="utf-8")
-    print(json.dumps({key: {k: results[key].get(k) for k in ("status", "all_labeled", "intersection", "secrets") if k in results[key]} for key in results}, indent=2)[:4000])
+    args.md_out.write_text(markdown, encoding="utf-8")
+    SIX_JSON.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    SIX_MD.write_text(markdown.replace("# Competitor comparison results", "# Fair 6-tool competitor comparison"), encoding="utf-8")
+    print(json.dumps({
+        "versions": versions,
+        "nrea_f1": (results.get("nrea") or {}).get("category_aware", {}).get("f1"),
+        "gitleaks_secrets": (results.get("gitleaks") or {}).get("secrets"),
+        "trivy_secrets": (results.get("trivy") or {}).get("secrets"),
+        "syft_components": (results.get("syft") or {}).get("component_count"),
+        "unseen": unseen.get("status"),
+    }, indent=2))
     return 0
 
 

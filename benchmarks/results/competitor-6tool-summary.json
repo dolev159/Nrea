@@ -1,0 +1,4927 @@
+{
+  "cli_flags": {
+    "bla": "node /tmp/nrea-tools/bla/node_modules/bla-agents/dist/cli.js inspect-release <tree> --json && node /tmp/nrea-tools/bla/node_modules/bla-agents/dist/cli.js lint <tree> --json",
+    "gitleaks": "/home/ubuntu/.local/bin/gitleaks detect --no-git --redact --source <tree> --report-format json --report-path <out>",
+    "nrea_sbom": "target/release/nrea --no-config sbom <tree> --output <out>",
+    "nrea_scan": "target/release/nrea --no-config scan <tree> --json <out>",
+    "syft": "/home/ubuntu/.local/bin/syft scan dir:<tree> -o cyclonedx-json -q",
+    "trivy_sbom": "/home/ubuntu/.local/bin/trivy fs --quiet --format cyclonedx <tree>",
+    "trivy_secrets": "/home/ubuntu/.local/bin/trivy fs --quiet --format json --scanners secret <tree>",
+    "trufflehog": "/home/ubuntu/.local/bin/trufflehog filesystem <tree> --json --no-update --no-verification"
+  },
+  "commercial": {
+    "preemptive": {
+      "reason": "NOT_MEASURED (no license): PreEmptive Dotfuscator is a commercial .NET obfuscator and was not installed or executed on this VM.",
+      "status": "NOT_MEASURED"
+    },
+    "themida": {
+      "reason": "NOT_MEASURED (no license): Themida is a commercial native protector and was not installed or executed on this VM.",
+      "status": "NOT_MEASURED"
+    },
+    "vmprotect": {
+      "reason": "NOT_MEASURED (no license): VMProtect is a commercial native protector and was not installed or executed on this VM.",
+      "status": "NOT_MEASURED"
+    }
+  },
+  "coverage_sample": [
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.188108,
+      "nrea_complete": true,
+      "nrea_findings": 18,
+      "nrea_seconds": 1.71185,
+      "project_id": "javascript-alpha"
+    },
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.17124,
+      "nrea_complete": true,
+      "nrea_findings": 19,
+      "nrea_seconds": 1.671371,
+      "project_id": "typescript-charlie"
+    },
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.168509,
+      "nrea_complete": true,
+      "nrea_findings": 21,
+      "nrea_seconds": 1.651205,
+      "project_id": "wasm-bravo"
+    },
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.165838,
+      "nrea_complete": true,
+      "nrea_findings": 19,
+      "nrea_seconds": 1.671541,
+      "project_id": "godot-alpha"
+    },
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.174806,
+      "nrea_complete": true,
+      "nrea_findings": 18,
+      "nrea_seconds": 1.772796,
+      "project_id": "native-alpha"
+    },
+    {
+      "bla_findings": 1,
+      "bla_inspect_status": "partial",
+      "bla_seconds": 0.174961,
+      "nrea_complete": true,
+      "nrea_findings": 18,
+      "nrea_seconds": 1.812929,
+      "project_id": "electron-alpha"
+    }
+  ],
+  "generated_utc": "2026-12-20T14:35:38Z",
+  "host": {
+    "cpu_count": 4,
+    "os": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "labeled_tree": {
+    "files": 17,
+    "labels": {
+      ".env": "dotenv-secret",
+      ".env.example": null,
+      "README.md": null,
+      "assets/readme.txt": null,
+      "bin/game.pdb": "debug-symbols",
+      "config/dev.json": "dev-config",
+      "config/secrets.json": "hardcoded-secret",
+      "dist/app.js": null,
+      "dist/app.js.map": "source-map",
+      "dist/clean.js": null,
+      "dist/inline.js": "inline-source-map",
+      "docs/SOLUTION.md": "internal-doc",
+      "docs/design-notes.md": "internal-doc",
+      "keys/server.key": "private-key",
+      "package-lock.json": null,
+      "package.json": null,
+      "src/game.js": "source-exposure"
+    },
+    "negatives": 7,
+    "note": "Author-written synthetic tree. Scores are not independent real-world accuracy.",
+    "positives": 10
+  },
+  "limitations": [
+    "Labeled tree is small and author-written.",
+    "BLA, Gitleaks, TruffleHog, and Trivy are different products; shared-category scores are the fair slice.",
+    "Syft is OUT_OF_SCOPE for secrets and exposure. BLA is OUT_OF_SCOPE for CycloneDX SBOMs.",
+    "NREA SBOM is a file inventory; Syft and Trivy SBOMs are package inventories. Component counts are not interchangeable accuracy scores.",
+    "NREA native scores exclude NREA-EXT-* adapter findings.",
+    "Commercial protectors were not installed.",
+    "Peak RSS is wait4/rusage ru_maxrss from a tiny helper process."
+  ],
+  "measurement": "MEASURED",
+  "results": {
+    "bla": {
+      "all_labeled": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "fn"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "fn"
+          }
+        ],
+        "f1": 0.75,
+        "fn": 4,
+        "fnr": 0.4,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.6,
+        "tn": 7,
+        "tp": 6
+      },
+      "cli": {
+        "inspect": [
+          "node",
+          "/tmp/nrea-tools/bla/node_modules/bla-agents/dist/cli.js",
+          "inspect-release",
+          "/agent/repos/Nrea/benchmarks/raw/competitors/labeled-release",
+          "--json"
+        ],
+        "lint": [
+          "node",
+          "/tmp/nrea-tools/bla/node_modules/bla-agents/dist/cli.js",
+          "lint",
+          "/agent/repos/Nrea/benchmarks/raw/competitors/labeled-release",
+          "--json"
+        ]
+      },
+      "exposure_scope": "MEASURED",
+      "hit_paths": [
+        ".env",
+        "bin/game.pdb",
+        "dist/app.js.map",
+        "dist/inline.js",
+        "docs/SOLUTION.md",
+        "keys/server.key"
+      ],
+      "inspect_peak_rss_kb": 95312,
+      "inspect_seconds": 0.19062,
+      "intersection": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "fn"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": 0.857143,
+        "fn": 2,
+        "fnr": 0.25,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.75,
+        "tn": 7,
+        "tp": 6
+      },
+      "lint_peak_rss_kb": 94040,
+      "lint_seconds": 0.190237,
+      "sbom_reason": "BLA inspect-release/lint does not generate CycloneDX SBOMs.",
+      "sbom_scope": "OUT_OF_SCOPE",
+      "seconds": 0.380857,
+      "secrets_scope": "MEASURED",
+      "status": "EVALUATED"
+    },
+    "gitleaks": {
+      "cli": [
+        "/home/ubuntu/.local/bin/gitleaks",
+        "detect",
+        "--no-git",
+        "--redact",
+        "--source",
+        "/agent/repos/Nrea/benchmarks/raw/competitors/labeled-release",
+        "--report-format",
+        "json",
+        "--report-path",
+        "/agent/repos/Nrea/benchmarks/raw/competitors/gitleaks.json"
+      ],
+      "exit": 1,
+      "exposure_scope": "OUT_OF_SCOPE",
+      "hit_paths": [
+        ".env",
+        "keys/server.key"
+      ],
+      "peak_rss_kb": 64748,
+      "raw_findings": 2,
+      "sbom_scope": "OUT_OF_SCOPE",
+      "scope": "secret-scanner; not scored on maps, source, or debug symbols",
+      "seconds": 0.408436,
+      "secrets": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": 0.8,
+        "fn": 1,
+        "fnr": 0.333333,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.666667,
+        "tn": 7,
+        "tp": 2
+      },
+      "secrets_scope": "MEASURED",
+      "status": "EVALUATED"
+    },
+    "nrea": {
+      "all_labeled": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "fp"
+          },
+          {
+            "found": true,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "fp"
+          },
+          {
+            "found": true,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "tp"
+          }
+        ],
+        "f1": 0.909091,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 2,
+        "fpr": 0.285714,
+        "precision": 0.833333,
+        "recall": 1.0,
+        "tn": 5,
+        "tp": 10
+      },
+      "category_aware": {
+        "details": [
+          {
+            "label": "dotenv-secret",
+            "path": ".env",
+            "rules": [
+              "NREA-CFG-001",
+              "NREA-SEC-002"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": null,
+            "path": ".env.example",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": null,
+            "path": "README.md",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": null,
+            "path": "assets/readme.txt",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "rules": [
+              "NREA-DBG-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "rules": [
+              "NREA-CFG-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "rules": [
+              "NREA-ASSET-001"
+            ],
+            "verdict": "fn"
+          },
+          {
+            "label": null,
+            "path": "dist/app.js",
+            "rules": [
+              "NREA-SRC-001"
+            ],
+            "verdict": "fp"
+          },
+          {
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "rules": [
+              "NREA-MAP-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": null,
+            "path": "dist/clean.js",
+            "rules": [
+              "NREA-SRC-001"
+            ],
+            "verdict": "fp"
+          },
+          {
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "rules": [
+              "NREA-MAP-002",
+              "NREA-SRC-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "rules": [
+              "NREA-DOC-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "rules": [
+              "NREA-DOC-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": "private-key",
+            "path": "keys/server.key",
+            "rules": [
+              "NREA-SEC-001"
+            ],
+            "verdict": "tp"
+          },
+          {
+            "label": null,
+            "path": "package-lock.json",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": null,
+            "path": "package.json",
+            "rules": [],
+            "verdict": "tn"
+          },
+          {
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "rules": [
+              "NREA-SRC-001"
+            ],
+            "verdict": "tp"
+          }
+        ],
+        "f1": 0.857143,
+        "fn": 1,
+        "fp": 2,
+        "note": "A hit counts only when the NREA rule category matches the independent label. Filename-only advisories such as NREA-ASSET-001 do not convert a secret miss into a true positive.",
+        "precision": 0.818182,
+        "recall": 0.9,
+        "tn": 5,
+        "tp": 9
+      },
+      "cli": [
+        "target/release/nrea",
+        "--no-config",
+        "scan",
+        "/agent/repos/Nrea/benchmarks/raw/competitors/labeled-release",
+        "--json",
+        "/agent/repos/Nrea/benchmarks/raw/competitors/nrea-scan.json"
+      ],
+      "complete": true,
+      "exposure_scope": "MEASURED",
+      "intersection": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": true,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "tp"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": 0.933333,
+        "fn": 1,
+        "fnr": 0.125,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.875,
+        "tn": 7,
+        "tp": 7
+      },
+      "peak_rss_kb": 185032,
+      "raw_findings": 17,
+      "sbom": {
+        "bomFormat": "CycloneDX",
+        "cli": [
+          "target/release/nrea",
+          "--no-config",
+          "sbom",
+          "/agent/repos/Nrea/benchmarks/raw/competitors/labeled-release",
+          "--output",
+          "/agent/repos/Nrea/benchmarks/raw/competitors/nrea-sbom.json"
+        ],
+        "component_count": 17,
+        "cyclonedx_valid": true,
+        "inventory_kind": "file",
+        "peak_rss_kb": 5120,
+        "reason": null,
+        "seconds": 0.002555,
+        "specVersion": "1.5",
+        "status": "EVALUATED",
+        "valid": true
+      },
+      "sbom_scope": "MEASURED",
+      "seconds": 1.672654,
+      "secrets": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": true,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": 0.8,
+        "fn": 1,
+        "fnr": 0.333333,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.666667,
+        "tn": 7,
+        "tp": 2
+      },
+      "secrets_json_rules": [
+        "NREA-ASSET-001"
+      ],
+      "secrets_scope": "MEASURED",
+      "status": "EVALUATED"
+    },
+    "syft": {
+      "cli": [
+        "/home/ubuntu/.local/bin/syft",
+        "scan",
+        "dir:/agent/repos/Nrea/benchmarks/raw/competitors/labeled-release",
+        "-o",
+        "cyclonedx-json",
+        "-q"
+      ],
+      "component_count": 2,
+      "cyclonedx_valid": true,
+      "exposure_f1": "OUT_OF_SCOPE",
+      "exposure_scope": "OUT_OF_SCOPE",
+      "inventory_kind": "package-or-mixed",
+      "peak_rss_kb": 197892,
+      "sbom_scope": "MEASURED",
+      "scope": "SCA/SBOM generator; not a secrets or exposure scanner",
+      "seconds": 0.91008,
+      "secrets_scope": "OUT_OF_SCOPE",
+      "specVersion": "1.7",
+      "status": "EVALUATED",
+      "valid": true
+    },
+    "trivy": {
+      "cli": [
+        "/home/ubuntu/.local/bin/trivy",
+        "fs",
+        "--quiet",
+        "--format",
+        "json",
+        "--scanners",
+        "secret",
+        "/agent/repos/Nrea/benchmarks/raw/competitors/labeled-release"
+      ],
+      "exposure_f1": "OUT_OF_SCOPE",
+      "exposure_scope": "OUT_OF_SCOPE",
+      "hit_paths": [
+        ".env",
+        "keys/server.key"
+      ],
+      "peak_rss_kb": 111116,
+      "sbom": {
+        "bomFormat": "CycloneDX",
+        "cli": [
+          "/home/ubuntu/.local/bin/trivy",
+          "fs",
+          "--quiet",
+          "--format",
+          "cyclonedx",
+          "/agent/repos/Nrea/benchmarks/raw/competitors/labeled-release"
+        ],
+        "component_count": 0,
+        "cyclonedx_valid": true,
+        "inventory_kind": "package-or-mixed",
+        "peak_rss_kb": 111300,
+        "reason": null,
+        "seconds": 0.056405,
+        "specVersion": "1.7",
+        "status": "EVALUATED",
+        "valid": true
+      },
+      "sbom_scope": "MEASURED",
+      "scope": "secret scanner and SBOM/SCA; source-map and debug-symbol exposure are OUT_OF_SCOPE",
+      "seconds": 0.062053,
+      "secrets": {
+        "details": [
+          {
+            "found": true,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": true,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "tp"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": 0.8,
+        "fn": 1,
+        "fnr": 0.333333,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 0.666667,
+        "tn": 7,
+        "tp": 2
+      },
+      "secrets_scope": "MEASURED",
+      "status": "EVALUATED"
+    },
+    "trufflehog": {
+      "cli": [
+        "/home/ubuntu/.local/bin/trufflehog",
+        "filesystem",
+        "/agent/repos/Nrea/benchmarks/raw/competitors/labeled-release",
+        "--json",
+        "--no-update",
+        "--no-verification"
+      ],
+      "exit": 0,
+      "exposure_scope": "OUT_OF_SCOPE",
+      "hit_paths": [],
+      "peak_rss_kb": 207104,
+      "sbom_scope": "OUT_OF_SCOPE",
+      "scope": "secret-scanner; not scored on maps, source, or debug symbols",
+      "seconds": 1.977444,
+      "secrets": {
+        "details": [
+          {
+            "found": false,
+            "label": "dotenv-secret",
+            "path": ".env",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": ".env.example",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "README.md",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "assets/readme.txt",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "debug-symbols",
+            "path": "bin/game.pdb",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "dev-config",
+            "path": "config/dev.json",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "hardcoded-secret",
+            "path": "config/secrets.json",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/app.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-map",
+            "path": "dist/app.js.map",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "dist/clean.js",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "inline-source-map",
+            "path": "dist/inline.js",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/SOLUTION.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "internal-doc",
+            "path": "docs/design-notes.md",
+            "verdict": "out-of-slice"
+          },
+          {
+            "found": false,
+            "label": "private-key",
+            "path": "keys/server.key",
+            "verdict": "fn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package-lock.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": null,
+            "path": "package.json",
+            "verdict": "tn"
+          },
+          {
+            "found": false,
+            "label": "source-exposure",
+            "path": "src/game.js",
+            "verdict": "out-of-slice"
+          }
+        ],
+        "f1": null,
+        "fn": 3,
+        "fnr": 1.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "tn": 7,
+        "tp": 0
+      },
+      "secrets_scope": "MEASURED",
+      "status": "EVALUATED"
+    }
+  },
+  "schema": "nrea-competitor-summary/v2",
+  "tools": {
+    "bla": {
+      "installed": true,
+      "path": "/tmp/nrea-tools/bla/node_modules/bla-agents/dist/cli.js"
+    },
+    "gitleaks": {
+      "installed": true,
+      "path": "/home/ubuntu/.local/bin/gitleaks"
+    },
+    "nrea": {
+      "installed": true,
+      "path": "target/release/nrea"
+    },
+    "syft": {
+      "installed": true,
+      "path": "/home/ubuntu/.local/bin/syft"
+    },
+    "trivy": {
+      "installed": true,
+      "path": "/home/ubuntu/.local/bin/trivy"
+    },
+    "trufflehog": {
+      "installed": true,
+      "path": "/home/ubuntu/.local/bin/trufflehog"
+    }
+  },
+  "unseen_public": {
+    "sbom": [
+      {
+        "component_count": 125,
+        "cyclonedx_valid": true,
+        "inventory_kind": "file",
+        "scope": "MEASURED",
+        "seconds": 0.004613,
+        "tool": "nrea",
+        "tree": "jquery-npm-3.7.1"
+      },
+      {
+        "component_count": 0,
+        "cyclonedx_valid": true,
+        "inventory_kind": "package-or-mixed",
+        "scope": "MEASURED",
+        "seconds": 0.974069,
+        "tool": "syft",
+        "tree": "jquery-npm-3.7.1"
+      },
+      {
+        "component_count": 0,
+        "cyclonedx_valid": true,
+        "inventory_kind": "package-or-mixed",
+        "scope": "MEASURED",
+        "seconds": 0.056518,
+        "tool": "trivy",
+        "tree": "jquery-npm-3.7.1"
+      },
+      {
+        "component_count": null,
+        "cyclonedx_valid": null,
+        "reason": "BLA does not generate CycloneDX SBOMs",
+        "scope": "OUT_OF_SCOPE",
+        "seconds": null,
+        "tool": "bla",
+        "tree": "jquery-npm-3.7.1"
+      },
+      {
+        "component_count": 134,
+        "cyclonedx_valid": true,
+        "inventory_kind": "file",
+        "scope": "MEASURED",
+        "seconds": 0.005189,
+        "tool": "nrea",
+        "tree": "preact-npm-10.26.4"
+      },
+      {
+        "component_count": 0,
+        "cyclonedx_valid": true,
+        "inventory_kind": "package-or-mixed",
+        "scope": "MEASURED",
+        "seconds": 1.026009,
+        "tool": "syft",
+        "tree": "preact-npm-10.26.4"
+      },
+      {
+        "component_count": 0,
+        "cyclonedx_valid": true,
+        "inventory_kind": "package-or-mixed",
+        "scope": "MEASURED",
+        "seconds": 0.056273,
+        "tool": "trivy",
+        "tree": "preact-npm-10.26.4"
+      },
+      {
+        "component_count": null,
+        "cyclonedx_valid": null,
+        "reason": "BLA does not generate CycloneDX SBOMs",
+        "scope": "OUT_OF_SCOPE",
+        "seconds": null,
+        "tool": "bla",
+        "tree": "preact-npm-10.26.4"
+      },
+      {
+        "component_count": 94,
+        "cyclonedx_valid": true,
+        "inventory_kind": "file",
+        "scope": "MEASURED",
+        "seconds": 0.003893,
+        "tool": "nrea",
+        "tree": "serde-json"
+      },
+      {
+        "component_count": 11,
+        "cyclonedx_valid": true,
+        "inventory_kind": "package-or-mixed",
+        "scope": "MEASURED",
+        "seconds": 0.857956,
+        "tool": "syft",
+        "tree": "serde-json"
+      },
+      {
+        "component_count": 0,
+        "cyclonedx_valid": true,
+        "inventory_kind": "package-or-mixed",
+        "scope": "MEASURED",
+        "seconds": 0.055346,
+        "tool": "trivy",
+        "tree": "serde-json"
+      },
+      {
+        "component_count": null,
+        "cyclonedx_valid": null,
+        "reason": "BLA does not generate CycloneDX SBOMs",
+        "scope": "OUT_OF_SCOPE",
+        "seconds": null,
+        "tool": "bla",
+        "tree": "serde-json"
+      }
+    ],
+    "slices": {
+      "exposure": {
+        "bla": {
+          "scope": "MEASURED",
+          "score": {
+            "details": [
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/copilot-instructions.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:AGENTS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:COLLABORATOR_GUIDE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTORS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:docs/.vitepress/theme/formatPostDate.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:docs/.vitepress/theme/index.ts",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:docs/.vitepress/tokenizeSearchText.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:docs/.vitepress/tokenizeSearchText.test.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:docs/blog/posts.data.ts",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:docs/scripts/process-sponsors.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:docs/scripts/selectLatestSponsorsBySlug.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:docs/scripts/utils.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:eslint.config.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:examples/abort-controller/server.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:examples/get/server.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "axios:examples/network_enhanced.js",
+                "verdict": "fn"
+              },
+              {
+                "found": true,
+                "label": "private-key",
+                "path": "axios:tests/unit/adapters/key.pem",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.github/ISSUE_TEMPLATE/new-issue.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2020.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2021.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2022.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2023.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2024.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2025.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:LICENSE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/main.go",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/main_other.go",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/main_wasm.go",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/service.go",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/service_test.go",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/stdio_protocol.go",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/version.go",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:compat-table/src/caniuse.ts",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:compat-table/src/compat-table.ts",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:compat-table/src/css_table.ts",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:compat-table/src/index.ts",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "esbuild:compat-table/src/js_table.ts",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "inline-source-map",
+                "path": "esbuild:scripts/end-to-end-tests.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "inline-source-map",
+                "path": "esbuild:scripts/js-api-tests.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "inline-source-map",
+                "path": "esbuild:scripts/verify-source-map.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:dist/jquery.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-map",
+                "path": "jquery-npm-3.7.1:dist/jquery.min.map",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:dist/jquery.slim.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.slim.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-map",
+                "path": "jquery-npm-3.7.1:dist/jquery.slim.min.map",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/jsonp.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/load.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/script.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/var/location.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/var/nonce.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/var/rquery.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/xhr.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/attributes/attr.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/attributes/classes.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitattributes",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:.release-it.cjs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:SECURITY.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:build/command.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:build/release/archive.js",
+                "verdict": "fn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/release/authors.js",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:build/release/cdn.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:build/release/changelog.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:build/release/dist.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:build/release/verify.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:build/tasks/build.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:build/tasks/dist.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:build/tasks/lib/compareSize.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "jquery:build/tasks/lib/getTimestamp.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/client.d.ts",
+                "verdict": "fn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/client.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/client.mjs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.js",
+                "verdict": "fp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:compat/dist/compat.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.mjs",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.module.js",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:compat/dist/compat.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.umd.js",
+                "verdict": "fp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:compat/dist/compat.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/jsx-dev-runtime.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/jsx-dev-runtime.mjs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/jsx-runtime.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/jsx-runtime.mjs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/scheduler.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/scheduler.mjs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/server.browser.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/server.js",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/server.mjs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/dist/debug.js",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:debug/dist/debug.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:debug/dist/debug.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:debug/dist/debug.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:devtools/dist/devtools.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:devtools/dist/devtools.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:devtools/dist/devtools.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.min.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.min.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.min.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:hooks/dist/hooks.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:hooks/dist/hooks.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:hooks/dist/hooks.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:jsx-runtime/dist/jsxRuntime.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:jsx-runtime/dist/jsxRuntime.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:jsx-runtime/dist/jsxRuntime.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:test-utils/dist/testUtils.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:test-utils/dist/testUtils.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:test-utils/dist/testUtils.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-APACHE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-MIT",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:build.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:fuzz/fuzz_targets/from_slice.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:src/de.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:src/error.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:src/io/core.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:src/io/mod.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:src/iter.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:src/lexical/algorithm.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:src/lexical/bhcomp.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:src/lexical/bignum.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:src/lexical/cached.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": "source-exposure",
+                "path": "serde-json:src/lexical/cached_float80.rs",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/Cargo.toml",
+                "verdict": "tn"
+              }
+            ],
+            "f1": 0.424242,
+            "fn": 74,
+            "fnr": 0.72549,
+            "fp": 2,
+            "fpr": 0.035714,
+            "precision": 0.933333,
+            "recall": 0.27451,
+            "tn": 54,
+            "tp": 28
+          },
+          "seconds": 3.227123
+        },
+        "gitleaks": {
+          "reason": "Gitleaks is a secret scanner",
+          "scope": "OUT_OF_SCOPE"
+        },
+        "nrea": {
+          "scope": "MEASURED",
+          "score": {
+            "details": [
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/copilot-instructions.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": null,
+                "path": "axios:.gitignore",
+                "verdict": "fp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:AGENTS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:COLLABORATOR_GUIDE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTORS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:docs/.vitepress/theme/formatPostDate.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:docs/.vitepress/theme/index.ts",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:docs/.vitepress/tokenizeSearchText.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:docs/.vitepress/tokenizeSearchText.test.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:docs/blog/posts.data.ts",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:docs/scripts/process-sponsors.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:docs/scripts/selectLatestSponsorsBySlug.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:docs/scripts/utils.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:eslint.config.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:examples/abort-controller/server.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:examples/get/server.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "axios:examples/network_enhanced.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "private-key",
+                "path": "axios:tests/unit/adapters/key.pem",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.github/ISSUE_TEMPLATE/new-issue.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": null,
+                "path": "esbuild:.gitignore",
+                "verdict": "fp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2020.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2021.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2022.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2023.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2024.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2025.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:LICENSE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/main.go",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/main_other.go",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/main_wasm.go",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/service.go",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/service_test.go",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/stdio_protocol.go",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:cmd/esbuild/version.go",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:compat-table/src/caniuse.ts",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:compat-table/src/compat-table.ts",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:compat-table/src/css_table.ts",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:compat-table/src/index.ts",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "esbuild:compat-table/src/js_table.ts",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "inline-source-map",
+                "path": "esbuild:scripts/end-to-end-tests.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "inline-source-map",
+                "path": "esbuild:scripts/js-api-tests.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "inline-source-map",
+                "path": "esbuild:scripts/verify-source-map.js",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:dist/jquery.js",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "jquery-npm-3.7.1:dist/jquery.min.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:dist/jquery.slim.js",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.slim.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "jquery-npm-3.7.1:dist/jquery.slim.min.map",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/jsonp.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/load.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/script.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/var/location.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/var/nonce.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/var/rquery.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/ajax/xhr.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/attributes/attr.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery-npm-3.7.1:src/attributes/classes.js",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitattributes",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": null,
+                "path": "jquery:.gitignore",
+                "verdict": "fp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:.release-it.cjs",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:SECURITY.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/command.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/release/archive.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/release/authors.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/release/cdn.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/release/changelog.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/release/dist.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/release/verify.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/tasks/build.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/tasks/dist.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/tasks/lib/compareSize.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "jquery:build/tasks/lib/getTimestamp.js",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/client.d.ts",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/client.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/client.mjs",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.js",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:compat/dist/compat.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.mjs",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.module.js",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:compat/dist/compat.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.umd.js",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:compat/dist/compat.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/jsx-dev-runtime.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/jsx-dev-runtime.mjs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/jsx-runtime.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/jsx-runtime.mjs",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/scheduler.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/scheduler.mjs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/server.browser.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/server.js",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "preact-npm-10.26.4:compat/server.mjs",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/dist/debug.js",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:debug/dist/debug.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:debug/dist/debug.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:debug/dist/debug.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:devtools/dist/devtools.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:devtools/dist/devtools.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:devtools/dist/devtools.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.min.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.min.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.min.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:dist/preact.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:hooks/dist/hooks.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:hooks/dist/hooks.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:hooks/dist/hooks.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:jsx-runtime/dist/jsxRuntime.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:jsx-runtime/dist/jsxRuntime.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:jsx-runtime/dist/jsxRuntime.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:test-utils/dist/testUtils.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:test-utils/dist/testUtils.module.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-map",
+                "path": "preact-npm-10.26.4:test-utils/dist/testUtils.umd.js.map",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": null,
+                "path": "serde-json:.gitignore",
+                "verdict": "fp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-APACHE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-MIT",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:build.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": null,
+                "path": "serde-json:fuzz/.gitignore",
+                "verdict": "fp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:fuzz/fuzz_targets/from_slice.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:src/de.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:src/error.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:src/io/core.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:src/io/mod.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:src/iter.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:src/lexical/algorithm.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:src/lexical/bhcomp.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:src/lexical/bignum.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:src/lexical/cached.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": "source-exposure",
+                "path": "serde-json:src/lexical/cached_float80.rs",
+                "verdict": "tp"
+              },
+              {
+                "found": true,
+                "label": null,
+                "path": "serde-json:tests/crate/.gitignore",
+                "verdict": "fp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/Cargo.toml",
+                "verdict": "tn"
+              }
+            ],
+            "f1": 0.971429,
+            "fn": 0,
+            "fnr": 0.0,
+            "fp": 6,
+            "fpr": 0.107143,
+            "precision": 0.944444,
+            "recall": 1.0,
+            "tn": 50,
+            "tp": 102
+          },
+          "seconds": 11.655577
+        },
+        "syft": {
+          "reason": "Syft is an SBOM generator",
+          "scope": "OUT_OF_SCOPE"
+        },
+        "trivy": {
+          "reason": "Trivy is scored on secrets and SBOM; source-map/debug/source exposure is OUT_OF_SCOPE",
+          "scope": "OUT_OF_SCOPE"
+        },
+        "trufflehog": {
+          "reason": "TruffleHog is a secret scanner",
+          "scope": "OUT_OF_SCOPE"
+        }
+      },
+      "secrets": {
+        "bla": {
+          "reason": "BLA is scored on the exposure slice, not the secrets-only slice",
+          "scope": "OUT_OF_SCOPE"
+        },
+        "gitleaks": {
+          "scope": "MEASURED",
+          "score": {
+            "details": [
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/copilot-instructions.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:AGENTS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:COLLABORATOR_GUIDE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTORS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "private-key",
+                "path": "axios:tests/unit/adapters/key.pem",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.github/ISSUE_TEMPLATE/new-issue.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2020.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2021.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2022.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2023.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2024.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2025.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:LICENSE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.slim.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitattributes",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:SECURITY.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.mjs",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.module.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.umd.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/dist/debug.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-APACHE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-MIT",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/Cargo.toml",
+                "verdict": "tn"
+              }
+            ],
+            "f1": 1.0,
+            "fn": 0,
+            "fnr": 0.0,
+            "fp": 0,
+            "fpr": 0.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tn": 56,
+            "tp": 1
+          },
+          "seconds": 3.102033
+        },
+        "nrea": {
+          "scope": "MEASURED",
+          "score": {
+            "details": [
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/copilot-instructions.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:AGENTS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:COLLABORATOR_GUIDE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTORS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "private-key",
+                "path": "axios:tests/unit/adapters/key.pem",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.github/ISSUE_TEMPLATE/new-issue.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2020.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2021.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2022.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2023.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2024.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2025.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:LICENSE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.slim.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitattributes",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:SECURITY.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.mjs",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.module.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.umd.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/dist/debug.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-APACHE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-MIT",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/Cargo.toml",
+                "verdict": "tn"
+              }
+            ],
+            "f1": 1.0,
+            "fn": 0,
+            "fnr": 0.0,
+            "fp": 0,
+            "fpr": 0.0,
+            "precision": 1.0,
+            "recall": 1.0,
+            "tn": 56,
+            "tp": 1
+          },
+          "seconds": 11.655577
+        },
+        "syft": {
+          "reason": "Syft is an SBOM generator, not a secrets scanner",
+          "scope": "OUT_OF_SCOPE"
+        },
+        "trivy": {
+          "scope": "MEASURED",
+          "score": {
+            "details": [
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/copilot-instructions.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:AGENTS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:COLLABORATOR_GUIDE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTORS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": "private-key",
+                "path": "axios:tests/unit/adapters/key.pem",
+                "verdict": "fn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.github/ISSUE_TEMPLATE/new-issue.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2020.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2021.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2022.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2023.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2024.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2025.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:LICENSE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.slim.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitattributes",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:SECURITY.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.mjs",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.module.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.umd.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/dist/debug.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-APACHE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-MIT",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/Cargo.toml",
+                "verdict": "tn"
+              }
+            ],
+            "f1": null,
+            "fn": 1,
+            "fnr": 1.0,
+            "fp": 0,
+            "fpr": 0.0,
+            "precision": null,
+            "recall": 0.0,
+            "tn": 56,
+            "tp": 0
+          },
+          "seconds": 1.103767
+        },
+        "trufflehog": {
+          "scope": "MEASURED",
+          "score": {
+            "details": [
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.github/copilot-instructions.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:AGENTS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": null,
+                "path": "axios:CHANGELOG.md",
+                "verdict": "fp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:COLLABORATOR_GUIDE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "axios:CONTRIBUTORS.md",
+                "verdict": "tn"
+              },
+              {
+                "found": true,
+                "label": "private-key",
+                "path": "axios:tests/unit/adapters/key.pem",
+                "verdict": "tp"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.github/ISSUE_TEMPLATE/new-issue.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2020.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2021.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2022.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2023.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2024.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG-2025.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:CHANGELOG.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "esbuild:LICENSE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:dist/jquery.slim.min.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery-npm-3.7.1:package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitattributes",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/ISSUE_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.github/PULL_REQUEST_TEMPLATE.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:AUTHORS.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CODE_OF_CONDUCT.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:LICENSE.txt",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "jquery:SECURITY.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.mjs",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.module.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/dist/compat.umd.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:compat/package.json",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/LICENSE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "preact-npm-10.26.4:debug/dist/debug.js",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:CONTRIBUTING.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-APACHE",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:LICENSE-MIT",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:README.md",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:fuzz/Cargo.toml",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/.gitignore",
+                "verdict": "tn"
+              },
+              {
+                "found": false,
+                "label": null,
+                "path": "serde-json:tests/crate/Cargo.toml",
+                "verdict": "tn"
+              }
+            ],
+            "f1": 0.666667,
+            "fn": 0,
+            "fnr": 0.0,
+            "fp": 1,
+            "fpr": 0.017857,
+            "precision": 0.5,
+            "recall": 1.0,
+            "tn": 55,
+            "tp": 1
+          },
+          "seconds": 12.331517
+        }
+      }
+    },
+    "status": "MEASURED",
+    "trees": [
+      "axios",
+      "jquery-npm-3.7.1",
+      "preact-npm-10.26.4",
+      "esbuild",
+      "serde-json",
+      "jquery"
+    ]
+  },
+  "versions": {
+    "bla": "3.10.16",
+    "gitleaks": "8.30.1",
+    "nrea": "nrea 2.1.0",
+    "syft": "1.58.0",
+    "trivy": "0.77.0",
+    "trufflehog": "trufflehog 3.100.2"
+  }
+}
