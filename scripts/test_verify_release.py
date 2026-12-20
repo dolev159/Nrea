@@ -99,9 +99,12 @@ class ReleaseChecks(unittest.TestCase):
         self.assertIn(f'RESULT: PASS - release {tag} ', out)
         help_text = subprocess.check_output([BASH, str(SCRIPT), '--help'], text=True, timeout=10)
         self.assertIn(f'default: {tag};', help_text)
-        self.assertIn(f'DEFAULT_VERSION="{tag}"', SCRIPT.with_name('install.sh').read_text())
-        for script in ('install.ps1', 'verify-release.ps1'):
-            self.assertIn(f'[string]$Version = "{tag}"', SCRIPT.with_name(script).read_text(encoding='utf-8'))
+        self.assertIn('[string]$Version = "v1.2.0"', SCRIPT.with_name('verify-release.ps1').read_text(encoding='utf-8'))
+        # The installers default to the latest published release, v1.3.0. Its binaries
+        # print `nrea 1.2.0`, so the verifier smoke default stays at v1.2.0.
+        installer_tag = 'v1.3.0'
+        self.assertIn(f'DEFAULT_VERSION="{installer_tag}"', SCRIPT.with_name('install.sh').read_text())
+        self.assertIn(f'[string]$Version = "{installer_tag}"', SCRIPT.with_name('install.ps1').read_text(encoding='utf-8'))
 
     def test_valid_pin_smoke_and_extras(self):
         self.metadata['assets'].append({'name': 'unrelated'})

@@ -5,7 +5,16 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
-Preparation for `v1.3.0-rc.1`. The workspace version in `Cargo.toml` remains `1.2.0`. This section does not publish a GitHub release.
+### Changed
+- README, `docs/installation.md`, `docs/FAQ.md`, `docs/first-run.md`, and `docs/PLATFORMS.md` now name the published [`v1.3.0`](https://github.com/dolev159/Nrea/releases/tag/v1.3.0) release instead of `v1.2.0`.
+- Default `install.sh`, `scripts/install.sh`, `install.ps1`, and `scripts/install.ps1` tags now point at `v1.3.0`. The installers verify SHA-256 and run `--version` without requiring it to equal the tag.
+
+### Known issue
+- The `v1.3.0` tag was cut without bumping the workspace version, so `Cargo.toml` is still `1.2.0` and the published `v1.3.0` binaries print `nrea 1.2.0`. `scripts/verify-release.sh` / `verify-release.ps1` smoke checks require `nrea <tag version>`, so their defaults stay at `v1.2.0`. For `v1.3.0`, checksum verification passes (`--skip-smoke`); the full smoke check reports `Unexpected CLI version`.
+
+## [1.3.0] - 2026-12-20
+
+Published as [NREA v1.3.0 — Buildathon Release](https://github.com/dolev159/Nrea/releases/tag/v1.3.0) from PRs #245–#248. The workspace version in `Cargo.toml` remained `1.2.0`.
 
 ### Added
 - Original synthetic release-validation samples and guides for Unity, Unreal Engine, Godot, Electron, WebAssembly, Rust, .NET, JavaScript/TypeScript, Android, and Windows/Linux/macOS natives (`examples/`, PR #245).

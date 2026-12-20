@@ -53,7 +53,7 @@ Windows:
 irm https://raw.githubusercontent.com/dolev159/Nrea/main/install.ps1 | iex
 ```
 
-The published [`v1.2.0`](https://github.com/dolev159/Nrea/releases/tag/v1.2.0) assets are Windows x86_64, Linux x86_64 and aarch64, and macOS x86_64 and Apple Silicon. This checkout is still version `1.2.0`. Details: [installation](docs/installation.md).
+The latest release, [`v1.3.0`](https://github.com/dolev159/Nrea/releases/tag/v1.3.0), publishes Windows x86_64, Linux x86_64 and aarch64, and macOS x86_64 and Apple Silicon binaries, each with a `.sha256` file. The one-line installers default to `v1.3.0`. The workspace version in `Cargo.toml` was not bumped for this release, so `nrea --version` prints `nrea 1.2.0` for binaries built from the `v1.3.0` tag. Details: [installation](docs/installation.md).
 
 ## 60-second demo
 
@@ -66,7 +66,7 @@ bash scripts/quickstart.sh ./target/release/nrea
 
 Windows: `powershell -ExecutionPolicy Bypass -File scripts/quickstart.ps1`.
 
-MEASURED on this Linux checkout, 2026-12-20, `nrea 1.2.0`:
+MEASURED on this Linux checkout, 2026-12-20, with the CLI built from this repository (`nrea --version` prints `nrea 1.2.0`):
 
 ```text
 $ nrea scan fixtures/sample-game
