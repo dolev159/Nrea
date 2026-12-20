@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "profile": "audit",
+  "fail_on": "high",
+  "fail_on_incomplete": false
+}

@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "automationDetails": {
+        "id": "nrea/standard/release"
+      },
+      "invocations": [
+        {
+          "executionSuccessful": true,
+          "toolExecutionNotifications": []
+        }
+      ],
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "src/main.c"
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "Source code file shipped in release artifact | Evidence: File matches shipped-source policy (22-byte text source). | Remediation: Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+          },
+          "properties": {
+            "category": "source-exposure",
+            "findingId": "NREA-SRC-001:src/main.c",
+            "origin": "builtin-scanner",
+            "severity": "high"
+          },
+          "ruleId": "NREA-SRC-001",
+          "ruleIndex": 1
+        },
+        {
+          "level": "note",
+          "message": {
+            "text": "No NREA integrity manifest found in release root | Evidence: nrea-manifest.json was not found at the release root. | Remediation: Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+          },
+          "properties": {
+            "category": "integrity-missing",
+            "findingId": "NREA-INT-001:.",
+            "locationOmitted": true,
+            "origin": "builtin-scanner",
+            "severity": "low"
+          },
+          "ruleId": "NREA-INT-001",
+          "ruleIndex": 0
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/dolev159/Nrea",
+          "name": "NREA",
+          "rules": [
+            {
+              "fullDescription": {
+                "text": "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+              },
+              "help": {
+                "text": "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+              },
+              "id": "NREA-INT-001",
+              "name": "NREA-INT-001",
+              "properties": {
+                "category": "integrity-missing",
+                "defaultSeverity": "low"
+              },
+              "shortDescription": {
+                "text": "No NREA integrity manifest found in release root"
+              }
+            },
+            {
+              "fullDescription": {
+                "text": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+              },
+              "help": {
+                "text": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+              },
+              "id": "NREA-SRC-001",
+              "name": "NREA-SRC-001",
+              "properties": {
+                "category": "source-exposure",
+                "defaultSeverity": "high"
+              },
+              "shortDescription": {
+                "text": "Source code file shipped in release artifact"
+              }
+            }
+          ],
+          "version": "1.3.1"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/assets-cli.schema.json",
+  "title": "NREA assets manifest CLI summary",
+  "description": "Dedicated schema for `nrea assets manifest --json` (schema_version 1.0).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool",
+    "artifact_label",
+    "generated_utc",
+    "asset_count",
+    "total_bytes",
+    "public_assets",
+    "authenticated_assets",
+    "private_assets",
+    "manifest_sha256",
+    "signed",
+    "signature_present"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "artifact_label": {
+      "type": "string"
+    },
+    "generated_utc": {
+      "type": "string"
+    },
+    "asset_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "total_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "public_assets": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "authenticated_assets": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "private_assets": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "manifest_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "signed": {
+      "type": "boolean"
+    },
+    "signature_present": {
+      "type": "boolean"
+    }
+  }
+}

@@ -296,13 +296,25 @@ fn looks_like_source_map(text: &str) -> bool {
     }
 }
 
-fn check_archive_size(len: u64) -> Result<(), String> {
+fn effective_archive_bytes(policy: &Policy) -> u64 {
+    MAX_ARCHIVE_BYTES.min(policy.limits.max_archive_bytes)
+}
+
+fn effective_entry_limit(policy: &Policy) -> usize {
+    MAX_PCK_ENTRIES.min(policy.limits.max_archive_entries)
+}
+
+fn effective_entry_bytes(policy: &Policy) -> u64 {
+    MAX_ENTRY_INSPECTED_BYTES.min(policy.limits.max_archive_entry_bytes)
+}
+
+fn check_archive_size(len: u64, max_archive_bytes: u64) -> Result<(), String> {
     if len == 0 {
         return Err("archive file is empty (not a readable Godot PCK archive)".into());
     }
-    if len > MAX_ARCHIVE_BYTES {
+    if len > max_archive_bytes {
         return Err(format!(
-            "archive file size {len} bytes exceeds limit {MAX_ARCHIVE_BYTES} bytes"
+            "archive file size {len} bytes exceeds limit {max_archive_bytes} bytes"
         ));
     }
     Ok(())
@@ -432,12 +444,13 @@ fn audit_pck(
 
     let file_count = read_u32_le(dir_file, &mut pos, file_len)?;
     let declared_count = file_count as usize;
-    let limit = declared_count.min(MAX_PCK_ENTRIES);
-    if declared_count > MAX_PCK_ENTRIES {
+    let entry_limit = effective_entry_limit(policy);
+    let limit = declared_count.min(entry_limit);
+    if declared_count > entry_limit {
         audit.truncated = true;
         audit.incomplete = true;
         audit.notes.push(format!(
-            "PCK declares {declared_count} entries; inspection capped at {MAX_PCK_ENTRIES}"
+            "PCK declares {declared_count} entries; inspection capped at {entry_limit}"
         ));
     }
 
@@ -571,10 +584,11 @@ fn audit_pck(
         let content_readable =
             !encrypted && !delta && unknown_flags == 0 && data_in_bounds && !overlaps_layout;
         if content_readable && is_pck_text_like(&entry_lower) {
-            if size > MAX_ENTRY_INSPECTED_BYTES {
+            let entry_bytes_limit = effective_entry_bytes(policy);
+            if size > entry_bytes_limit {
                 audit.truncated = true;
                 audit.notes.push(format!(
-                    "entry '{entry_name}' content inspection skipped: declared size {size} exceeds per-entry limit {MAX_ENTRY_INSPECTED_BYTES} bytes"
+                    "entry '{entry_name}' content inspection skipped: declared size {size} exceeds per-entry limit {entry_bytes_limit} bytes"
                 ));
             } else if size > budget {
                 audit.truncated = true;
@@ -739,7 +753,7 @@ pub fn scan_pck_file(pck_rel: &str, pck_abs: &Path, policy: &Policy) -> Result<P
         return Err("archive path is not a regular file".into());
     }
     let file_len = metadata.len();
-    check_archive_size(file_len)?;
+    check_archive_size(file_len, effective_archive_bytes(policy))?;
     let mut data_file = File::open(pck_abs).map_err(|e| format!("open archive data: {e}"))?;
     audit_pck(pck_rel, &mut dir_file, &mut data_file, file_len, policy)
 }

@@ -35,7 +35,8 @@ pub struct DashboardExtras<'a> {
 }
 
 const CSS: &str = r##"
-:root{--bg:#070b16;--panel:#111a2e;--panel2:#162139;--line:#253250;--line2:#31416a;--text:#e9eef9;--muted:#95a3bf;--accent:#5b8cff;--crit:#ff4d6d;--high:#ff8a4c;--med:#ffd166;--low:#4cc9f0;--info:#8b9bb4;--ok:#3ddc97;--radius:14px;--shadow:0 12px 34px rgba(0,0,0,.35)}
+:root{--bg:#070b16;--panel:#111a2e;--panel2:#162139;--line:#253250;--line2:#31416a;--text:#e9eef9;--muted:#95a3bf;--accent:#5b8cff;--crit:#ff4d6d;--high:#ff8a4c;--med:#ffd166;--low:#4cc9f0;--info:#8b9bb4;--ok:#3ddc97;--radius:14px;--shadow:0 12px 34px rgba(0,0,0,.35);--btn:#061021;--nav-bg:rgba(7,11,22,.92);--hero-bg:linear-gradient(135deg,rgba(20,32,66,.75),rgba(7,11,22,.2) 65%);--card-bg:linear-gradient(180deg,var(--panel),rgba(17,26,46,.72));--pill-bg:rgba(17,26,46,.6);--code-bg:rgba(255,255,255,.06)}
+html[data-theme="light"]{--bg:#f4f7fb;--panel:#ffffff;--panel2:#e8eef8;--line:#c5d0e0;--line2:#9aabc4;--text:#122033;--muted:#3d4d66;--accent:#1d4ed8;--crit:#b42318;--high:#c2410c;--med:#a16207;--low:#0369a1;--info:#475569;--ok:#157a3a;--shadow:0 10px 28px rgba(18,32,51,.08);--btn:#ffffff;--nav-bg:rgba(255,255,255,.96);--hero-bg:linear-gradient(135deg,#e8eef8,#f4f7fb 65%);--card-bg:var(--panel);--pill-bg:#e8eef8;--code-bg:#e8eef8}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:radial-gradient(1100px 520px at 12% -12%,rgba(91,140,255,.16),transparent 62%),radial-gradient(900px 480px at 100% 0,rgba(138,99,255,.12),transparent 58%),var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -43,14 +44,17 @@ body{margin:0;background:radial-gradient(1100px 520px at 12% -12%,rgba(91,140,25
 a{color:var(--accent)}
 .skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--accent);color:#061021;padding:8px 14px;border-radius:8px;font-weight:700;text-decoration:none}
 .skip-link:focus{left:8px}
-.topnav{position:sticky;top:0;z-index:50;background:rgba(7,11,22,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.topnav-inner{max-width:1320px;margin:0 auto;padding:9px 28px;display:flex;align-items:center;gap:14px}
-.brand{font-weight:800;letter-spacing:.14em;color:var(--accent);font-size:12px;white-space:nowrap}
-.nav-links{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;min-width:0}
-.nav-links::-webkit-scrollbar{display:none}
+.topnav{position:sticky;top:0;z-index:50;background:var(--nav-bg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topnav-inner{max-width:1320px;margin:0 auto;padding:9px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;letter-spacing:.14em;color:var(--accent);font-size:12px;white-space:nowrap}
+.brand svg{width:22px;height:22px;flex:0 0 auto}
+.theme-toggle,.export-btn{cursor:pointer;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;white-space:nowrap;flex:0 0 auto}
+.theme-toggle:focus-visible,.export-btn:focus-visible,.nav-links a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.export-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.nav-links{display:flex;flex-wrap:wrap;gap:2px;min-width:0;flex:1 1 280px}
 .nav-links a{color:var(--muted);text-decoration:none;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px;white-space:nowrap;transition:background .15s,color .15s}
-.nav-links a:hover,.nav-links a:focus-visible{color:var(--text);background:var(--panel2);outline:none}
-.hero{padding:34px 28px 26px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,rgba(20,32,66,.75),rgba(7,11,22,.2) 65%)}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--text);background:var(--panel2)}
+.hero{padding:34px 28px 26px;border-bottom:1px solid var(--line);background:var(--hero-bg)}
 .hero-inner{max-width:1320px;margin:0 auto}
 .eyebrow{margin:0 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 h1{margin:0 0 12px;font-size:clamp(24px,4vw,34px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -62,12 +66,12 @@ h2{font-size:19px;margin:30px 0 12px;padding-left:12px;border-left:3px solid var
 h3{font-size:14px;margin:18px 0 8px;color:var(--muted);letter-spacing:.02em}
 p{margin:8px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:14px 0 18px}
-.card{background:linear-gradient(180deg,var(--panel),rgba(17,26,46,.72));border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset;transition:border-color .15s,transform .15s}
+.card{background:var(--card-bg);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:0 1px 0 rgba(255,255,255,.03) inset;transition:border-color .15s,transform .15s}
 .card:hover{border-color:var(--line2);transform:translateY(-1px)}
 .card .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
 .card .v{font-size:22px;font-weight:700;margin-top:5px;overflow-wrap:anywhere;line-height:1.3}
 .card .v.small{font-size:15px;font-weight:650}
-.pill{display:inline-flex;align-items:center;padding:2px 9px;border:1px solid var(--line);background:rgba(17,26,46,.6);border-radius:999px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border:1px solid var(--line);background:var(--pill-bg);border-radius:999px;font-size:11.5px;color:var(--text);white-space:nowrap}
 .meta .pill{white-space:normal;overflow-wrap:anywhere}
 .sev-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:14px 0 16px}
 .sev-card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--info);border-radius:12px;padding:12px 14px}
@@ -112,7 +116,7 @@ p{margin:8px 0}
 .note b{color:var(--text)}
 .note code{color:var(--text)}
 code,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:12px}
-code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px}
+code{background:var(--code-bg);padding:1px 5px;border-radius:5px}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#071021;white-space:nowrap}
 .badge.critical{background:var(--crit)}
 .badge.high{background:var(--high)}
@@ -125,8 +129,8 @@ code{background:rgba(255,255,255,.06);padding:1px 5px;border-radius:5px}
 ul{margin:6px 0 14px 20px;padding:0}
 li{margin:4px 0;overflow-wrap:anywhere}
 .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);margin:10px 0 18px;background:var(--panel);box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
-table{width:100%;border-collapse:collapse;margin:0}
-th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:13px;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin:0;min-width:720px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:13px;overflow-wrap:break-word;word-break:normal}
 th{background:var(--panel2);color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
 tbody tr:last-child td{border-bottom:none}
 tbody tr:hover td{background:rgba(91,140,255,.04)}
@@ -139,12 +143,12 @@ td.mono{font-size:12px;word-break:break-word}
 .findings-tools{display:none;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0 12px}
 .js .findings-tools{display:flex}
 .search-label{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-#findings-search{flex:1 1 240px;min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:var(--text);font:inherit;font-size:13px;outline:none}
-#findings-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,140,255,.25)}
+#findings-search,#file-search{flex:1 1 240px;min-width:190px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:var(--text);font:inherit;font-size:13px;outline:none}
+#findings-search:focus,#file-search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,140,255,.25)}
 .filter-group{display:flex;flex-wrap:wrap;gap:6px}
 .filter-btn{cursor:pointer;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;transition:background .15s,color .15s,border-color .15s}
 .filter-btn:hover{color:var(--text);border-color:var(--accent)}
-.filter-btn.active{background:var(--accent);border-color:var(--accent);color:#061021}
+.filter-btn.active{background:var(--accent);border-color:var(--accent);color:var(--btn)}
 .filter-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .filter-count{color:var(--muted);font-size:12px;margin-left:auto;font-variant-numeric:tabular-nums}
 .json-block{margin:0;white-space:pre-wrap;word-break:break-word;color:var(--text)}
@@ -156,7 +160,10 @@ footer{border-top:1px solid var(--line);padding:22px 28px;color:var(--muted);fon
 .back-to-top:hover,.back-to-top:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
 @media (max-width:760px){
 .topnav-inner,.hero,main,footer{padding-left:16px;padding-right:16px}
-.topnav-inner{padding-top:8px;padding-bottom:8px}
+.topnav-inner{padding-top:8px;padding-bottom:8px;flex-wrap:nowrap;align-items:center}
+.nav-links{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav-links::-webkit-scrollbar{display:none}
+table{min-width:640px}
 .hero{padding-top:26px;padding-bottom:20px}
 main{padding-bottom:44px}
 .severity-panel{grid-template-columns:1fr;gap:16px}
@@ -190,6 +197,61 @@ a{color:inherit;text-decoration:none}
 const SCRIPT: &str = r##"
 (function () {
   document.documentElement.classList.add('js');
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('theme-toggle');
+  function applyTheme(theme) {
+    root.setAttribute('data-theme', theme);
+    if (themeBtn) {
+      themeBtn.setAttribute('aria-pressed', theme === 'light' ? 'true' : 'false');
+      themeBtn.textContent = theme === 'light' ? 'Dark theme' : 'Light theme';
+    }
+  }
+  var stored = null;
+  try { stored = window.localStorage.getItem('nrea-theme'); } catch (e) {}
+  applyTheme(stored === 'light' ? 'light' : 'dark');
+  if (themeBtn) themeBtn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyTheme(next);
+    try { window.localStorage.setItem('nrea-theme', next); } catch (e) {}
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 't' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      var tag = (ev.target && ev.target.tagName) || '';
+      if (tag !== 'INPUT' && tag !== 'TEXTAREA') themeBtn && themeBtn.click();
+    }
+  });
+  function download(name, text, type) {
+    var blob = new Blob([text], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+  var jsonBtn = document.getElementById('export-json');
+  var csvBtn = document.getElementById('export-csv');
+  var jsonSrc = document.getElementById('nrea-export-json');
+  var csvSrc = document.getElementById('nrea-export-csv');
+  if (jsonBtn && jsonSrc) jsonBtn.addEventListener('click', function () {
+    download('nrea-scan.json', jsonSrc.textContent || '', 'application/json');
+  });
+  if (csvBtn && csvSrc) csvBtn.addEventListener('click', function () {
+    download('nrea-findings.csv', csvSrc.textContent || '', 'text/csv');
+  });
+  var fileSearch = document.getElementById('file-search');
+  var fileTable = document.getElementById('file-table');
+  if (fileSearch && fileTable && fileTable.tBodies.length) {
+    var fileRows = Array.prototype.slice.call(fileTable.tBodies[0].rows);
+    fileSearch.addEventListener('input', function () {
+      var q = fileSearch.value.trim().toLowerCase();
+      fileRows.forEach(function (row) {
+        row.hidden = q && (row.textContent || '').toLowerCase().indexOf(q) === -1;
+      });
+    });
+  }
   var table = document.getElementById('findings-table');
   if (!table || !table.tBodies || !table.tBodies.length) return;
   var rows = Array.prototype.slice.call(table.tBodies[0].rows);
@@ -322,6 +384,53 @@ fn donut_chart(summary: &SeverityCounts) -> String {
     )
 }
 
+fn scorpion_mark() -> &'static str {
+    "<svg viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\"><path fill=\"currentColor\" d=\"M16 3c1.8 0 3.2 1.6 3.2 3.4 0 1.2-.6 2.2-1.5 2.8l2.6 1.4 3.4-2.2 1.2 1.8-3.6 2.3 2.8 2.1 3.8-.6.4 2.1-4.2.7 1.6 3.1 3.2 1.3-.8 2-3.6-1.5-2.2 2.6 1.8 3.4-1.9 1-1.9-3.6-3.3.8v3.8h-2.2v-3.8l-3.3-.8-1.9 3.6-1.9-1 1.8-3.4-2.2-2.6-3.6 1.5-.8-2 3.2-1.3 1.6-3.1-4.2-.7.4-2.1 3.8.6 2.8-2.1-3.6-2.3 1.2-1.8 3.4 2.2 2.6-1.4C13.4 8.9 12.8 7.9 12.8 6.4 12.8 4.6 14.2 3 16 3zm0 2.1c-.6 0-1.1.6-1.1 1.3S15.4 7.7 16 7.7s1.1-.6 1.1-1.3S16.6 5.1 16 5.1z\"/></svg>"
+}
+
+fn csv_escape(value: &str) -> String {
+    if value.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", value.replace('"', "\"\""))
+    } else {
+        value.to_string()
+    }
+}
+
+fn findings_csv(scan: &ScanReport) -> String {
+    let mut out = String::from("id,rule_id,severity,category,path,title,evidence,remediation\n");
+    for f in &scan.findings {
+        out.push_str(&format!(
+            "{},{},{},{},{},{},{},{}\n",
+            csv_escape(&f.id),
+            csv_escape(&f.rule_id),
+            csv_escape(f.severity.as_str()),
+            csv_escape(&f.category),
+            csv_escape(&f.path),
+            csv_escape(&f.title),
+            csv_escape(&f.evidence),
+            csv_escape(&f.remediation)
+        ));
+    }
+    out
+}
+
+fn category_bars(scan: &ScanReport) -> String {
+    let mut counts: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
+    for f in &scan.findings {
+        *counts.entry(f.category.as_str()).or_insert(0) += 1;
+    }
+    if counts.is_empty() {
+        return "<div class=\"note ok\">No finding categories in this scan.</div>".into();
+    }
+    let max = counts.values().copied().max().unwrap_or(1).max(1);
+    let mut out = String::from("<div class=\"bars\">");
+    for (category, count) in counts {
+        out.push_str(&sev_bar(category, count, max, "info"));
+    }
+    out.push_str("</div>");
+    out
+}
+
 fn cell_detail(text: &str) -> String {
     let mut chars = text.chars();
     let preview: String = chars.by_ref().take(90).collect();
@@ -347,9 +456,11 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     h.push_str("<a class=\"skip-link\" href=\"#main\">Skip to report content</a>");
 
     // Sticky section navigation.
-    h.push_str("<nav class=\"topnav\" aria-label=\"Report sections\"><div class=\"topnav-inner\"><span class=\"brand\">NREA</span><div class=\"nav-links\">");
+    h.push_str("<nav class=\"topnav\" aria-label=\"Report sections\"><div class=\"topnav-inner\"><span class=\"brand\">");
+    h.push_str(scorpion_mark());
+    h.push_str("NREA</span><div class=\"nav-links\">");
     h.push_str(
-        "<a href=\"#summary\">Summary</a><a href=\"#severity\">Severity</a><a href=\"#findings\">Findings</a>",
+        "<a href=\"#summary\">Summary</a><a href=\"#inventory\">Inventory</a><a href=\"#severity\">Severity</a><a href=\"#categories\">Categories</a><a href=\"#findings\">Findings</a><a href=\"#files\">Files</a><a href=\"#remediation\">Remediation</a>",
     );
     if extras.protect.is_some() {
         h.push_str("<a href=\"#protection\">Protection</a>");
@@ -358,9 +469,9 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
         h.push_str("<a href=\"#compare\">Compare</a>");
     }
     h.push_str(
-        "<a href=\"#integrity\">Integrity</a><a href=\"#sbom\">SBOM</a><a href=\"#performance\">Performance</a><a href=\"#ai-shield\">AI Shield</a><a href=\"#human-benchmark\">Human</a><a href=\"#assets\">Assets</a><a href=\"#capabilities\">Capabilities</a><a href=\"#completeness\">Completeness</a><a href=\"#limitations\">Limitations</a>",
+        "<a href=\"#integrity\">Integrity</a><a href=\"#sbom\">SBOM</a><a href=\"#performance\">Performance</a><a href=\"#ai-shield\">AI Shield</a><a href=\"#human-benchmark\">Human</a><a href=\"#assets\">Assets</a><a href=\"#capabilities\">Capabilities</a><a href=\"#completeness\">Completeness</a><a href=\"#limitations\">Limitations</a><a href=\"#export\">Export</a>",
     );
-    h.push_str("</div></div></nav>");
+    h.push_str("</div><button type=\"button\" class=\"theme-toggle\" id=\"theme-toggle\" aria-pressed=\"false\">Light theme</button></div></nav>");
 
     // Hero header.
     h.push_str("<header class=\"hero\"><div class=\"hero-inner\">");
@@ -375,7 +486,7 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     h.push_str("</div></header><main id=\"main\" tabindex=\"-1\">");
 
     // Artifact summary cards.
-    h.push_str("<section id=\"summary\" aria-labelledby=\"h-summary\"><h2 id=\"h-summary\">Artifact summary</h2><div class=\"grid\">");
+    h.push_str("<section id=\"summary\" aria-labelledby=\"h-summary\"><h2 id=\"h-summary\">Executive summary</h2><p class=\"note\">Artifact summary for this local scan. Counts come from the scan report; NREA does not invent a protection percentage.</p><div class=\"grid\">");
     let cards = [
         ("Artifact", scan.root_label.clone()),
         ("Files scanned", scan.files_scanned.to_string()),
@@ -406,8 +517,18 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     }
     h.push_str("</div></section>");
 
+    h.push_str("<section id=\"inventory\" aria-labelledby=\"h-inventory\"><h2 id=\"h-inventory\">Release inventory</h2>");
+    h.push_str(&format!(
+        "<div class=\"note\">{} file(s), {} director(y/ies), {} bytes scanned under policy <code>{}</code>.</div>",
+        scan.files_scanned,
+        scan.directories_scanned,
+        scan.total_bytes,
+        esc(&scan.policy_name)
+    ));
+    h.push_str("</section>");
+
     // Severity distribution.
-    h.push_str("<section id=\"severity\" aria-labelledby=\"h-severity\"><h2 id=\"h-severity\">Severity distribution</h2>");
+    h.push_str("<section id=\"severity\" aria-labelledby=\"h-severity\"><h2 id=\"h-severity\">Findings by severity</h2>");
     h.push_str(&sev_cards(&scan.summary));
     h.push_str("<div class=\"severity-panel\"><div class=\"donut-wrap\">");
     h.push_str(&donut_chart(&scan.summary));
@@ -433,8 +554,13 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     h.push_str("</div></div>");
     h.push_str("<div class=\"note\">NREA does not invent a universal security score. Findings are exposure indicators; counts are not a guarantee of protection. Severity reflects policy-defined exposure, not exploitability.</div></section>");
 
+    h.push_str("<section id=\"categories\" aria-labelledby=\"h-categories\"><h2 id=\"h-categories\">Findings by category</h2>");
+    h.push_str(&category_bars(scan));
+    h.push_str("</section>");
+
     // Exposure findings.
     h.push_str("<section id=\"findings\" aria-labelledby=\"h-findings\"><h2 id=\"h-findings\">Exposure findings</h2>");
+    h.push_str("<p class=\"note\">Search and filtering run locally in this file. No network request is made.</p>");
     if scan.findings.is_empty() {
         h.push_str("<div class=\"note ok\">No findings matched the configured policy. This means the scan was clean under this policy, not that the software is impossible to reverse engineer.</div>");
     } else {
@@ -496,6 +622,48 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     }
     h.push_str("</section>");
 
+    h.push_str(
+        "<section id=\"files\" aria-labelledby=\"h-files\"><h2 id=\"h-files\">File explorer</h2>",
+    );
+    h.push_str("<div class=\"findings-tools\"><label class=\"search-label\" for=\"file-search\">Search files</label>");
+    h.push_str("<input type=\"search\" id=\"file-search\" placeholder=\"Search path, sensitivity, reason…\" autocomplete=\"off\" spellcheck=\"false\"></div>");
+    if scan.assets.is_empty() {
+        h.push_str("<div class=\"note\">No files classified.</div>");
+    } else {
+        h.push_str("<div class=\"table-wrap\"><table id=\"file-table\"><thead><tr><th scope=\"col\">Path</th><th scope=\"col\">Sensitivity</th><th scope=\"col\">Bytes</th><th scope=\"col\">SHA-256</th></tr></thead><tbody>");
+        for a in &scan.assets {
+            h.push_str(&format!(
+                "<tr><td class=\"mono\">{}</td><td>{}</td><td>{}</td><td class=\"mono\">{}</td></tr>",
+                esc(&a.path),
+                esc(&a.sensitivity),
+                a.size,
+                esc(&a.sha256)
+            ));
+        }
+        h.push_str("</tbody></table></div>");
+    }
+    h.push_str("</section>");
+
+    h.push_str("<section id=\"remediation\" aria-labelledby=\"h-remediation\"><h2 id=\"h-remediation\">Remediation recommendations</h2>");
+    if scan.findings.is_empty() {
+        h.push_str("<div class=\"note ok\">No remediations required for the current policy findings.</div>");
+    } else {
+        h.push_str("<ul>");
+        let mut seen = std::collections::BTreeSet::new();
+        for f in &scan.findings {
+            let key = format!("{}:{}", f.rule_id, f.remediation);
+            if seen.insert(key) {
+                h.push_str(&format!(
+                    "<li><code>{}</code> — {}</li>",
+                    esc(&f.rule_id),
+                    esc(&f.remediation)
+                ));
+            }
+        }
+        h.push_str("</ul>");
+    }
+    h.push_str("</section>");
+
     // Protection actions.
     if let Some(p) = extras.protect {
         h.push_str("<section id=\"protection\" aria-labelledby=\"h-protection\"><h2 id=\"h-protection\">Protection actions</h2>");
@@ -536,7 +704,7 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
 
     // Before/after comparison.
     if let Some(c) = extras.compare {
-        h.push_str("<section id=\"compare\" aria-labelledby=\"h-compare\"><h2 id=\"h-compare\">Before / after comparison</h2><div class=\"grid\">");
+        h.push_str("<section id=\"compare\" aria-labelledby=\"h-compare\"><h2 id=\"h-compare\">Before/after comparison</h2><div class=\"grid\">");
         let ccards = [
             ("Left files", c.left_files.to_string()),
             ("Right files", c.right_files.to_string()),
@@ -587,7 +755,7 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     }
 
     // Integrity verification.
-    h.push_str("<section id=\"integrity\" aria-labelledby=\"h-integrity\"><h2 id=\"h-integrity\">Integrity verification</h2>");
+    h.push_str("<section id=\"integrity\" aria-labelledby=\"h-integrity\"><h2 id=\"h-integrity\">Artifact integrity</h2>");
     if let Some(v) = extras.verification {
         let status = if v.ok {
             "<span class=\"ok\">VERIFIED</span>"
@@ -635,7 +803,9 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     h.push_str("</section>");
 
     // SBOM / provenance.
-    h.push_str("<section id=\"sbom\" aria-labelledby=\"h-sbom\"><h2 id=\"h-sbom\">SBOM &amp; provenance</h2>");
+    h.push_str(
+        "<section id=\"sbom\" aria-labelledby=\"h-sbom\"><h2 id=\"h-sbom\">SBOM overview</h2>",
+    );
     h.push_str(&format!(
         "<div class=\"note\">SBOM status: {}<br>Provenance status: {}</div>",
         esc(extras.sbom_status.unwrap_or("not run")),
@@ -654,7 +824,7 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     h.push_str("</section>");
 
     // Functional + performance.
-    h.push_str("<section id=\"performance\" aria-labelledby=\"h-performance\"><h2 id=\"h-performance\">Functional compatibility &amp; performance</h2>");
+    h.push_str("<section id=\"performance\" aria-labelledby=\"h-performance\"><h2 id=\"h-performance\">Performance measurements</h2>");
     if let Some(f) = extras.functional {
         h.push_str(&format!(
             "<div class=\"note\">Command <code>{}</code>: passed {}/{} runs · exit codes {:?} · min {} ms · median {} ms · max {} ms · measurement: <b>{}</b></div>",
@@ -788,6 +958,21 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
         h.push_str(&format!("<li>{}</li>", esc(l)));
     }
     h.push_str("</ul></section>");
+
+    let export_json = serde_json::to_string_pretty(scan).unwrap_or_else(|_| "{}".into());
+    let export_csv = findings_csv(scan);
+    h.push_str("<section id=\"export\" aria-labelledby=\"h-export\"><h2 id=\"h-export\">Export JSON and CSV</h2>");
+    h.push_str("<div class=\"export-row\"><button type=\"button\" class=\"export-btn\" id=\"export-json\">Export JSON</button>");
+    h.push_str(
+        "<button type=\"button\" class=\"export-btn\" id=\"export-csv\">Export CSV</button></div>",
+    );
+    h.push_str("<div class=\"note\">Exports are generated from this report in the browser. Nothing is uploaded.</div>");
+    h.push_str(&format!(
+        "<pre id=\"nrea-export-json\" hidden>{}</pre><pre id=\"nrea-export-csv\" hidden>{}</pre>",
+        esc(&export_json),
+        esc(&export_csv)
+    ));
+    h.push_str("</section>");
     h.push_str("</main><footer><div class=\"footer-inner\"><span>Generated locally by NREA. No telemetry, no cloud upload. Protect. Verify. Prove.</span><a class=\"top-link\" href=\"#top\">Back to top ↑</a></div></footer>");
     h.push_str("<a class=\"back-to-top\" href=\"#top\" aria-label=\"Back to top\">↑ Top</a>");
     h.push_str("<script>");
@@ -1399,15 +1584,20 @@ mod tests {
 
         // Required sections and phrases remain present.
         for needle in [
-            "Artifact summary",
-            "Severity distribution",
+            "Executive summary",
+            "Release inventory",
+            "Findings by severity",
+            "Findings by category",
             "Exposure findings",
+            "File explorer",
+            "Remediation recommendations",
+            "Export JSON and CSV",
             "Protection actions",
             "yes (zero output/archive writes)",
-            "Before / after comparison",
-            "Integrity verification",
-            "SBOM &amp; provenance",
-            "Functional compatibility &amp; performance",
+            "Before/after comparison",
+            "Artifact integrity",
+            "SBOM overview",
+            "Performance measurements",
             "AI Shield",
             "Human benchmark",
             "Asset inventory",
@@ -1443,6 +1633,11 @@ mod tests {
         assert!(html.contains("class=\"donut\""));
         assert!(html.contains("@media print"));
         assert!(html.contains("href=\"#top\""));
+        assert!(html.contains("id=\"theme-toggle\""));
+        assert!(html.contains("id=\"export-json\""));
+        assert!(html.contains("id=\"export-csv\""));
+        assert!(html.contains("data-theme"));
+        assert!(html.contains("html[data-theme=\"light\"]"));
     }
 
     #[test]

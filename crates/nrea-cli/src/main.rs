@@ -1,4 +1,4 @@
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
 use nrea_assets::{
     asset_key_id, build_asset_manifest, canonical_asset_manifest_bytes, decrypt_file,
     decrypt_file_with_keyring, encrypt_file, generate_asset_key, load_asset_key, load_keyring,
@@ -35,9 +35,11 @@ use nrea_vm::{
 };
 use serde_json::json;
 use std::fs;
+use std::io::IsTerminal;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 mod baseline;
 mod completions;
@@ -51,12 +53,56 @@ const EXIT_ERROR: u8 = 2;
 /// The scan did not inspect every input and strict completeness was requested.
 const EXIT_INCOMPLETE: u8 = 3;
 
+static COLOR_ENABLED: AtomicBool = AtomicBool::new(false);
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
+enum ColorChoice {
+    Auto,
+    Always,
+    Never,
+}
+
+fn resolve_color(choice: ColorChoice) -> bool {
+    match choice {
+        ColorChoice::Always => true,
+        ColorChoice::Never => false,
+        ColorChoice::Auto => {
+            std::env::var_os("NO_COLOR").is_none() && std::io::stdout().is_terminal()
+        }
+    }
+}
+
+fn paint(code: &str, text: &str) -> String {
+    if COLOR_ENABLED.load(Ordering::Relaxed) {
+        format!("\u{1b}[{code}m{text}\u{1b}[0m")
+    } else {
+        text.to_string()
+    }
+}
+
+fn remediation_hint(err: &str) -> Option<&'static str> {
+    let lower = err.to_ascii_lowercase();
+    if lower.contains("policy") && lower.contains("not found") {
+        Some("pass --policy <file> or run `nrea init` to create nrea.policy.json")
+    } else if lower.contains("manifest") && lower.contains("missing") {
+        Some("run `nrea protect <release> --output <staged>` to write nrea-manifest.json, then verify the staged directory")
+    } else if lower.contains("signing key") {
+        Some("generate a key with `nrea keygen --out nrea-signing-key.json` and keep the private key outside the release")
+    } else if lower.contains("incomplete") {
+        Some("re-run with a complete readable tree, raise policy limits if needed, and use --fail-on-incomplete in CI")
+    } else if lower.contains("dry-run") {
+        Some("omit --dry-run to write outputs")
+    } else {
+        None
+    }
+}
+
 #[derive(Parser)]
 #[command(
     name = "nrea",
     version,
     about = "NREA — Open-source Anti-Reverse-Engineering & AI-Reconstruction Resistance.",
-    long_about = "NREA audits release artifacts for exposure, stages reversible hardening, virtualizes critical logic into a custom bytecode VM, writes and signs Ed25519 integrity manifests, verifies artifacts, and measures reconstruction resistance with a deterministic exposure oracle.\n\nExit codes: 0 ok, 1 policy/verification gate failed, 2 usage or IO error, 3 scan incomplete in strict mode (--fail-on-incomplete)."
+    long_about = "NREA audits release artifacts for exposure, stages reversible hardening, virtualizes critical logic into a custom bytecode VM, writes and signs Ed25519 integrity manifests, verifies artifacts, and measures reconstruction resistance with a deterministic exposure oracle.\n\nTypical workflow: init → doctor → scan → plan → protect → verify → compare → report → sbom.\n\nExit codes: 0 ok, 1 policy/verification gate failed, 2 usage or IO error, 3 scan incomplete in strict mode (--fail-on-incomplete).\n\nColor: --color auto|always|never. NO_COLOR disables color in auto mode."
 )]
 struct Cli {
     /// Optional JSON config file (default: ./nrea.config.json if present)
@@ -65,6 +111,9 @@ struct Cli {
     /// Ignore ./nrea.config.json auto-discovery (cannot be combined with --config)
     #[arg(long, global = true, default_value_t = false)]
     no_config: bool,
+    /// Colorize status output: auto | always | never (NO_COLOR disables auto color)
+    #[arg(long, global = true, value_enum, default_value_t = ColorChoice::Auto)]
+    color: ColorChoice,
     #[command(subcommand)]
     command: Commands,
 }
@@ -89,6 +138,9 @@ enum Commands {
         generate_keys: bool,
         #[arg(long, default_value_t = false)]
         force: bool,
+        /// Print planned writes without creating files
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
     },
     /// Check available tooling and environment
     Doctor {
@@ -103,6 +155,9 @@ enum Commands {
         /// Optional output path for the public key JSON
         #[arg(long)]
         public_out: Option<PathBuf>,
+        /// Print planned key paths without writing files
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
     },
     /// Scan a release directory for intellectual-property exposure
     Scan {
@@ -233,6 +288,9 @@ enum Commands {
         /// Write a copy of the signed provenance envelope JSON to this path
         #[arg(long)]
         json: Option<PathBuf>,
+        /// Build and print the attestation without writing nrea-provenance.json
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
     },
     /// Verify an artifact's manifest, signatures, and file integrity
     Verify {
@@ -340,6 +398,9 @@ enum VmCommands {
         /// Ed25519 private signing key JSON
         #[arg(long)]
         sign_key: PathBuf,
+        /// Report the output path without writing a module
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
     },
     /// Execute a virtualized module with the runtime interpreter
     Run {
@@ -391,6 +452,9 @@ enum AssetsCommands {
         /// Write a JSON summary report of the generated manifest
         #[arg(long)]
         json: Option<PathBuf>,
+        /// Compute the manifest without writing files
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
     },
     /// Verify an asset manifest, its asset hashes/coverage, and optional signature
     Verify {
@@ -412,6 +476,9 @@ enum AssetsCommands {
         /// Output path for the asset encryption key JSON (must not exist; use a .key suffix)
         #[arg(long)]
         out: PathBuf,
+        /// Print the planned key path without writing a file
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
     },
     /// Encrypt a private asset at rest with AES-256-GCM in streaming chunks (never overwrites output)
     Encrypt {
@@ -429,6 +496,9 @@ enum AssetsCommands {
         /// Optional path to write a JSON encryption outcome report (never contains the key)
         #[arg(long)]
         json: Option<PathBuf>,
+        /// Validate inputs without writing the encrypted output
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
     },
     /// Decrypt a streaming or legacy encrypted asset (never overwrites output)
     Decrypt {
@@ -449,6 +519,9 @@ enum AssetsCommands {
         /// Optional path to write a JSON decryption outcome report (never contains the key)
         #[arg(long)]
         json: Option<PathBuf>,
+        /// Validate inputs without writing the decrypted output
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
     },
     /// Re-encrypt an encrypted asset under a new key (streaming output, no plaintext temp file)
     Rotate {
@@ -469,6 +542,9 @@ enum AssetsCommands {
         /// Optional path to write a JSON rotation outcome report (never contains a key)
         #[arg(long)]
         json: Option<PathBuf>,
+        /// Validate keys and input without writing the rotated output
+        #[arg(long, default_value_t = false)]
+        dry_run: bool,
     },
 }
 
@@ -1065,6 +1141,7 @@ fn cmd_attest(
     profile: Option<&str>,
     policy_path: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
+    dry_run: bool,
     config: Option<&Config>,
 ) -> Result<u8, String> {
     let policy = resolve_policy(profile, policy_path, config)?;
@@ -1074,6 +1151,17 @@ fn cmd_attest(
     let key = load_signing_key(sign_key)?;
     let statement = create_statement(dir, &policy, &policy.protect.metadata_prefix)?;
     let envelope = sign_statement(&statement, &key)?;
+    if dry_run {
+        println!(
+            "dry-run: would write {} in {}",
+            PROVENANCE_FILE,
+            path_label(dir)
+        );
+        if let Some(p) = json_out {
+            write_json(p, &envelope)?;
+        }
+        return Ok(EXIT_OK);
+    }
     write_provenance(dir, &envelope)?;
     if let Some(p) = json_out {
         write_json(p, &envelope)?;
@@ -1104,6 +1192,7 @@ fn cmd_attest(
     Ok(EXIT_OK)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn cmd_assets_manifest(
     dir: &Path,
     profile: Option<&str>,
@@ -1111,9 +1200,18 @@ fn cmd_assets_manifest(
     output: &Option<PathBuf>,
     sign_key: &Option<PathBuf>,
     json_out: &Option<PathBuf>,
+    dry_run: bool,
     config: Option<&Config>,
 ) -> Result<u8, String> {
     let policy = resolve_policy(profile, policy_path, config)?;
+    if dry_run {
+        let manifest = build_asset_manifest(dir, &policy, &policy.protect.metadata_prefix)?;
+        println!(
+            "dry-run: would write asset manifest for '{}' ({} assets, {} bytes)",
+            manifest.artifact_label, manifest.asset_count, manifest.total_bytes
+        );
+        return Ok(EXIT_OK);
+    }
     // Validate/load signing key before writing any manifest side effects.
     let signing_key = match sign_key {
         Some(key_path) => {
@@ -1258,7 +1356,14 @@ fn cmd_assets_verify(
     Ok(if report.valid { EXIT_OK } else { EXIT_GATE })
 }
 
-fn cmd_assets_keygen(out: &Path) -> Result<u8, String> {
+fn cmd_assets_keygen(out: &Path, dry_run: bool) -> Result<u8, String> {
+    if dry_run {
+        println!(
+            "dry-run: would write asset encryption key {}",
+            out.display()
+        );
+        return Ok(EXIT_OK);
+    }
     let key = generate_asset_key();
     save_asset_key(out, &key)?;
     println!(
@@ -1278,8 +1383,17 @@ fn cmd_assets_encrypt(
     key_file: &Path,
     aad: &Option<String>,
     json_out: &Option<PathBuf>,
+    dry_run: bool,
 ) -> Result<u8, String> {
     let key = load_asset_key(key_file)?;
+    if dry_run {
+        println!(
+            "dry-run: would encrypt '{}' -> '{}'",
+            path_label(input),
+            path_label(output)
+        );
+        return Ok(EXIT_OK);
+    }
     let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
     let outcome = encrypt_file(input, output, &key, aad_bytes)?;
     if let Some(p) = json_out {
@@ -1311,7 +1425,16 @@ fn cmd_assets_decrypt(
     keyring: &Option<PathBuf>,
     aad: &Option<String>,
     json_out: &Option<PathBuf>,
+    dry_run: bool,
 ) -> Result<u8, String> {
+    if dry_run {
+        println!(
+            "dry-run: would decrypt '{}' -> '{}'",
+            path_label(input),
+            path_label(output)
+        );
+        return Ok(EXIT_OK);
+    }
     let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
     let result = match (key_file, keyring) {
         (Some(key_file), None) => {
@@ -1364,9 +1487,18 @@ fn cmd_assets_rotate(
     new_key_file: &Path,
     aad: &Option<String>,
     json_out: &Option<PathBuf>,
+    dry_run: bool,
 ) -> Result<u8, String> {
     let old_key = load_asset_key(old_key_file)?;
     let new_key = load_asset_key(new_key_file)?;
+    if dry_run {
+        println!(
+            "dry-run: would rotate '{}' -> '{}'",
+            path_label(input),
+            path_label(output)
+        );
+        return Ok(EXIT_OK);
+    }
     let aad_bytes = aad.as_deref().unwrap_or("").as_bytes();
     match rotate_file(input, output, &old_key, &new_key, aad_bytes) {
         Ok(outcome) => {
@@ -1444,8 +1576,21 @@ fn parse_vm_args(args: &[String]) -> Vec<nrea_vm::Value> {
     args.iter().map(|a| parse_arg(a)).collect()
 }
 
-fn cmd_vm_compile(input: &Path, output: &Path, sign_key: &Path) -> Result<u8, String> {
+fn cmd_vm_compile(
+    input: &Path,
+    output: &Path,
+    sign_key: &Path,
+    dry_run: bool,
+) -> Result<u8, String> {
     let signing = load_signing_key(sign_key)?;
+    if dry_run {
+        println!(
+            "dry-run: would compile '{}' -> '{}'",
+            path_label(input),
+            path_label(output)
+        );
+        return Ok(EXIT_OK);
+    }
     let module = compile_file(input, output, &signing)?;
     println!(
         "compiled '{}' -> '{}' ({} bytes, pubkey {})",
@@ -1993,6 +2138,7 @@ fn cmd_init(
     preset: &Option<String>,
     generate_keys: bool,
     force: bool,
+    dry_run: bool,
 ) -> Result<u8, String> {
     if profile.is_some() && preset.is_some() {
         return Err(
@@ -2019,7 +2165,6 @@ fn cmd_init(
         (None, None) => (Policy::for_profile(Profile::Standard), None),
         (Some(_), Some(_)) => unreachable!("conflict checked above"),
     };
-    fs::create_dir_all(dir).map_err(|e| format!("mkdir {}: {e}", dir.display()))?;
     let policy_path = dir.join(POLICY_FILE);
     if policy_path.exists() && !force {
         return Err(format!(
@@ -2028,6 +2173,18 @@ fn cmd_init(
         ));
     }
     policy.validate()?;
+    if dry_run {
+        println!("dry-run: would write {}", policy_path.display());
+        if generate_keys {
+            println!(
+                "dry-run: would write {} and {}",
+                dir.join("nrea-signing-key.json").display(),
+                dir.join("nrea-public-key.json").display()
+            );
+        }
+        return Ok(EXIT_OK);
+    }
+    fs::create_dir_all(dir).map_err(|e| format!("mkdir {}: {e}", dir.display()))?;
     write_text(&policy_path, &format!("{}\n", policy.to_pretty_json()))?;
     println!("wrote {}", policy_path.display());
     if let Some(label) = preset_label {
@@ -2053,7 +2210,14 @@ fn cmd_init(
     Ok(EXIT_OK)
 }
 
-fn cmd_keygen(out: &Path, public_out: &Option<PathBuf>) -> Result<u8, String> {
+fn cmd_keygen(out: &Path, public_out: &Option<PathBuf>, dry_run: bool) -> Result<u8, String> {
+    if dry_run {
+        println!("dry-run: would write private key {}", out.display());
+        if let Some(p) = public_out {
+            println!("dry-run: would write public key {}", p.display());
+        }
+        return Ok(EXIT_OK);
+    }
     let key = generate_keypair();
     save_private_key(out, &key)?;
     println!(
@@ -2376,8 +2540,10 @@ fn run(cli: Cli) -> Result<u8, String> {
     let Cli {
         config: config_path,
         no_config,
+        color,
         command,
     } = cli;
+    COLOR_ENABLED.store(resolve_color(color), Ordering::Relaxed);
     if no_config && config_path.is_some() {
         return Err("--config cannot be combined with --no-config".into());
     }
@@ -2395,15 +2561,20 @@ fn run(cli: Cli) -> Result<u8, String> {
             list_presets,
             generate_keys,
             force,
+            dry_run,
         } => {
             if list_presets {
                 cmd_list_presets()
             } else {
-                cmd_init(&dir, &profile, &preset, generate_keys, force)
+                cmd_init(&dir, &profile, &preset, generate_keys, force, dry_run)
             }
         }
         Commands::Doctor { json } => cmd_doctor(&json),
-        Commands::Keygen { out, public_out } => cmd_keygen(&out, &public_out),
+        Commands::Keygen {
+            out,
+            public_out,
+            dry_run,
+        } => cmd_keygen(&out, &public_out, dry_run),
         Commands::Scan {
             dir,
             profile,
@@ -2481,7 +2652,8 @@ fn run(cli: Cli) -> Result<u8, String> {
                 input,
                 output,
                 sign_key,
-            } => cmd_vm_compile(&input, &output, &sign_key),
+                dry_run,
+            } => cmd_vm_compile(&input, &output, &sign_key, dry_run),
             VmCommands::Run {
                 module,
                 func,
@@ -2528,6 +2700,7 @@ fn run(cli: Cli) -> Result<u8, String> {
                 output,
                 sign_key,
                 json,
+                dry_run,
             } => cmd_assets_manifest(
                 &dir,
                 profile.as_deref(),
@@ -2535,6 +2708,7 @@ fn run(cli: Cli) -> Result<u8, String> {
                 &output,
                 &sign_key,
                 &json,
+                dry_run,
                 config_ref,
             ),
             AssetsCommands::Verify {
@@ -2553,14 +2727,15 @@ fn run(cli: Cli) -> Result<u8, String> {
                 &json,
                 config_ref,
             ),
-            AssetsCommands::Keygen { out } => cmd_assets_keygen(&out),
+            AssetsCommands::Keygen { out, dry_run } => cmd_assets_keygen(&out, dry_run),
             AssetsCommands::Encrypt {
                 input,
                 output,
                 key_file,
                 aad,
                 json,
-            } => cmd_assets_encrypt(&input, &output, &key_file, &aad, &json),
+                dry_run,
+            } => cmd_assets_encrypt(&input, &output, &key_file, &aad, &json, dry_run),
             AssetsCommands::Decrypt {
                 input,
                 output,
@@ -2568,7 +2743,8 @@ fn run(cli: Cli) -> Result<u8, String> {
                 keyring,
                 aad,
                 json,
-            } => cmd_assets_decrypt(&input, &output, &key_file, &keyring, &aad, &json),
+                dry_run,
+            } => cmd_assets_decrypt(&input, &output, &key_file, &keyring, &aad, &json, dry_run),
             AssetsCommands::Rotate {
                 input,
                 output,
@@ -2576,7 +2752,16 @@ fn run(cli: Cli) -> Result<u8, String> {
                 new_key_file,
                 aad,
                 json,
-            } => cmd_assets_rotate(&input, &output, &old_key_file, &new_key_file, &aad, &json),
+                dry_run,
+            } => cmd_assets_rotate(
+                &input,
+                &output,
+                &old_key_file,
+                &new_key_file,
+                &aad,
+                &json,
+                dry_run,
+            ),
         },
         Commands::Attest {
             dir,
@@ -2584,12 +2769,14 @@ fn run(cli: Cli) -> Result<u8, String> {
             profile,
             policy,
             json,
+            dry_run,
         } => cmd_attest(
             &dir,
             &sign_key,
             profile.as_deref(),
             &policy,
             &json,
+            dry_run,
             config_ref,
         ),
         Commands::Verify {
@@ -2725,10 +2912,14 @@ fn run(cli: Cli) -> Result<u8, String> {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
+    COLOR_ENABLED.store(resolve_color(cli.color), Ordering::Relaxed);
     match run(cli) {
         Ok(code) => ExitCode::from(code),
         Err(e) => {
-            eprintln!("nrea: error: {e}");
+            eprintln!("{} {e}", paint("31", "nrea: error:"));
+            if let Some(hint) = remediation_hint(&e) {
+                eprintln!("  hint: {hint}");
+            }
             ExitCode::from(EXIT_ERROR)
         }
     }

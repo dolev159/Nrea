@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/assets-rotate.schema.json",
+  "title": "NREA assets rotate outcome",
+  "description": "Dedicated schema for `nrea assets rotate --json`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "algorithm",
+    "format",
+    "input_format",
+    "old_key_id",
+    "new_key_id",
+    "plaintext_bytes",
+    "plaintext_sha256",
+    "envelope_bytes",
+    "chunks",
+    "aad_sha256"
+  ],
+  "properties": {
+    "algorithm": { "type": "string" },
+    "format": { "type": "string" },
+    "input_format": { "type": "string" },
+    "old_key_id": { "type": "string" },
+    "new_key_id": { "type": "string" },
+    "plaintext_bytes": { "type": "integer", "minimum": 0 },
+    "plaintext_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "envelope_bytes": { "type": "integer", "minimum": 0 },
+    "chunks": { "type": "integer", "minimum": 0 },
+    "aad_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

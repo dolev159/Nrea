@@ -111,6 +111,14 @@ pub struct Limits {
     pub max_files: usize,
     pub max_total_bytes: u64,
     pub max_file_read_bytes: u64,
+    /// Ceiling on archive file size. Format-specific scanner caps still apply.
+    pub max_archive_bytes: u64,
+    /// Ceiling on archive central-directory / index entries inspected.
+    pub max_archive_entries: usize,
+    /// Ceiling on bytes the scanner may allocate for an archive directory/index.
+    pub max_archive_memory_bytes: u64,
+    /// Ceiling on uncompressed bytes read from a single archive entry.
+    pub max_archive_entry_bytes: u64,
 }
 
 impl Default for Limits {
@@ -120,6 +128,10 @@ impl Default for Limits {
             max_files: 20_000,
             max_total_bytes: 4 * 1024 * 1024 * 1024,
             max_file_read_bytes: 1024 * 1024,
+            max_archive_bytes: 256 * 1024 * 1024,
+            max_archive_entries: 50_000,
+            max_archive_memory_bytes: 64 * 1024 * 1024,
+            max_archive_entry_bytes: 4 * 1024 * 1024,
         }
     }
 }
@@ -557,6 +569,26 @@ impl Policy {
             || self.limits.max_file_read_bytes > MAX_FILE_READ_BYTES_CEILING
         {
             return Err("limits.max_file_read_bytes must be between 1 and 1073741824".into());
+        }
+        const MAX_ARCHIVE_BYTES_CEILING: u64 = 1 << 30; // 1 GiB
+        if self.limits.max_archive_bytes == 0
+            || self.limits.max_archive_bytes > MAX_ARCHIVE_BYTES_CEILING
+        {
+            return Err("limits.max_archive_bytes must be between 1 and 1073741824".into());
+        }
+        if self.limits.max_archive_entries == 0 || self.limits.max_archive_entries > 1_000_000 {
+            return Err("limits.max_archive_entries must be between 1 and 1000000".into());
+        }
+        const MAX_ARCHIVE_MEMORY_CEILING: u64 = 256 * 1024 * 1024;
+        if self.limits.max_archive_memory_bytes == 0
+            || self.limits.max_archive_memory_bytes > MAX_ARCHIVE_MEMORY_CEILING
+        {
+            return Err("limits.max_archive_memory_bytes must be between 1 and 268435456".into());
+        }
+        if self.limits.max_archive_entry_bytes == 0
+            || self.limits.max_archive_entry_bytes > MAX_FILE_READ_BYTES_CEILING
+        {
+            return Err("limits.max_archive_entry_bytes must be between 1 and 1073741824".into());
         }
         if self.protect.metadata_prefix != crate::METADATA_PREFIX {
             return Err(format!(

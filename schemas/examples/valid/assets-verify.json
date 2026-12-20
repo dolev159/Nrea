@@ -1,0 +1,15 @@
+{
+  "present": true,
+  "valid": true,
+  "asset_count": 1,
+  "public_assets": 0,
+  "authenticated_assets": 1,
+  "private_assets": 0,
+  "signature_present": false,
+  "signature_ok": null,
+  "signature_trusted": null,
+  "issues": [],
+  "notes": [
+    "Asset manifest is unsigned; integrity only (no authenticity). Use `nrea assets manifest --sign-key` to sign."
+  ]
+}

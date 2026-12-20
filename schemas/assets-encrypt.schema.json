@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/assets-encrypt.schema.json",
+  "title": "NREA assets encrypt outcome",
+  "description": "Dedicated schema for `nrea assets encrypt --json`.",
+  "type": "object",
+  "required": [
+    "algorithm",
+    "format",
+    "key_id",
+    "plaintext_bytes",
+    "plaintext_sha256",
+    "envelope_bytes",
+    "chunks",
+    "nonce",
+    "aad_sha256"
+  ],
+  "properties": {
+    "algorithm": {
+      "type": "string"
+    },
+    "format": {
+      "type": "string"
+    },
+    "key_id": {
+      "type": "string"
+    },
+    "plaintext_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "plaintext_sha256": {
+      "type": "string"
+    },
+    "envelope_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "chunks": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "nonce": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "aad_sha256": {
+      "type": "string"
+    }
+  }
+}

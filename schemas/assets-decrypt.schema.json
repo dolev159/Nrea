@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/assets-decrypt.schema.json",
+  "title": "NREA assets decrypt outcome",
+  "description": "Dedicated schema for `nrea assets decrypt --json`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "algorithm",
+    "format",
+    "key_id",
+    "envelope_bytes",
+    "plaintext_bytes",
+    "plaintext_sha256",
+    "chunks",
+    "aad_sha256"
+  ],
+  "properties": {
+    "algorithm": { "type": "string" },
+    "format": { "type": "string" },
+    "key_id": { "type": "string" },
+    "envelope_bytes": { "type": "integer", "minimum": 0 },
+    "plaintext_bytes": { "type": "integer", "minimum": 0 },
+    "plaintext_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "chunks": { "type": "integer", "minimum": 0 },
+    "aad_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+  }
+}

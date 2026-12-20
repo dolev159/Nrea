@@ -7,8 +7,9 @@
 //! an Ed25519-signed integrity manifest. Tampering fails closed.
 
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
-use nrea_core::fsutil::sha256_bytes;
+use nrea_core::fsutil::{ensure_within, sha256_bytes, validate_rel};
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 use std::fs;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -107,6 +108,96 @@ pub fn harden_native_release(
     Ok(manifest)
 }
 
+const NATIVE_MANIFEST_SCHEMA: &str = "nrea-native-integrity/v1";
+const NATIVE_SIGNATURE_SCHEMA: &str = "nrea-native-integrity-sig/v1";
+
+fn native_semantic_issues(manifest: &NativeIntegrityManifest) -> Vec<String> {
+    let mut issues = Vec::new();
+    if manifest.schema != NATIVE_MANIFEST_SCHEMA {
+        issues.push(format!(
+            "unsupported native integrity schema '{}' (expected {NATIVE_MANIFEST_SCHEMA})",
+            manifest.schema
+        ));
+    }
+    let mut seen = BTreeSet::new();
+    for artifact in &manifest.artifacts {
+        if let Err(e) = validate_rel(&artifact.path) {
+            issues.push(format!(
+                "native manifest contains unsafe path '{}': {e}",
+                artifact.path
+            ));
+        }
+        if artifact.sha256_after.len() != 64
+            || !artifact
+                .sha256_after
+                .bytes()
+                .all(|b| b.is_ascii_digit() || matches!(b, b'a'..=b'f'))
+        {
+            issues.push(format!(
+                "native manifest contains invalid sha256_after for '{}'",
+                artifact.path
+            ));
+        }
+        if !seen.insert(artifact.path.clone()) {
+            issues.push(format!(
+                "native manifest lists duplicate artifact path '{}'",
+                artifact.path
+            ));
+        }
+    }
+    issues.sort();
+    issues.dedup();
+    issues
+}
+
+fn collect_native_paths(root: &Path, dir: &Path, out: &mut BTreeSet<String>) -> Result<(), String> {
+    let entries = fs::read_dir(dir).map_err(|e| format!("read_dir {}: {e}", dir.display()))?;
+    for entry in entries {
+        let entry = entry.map_err(|e| format!("read_dir {}: {e}", dir.display()))?;
+        let path = entry.path();
+        let meta =
+            fs::symlink_metadata(&path).map_err(|e| format!("stat {}: {e}", path.display()))?;
+        if meta.file_type().is_symlink() {
+            continue;
+        }
+        if meta.is_dir() {
+            let name = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
+            if name == ".git" || name == "node_modules" {
+                continue;
+            }
+            collect_native_paths(root, &path, out)?;
+            continue;
+        }
+        if !meta.is_file() {
+            continue;
+        }
+        if meta.len() > MAX_NATIVE_BYTES {
+            let mut probe = [0u8; 4];
+            let mut file =
+                fs::File::open(&path).map_err(|e| format!("open {}: {e}", path.display()))?;
+            let n = file
+                .read(&mut probe)
+                .map_err(|e| format!("read {}: {e}", path.display()))?;
+            if detect_native(&probe[..n]).is_some() {
+                out.insert(rel(root, &path));
+            }
+            continue;
+        }
+        let mut probe = [0u8; 4];
+        let mut file =
+            fs::File::open(&path).map_err(|e| format!("open {}: {e}", path.display()))?;
+        let n = file
+            .read(&mut probe)
+            .map_err(|e| format!("read {}: {e}", path.display()))?;
+        if detect_native(&probe[..n]).is_some() {
+            let label = rel(root, &path);
+            validate_rel(&label).map_err(|e| format!("unsafe native path '{label}': {e}"))?;
+            out.insert(label);
+        }
+    }
+    Ok(())
+}
+
 pub fn verify_native_release(
     root: &Path,
     trusted: Option<&VerifyingKey>,
@@ -120,6 +211,12 @@ pub fn verify_native_release(
     let sig_bytes = fs::read(&sig_path).map_err(|e| format!("read native signature: {e}"))?;
     let envelope: NativeSignature =
         serde_json::from_slice(&sig_bytes).map_err(|e| format!("invalid native signature: {e}"))?;
+    if envelope.schema != NATIVE_SIGNATURE_SCHEMA {
+        return Err(format!(
+            "unsupported native signature schema '{}' (expected {NATIVE_SIGNATURE_SCHEMA})",
+            envelope.schema
+        ));
+    }
     let pk_bytes = hex::decode(&envelope.public_key).map_err(|_| "invalid native public key")?;
     let pk_arr: [u8; 32] = pk_bytes
         .try_into()
@@ -139,16 +236,119 @@ pub fn verify_native_release(
         .map_err(|_| "native integrity signature verification failed")?;
     let manifest: NativeIntegrityManifest =
         serde_json::from_slice(&json).map_err(|e| format!("invalid native manifest: {e}"))?;
+    let semantic = native_semantic_issues(&manifest);
+    if !semantic.is_empty() {
+        return Err(semantic.join("; "));
+    }
+    let root_canon = fs::canonicalize(root).map_err(|e| format!("canonicalize root: {e}"))?;
+    let mut expected = BTreeSet::new();
+    let mut issues = Vec::new();
     for artifact in &manifest.artifacts {
-        let path = root.join(&artifact.path);
-        let bytes = fs::read(&path).map_err(|e| format!("read {}: {e}", artifact.path))?;
+        expected.insert(artifact.path.clone());
+        let rel_path = match validate_rel(&artifact.path) {
+            Ok(path) => path,
+            Err(e) => {
+                issues.push(format!("unsafe native path '{}': {e}", artifact.path));
+                continue;
+            }
+        };
+        let path = root.join(&rel_path);
+        if let Err(e) = ensure_within(&root_canon, &path) {
+            issues.push(format!(
+                "native path '{}' escapes release root: {e}",
+                artifact.path
+            ));
+            continue;
+        }
+        let meta = match fs::symlink_metadata(&path) {
+            Ok(meta) => meta,
+            Err(e) => {
+                issues.push(format!(
+                    "native artifact '{}' is missing or unreadable: {e}",
+                    artifact.path
+                ));
+                continue;
+            }
+        };
+        if meta.file_type().is_symlink() || !meta.is_file() {
+            issues.push(format!(
+                "native artifact '{}' is missing or unreadable: not a regular file",
+                artifact.path
+            ));
+            continue;
+        }
+        if meta.len() > MAX_NATIVE_BYTES {
+            issues.push(format!(
+                "native artifact '{}' exceeds size limit ({MAX_NATIVE_BYTES} bytes)",
+                artifact.path
+            ));
+            continue;
+        }
+        if meta.len() != artifact.bytes_after {
+            issues.push(format!(
+                "native integrity mismatch for {}: expected {} bytes, found {}",
+                artifact.path,
+                artifact.bytes_after,
+                meta.len()
+            ));
+        }
+        let mut file = match fs::File::open(&path) {
+            Ok(file) => file,
+            Err(e) => {
+                issues.push(format!(
+                    "native artifact '{}' is missing or unreadable: {e}",
+                    artifact.path
+                ));
+                continue;
+            }
+        };
+        let mut bytes = Vec::new();
+        if let Err(e) = file
+            .by_ref()
+            .take(MAX_NATIVE_BYTES + 1)
+            .read_to_end(&mut bytes)
+        {
+            issues.push(format!(
+                "native artifact '{}' is missing or unreadable: {e}",
+                artifact.path
+            ));
+            continue;
+        }
+        if bytes.len() as u64 > MAX_NATIVE_BYTES {
+            issues.push(format!(
+                "native artifact '{}' exceeds size limit ({MAX_NATIVE_BYTES} bytes)",
+                artifact.path
+            ));
+            continue;
+        }
         let actual = sha256_bytes(&bytes);
         if actual != artifact.sha256_after {
-            return Err(format!(
+            issues.push(format!(
                 "native integrity mismatch for {}: file was modified",
                 artifact.path
             ));
         }
+    }
+    let mut present = BTreeSet::new();
+    collect_native_paths(root, root, &mut present)?;
+    let unexpected: Vec<_> = present.difference(&expected).cloned().collect();
+    if !unexpected.is_empty() {
+        issues.push(format!(
+            "unexpected native artifact(s) not listed in the native integrity manifest: {}",
+            unexpected.join(", ")
+        ));
+    }
+    let missing: Vec<_> = expected.difference(&present).cloned().collect();
+    if !missing.is_empty() {
+        issues.push(format!(
+            "native artifact(s) listed in the manifest are missing: {}",
+            missing.join(", ")
+        ));
+    }
+    if !issues.is_empty() {
+        issues.sort();
+        issues.dedup();
+        return Err(issues.join("; "));
     }
     Ok(manifest)
 }
@@ -197,8 +397,11 @@ fn walk_native(root: &Path, dir: &Path, out: &mut Vec<NativeArtifact>) -> Result
         let bytes_before = bytes.len() as u64;
         let (format, stripped_debug, stripped_symbols) = strip_native(&mut bytes)?;
         fs::write(&path, &bytes).map_err(|e| format!("write {}: {e}", path.display()))?;
+        let artifact_path = rel(root, &path);
+        validate_rel(&artifact_path)
+            .map_err(|e| format!("unsafe native path '{artifact_path}': {e}"))?;
         out.push(NativeArtifact {
-            path: rel(root, &path),
+            path: artifact_path,
             format: match format {
                 NativeFormat::Elf => "elf".into(),
                 NativeFormat::Pe => "pe".into(),
@@ -812,6 +1015,97 @@ mod tests {
         fs::write(dir.join("game.bin"), tampered).unwrap();
         let err = verify_native_release(&dir, Some(&key.verifying_key())).unwrap_err();
         assert!(err.contains("mismatch") || err.contains("modified"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn native_verify_detects_missing_unexpected_and_unsafe_paths() {
+        let dir = std::env::temp_dir().join(format!(
+            "nrea-native-inventory-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let elf = encode_elf_fixture("DBG", "sym");
+        fs::write(dir.join("game.bin"), &elf).unwrap();
+        let key = SigningKey::generate(&mut UnwrapErr(SysRng));
+        harden_native_release(&dir, &key).unwrap();
+        verify_native_release(&dir, Some(&key.verifying_key())).unwrap();
+
+        fs::write(dir.join("extra.bin"), encode_elf_fixture("X", "y")).unwrap();
+        let err = verify_native_release(&dir, Some(&key.verifying_key())).unwrap_err();
+        assert!(err.contains("unexpected native"), "{err}");
+        fs::remove_file(dir.join("extra.bin")).unwrap();
+
+        fs::remove_file(dir.join("game.bin")).unwrap();
+        let err = verify_native_release(&dir, Some(&key.verifying_key())).unwrap_err();
+        assert!(
+            err.contains("missing") || err.contains("unreadable"),
+            "{err}"
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn native_verify_reports_missing_and_unexpected_together() {
+        let dir = std::env::temp_dir().join(format!(
+            "nrea-native-inventory-both-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("game.bin"), encode_elf_fixture("DBG", "sym")).unwrap();
+        let key = SigningKey::generate(&mut UnwrapErr(SysRng));
+        harden_native_release(&dir, &key).unwrap();
+        fs::remove_file(dir.join("game.bin")).unwrap();
+        fs::write(dir.join("extra.bin"), encode_elf_fixture("X", "y")).unwrap();
+        let err = verify_native_release(&dir, Some(&key.verifying_key())).unwrap_err();
+        assert!(err.contains("unexpected native"), "{err}");
+        assert!(
+            err.contains("missing") || err.contains("unreadable"),
+            "{err}"
+        );
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn native_verify_rejects_unsupported_schema() {
+        let dir = std::env::temp_dir().join(format!(
+            "nrea-native-schema-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("game.bin"), encode_elf_fixture("DBG", "sym")).unwrap();
+        let key = SigningKey::generate(&mut UnwrapErr(SysRng));
+        harden_native_release(&dir, &key).unwrap();
+        let mut manifest: NativeIntegrityManifest =
+            serde_json::from_slice(&fs::read(dir.join(NATIVE_MANIFEST_FILE)).unwrap()).unwrap();
+        manifest.schema = "nrea-native-integrity/v0".into();
+        let json = serde_json::to_vec_pretty(&manifest).unwrap();
+        fs::write(dir.join(NATIVE_MANIFEST_FILE), &json).unwrap();
+        let sig = key.sign(&json);
+        let envelope = NativeSignature {
+            schema: NATIVE_SIGNATURE_SCHEMA.into(),
+            public_key: hex::encode(key.verifying_key().as_bytes()),
+            signature: hex::encode(sig.to_bytes()),
+        };
+        fs::write(
+            dir.join(NATIVE_SIGNATURE_FILE),
+            serde_json::to_vec_pretty(&envelope).unwrap(),
+        )
+        .unwrap();
+        let err = verify_native_release(&dir, Some(&key.verifying_key())).unwrap_err();
+        assert!(err.contains("unsupported native integrity schema"), "{err}");
         let _ = fs::remove_dir_all(&dir);
     }
 

@@ -1,0 +1,10 @@
+{
+  "algorithm": "aes-256-gcm",
+  "format": "stream",
+  "key_id": "3bc2f85b88028539",
+  "envelope_bytes": 375,
+  "plaintext_bytes": 17,
+  "plaintext_sha256": "182b6f9c8c000c70e67bed25bab43fd9a53c412faa67626e616abbb3b0d973de",
+  "chunks": 1,
+  "aad_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

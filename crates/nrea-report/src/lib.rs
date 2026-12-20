@@ -4,4 +4,4 @@ pub mod html;
 pub mod sarif;
 
 pub use html::{render_dashboard, DashboardExtras};
-pub use sarif::to_sarif;
+pub use sarif::{to_sarif, validate_sarif_structure};

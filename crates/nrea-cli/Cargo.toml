@@ -29,5 +29,8 @@ nrea-vm = { path = "../nrea-vm", version = "1.3.1" }
 clap.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+
+[dev-dependencies]
 sha2.workspace = true
 hex.workspace = true
+jsonschema = { version = "0.29", default-features = false }

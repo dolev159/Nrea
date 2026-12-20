@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "1.3.1"
+  },
+  "generated_utc": "2026-12-20T01:21:21Z",
+  "artifact_label": "staged",
+  "artifact_files": 1,
+  "artifact_bytes": 9,
+  "artifact_sha256": "612633e14bb488ceafd72896a01ea93be67d60279aad97c16b2ed6a72c91e085",
+  "functional": null,
+  "startup_ms": null,
+  "startup_measurement": "NOT MEASURED",
+  "memory_peak_kb": null,
+  "memory_measurement": "NOT MEASURED",
+  "notes": [
+    "No --command provided; functional compatibility and runtime were NOT MEASURED.",
+    "Peak memory is NOT MEASURED (no --command provided).",
+    "Wall-clock timings vary by machine load; raw per-run results are kept in benchmarks/results/ when run via scripts/run-benchmarks."
+  ]
+}

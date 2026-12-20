@@ -1017,7 +1017,7 @@ fn compare_benchmark_ai_sbom_doctor_init_report() {
     assert_eq!(out.status.code(), Some(0));
     let html = fs::read_to_string(&report_html).unwrap();
     assert!(html.contains("Protection actions"));
-    assert!(html.contains("Before / after comparison"));
+    assert!(html.contains("Before/after comparison"));
     assert!(html.contains("AI Shield"));
     assert!(html.contains("NOT MEASURED"));
 }

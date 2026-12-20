@@ -1007,10 +1007,29 @@ fn parse_pak_index(file: &mut File, footer: &Footer) -> Result<(Vec<RawEntry>, b
 }
 
 pub fn scan_pak_file(rel: &str, abs: &Path) -> PakAudit {
-    scan_pak_file_with_limits(rel, abs, PakTextLimits::default())
+    scan_pak_file_with_limits(rel, abs, PakTextLimits::default(), MAX_ARCHIVE_BYTES)
 }
 
-fn scan_pak_file_with_limits(rel: &str, abs: &Path, limits: PakTextLimits) -> PakAudit {
+/// Audit a `.pak` using policy archive-size ceilings. Format-specific caps still apply.
+pub fn scan_pak_file_for_policy(
+    rel: &str,
+    abs: &Path,
+    policy: &nrea_core::policy::Policy,
+) -> PakAudit {
+    scan_pak_file_with_limits(
+        rel,
+        abs,
+        PakTextLimits::default(),
+        MAX_ARCHIVE_BYTES.min(policy.limits.max_archive_bytes),
+    )
+}
+
+fn scan_pak_file_with_limits(
+    rel: &str,
+    abs: &Path,
+    limits: PakTextLimits,
+    max_archive_bytes: u64,
+) -> PakAudit {
     let mut audit = PakAudit::default();
     let fail = |audit: &mut PakAudit, message: String| {
         audit.incomplete = true;
@@ -1039,10 +1058,10 @@ fn scan_pak_file_with_limits(rel: &str, abs: &Path, limits: PakTextLimits) -> Pa
         return audit;
     }
     let file_size = metadata.len();
-    if file_size > MAX_ARCHIVE_BYTES {
+    if file_size > max_archive_bytes {
         fail(
             &mut audit,
-            format!("archive exceeds maxArchiveBytes limit ({MAX_ARCHIVE_BYTES})"),
+            format!("archive exceeds maxArchiveBytes limit ({max_archive_bytes})"),
         );
         return audit;
     }
@@ -1528,7 +1547,12 @@ mod tests {
             .findings
             .iter()
             .any(|f| f.rule_id.starts_with("NREA-PAK-")));
-        assert!(report.completeness.complete);
+        assert!(!report.completeness.complete);
+        assert!(report
+            .completeness
+            .skipped
+            .iter()
+            .any(|s| s.path == "resources.pak"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1787,6 +1811,7 @@ mod tests {
                 max_text_files: 1,
                 ..base
             },
+            MAX_ARCHIVE_BYTES,
         );
         assert_eq!(by_files.text_files_scanned, 1);
         assert_eq!(by_files.text_bytes_scanned, size);
@@ -1809,6 +1834,7 @@ mod tests {
                 max_text_bytes: size - 1,
                 ..base
             },
+            MAX_ARCHIVE_BYTES,
         );
         assert_eq!(by_size.text_files_scanned, 0);
         assert_eq!(by_size.text_skipped_size_limit, 4);
@@ -1822,6 +1848,7 @@ mod tests {
                 max_total_text_bytes: size * 2,
                 ..base
             },
+            MAX_ARCHIVE_BYTES,
         );
         assert_eq!(by_total.text_files_scanned, 2);
         assert_eq!(by_total.text_bytes_scanned, size * 2);
