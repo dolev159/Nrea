@@ -161,6 +161,7 @@ jobs:
       - name: Collect and verify release assets
         run: python3 scripts/prepare_release_assets.py --dist dist --out-dir release-assets
       - name: Sign release metadata (required for stable tags; requires environment secrets)
+        if: ${{ !contains(github.ref_name, '-') }}
         env:
           TAG: ${{ github.ref_name }}
           COMMIT: ${{ github.sha }}
