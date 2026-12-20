@@ -262,7 +262,9 @@ def check_release_metadata_file(checker: Checker, tag: str, version: str) -> Non
 def check_tag(checker: Checker, tag: str | None, expected_tag: str, required: bool) -> None:
     if not tag:
         if required:
-            checker.fail("release context requires a Git tag (pass --tag or set GITHUB_REF_NAME)")
+            checker.fail(
+                "release context requires a Git tag (pass --tag, set NREA_RELEASE_TAG, or run on refs/tags/vMAJOR.MINOR.PATCH)"
+            )
         return
     normalized = normalize_tag(tag)
     if not STABLE_TAG.fullmatch(normalized):
@@ -319,13 +321,13 @@ def check_binary(checker: Checker, binary: Path, version: str) -> None:
 def detect_release_tag(explicit: str | None) -> str | None:
     if explicit:
         return explicit
-    for key in ("NREA_RELEASE_TAG", "GITHUB_REF_NAME"):
-        value = os.environ.get(key)
-        if value:
-            return value
+    tagged = os.environ.get("NREA_RELEASE_TAG")
+    if tagged:
+        return tagged
     ref = os.environ.get("GITHUB_REF", "")
     if ref.startswith("refs/tags/"):
-        return ref
+        return os.environ.get("GITHUB_REF_NAME") or ref
+    # Pull-request merge refs such as "251/merge" are not release tags.
     return None
 
 

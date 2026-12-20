@@ -121,6 +121,26 @@ class VersionConsistencyTests(unittest.TestCase):
         result = self.run_checker("--release", env={"GITHUB_REF": "", "GITHUB_REF_NAME": "", "NREA_RELEASE_TAG": ""})
         self.assert_rejected(result, "release context requires a Git tag")
 
+    def test_pull_request_merge_ref_is_not_treated_as_a_release_tag(self) -> None:
+        result = self.run_checker(
+            env={
+                "GITHUB_REF": "refs/pull/251/merge",
+                "GITHUB_REF_NAME": "251/merge",
+                "NREA_RELEASE_TAG": "",
+            }
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_github_tag_ref_is_enforced(self) -> None:
+        result = self.run_checker(
+            env={
+                "GITHUB_REF": "refs/tags/v1.3.0",
+                "GITHUB_REF_NAME": "v1.3.0",
+                "NREA_RELEASE_TAG": "",
+            }
+        )
+        self.assert_rejected(result, "Git tag")
+
     def test_cargo_toml_mismatch_is_rejected(self) -> None:
         write(
             self.root / "Cargo.toml",
