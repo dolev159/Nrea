@@ -6,14 +6,14 @@
 #
 # Usage:
 #   bash scripts/verify-release.sh
-#   bash scripts/verify-release.sh --version v1.0.0
+#   bash scripts/verify-release.sh --version v1.2.0
 #   bash scripts/verify-release.sh --keep-downloads
 #   bash scripts/verify-release.sh --skip-smoke
 #
 # Exit codes: 0 all checks passed, 1 any check failed.
 set -eu
 
-VERSION="v1.0.0"
+VERSION="v1.2.0"
 WORK_DIR=""
 KEEP_DOWNLOADS=0
 SKIP_SMOKE=0
@@ -41,7 +41,7 @@ usage() {
     cat <<'EOF'
 Usage: verify-release.sh [options]
   Specify each option at most once, including aliases.
-  --version <tag>     Release tag to verify (default: v1.0.0; use "latest" for latest)
+  --version <tag>     Release tag to verify (default: v1.2.0; use "latest" for latest)
   --work-dir <dir>    Empty/nonexistent directory for downloads (default: unique temp dir)
   --keep-downloads    Keep the work directory after verification
   --skip-smoke        Verify downloads without executing the Linux binary

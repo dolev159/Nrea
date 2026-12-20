@@ -329,16 +329,19 @@ try {
     $schemaScript = Join-Path $script:RepoRoot 'scripts/validate-schemas.py'
     $linksScript = Join-Path $script:RepoRoot 'scripts/check-docs-links.py'
     if (-not $pythonExe) {
-        Add-Fail 'secret scan (tools/secret_scan.py --all)' 'python not found on PATH'
+        Add-Fail 'secret scan (tools/secret_scan.py --worktree)' 'python not found on PATH'
         Add-Fail 'schema validation (scripts/validate-schemas.py)' 'python not found on PATH'
         Add-Fail 'docs link check (scripts/check-docs-links.py)' 'python not found on PATH'
     } else {
         if (Test-Path -LiteralPath $secretScript) {
-            Invoke-Step -Name 'secret scan (tools/secret_scan.py --all)' -FilePath $pythonExe `
-                -Arguments @('tools/secret_scan.py', '--all') `
-                -Display ($pythonLabel + ' tools/secret_scan.py --all')
+            Invoke-Step -Name 'secret scan (tools/secret_scan.py --worktree)' -FilePath $pythonExe `
+                -Arguments @('tools/secret_scan.py', '--worktree') `
+                -Display ($pythonLabel + ' tools/secret_scan.py --worktree')
+            Invoke-Step -Name 'secret scan (tools/secret_scan.py --rev HEAD)' -FilePath $pythonExe `
+                -Arguments @('tools/secret_scan.py', '--rev', 'HEAD') `
+                -Display ($pythonLabel + ' tools/secret_scan.py --rev HEAD')
         } else {
-            Add-Fail 'secret scan (tools/secret_scan.py --all)' 'missing tools/secret_scan.py'
+            Add-Fail 'secret scan (tools/secret_scan.py --worktree)' 'missing tools/secret_scan.py'
         }
         if (Test-Path -LiteralPath $schemaScript) {
             Invoke-Step -Name 'schema validation (scripts/validate-schemas.py)' -FilePath $pythonExe `

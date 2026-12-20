@@ -7,10 +7,10 @@ Statuses: **Supported** (implemented and exercised), **Experimental** (implement
 | Host | Status | Notes |
 |---|---|---|
 | Linux x86_64 | Supported | CI and the examples in this checkout |
-| Linux aarch64 | Supported in CI smoke | Install from source until the next tagged asset |
-| macOS arm64 | Supported in CI smoke | `TMPDIR` must be a real path (`pwd -P`) |
+| Linux aarch64 | Supported in CI smoke | `v1.2.0` publishes `nrea-linux-aarch64`; CI runs tests and CLI smoke |
+| macOS arm64 | Supported in CI smoke | `TMPDIR` must be a real path (`pwd -P`); `v1.2.0` publishes `nrea-macos-aarch64` |
 | macOS x86_64 | Cross-built in CI | Runtime on Intel hardware is NOT MEASURED for 1.2.0 |
-| Windows x86_64 | Supported by published 1.1.0 assets and CI history | This workstream verified commands on Linux |
+| Windows x86_64 | Release workflow builds and runs `--version` | There is no Windows `cargo test` job in `ci.yml`. This validation ran commands on Linux |
 
 ## Release formats
 

@@ -65,12 +65,8 @@ deterministic oracle. See the [README](../README.md) and [architecture](architec
 
 ### How do I install NREA?
 
-Prebuilt x86_64 binaries are published for Windows, Linux, and macOS. The current release is
-`v1.0.0`; Windows and Linux (WSL2 Ubuntu 24.04) workflows are verified. macOS arm64 source builds pass
-the full `cargo test --workspace` suite and CLI smoke in CI, and the release workflow now cross-builds
-and architecture-asserts the x86_64 artifact; the published macOS x86_64 binaries (v0.9.0 and v1.0.0) have not been
-executed on an Intel Mac and its historical Mach-O architecture was not re-inspected offline. Prebuilt
-`arm64`/`aarch64` assets are not published; build from source instead. See [installing NREA](installation.md),
+Prebuilt binaries are published for Windows x86_64, Linux x86_64 and aarch64, and macOS x86_64 and Apple Silicon. The current release is
+`v1.2.0`. Linux x86_64 is verified locally and in CI. Linux aarch64 and macOS arm64 pass CI tests and CLI smoke. Windows evidence is the release-workflow build plus `--version`. The published macOS x86_64 binary has not been executed on an Intel Mac in this validation. See [installing NREA](installation.md),
 [release verification](release-verification.md), and the [support matrix](support-matrix.md).
 
 Installers verify the release SHA-256 before installing and do not edit `PATH` automatically:

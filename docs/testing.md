@@ -81,7 +81,7 @@ afterward and commit regenerated evidence only when it is the intended update.
 | Lint | `cargo clippy --workspace --all-targets -- -D warnings` |
 | Tests | `cargo test --workspace` |
 | Release build | `cargo build --release -p nrea-cli` (skipped by `-SkipBuild` / `--skip-build`) |
-| Secret scan | `python tools/secret_scan.py --all` |
+| Secret scan | `python tools/secret_scan.py --worktree`, `--rev HEAD`, and `--range origin/main..HEAD` (CI scope). `--all` still reports a historical demo-license assignment on a closed remote branch. |
 | Schema validation | `python scripts/validate-schemas.py` |
 | Docs link check | `python scripts/check-docs-links.py` (local Markdown links and heading/HTML anchors across README/CONTRIBUTING/SECURITY/`docs/**/*.md`; external URLs skipped) |
 
@@ -267,7 +267,8 @@ python scripts/human-benchmark.py --self-test
 python integrations/python/test_verify_wheel.py
 
 # Hygiene and schemas (schema validation needs: python -m pip install jsonschema)
-python tools/secret_scan.py --all
+python tools/secret_scan.py --worktree
+python tools/secret_scan.py --rev HEAD
 python scripts/validate-schemas.py
 
 # Node adapter and fixture tests (Node.js 20+; CI dogfood uses Node 20)
@@ -351,7 +352,7 @@ part of `verify-all.ps1 -RunE2E`; run them directly when changing those areas.
 | `.github/workflows/ci.yml` | `rust`: Format, Clippy, Tests, Build release | `verify-all.ps1` steps 1-4 (`verify-all.sh` core steps) |
 | `.github/workflows/ci.yml` | `macos-smoke`: full `cargo test --workspace` (canonical `TMPDIR`), release build, x86_64 cross-build architecture assertion (`lipo -archs == x86_64`), and CLI smoke test (doctor, scan, keygen, protect, signed verify) on `macos-latest` (arm64) | not in local harness; see `docs/macos-verification.md` |
 | `.github/workflows/ci.yml` | `rust`: CLI smoke test (`nrea --version`, `nrea doctor`, `nrea scan fixtures/generic-release`) and incremental baseline smoke test (`scan --baseline` and `ai scan --baseline` suppress known findings; marker exposure recommendation checked) | not in the harness; run the release binary directly |
-| `.github/workflows/ci.yml` | `schemas-and-secrets`: Docs link check + checker unit tests, Secret scan (`--worktree`, `--rev HEAD`, `origin/main..HEAD`), Install jsonschema, Validate committed raw reports | `verify-all.ps1` steps 5-7 (`python tools/secret_scan.py --all`, `python scripts/validate-schemas.py`, `python scripts/check-docs-links.py`) plus the optional Python test suite step (`python scripts/test_check_docs_links.py`, step 11 in the default run; also `verify-all.sh` Python tests) |
+| `.github/workflows/ci.yml` | `schemas-and-secrets`: Docs link check + checker unit tests, Secret scan (`--worktree`, `--rev HEAD`, `origin/main..HEAD`), Install jsonschema, Validate committed raw reports | `verify-all.ps1` steps 5-7 (`python tools/secret_scan.py --worktree` and `--rev HEAD`, `python scripts/validate-schemas.py`, `python scripts/check-docs-links.py`) plus the optional Python test suite step (`python scripts/test_check_docs_links.py`, step 11 in the default run; also `verify-all.sh` Python tests) |
 | `.github/workflows/secret-scan.yml` | `scan`: working tree + `HEAD` history + `origin/main..HEAD` on push/PR | secret scan step |
 | `.github/workflows/dogfood.yml` | Builds release binary and runs scan/protect/verify/compare/benchmark/report on `fixtures/generic-release` and `fixtures/javascript-demo` (Node 20) | not in the harness; related Python/Node/fixture tests are in steps 8-43 |
 | `.github/workflows/release.yml` | `preflight`: requires a completed green `ci.yml` run for the tagged commit before `build`/`publish`; `build` uses `--locked`; `publish` (in `environment: release-signing`) verifies the explicit allowlist via `scripts/prepare_release_assets.py`, optionally signs metadata and local release provenance via `scripts/release_workflow_sign.py` (skips unsigned when owner key absent), and uploads without `--clobber` | release qualification checklist below; `python scripts/test_release_workflow.py` |

@@ -5,6 +5,27 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
+Preparation for `v1.3.0-rc.1`. The workspace version in `Cargo.toml` remains `1.2.0`. This section does not publish a GitHub release.
+
+### Added
+- Original synthetic release-validation samples and guides for Unity, Unreal Engine, Godot, Electron, WebAssembly, Rust, .NET, JavaScript/TypeScript, Android, and Windows/Linux/macOS natives (`examples/`, PR #245).
+- 60-second demo (`scripts/demo_60s.sh`), competition walkthrough, architecture, threat model, platforms, limitations, and charts generated from committed measurements (PR #245).
+- 100-program functional-equivalence reverse-engineering suite with seed `20261220`, held-out split, Wilson intervals, and separate static versus runtime scores (PR #246).
+- Fair labeled comparison against BLA 3.10.15, including precision, recall, F1, and public-corpus completeness notes (PR #246).
+- Engineering audit, fail-closed P1 fixes, performance suite, SARIF/HTML `--format` flags, deterministic SBOM timestamps, `cargo audit`, and workspace SBOM (PR #247).
+- Phase 9 independent validation record in `docs/INDEPENDENT-VALIDATION.md`.
+
+### Fixed
+- Chart generation now plots 100-program static logic-equivalence rates instead of parsing the historical five-target wording table.
+- Default `install.sh`, `install.ps1`, and `verify-release` tags now point at published `v1.2.0`.
+- `verify-all` secret scanning now uses the CI scope (`--worktree` and `--rev HEAD`). `--all` still reports a historical demo-license assignment on a closed remote branch.
+- CLI reference now documents `scan --format` / `--output` and `protect --format` / `--format-output`.
+
+### Changed
+- README badges pin `?branch=main`. Headline results now use the merged measurements: 444 workspace tests, clean `cargo audit`, 100-program VM static recovery 0/100 versus runtime oracle 100/100, and BLA 3.10.15 labeled F1 1.00 versus 0.857.
+- Native ELF/PE/Mach-O handling remains documented as debug/symbol stripping plus a signed integrity manifest, not native virtualization.
+- Historical 70% / 70% / 0% LLM scores remain documented as a wording-match artifact. Current headline scoring is functional equivalence.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added
