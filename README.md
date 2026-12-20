@@ -22,7 +22,7 @@ Local-first. MIT. One Rust CLI. Scan what you ship, harden it, virtualize critic
 [![License: MIT](https://img.shields.io/badge/license-MIT-f97316.svg)](LICENSE)
 [![Built with Rust](https://img.shields.io/badge/built_with-Rust-f97316?logo=rust)](Cargo.toml)
 
-**[Install](#install)** · **[60-second demo](#60-second-demo)** · **[Defense stack](#layered-defense-stack)** · **[Measured results](#results-that-are-actually-measured)** · **[Docs](#documentation)**
+**[Install](#install)** · **[60-second demo](#60-second-demo)** · **[Defense stack](#layered-defense-stack)** · **[Measured results](#results-that-are-actually-measured)** · **[Buildathon](#built-for-the-fireworks-ultra-fast-buildathon)** · **[Docs](#documentation)**
 
 </div>
 
@@ -116,7 +116,7 @@ Workspace gates on this tree: **483** tests in 58 suites, `cargo fmt`, and Clipp
 | 100-program functional equivalence | Three seeds: plaintext static **100/100**, sealed static **0/100**, runtime oracle **100/100**. External frontier LLMs: **NOT_MEASURED** | [`benchmarks/results/scientific-eval-summary.json`](benchmarks/results/scientific-eval-summary.json) |
 | Scanner corpus | 60 synthetic projects, 1,423 labeled cases: **TP 817 / FP 0 / FN 0 / TN 602**, precision **1.0**, recall **1.0**, F1 **1.0**. **59/60 complete scans**; the remaining incomplete scan is intentionally truncated `wasm-delta/bin/truncated.wasm` | [`benchmarks/results/scanner-corpus-summary.md`](benchmarks/results/scanner-corpus-summary.md) |
 | Fair competitor matrix | NREA category-aware F1 **0.947368** on the 17-file labeled tree. BLA 3.10.16 all-labeled F1 **0.75**. Commercial protectors: **NOT_MEASURED (no license)** | [`benchmarks/results/competitors-summary.md`](benchmarks/results/competitors-summary.md) |
-| Earlier BLA 3.10.15 corpus | Historical labeled F1 **1.00** vs **0.857** on a different author-written 14-file tree | [`COMPETITOR-COMPARISON.md`](docs/COMPETITOR-COMPARISON.md) |
+| Earlier BLA 3.10.15 corpus | Historical labeled F1 **1.00** vs **0.857** on a different author-written 14-file tree | [`competitor-comparison-v2.md`](docs/competitor-comparison-v2.md) |
 | Real-world public OSS | **70** real, public, licensed GitHub repositories, **349,961** files, **0** failures, **52/70** complete scans. Pinned commit SHAs and licenses: [`benchmarks/real-world-oss/`](benchmarks/real-world-oss/README.md) | [`benchmarks/results/real-world-oss-summary.md`](benchmarks/results/real-world-oss-summary.md) |
 | Real-world lab | 12 original compiled/exported samples, smoke + signed verify + tamper PASS | [`examples/real-world/`](examples/real-world/README.md) |
 | Sample-game demo | scan 8 findings → `protect --vm` 3 modules → verify OK → 1-byte tamper FAIL | `scripts/demo_60s.sh` |
@@ -135,7 +135,7 @@ Workspace gates on this tree: **483** tests in 58 suites, `cargo fmt`, and Clipp
 
 The 100-program suite and the 1,423-case scanner corpus are first-party and synthetic. They are regression evidence, not independent real-world accuracy. The static extractor is not a live LLM. A frontier-model run on the held-out split is **NOT_MEASURED**. Charts in [`docs/charts/`](docs/charts/README.md) plot the unified committed `benchmarks/results/` files. The HTML dashboard preview above is a Wave 2 capture of the Atlas Board before-scan with `nrea 2.1.0`: 10 files, 9 findings, HIGH RISK. The dashboard is a local self-contained report with no CDN.
 
-The historical five-target 70% / 70% / 0% scores were a wording-match artifact. Current headline scoring executes recovered logic against oracle vectors. Method: [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md).
+The historical five-target 70% / 70% / 0% scores were a wording-match artifact. Current headline scoring executes recovered logic against oracle vectors. Method: [benchmark methodology](docs/benchmark-methodology-v2.md).
 
 **NOT_MEASURED:** independent third-party precision/recall on public production trees, human analysts, a live frontier LLM on the held-out set, runtime extraction from a live host, commercial protector runtimes, an independent third-party security audit. The 70-repository public OSS run records finding counts and completeness, not labelled precision or recall.
 
@@ -143,7 +143,7 @@ The historical five-target 70% / 70% / 0% scores were a wording-match artifact. 
 
 Current fair matrix, MEASURED locally with pinned tools and no LLM: [`benchmarks/results/competitors-summary.md`](benchmarks/results/competitors-summary.md). On that 17-file author-written tree, NREA category-aware F1 is **0.947368** because `config/secrets.json` did not match `NREA-SEC-004`. Path-level F1 1.00 on the same tree is inflated by an asset finding on that filename.
 
-The earlier BLA 3.10.15 comparison on a different 14-file tree remains historical MEASURED evidence: NREA F1 **1.00** vs BLA **0.857**. Full method: [competitor comparison](docs/COMPETITOR-COMPARISON.md). The 29-file 19/19 corpus remains in [`docs/nrea-vs-bla.md`](docs/nrea-vs-bla.md). Those corpora are author-written.
+The earlier BLA 3.10.15 comparison on a different 14-file tree remains historical MEASURED evidence: NREA F1 **1.00** vs BLA **0.857**. Full method: [competitor comparison](docs/competitor-comparison-v2.md). The 29-file 19/19 corpus remains in [`docs/nrea-vs-bla.md`](docs/nrea-vs-bla.md). Those corpora are author-written.
 
 ### Real-world public OSS benchmark
 
@@ -160,7 +160,7 @@ Finding counts, not labelled precision/recall. MEASURED:
 | `phaser-3.80.1` | JS game engine | 2085, complete with raised read limit | 16, partial |
 | `godot-demo-projects` | Godot | 50 | 0 |
 
-MDN stays incomplete because one module is WebAssembly version 13, not core v1. Summary: [`docs/COMPETITOR-COMPARISON.md`](docs/COMPETITOR-COMPARISON.md).
+MDN stays incomplete because one module is WebAssembly version 13, not core v1. Summary: [`docs/competitor-comparison-v2.md`](docs/competitor-comparison-v2.md).
 
 ## Architecture
 
@@ -181,7 +181,7 @@ MDN stays incomplete because one module is WebAssembly version 13, not core v1. 
       Ed25519 sign/verify
 ```
 
-Workspace crates: `nrea-core`, `nrea-scan`, `nrea-plan`, `nrea-protect`, `nrea-harden`, `nrea-vm`, `nrea-assets`, `nrea-integrity`, `nrea-report`, `nrea-benchmark`, `nrea-cli`. Details: [architecture](docs/ARCHITECTURE.md), [VM](docs/vm.md).
+Workspace crates: `nrea-core`, `nrea-scan`, `nrea-plan`, `nrea-protect`, `nrea-harden`, `nrea-vm`, `nrea-assets`, `nrea-integrity`, `nrea-report`, `nrea-benchmark`, `nrea-cli`. Details: [architecture](docs/architecture-overview.md), [VM](docs/vm.md).
 
 ## What NREA does not do
 
@@ -191,7 +191,7 @@ Workspace crates: `nrea-core`, `nrea-scan`, `nrea-plan`, `nrea-protect`, `nrea-h
 - It includes no malware concealment, EDR evasion, anti-VM, analyzer disruption, hidden prompt injection, DRM bypass, or kernel components.
 - It is not independently audited.
 
-More: [threat model](docs/THREAT-MODEL.md), [limitations](docs/LIMITATIONS.md), [VM limits](docs/vm.md), [security policy](SECURITY.md).
+More: [threat model](docs/threat-model-v2.md), [limitations](docs/LIMITATIONS.md), [VM limits](docs/vm.md), [security policy](SECURITY.md).
 
 ## Testing
 
@@ -209,12 +209,25 @@ bash examples/validate-all.sh
 
 `python3 tools/secret_scan.py --all` still reports a historical demo-license assignment on a closed remote branch. CI scans the working tree, `HEAD`, and `origin/main..HEAD`. See [testing](docs/testing.md) and [independent validation](docs/INDEPENDENT-VALIDATION.md).
 
+## Built for the Fireworks Ultra-fast Buildathon
+
+NREA was built from scratch during the [Fireworks Ultra-fast Buildathon](https://ultra-fast-buildathon.fireworks.ai/) (Dec 14-20, 2026), Indie track, model option **Nexus Auto**.
+
+| What | Evidence |
+|---|---|
+| Primary coding agent | OpenCode on Fireworks Nexus (`nexus-fireworks/auto`): **186** recorded sessions, all on Nexus ([sessions](docs/evidence/SESSIONS.md)) |
+| Commits | **303 of 641** non-merge commits on `main` carry the OpenCode / Nexus trailer ([commit log](docs/evidence/COMMITS.md)) |
+| Other assistants | Codex (AgentRun), Cursor Agent and Claude Code, disclosed separately in [AI disclosure](docs/AI-DISCLOSURE.md); they are not Nexus usage |
+| Live demo, Windows | `scripts/demo.ps1` on `nrea 2.1.0` built from source, 2026-12-20: app self-test 24/24, scan 9 findings, protect 9 -> 2, signed verify OK 4/4, one modified file rejected, AI Shield exposure 7/7 -> 2/7 (MEASURED, deterministic oracle) |
+
+Submission status and the remaining owner steps (demo video, private Nexus proof, profiles, final submit) are tracked in the [submission checklist](docs/SUBMISSION-CHECKLIST.md). Nothing is filed until the owner submits on the event dashboard.
+
 ## Documentation
 
 - **Start:** [getting started](docs/first-run.md) · [installation](docs/installation.md) · [configuration](configs/README.md) · [CLI reference](docs/cli-reference.md) · [FAQ](docs/FAQ.md) · [troubleshooting](docs/TROUBLESHOOTING.md)
-- **Use:** [architecture](docs/ARCHITECTURE.md) · [threat model](docs/THREAT-MODEL.md) · [supported formats and platforms](docs/PLATFORMS.md) · [integration examples](docs/integrations/README.md) · [real-world lab](examples/real-world/README.md) · [migration](docs/MIGRATION.md)
+- **Use:** [architecture](docs/architecture-overview.md) · [threat model](docs/threat-model-v2.md) · [supported formats and platforms](docs/PLATFORMS.md) · [integration examples](docs/integrations/README.md) · [real-world lab](examples/real-world/README.md) · [migration](docs/MIGRATION.md)
 - **Assurance:** [limitations and server-side requirements](docs/LIMITATIONS.md) · [defensive boundaries](docs/DEFENSIVE-BOUNDARIES.md) · [server isolation](docs/server-isolation.md) · [security policy](SECURITY.md) · [quality gates](docs/QUALITY-GATES.md) · [v2 quality gates](docs/V2-QUALITY-GATES.md)
-- **Measurement:** [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) · [scanner corpus](benchmarks/results/scanner-corpus-summary.md) · [real-world OSS](benchmarks/results/real-world-oss-summary.md) · [scalability](benchmarks/results/scalability-summary.md) · [competitor comparison](benchmarks/results/competitors-summary.md) · [evaluation methodology](docs/research/EVALUATION-METHODOLOGY.md) · [charts](docs/charts/README.md)
+- **Measurement:** [benchmark methodology](docs/benchmark-methodology-v2.md) · [scanner corpus](benchmarks/results/scanner-corpus-summary.md) · [real-world OSS](benchmarks/results/real-world-oss-summary.md) · [scalability](benchmarks/results/scalability-summary.md) · [competitor comparison](benchmarks/results/competitors-summary.md) · [evaluation methodology](docs/research/EVALUATION-METHODOLOGY.md) · [charts](docs/charts/README.md)
 - **Release:** [engineering board](docs/V2-ENGINEERING-BOARD.md) · [release readiness](docs/V2-RELEASE-READINESS.md) · [evidence index](docs/V2-EVIDENCE-INDEX.md) · [competition pack](docs/competition/SUBMISSION.md)
 - **Project:** [changelog](CHANGELOG.md) · [contributing](CONTRIBUTING.md) · [docs index](docs/index.md) · [archive](docs/archive/README.md)
 

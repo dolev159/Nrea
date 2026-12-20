@@ -8,6 +8,14 @@ Nrea was built during the Fireworks Ultra-fast Buildathon (Dec 14-20, 2026) with
   [rules](https://ultra-fast-buildathon.fireworks.ai/rules) allow AI coding assistants and other tools
   and require that material AI assistance is disclosed and that Nexus did meaningful work. This page is
   that disclosure.
+- **Current count (`main` at the end of the build window, 2026-12-20):** **303 of 641** non-merge
+  commits carry the OpenCode / Fireworks Nexus Auto trailer, **271** carry the Codex (AgentRun)
+  trailer and **67** have no agent trailer. Of those 67, **24** are Cursor Agent commits
+  (`Co-authored-by: Cursor Agent`, PRs #257-#268 on 2026-12-20: v2.x release preparation, benchmarks,
+  OSS scans and the HTML dashboard redesign). Cursor Agent work is not Nexus usage. Claude Code
+  (Anthropic) did the 2026-12-20 final submission refresh, the Windows case-collision fix for four
+  `docs/` files and the README buildathon section; those commits are labelled `Assisted-by: AI`
+  without the Nexus trailer.
 - **Primary harness: OpenCode on Fireworks Nexus (`nexus-fireworks/auto`).** At the
   [v1.1.0 tag](https://github.com/dolev159/Nrea/releases/tag/v1.1.0) (`8f6ed05b8d00`),
   **303 of 606** non-merge commits carry the OpenCode / Fireworks Nexus Auto trailer

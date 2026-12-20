@@ -188,7 +188,7 @@ def main() -> int:
             "Godot demo projects are a public source tree, not a cooked player export.",
             "BLA inspect-release focuses on map/JS/TS/CSS exposure and does not score every NREA rule.",
             "Incomplete NREA scans are explained in nrea_skipped and nrea_completeness_notes.",
-            "Finding counts are not precision/recall; see docs/COMPETITOR-COMPARISON.md.",
+            "Finding counts are not precision/recall; see docs/competitor-comparison-v2.md.",
             "GitHub codeload zip SHA-256 values can differ across downloads even when the commit pin matches.",
         ],
     }
@@ -215,7 +215,7 @@ def main() -> int:
             "",
             "Finding counts are not accuracy scores. Incomplete scans list skip reasons in the JSON.",
             "BLA `inspect-release` is scoped to map/JS/TS/CSS exposure; NREA also reports shipped source and WASM metadata.",
-            "See `docs/COMPETITOR-COMPARISON.md` for labeled precision/recall and manual validation.",
+            "See `docs/competitor-comparison-v2.md` for labeled precision/recall and manual validation.",
             "",
         ]
     )

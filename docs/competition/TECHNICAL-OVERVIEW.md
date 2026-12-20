@@ -28,4 +28,4 @@ Committed files under `benchmarks/results/`:
 
 Atlas Board demo, MEASURED on 2026-12-20 with `nrea 2.1.0`: findings 9 → 2 remaining readable runtime JS findings, smoke `ATLAS_BOARD_PASS checksum=32`, signed verify OK, one-byte tamper FAIL. Re-run commands are in [DEMO-3MIN.md](DEMO-3MIN.md).
 
-Details: [V2-EVIDENCE-INDEX.md](../V2-EVIDENCE-INDEX.md), [ARCHITECTURE.md](../ARCHITECTURE.md), [THREAT-MODEL.md](../../THREAT-MODEL.md), [charts](../charts/README.md).
+Details: [V2-EVIDENCE-INDEX.md](../V2-EVIDENCE-INDEX.md), [architecture-overview.md](../architecture-overview.md), [THREAT-MODEL.md](../../THREAT-MODEL.md), [charts](../charts/README.md).

@@ -5,4 +5,4 @@
 - `comparison.json`: MEASURED labeled and public-corpus comparison
 - `public-corpus-raised.json`: public-corpus scan with the raised policy
 
-Method and interpretation: [`docs/COMPETITOR-COMPARISON.md`](../../docs/COMPETITOR-COMPARISON.md).
+Method and interpretation: [`docs/competitor-comparison-v2.md`](../../docs/competitor-comparison-v2.md).

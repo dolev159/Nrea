@@ -22,4 +22,4 @@ NREA is a defensive developer product for software the operator owns or is autho
 - Authoritative pricing, inventory, and game-economy rules.
 - Secrets that would be catastrophic if copied from a client.
 
-Client-side VM modules, obfuscation, stripping, and local verify checks raise analysis cost and provide tamper evidence. A determined analyst with the runtime can still study the interpreter. See [LIMITATIONS.md](LIMITATIONS.md), [server-isolation.md](server-isolation.md), and [THREAT-MODEL.md](THREAT-MODEL.md).
+Client-side VM modules, obfuscation, stripping, and local verify checks raise analysis cost and provide tamper evidence. A determined analyst with the runtime can still study the interpreter. See [LIMITATIONS.md](LIMITATIONS.md), [server-isolation.md](server-isolation.md), and [threat-model-v2.md](threat-model-v2.md).
