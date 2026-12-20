@@ -48,7 +48,7 @@ Aim for about three minutes. Speak the narration yourself. Show the terminal, no
 
 **1:00 — Live demo.** Run `bash scripts/demo_60s.sh ./target/release/nrea`. Point at 7 → 0, the VM result `1`, and the tamper failure.
 
-**1:50 — Evidence, with limits.** Show [docs/charts/llm-re-resistance-tiers.png](charts/llm-re-resistance-tiers.png). The blind static score is 70% plaintext, 70% obfuscated, 0% VM. The 70% is not a failure to read the source: magic constants and passing inputs scored 100%, and the predicate component scores 0 unless the sentence matches the ground-truth wording exactly. Show [docs/charts/nrea-vs-bla-detection.png](charts/nrea-vs-bla-detection.png): 19/19 vs 10/19 and 13/19 on an author-written corpus, 0 false positives. That corpus is not independent accuracy.
+**1:50 — Evidence, with limits.** Show [docs/charts/llm-re-resistance-tiers.png](charts/llm-re-resistance-tiers.png). On the 100-program suite, the static extractor recovered functionally equivalent logic on 100/100 plaintext and 100/100 hex-obfuscated programs, and 0/100 sealed VM modules. The authorized runtime oracle still executed 100/100 sealed modules. A live frontier LLM run on this suite is NOT MEASURED. The historical five-target 70% scores were a wording-match artifact; see [BENCHMARK-METHODOLOGY.md](BENCHMARK-METHODOLOGY.md). Show [docs/charts/nrea-vs-bla-f1.png](charts/nrea-vs-bla-f1.png): labeled F1 1.00 for NREA versus 0.857 for BLA 3.10.15 on all labeled categories. That corpus is author-written and is not independent accuracy.
 
 **2:30 — Close.** Platform samples under `examples/` cover Unity, Unreal, Godot, Electron, WASM, Rust, .NET, JavaScript, Android, and desktop natives. `bash examples/validate-all.sh` is the reproducible before/after. NREA is useful because the check is local, scriptable, and honest about what it does not do.
 
@@ -102,6 +102,8 @@ Anyone can repeat the commands above without an account, a network call, or an L
 - `benchmarks/results/public-corpus.json`
 - `benchmarks/results/vm-resistance.json`
 - `benchmarks/llm-re-resistance.md`
+- `benchmarks/llm-re-benchmark/suite/results/baseline-summary.json`
+- `benchmarks/competitor/comparison.json`
 
 How to judge a claim:
 

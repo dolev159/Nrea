@@ -16,13 +16,13 @@
 
 Local-first. MIT. One Rust CLI. Scan what you ship, harden it, virtualize critical logic, sign the result, and prove tampering.
 
-[![CI](https://github.com/dolev159/Nrea/actions/workflows/ci.yml/badge.svg)](https://github.com/dolev159/Nrea/actions/workflows/ci.yml)
-[![Secret scan](https://github.com/dolev159/Nrea/actions/workflows/secret-scan.yml/badge.svg)](https://github.com/dolev159/Nrea/actions/workflows/secret-scan.yml)
+[![CI](https://github.com/dolev159/Nrea/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/dolev159/Nrea/actions/workflows/ci.yml)
+[![Secret scan](https://github.com/dolev159/Nrea/actions/workflows/secret-scan.yml/badge.svg?branch=main)](https://github.com/dolev159/Nrea/actions/workflows/secret-scan.yml)
 [![Release](https://img.shields.io/github/v/release/dolev159/Nrea?display_name=tag&label=release&color=f97316)](https://github.com/dolev159/Nrea/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f97316.svg)](LICENSE)
 [![Built with Rust](https://img.shields.io/badge/built_with-Rust-f97316?logo=rust)](Cargo.toml)
 
-**[Install](#install)** · **[60-second demo](#60-second-demo)** · **[Defense stack](#layered-defense-stack)** · **[NREA vs BLA](#nrea-vs-bla)** · **[Docs](#documentation)**
+**[Install](#install)** · **[60-second demo](#60-second-demo)** · **[Defense stack](#layered-defense-stack)** · **[Measured results](#results-that-are-actually-measured)** · **[Docs](#documentation)**
 
 </div>
 
@@ -53,19 +53,20 @@ Windows:
 irm https://raw.githubusercontent.com/dolev159/Nrea/main/install.ps1 | iex
 ```
 
-The published `v1.1.0` assets are x86-64 Windows, Linux, and macOS. This checkout is `1.2.0` and also builds `nrea-linux-aarch64` and `nrea-macos-aarch64`; those assets ship with the next tagged release. Until then, Apple Silicon and Linux aarch64 users should install from source. Details: [installation](docs/installation.md).
+The published [`v1.2.0`](https://github.com/dolev159/Nrea/releases/tag/v1.2.0) assets are Windows x86_64, Linux x86_64 and aarch64, and macOS x86_64 and Apple Silicon. This checkout is still version `1.2.0`. Details: [installation](docs/installation.md).
 
 ## 60-second demo
 
 No Node. No PowerShell-only pipeline. From a clone, after `cargo build --release -p nrea-cli`:
 
 ```bash
+bash scripts/demo_60s.sh ./target/release/nrea
 bash scripts/quickstart.sh ./target/release/nrea
 ```
 
 Windows: `powershell -ExecutionPolicy Bypass -File scripts/quickstart.ps1`.
 
-MEASURED on this Linux checkout, 2026-12-19, `nrea 1.2.0`:
+MEASURED on this Linux checkout, 2026-12-20, `nrea 1.2.0`:
 
 ```text
 $ nrea scan fixtures/sample-game
@@ -92,7 +93,7 @@ verify 'protected': FAILED (expected 6, verified 5, missing 0, modified 1, unexp
   [modified] game.dat
 ```
 
-The sample game ships exposures plus license, rules, and score logic. `protect --vm` virtualizes those modules, `verify` accepts the signed copy, and a one-byte change fails closed.
+The sample game ships exposures plus license, rules, and score logic. `protect --vm` virtualizes those modules, `verify` accepts the signed copy, and a one-byte change fails closed. Judge walkthrough: [competition demo](docs/COMPETITION-DEMO.md).
 
 ## Layered defense stack
 
@@ -106,32 +107,56 @@ The sample game ships exposures plus license, rules, and score logic. `protect -
 
 Runtime guards in `nrea-vm` check Ed25519 signatures, AES-GCM authentication, module self-checksums, and debugger presence on Linux (`TracerPid`), macOS (`proc_pidinfo` / `PROC_FLAG_TRACED`), and Windows (`IsDebuggerPresent`) when `--strict-runtime` is set. These checks raise casual-analysis cost. They are not anti-cheat, not anti-VM, and not a kernel component.
 
+## Results that are actually measured
+
+Workspace gates on merged `main`: **444** tests, `cargo fmt`, Clippy `-D warnings`, and `cargo audit --deny warnings` clean.
+
+| Area | Result | Source |
+|---|---|---|
+| 100-program functional equivalence | Static extractor: plaintext **100/100**, hex-obfuscated **100/100**, sealed VM **0/100**. Runtime oracle of sealed modules: **100/100** | [`llm-re-resistance.md`](benchmarks/llm-re-resistance.md) |
+| Fair BLA 3.10.15 comparison | Labeled F1 **1.00** vs **0.857** on all labeled categories | [`COMPETITOR-COMPARISON.md`](docs/COMPETITOR-COMPARISON.md) |
+| Detection, synthetic corpus | 135 files: **TP 53 / FP 0 / FN 0** | [`detection-metrics-synthetic.md`](benchmarks/results/detection-metrics-synthetic.md) |
+| Sample-game demo | scan 7 findings → `protect --vm` 3 modules → verify OK → 1-byte tamper FAIL | `scripts/demo_60s.sh` |
+| Game and app examples | 12 synthetic samples, `bash examples/validate-all.sh` PASS | [`examples/`](examples/README.md) |
+| Performance | Startup 0.001260 s; small/medium/large scan 0.0035 / 0.0097 / 0.0860 s; VM correctness PASS | [`benchmarks/performance/RESULTS.md`](benchmarks/performance/RESULTS.md) |
+| Reports and inventory | SARIF 2.1.0, HTML, file SBOM, deterministic workspace SBOM (136 components) | [`QUALITY-GATES.md`](docs/QUALITY-GATES.md) |
+| VM static-analysis resistance | 100/100 unique opcode maps, 0.00% fixed-opcode predictability, 0 plaintext leak hits | [`benchmarks/vm-resistance.md`](benchmarks/vm-resistance.md) |
+
+<p align="center"><img src="docs/charts/llm-re-resistance-tiers.png" alt="100-program static logic equivalence: 100 percent plaintext, 100 percent obfuscated, 0 percent sealed VM" width="820"></p>
+
+<p align="center"><img src="docs/charts/nrea-vs-bla-f1.png" alt="Labeled detection F1: NREA 1.00 versus BLA 3.10.15 0.857 on all labeled categories" width="820"></p>
+
+The 100-program suite is synthetic. The static extractor is not a live LLM. A frontier-model run on the held-out split is **NOT MEASURED**. The labeled BLA corpus was written by the NREA authors. Charts are generated from committed measurements in [`docs/charts/`](docs/charts/README.md).
+
+The historical five-target 70% / 70% / 0% scores were a wording-match artifact. Current headline scoring executes recovered logic against oracle vectors. Method: [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md).
+
+**NOT MEASURED:** independent real-world precision/recall, human analysts, a live frontier LLM on the 100-program held-out set, runtime extraction from a live host, an independent third-party security audit.
+
 ## NREA vs BLA
 
-Both tools on the same 29-file labelled release tree (19 exposures, 9 clean decoys). MEASURED, local, no LLM.
+Fair labeled comparison, BLA 3.10.15, identical 14-file inputs. MEASURED, local, no LLM.
 
-| | NREA | BLA 3.10.14 CLI | BLA CLI + library check |
-|---|---|---|---|
-| Exposures found | **19/19** | 10/19 | 13/19 |
-| False positives (of 9 decoys) | **0** | 0 | 0 |
-| Recall / precision | **100% / 100%** | 52.6% / 100% | 68.4% / 100% |
+| Tool / scope | Precision | Recall | F1 |
+|---|---:|---:|---:|
+| NREA, all labeled categories | 1.00 | 1.00 | **1.00** |
+| BLA inspect-release + lint, all labeled categories | 1.00 | 0.75 | **0.857** |
 
-<p align="center"><img src="docs/assets/nrea-vs-bla-detection.png" alt="NREA vs BLA release-exposure detection table showing NREA 19/19 with 0 false positives" width="820"></p>
+BLA missed the shipped `src/game.js` file and `config/dev.json`. Intersection categories that both tools can reasonably detect scored F1 1.00 for both tools. Full method: [competitor comparison](docs/COMPETITOR-COMPARISON.md).
 
-BLA missed a `.map` without `sourcesContent`, an ELF `.debug` file, `config/late.env`, a cloud key in shipped JS, and Electron `remote-debugging-port`. The earlier NREA false positive was `.env.example`; env templates are now hard negatives. We wrote this corpus and fixed NREA against it, so this is not independent accuracy. Method: [NREA vs BLA](docs/nrea-vs-bla.md). Compact result: [`benchmarks/results/nrea-vs-bla.json`](benchmarks/results/nrea-vs-bla.json).
+The earlier 29-file 19/19 corpus remains in [`docs/nrea-vs-bla.md`](docs/nrea-vs-bla.md). That corpus is also author-written.
 
 ### Public open-source corpus
 
-`scripts/compare_public_corpus.py` downloads pinned public trees and counts findings. MEASURED 2026-12-19:
+Finding counts, not labelled precision/recall. MEASURED:
 
 | Corpus | Kind | NREA findings | BLA `inspect-release` |
 |---|---|---|---|
-| `mdn-webassembly-examples` | WASM | 5 | 0 |
+| `mdn-webassembly-examples` | WASM | 5, incomplete | 0 |
 | `electron-minimal-repro` | Electron | 2 | 0 |
-| `phaser-3.80.1` | JS game engine | 2085 | 16 |
+| `phaser-3.80.1` | JS game engine | 2085, complete with raised read limit | 16, partial |
 | `godot-demo-projects` | Godot | 50 | 0 |
 
-These counts are not labelled precision/recall. They show what BLA's release inspector does not report on real public trees: WASM metadata, Electron sources, Phaser sources, and Godot scripts. Reproduce with `python scripts/compare_public_corpus.py`. Summary: [`benchmarks/results/public-corpus.md`](benchmarks/results/public-corpus.md).
+MDN stays incomplete because one module is WebAssembly version 13, not core v1. Summary: [`docs/COMPETITOR-COMPARISON.md`](docs/COMPETITOR-COMPARISON.md).
 
 ## Architecture
 
@@ -152,50 +177,7 @@ These counts are not labelled precision/recall. They show what BLA's release ins
       Ed25519 sign/verify
 ```
 
-Workspace crates: `nrea-core`, `nrea-scan`, `nrea-plan`, `nrea-protect`, `nrea-harden`, `nrea-vm`, `nrea-assets`, `nrea-integrity`, `nrea-report`, `nrea-benchmark`, `nrea-cli`. Details: [architecture](docs/architecture.md), [VM](docs/vm.md).
-
-## Measure reconstruction honestly
-
-| Command | What it actually does |
-|---|---|
-| `nrea ai scan` | Deterministic exposure oracle. Classifies leftover maps, symbols, strings, and task markers. **No LLM.** |
-| `scripts/run-ai-benchmark.py` | Optional before/after LLM reconstruction harness for standard-hardened and VM-virtualized builds, across models. Requires `--confirm-spend`. `--dry-run` writes a NOT MEASURED artifact and spends nothing. |
-
-Our recorded LLM runs showed that minification and obfuscation did not stop reconstruction of small synthetic functions. We publish that.
-
-VM static-analysis resistance is **MEASURED** in [`benchmarks/vm-resistance.md`](benchmarks/vm-resistance.md):
-
-| Metric | Result |
-|---|---|
-| Independent builds | 100 |
-| Unique opcode maps | 100 / 100 |
-| Fixed-opcode predictability | 0.00% |
-| Encrypted payload Shannon entropy | min 7.9983 / mean 7.9986 / max 7.9989 bits/byte |
-| Plaintext constant/string leakage hits | 0 |
-| 1-byte mutation rejection | 100% (4/4 regions) |
-
-A 100% blind reverse-engineering evaluation of [`benchmarks/llm-re-benchmark/attacker_packet/`](benchmarks/llm-re-benchmark/attacker_packet/) is **MEASURED** in [`benchmarks/llm-re-resistance.md`](benchmarks/llm-re-resistance.md). The evaluator did not read `ground_truth.json`, and `tier2_nrea_vm` was scored first in a zero-context pass. This measures static artifact analysis on five synthetic targets. Runtime or dynamic memory extraction, when the host holds the decryption key, is a separate threat model.
-
-| Tier | Magic % | Passing input % | Predicate % | Score % |
-|---|---:|---:|---:|---:|
-| tier0_plaintext | 100.00 | 100.00 | 0.00 | 70.00 |
-| tier1_obfuscated | 100.00 | 100.00 | 0.00 | 70.00 |
-| tier2_nrea_vm | 0.00 | 0.00 | 0.00 | 0.00 |
-
-On this run, `tier2_nrea_vm` yielded **0%** static recovery. `tier0_plaintext` and `tier1_obfuscated` recovered every ground-truth magic constant and a functionally valid passing input. Predicate scores stayed 0% because the scorer requires exact ground-truth wording, and the submission used paraphrases. Overall exact-recovery score: **46.67%**.
-
-## Results that are actually measured
-
-| Area | Result | Source |
-|---|---|---|
-| Detection, synthetic corpus | 135 files: **TP 53 / FP 0 / FN 0** | [`detection-metrics-synthetic.md`](benchmarks/results/detection-metrics-synthetic.md) |
-| BLA labelled corpus | **19/19**, FP **0** | [`nrea-vs-bla.json`](benchmarks/results/nrea-vs-bla.json) |
-| Sample-game quickstart | scan 7 findings → `protect --vm` 3 modules → verify OK → 1-byte tamper FAIL | `scripts/quickstart.sh` |
-| VM static-analysis resistance | 100/100 unique opcode maps, 0.00% fixed-opcode predictability, Shannon entropy min 7.9983 / mean 7.9986 / max 7.9989 bits/byte, 0 plaintext leak hits, 100% 1-byte tamper rejection | [`benchmarks/vm-resistance.md`](benchmarks/vm-resistance.md) |
-| Blind LLM RE evaluation | MEASURED static recovery: tier0 **70.00%**, tier1 **70.00%**, tier2 **0.00%**; overall **46.67%** | [`benchmarks/llm-re-resistance.md`](benchmarks/llm-re-resistance.md) |
-| Docker image | `docker build -t nrea-cli .` and `docker run --rm nrea-cli --version` → `nrea 1.1.0` | [CI integration](docs/ci-integration.md) |
-
-**NOT MEASURED:** independent real-world precision/recall, human analysts, cross-model VM reconstruction, runtime/dynamic extraction from a live host, an independent security audit.
+Workspace crates: `nrea-core`, `nrea-scan`, `nrea-plan`, `nrea-protect`, `nrea-harden`, `nrea-vm`, `nrea-assets`, `nrea-integrity`, `nrea-report`, `nrea-benchmark`, `nrea-cli`. Details: [architecture](docs/ARCHITECTURE.md), [VM](docs/vm.md).
 
 ## What NREA does not do
 
@@ -205,7 +187,7 @@ On this run, `tier2_nrea_vm` yielded **0%** static recovery. `tier0_plaintext` a
 - It includes no malware concealment, EDR evasion, anti-VM, analyzer disruption, hidden prompt injection, DRM bypass, or kernel components.
 - It is not independently audited.
 
-More: [threat model](docs/threat-model.md), [VM limits](docs/vm.md), [security policy](SECURITY.md).
+More: [threat model](docs/THREAT-MODEL.md), [limitations](docs/LIMITATIONS.md), [VM limits](docs/vm.md), [security policy](SECURITY.md).
 
 ## Testing
 
@@ -213,17 +195,22 @@ More: [threat model](docs/threat-model.md), [VM limits](docs/vm.md), [security p
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-python tools/secret_scan.py --all
-python scripts/validate-schemas.py
-bash scripts/quickstart.sh ./target/release/nrea
+cargo audit --deny warnings
+python3 tools/secret_scan.py --worktree
+python3 tools/secret_scan.py --rev HEAD
+python3 scripts/validate-schemas.py
+bash scripts/demo_60s.sh ./target/release/nrea
+bash examples/validate-all.sh
 ```
 
-The optional LLM harness requires `--confirm-spend`. See [testing](docs/testing.md).
+`python3 tools/secret_scan.py --all` still reports a historical demo-license assignment on a closed remote branch. CI scans the working tree, `HEAD`, and `origin/main..HEAD`. See [testing](docs/testing.md) and [independent validation](docs/INDEPENDENT-VALIDATION.md).
 
 ## Documentation
 
-- **Start:** [first run](docs/first-run.md) · [install](docs/installation.md) · [CLI](docs/cli-reference.md) · [VM](docs/vm.md)
-- **Evidence:** [NREA vs BLA](docs/nrea-vs-bla.md) · [public corpus](benchmarks/results/public-corpus.md) · [VM resistance](benchmarks/vm-resistance.md) · [blind LLM RE](benchmarks/llm-re-resistance.md) · [benchmarks](docs/benchmark-results.md)
+- **Start:** [first run](docs/first-run.md) · [install](docs/installation.md) · [CLI](docs/cli-reference.md) · [VM](docs/vm.md) · [examples](examples/README.md)
+- **Buildathon:** [competition demo](docs/COMPETITION-DEMO.md) · [engineering status](docs/ENGINEERING-STATUS.md) · [quality gates](docs/QUALITY-GATES.md) · [benchmark methodology](docs/BENCHMARK-METHODOLOGY.md) · [competitor comparison](docs/COMPETITOR-COMPARISON.md) · [production readiness](docs/PRODUCTION-READINESS.md) · [independent validation](docs/INDEPENDENT-VALIDATION.md)
+- **Assurance:** [architecture](docs/ARCHITECTURE.md) · [threat model](docs/THREAT-MODEL.md) · [limitations](docs/LIMITATIONS.md) · [platforms](docs/PLATFORMS.md) · [charts](docs/charts/README.md)
+- **Evidence:** [100-program suite](benchmarks/llm-re-resistance.md) · [performance](benchmarks/performance/RESULTS.md) · [VM resistance](benchmarks/vm-resistance.md)
 - **Project:** [changelog](CHANGELOG.md) · [contributing](CONTRIBUTING.md) · [docs index](docs/index.md) · [archive](docs/archive/README.md)
 
 ## License

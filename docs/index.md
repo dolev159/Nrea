@@ -20,12 +20,23 @@ evidence. For status definitions, see the [capability and platform support matri
   results.
 - [Release candidate workflow](release-candidate.md) — signed release workflow and verified release
   record.
-- [Architecture](architecture.md) — workspace layout, trust boundaries, data flow, and defensive
-  boundaries.
+- [Architecture](ARCHITECTURE.md) — workspace layout, trust boundaries, data flow, and defensive
+  boundaries. Historical note: [architecture.md](architecture.md).
 - [Custom bytecode VM](vm.md) — `nrea protect --vm` and `nrea vm`.
 - [Testing and verification](testing.md) — `verify-all` harnesses, individual suites, and evidence
   hygiene.
 - [Public roadmap](roadmap.md) — current priorities, research gaps, and non-goals.
+- [Competition demo](COMPETITION-DEMO.md) — 60-second walkthrough, three-minute script, and before/after samples.
+- [Independent validation](INDEPENDENT-VALIDATION.md) — Phase 9 reproduction, command checks, and Definition of Done.
+- [Engineering status](ENGINEERING-STATUS.md) — audit findings, fixed P1 defects, and remaining backlog.
+- [Quality gates](QUALITY-GATES.md) — format, Clippy, tests, audit, SBOM, and SARIF/HTML evidence.
+- [Benchmark methodology](BENCHMARK-METHODOLOGY.md) — 100-program functional-equivalence suite.
+- [Competitor comparison](COMPETITOR-COMPARISON.md) — labeled BLA 3.10.15 comparison and public-corpus limits.
+- [Production readiness](PRODUCTION-READINESS.md) — engineering self-assessment, not third-party certification.
+- [Threat model](THREAT-MODEL.md) — assets, adversaries, and residual risk.
+- [Known limitations](LIMITATIONS.md) — honest protection, detection, and measurement limits.
+- [Supported platforms](PLATFORMS.md) — host and format matrix.
+- [Examples](../examples/README.md) — authorized Unity, Unreal, Godot, Electron, WASM, Rust, .NET, JavaScript, Android, and native samples.
 
 ## Capabilities and platforms
 

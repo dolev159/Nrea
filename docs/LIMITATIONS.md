@@ -16,14 +16,14 @@ NREA raises the cost of accidental exposure and of casual static reading. It doe
 ## Detection limits
 
 - Built-in secret detection is regex-based. It misses encoded or novel credentials and can flag placeholders.
-- The labelled NREA vs BLA corpus was written by the NREA authors. The 19/19 result is not independent accuracy.
-- Public-corpus finding counts are not precision or recall. Phaser and MDN scans were incomplete.
+- The labelled NREA vs BLA corpora were written by the NREA authors. The 19/19 result and the BLA 3.10.15 F1 1.00 versus 0.857 result are not independent accuracy.
+- Public-corpus finding counts are not precision or recall. The MDN WebAssembly scan remains incomplete because `other-examples/simple.wasm` is not a core v1 module. Phaser completes when `max_file_read_bytes` is raised to 64 MiB.
 - WASM inspection checks framing and custom section names, not instruction validity.
 - Packed APK/AAB/ASAR inspection is an experimental Node adapter, not the Rust CLI.
 
 ## Measurement limits
 
-- The blind LLM score (plaintext 70%, obfuscated 70%, VM 0%) includes a predicate component that scores 0 unless the wording matches the ground truth exactly. Magic constants and passing inputs were recovered on plaintext and obfuscated tiers and not on the VM tier.
+- The historical five-target blind LLM score (plaintext 70%, obfuscated 70%, VM 0%) included a predicate component that scored 0 unless the wording matched the ground truth exactly. Current headline scoring uses functional equivalence. On the 100-program suite, the static extractor recovered 100/100 plaintext and obfuscated programs and 0/100 sealed VM modules. A live frontier LLM run on that suite is NOT MEASURED.
 - VM entropy and opcode-map measurements are static. They do not measure an analyst who debugs the interpreter with the key in memory.
 - Large-build timings are single-machine synthetic trees, not production games.
 - Human analyst studies are NOT MEASURED.
