@@ -20,7 +20,7 @@ evidence. For status definitions, see the [capability and platform support matri
   results.
 - [Release candidate workflow](release-candidate.md) — signed release workflow and verified release
   record.
-- [Architecture](ARCHITECTURE.md) — workspace layout, trust boundaries, data flow, and defensive
+- [Architecture](architecture-overview.md) — workspace layout, trust boundaries, data flow, and defensive
   boundaries. Historical note: [architecture.md](architecture.md).
 - [Custom bytecode VM](vm.md) — `nrea protect --vm` and `nrea vm`.
 - [Testing and verification](testing.md) — `verify-all` harnesses, individual suites, and evidence
@@ -31,11 +31,11 @@ evidence. For status definitions, see the [capability and platform support matri
 - [Engineering status](ENGINEERING-STATUS.md) — audit findings, fixed P1 defects, and remaining backlog.
 - [Quality gates](QUALITY-GATES.md) — format, Clippy, tests, audit, SBOM, and SARIF/HTML evidence.
 - [v2 engineering board](V2-ENGINEERING-BOARD.md) · [v2 quality gates](V2-QUALITY-GATES.md) · [v2 evidence index](V2-EVIDENCE-INDEX.md)
-- [Benchmark methodology](BENCHMARK-METHODOLOGY.md) — 100-program functional-equivalence suite.
-- [Competitor comparison](COMPETITOR-COMPARISON.md) — historical labeled BLA 3.10.15 comparison. Current matrix: [research/COMPETITOR-MATRIX.md](research/COMPETITOR-MATRIX.md).
+- [Benchmark methodology](benchmark-methodology-v2.md) — 100-program functional-equivalence suite.
+- [Competitor comparison](competitor-comparison-v2.md) — historical labeled BLA 3.10.15 comparison. Current matrix: [research/COMPETITOR-MATRIX.md](research/COMPETITOR-MATRIX.md).
 - [Production readiness](PRODUCTION-READINESS.md) — engineering self-assessment, not third-party certification.
 - [Troubleshooting](TROUBLESHOOTING.md) · [migration](MIGRATION.md) · [configuration](../configs/README.md) · [FAQ](FAQ.md)
-- [Threat model](THREAT-MODEL.md) — assets, adversaries, and residual risk.
+- [Threat model](threat-model-v2.md) — assets, adversaries, and residual risk.
 - [Known limitations](LIMITATIONS.md) — honest protection, detection, and measurement limits.
 - [Defensive boundaries](DEFENSIVE-BOUNDARIES.md) — in-scope release integrity and what must stay server-side.
 - [Supported platforms](PLATFORMS.md) — host and format matrix.

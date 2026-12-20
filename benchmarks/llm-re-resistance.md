@@ -2,7 +2,7 @@
 
 Headline scoring is functional equivalence, produced by
 `scripts/score_llm_re.py`. Predicate wording is ignored. Full method:
-[`docs/BENCHMARK-METHODOLOGY.md`](../docs/BENCHMARK-METHODOLOGY.md).
+[`docs/benchmark-methodology-v2.md`](../docs/benchmark-methodology-v2.md).
 
 ## Why the historical 70% scores appeared
 

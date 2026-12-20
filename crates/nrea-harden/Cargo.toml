@@ -8,8 +8,8 @@ rust-version.workspace = true
 description = "Executable-code hardening adapters (JavaScript minification/obfuscation, .NET obfuscation) for NREA."
 
 [dependencies]
-nrea-core = { path = "../nrea-core", version = "2.1.0" }
-nrea-scan = { path = "../nrea-scan", version = "2.1.0" }
-nrea-integrity = { path = "../nrea-integrity", version = "2.1.0" }
+nrea-core = { path = "../nrea-core", version = "2.1.1" }
+nrea-scan = { path = "../nrea-scan", version = "2.1.1" }
+nrea-integrity = { path = "../nrea-integrity", version = "2.1.1" }
 serde.workspace = true
 serde_json.workspace = true

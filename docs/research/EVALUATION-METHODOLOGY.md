@@ -85,7 +85,7 @@ Unsupported / incomplete:
 - Truncated WASM header on `wasm-delta`. Truncated modules still fail closed.
 
 Previously investigated Phaser 3.80.1 result, documented from
-`docs/COMPETITOR-COMPARISON.md` and not re-downloaded in this wave: default
+`docs/competitor-comparison-v2.md` and not re-downloaded in this wave: default
 `max_file_read_bytes` of 1 MiB skipped 28 files; raising the limit to 64 MiB
 completed the scan with 2,085 findings, mostly `NREA-SRC-001`. Finding
 counts are not precision or recall.

@@ -6,7 +6,7 @@ fixed seed. Public archives are the pinned corpus used by
 `scripts/compare_public_corpus.py`. No LLM calls are made.
 
 Commercial protectors are out of scope for this script; see
-docs/COMPETITOR-COMPARISON.md for the documented capability matrix.
+docs/competitor-comparison-v2.md for the documented capability matrix.
 """
 from __future__ import annotations
 

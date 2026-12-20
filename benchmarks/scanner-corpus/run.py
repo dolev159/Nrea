@@ -258,12 +258,12 @@ def public_corpus_notes(nrea: Path, work: Path) -> dict:
         "mdn_webassembly_v13": {
             "status": "DOCUMENTED",
             "measurement": "See synthetic bin/legacy-v13.wasm cases in this corpus.",
-            "prior_investigation": "docs/COMPETITOR-COMPARISON.md and docs/INDEPENDENT-VALIDATION.md",
+            "prior_investigation": "docs/competitor-comparison-v2.md and docs/INDEPENDENT-VALIDATION.md",
             "issue": "NREA accepts only core WebAssembly v1. MDN other-examples/simple.wasm is version 13 (00 61 73 6d 0d 00 00 00). The scanner now classifies a readable non-v1 header as unsupported without marking the rest of the scan incomplete; truncated modules still fail closed.",
         },
         "phaser_3_80_1": {
             "status": "DOCUMENTED",
-            "prior_investigation": "docs/COMPETITOR-COMPARISON.md",
+            "prior_investigation": "docs/competitor-comparison-v2.md",
             "issue": "Default max_file_read_bytes of 1 MiB skipped 28 Phaser files. Raising the limit to 64 MiB completed the scan with 2085 findings, mostly NREA-SRC-001 on shipped source. Finding counts are not precision/recall.",
         },
     }

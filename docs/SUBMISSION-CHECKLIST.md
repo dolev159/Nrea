@@ -19,6 +19,14 @@ Use the [event dashboard](https://ultra-fast-buildathon.fireworks.ai/dashboard).
 - Entrants keep ownership. Organizers may publish a winner's name, track and team credit; using the
   video, voice or likeness in promotion needs separate permission. Editing after submission is not
   stated, so submit once.
+**Status check · 2026-12-20 19:45 UTC (event dashboard):** NOT SUBMITTED. The project form is still
+empty (name, description, GitHub link), no demo recorded, Nexus proof missing, readiness not selected.
+Latest stable release is [v2.1.0](https://github.com/dolev159/Nrea/releases/tag/v2.1.0); `scripts/demo.ps1`
+passed on Windows at `main` `0ee87e2` (built from source, `nrea 2.1.0`). Current counts: 186 Nexus
+sessions; 303 of 641 non-merge commits with the Nexus trailer ([AI disclosure](AI-DISCLOSURE.md)).
+**Nexus Resets:** challenge 01 (builder intro) and 03 (community demo showing the Savings and Usage tabs)
+are open, 02 closed on Dec 18; 0 of 3 submitted. Organizers grant resets separately after review.
+
 **Status: NOT SUBMITTED.** Nothing has been submitted or published to HackerSquad yet; the
 remaining owner actions below are open and explicitly marked NOT DONE.
 Complete draft submission write-up grounded in repository evidence: [`docs/SUBMISSION.md`](SUBMISSION.md)

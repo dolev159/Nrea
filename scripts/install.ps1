@@ -4,12 +4,12 @@
 # trust root; see scripts/installer-trust-root.md.
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1
-#   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Version v2.1.0 -InstallDir "$env:LOCALAPPDATA\Nrea\bin" -Force
+#   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Version v2.1.1 -InstallDir "$env:LOCALAPPDATA\Nrea\bin" -Force
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -LocalBinary .\target\release\nrea.exe
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -Offline -Archive .\nrea-windows-x86_64.exe -Checksum .\nrea-windows-x86_64.exe.sha256
 [CmdletBinding()]
 param(
-    [string]$Version = "v2.1.0",
+    [string]$Version = "v2.1.1",
     [string]$InstallDir = "",
     [switch]$Force,
     [string]$LocalBinary = "",
@@ -36,10 +36,10 @@ function Normalize-Version {
         Fail "-Version must not be empty."
     }
     if ($raw -match '^(latest|LATEST)$') {
-        Fail "Invalid -Version '$Value'. Exact requested version required, e.g. v2.1.0."
+        Fail "Invalid -Version '$Value'. Exact requested version required, e.g. v2.1.1."
     }
     if ($raw -notmatch '^[0-9A-Za-z._-]+$') {
-        Fail "Invalid -Version '$Value'. Use a release tag such as v2.1.0."
+        Fail "Invalid -Version '$Value'. Use a release tag such as v2.1.1."
     }
     if ($raw -match '^[vV]') {
         $raw = "v" + $raw.Substring(1)

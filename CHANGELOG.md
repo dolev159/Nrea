@@ -5,8 +5,24 @@ SemVer once 1.0 ships.
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-20
+
+Stability release: Windows build and test fixes, docs case-collision fixes, and the post-2.1.0 work merged to main.
+
+### Added
+- PR #266: synthetic before/after AI evaluation suite and measured local-model results.
+- PR #268: HTML dashboard redesigned as a dark Bento report.
+- README section on the Fireworks Ultra-fast Buildathon entry and its remaining steps.
+
+### Changed
+- Workspace version and internal crate dependency versions bumped from `2.1.0` to `2.1.1`. `nrea --version` now prints `nrea 2.1.1`.
+- Installer and release-verifier defaults now point at `v2.1.1`.
+- Renamed `docs/ARCHITECTURE.md`, `docs/BENCHMARK-METHODOLOGY.md`, `docs/THREAT-MODEL.md`, and `docs/COMPETITOR-COMPARISON.md` so they no longer collide with their lowercase siblings on case-insensitive Windows and macOS checkouts. Content is unchanged; links updated.
+
 ### Fixed
-- Real-world OSS completeness: inspect ZIP/WHL members, nested archives, gzip/bzip2 tar archives, and POSIX PAX tar headers; stop classifying text `.out` fixtures and Git/Mercurial `.bundle` files as native binaries.
+- Real-world OSS completeness: inspect ZIP/WHL members, nested archives, gzip/bzip2 tar archives, and POSIX PAX tar headers; stop classifying text `.out` fixtures and Git/Mercurial `.bundle` files as native binaries (PRs #265, #267).
+- Windows MSVC: the `nrea` binary now links with an 8 MiB main-thread stack, fixing stack overflows in debug builds during asset inspection.
+- Tests that call Python now fall back from `python3` to `python`, so the full suite passes on a plain Windows checkout where `python3` is the Microsoft Store stub.
 
 ## [2.1.0] - 2026-12-20
 

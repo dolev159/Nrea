@@ -170,7 +170,7 @@ The competition page also still described the 70% blind scores as the evidence c
 
 ## Security-claim review
 
-Checked `README.md`, `docs/COMPETITION-DEMO.md`, `docs/ARCHITECTURE.md`, `docs/THREAT-MODEL.md`, `docs/LIMITATIONS.md`, `docs/PLATFORMS.md`, `docs/PRODUCTION-READINESS.md`, `docs/ENGINEERING-STATUS.md`, and `docs/vm.md`.
+Checked `README.md`, `docs/COMPETITION-DEMO.md`, `docs/architecture-overview.md`, `docs/threat-model-v2.md`, `docs/LIMITATIONS.md`, `docs/PLATFORMS.md`, `docs/PRODUCTION-READINESS.md`, `docs/ENGINEERING-STATUS.md`, and `docs/vm.md`.
 
 Honest claims that match the code:
 
@@ -269,7 +269,7 @@ Post-fix recheck, MEASURED: default `sh scripts/install.sh` downloaded `v1.2.0` 
 | 12 | No fabricated or misleading security claims remain | PARTIAL | Native handling is documented as strip + signed manifest. This review removed stale 70% / 3.10.14 / unpublished-aarch64 claims from current user-facing pages. Historical archive pages still record older measurements |
 | 13 | Competition demonstration works from a clean environment | PASS | `demo_60s.sh` and `validate-all.sh` passed from the rebuilt `main` binary |
 | 14 | Independent internal review is complete | PASS | This document. It is internal review by a non-author of PRs #245–#247. It is not third-party certification |
-| 15 | All remaining limitations are documented honestly | PASS | [`LIMITATIONS.md`](LIMITATIONS.md), [`THREAT-MODEL.md`](THREAT-MODEL.md), [`PLATFORMS.md`](PLATFORMS.md), and the BLOCKED section below |
+| 15 | All remaining limitations are documented honestly | PASS | [`LIMITATIONS.md`](LIMITATIONS.md), [`THREAT-MODEL.md`](threat-model-v2.md), [`PLATFORMS.md`](PLATFORMS.md), and the BLOCKED section below |
 
 The next tagged release candidate is **not** declared production-certified. Several Definition of Done rows remain PARTIAL, and the external items below remain BLOCKED.
 

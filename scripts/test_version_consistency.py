@@ -26,9 +26,9 @@ GIT_REF_ENV = (
     "NREA_RELEASE_TAG",
 )
 TAG_PUSH_V2_ENV = {
-    "GITHUB_REF": "refs/tags/v2.1.0",
+    "GITHUB_REF": "refs/tags/v2.1.1",
     "GITHUB_REF_TYPE": "tag",
-    "GITHUB_REF_NAME": "v2.1.0",
+    "GITHUB_REF_NAME": "v2.1.1",
 }
 
 
@@ -217,20 +217,20 @@ class VersionConsistencyTests(unittest.TestCase):
                     os.environ[key] = value
 
     def test_simulated_v2_tag_env_accepts_matching_tree(self) -> None:
-        self.seed_version("2.1.0")
+        self.seed_version("2.1.1")
         result = self.run_checker(env=TAG_PUSH_V2_ENV)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("PASSED (v2.1.0)", result.stdout)
+        self.assertIn("PASSED (v2.1.1)", result.stdout)
 
     def test_simulated_v2_tag_env_rejects_mismatched_fixture(self) -> None:
         result = self.run_checker(env=TAG_PUSH_V2_ENV)
         self.assert_rejected(result, "Git tag")
-        self.assertIn("v2.1.0", result.stderr)
+        self.assertIn("v2.1.1", result.stderr)
         self.assertIn("v1.3.1", result.stderr)
         self.seed_prerelease()
         prerelease = self.run_checker(env=TAG_PUSH_V2_ENV)
         self.assert_rejected(prerelease, "Git tag")
-        self.assertIn("v2.1.0", prerelease.stderr)
+        self.assertIn("v2.1.1", prerelease.stderr)
         self.assertIn("v2.0.0-rc.1", prerelease.stderr)
 
     def test_cargo_toml_mismatch_is_rejected(self) -> None:

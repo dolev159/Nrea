@@ -44,11 +44,11 @@ Aim for about three minutes. Speak the narration yourself. Show the terminal, no
 
 **0:00 — Problem.** Players and competitors receive every byte of a client. The expensive mistakes are accidental: source maps, symbols, and design notes. NREA is the check that runs before that upload.
 
-**0:30 — What it is.** One Rust CLI. Scan, stage, virtualize the documented subset, sign, verify. Show [ARCHITECTURE.md](ARCHITECTURE.md). Say plainly: native executables are stripped and sealed, not lifted into the VM.
+**0:30 — What it is.** One Rust CLI. Scan, stage, virtualize the documented subset, sign, verify. Show [architecture-overview.md](architecture-overview.md). Say plainly: native executables are stripped and sealed, not lifted into the VM.
 
 **1:00 — Live demo.** Run `bash scripts/demo_60s.sh ./target/release/nrea`. Point at 7 → 0, the VM result `1`, and the tamper failure.
 
-**1:50 — Evidence, with limits.** Show [docs/charts/llm-re-resistance-tiers.png](charts/llm-re-resistance-tiers.png). On the 100-program suite, the static extractor recovered functionally equivalent logic on 100/100 plaintext and 100/100 hex-obfuscated programs, and 0/100 sealed VM modules. The authorized runtime oracle still executed 100/100 sealed modules. A live frontier LLM run on this suite is NOT MEASURED. The historical five-target 70% scores were a wording-match artifact; see [BENCHMARK-METHODOLOGY.md](BENCHMARK-METHODOLOGY.md). Show [docs/charts/nrea-vs-bla-f1.png](charts/nrea-vs-bla-f1.png): labeled F1 1.00 for NREA versus 0.857 for BLA 3.10.15 on all labeled categories. That corpus is author-written and is not independent accuracy.
+**1:50 — Evidence, with limits.** Show [docs/charts/llm-re-resistance-tiers.png](charts/llm-re-resistance-tiers.png). On the 100-program suite, the static extractor recovered functionally equivalent logic on 100/100 plaintext and 100/100 hex-obfuscated programs, and 0/100 sealed VM modules. The authorized runtime oracle still executed 100/100 sealed modules. A live frontier LLM run on this suite is NOT MEASURED. The historical five-target 70% scores were a wording-match artifact; see [benchmark-methodology-v2.md](benchmark-methodology-v2.md). Show [docs/charts/nrea-vs-bla-f1.png](charts/nrea-vs-bla-f1.png): labeled F1 1.00 for NREA versus 0.857 for BLA 3.10.15 on all labeled categories. That corpus is author-written and is not independent accuracy.
 
 **2:30 — Close.** Platform samples under `examples/` cover Unity, Unreal, Godot, Electron, WASM, Rust, .NET, JavaScript, Android, and desktop natives. `bash examples/validate-all.sh` is the reproducible before/after. NREA is useful because the check is local, scriptable, and honest about what it does not do.
 
@@ -113,4 +113,4 @@ How to judge a claim:
 4. Public-corpus counts are not precision or recall. Incomplete scans are labelled incomplete.
 5. This repository's own review is not an external certification. A third-party audit is NOT DONE.
 
-Read [LIMITATIONS.md](LIMITATIONS.md) and [THREAT-MODEL.md](THREAT-MODEL.md) before scoring protection claims.
+Read [LIMITATIONS.md](LIMITATIONS.md) and [threat-model-v2.md](threat-model-v2.md) before scoring protection claims.

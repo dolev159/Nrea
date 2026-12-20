@@ -3,7 +3,7 @@
   "plan_id": "d97883d32c93db1ce9d8a1a015db56ec9b1d31895eeb91bacb72f204558f77bf",
   "planner": {
     "name": "nrea-plan",
-    "version": "2.1.0"
+    "version": "2.1.1"
   },
   "source": {
     "root_label": "release",

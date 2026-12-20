@@ -1,6 +1,6 @@
 # Commits made with the coding agent
 
-767 of 925 commits carry a `Coding-Agent:` trailer.
+767 of 955 commits carry a `Coding-Agent:` trailer.
 
 | Commit | Date | Subject | Coding-Agent |
 |---|---|---|---|

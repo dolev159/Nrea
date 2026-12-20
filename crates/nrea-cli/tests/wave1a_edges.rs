@@ -34,6 +34,21 @@ impl Drop for TempDir {
     }
 }
 
+/// A working Python 3 interpreter. On Windows, `python3` may be the Microsoft
+/// Store stub that prints a message and fails, so fall back to `python`.
+fn python() -> Command {
+    for name in ["python3", "python"] {
+        let ok = Command::new(name)
+            .args(["-c", "import sys; assert sys.version_info[0] == 3"])
+            .output()
+            .is_ok_and(|o| o.status.success());
+        if ok {
+            return Command::new(name);
+        }
+    }
+    Command::new("python3")
+}
+
 fn run(args: &[&str]) -> Output {
     Command::new(nrea_bin())
         .args(args)
@@ -154,7 +169,7 @@ fn many_entry_jar_is_rejected_before_full_inspection() {
     let rel = t.path.join("release");
     fs::create_dir_all(&rel).unwrap();
     let jar = rel.join("many.jar");
-    let status = Command::new("python3")
+    let status = python()
         .args([
             "-c",
             &format!(
@@ -186,7 +201,7 @@ fn policy_archive_byte_limit_marks_jar_uninspected() {
     let rel = t.path.join("release");
     fs::create_dir_all(&rel).unwrap();
     let jar = rel.join("tiny.jar");
-    let status = Command::new("python3")
+    let status = python()
         .args([
             "-c",
             &format!(

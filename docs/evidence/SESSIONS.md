@@ -1,6 +1,6 @@
 # OpenCode sessions in this repo
 
-Generated 2026-12-19 16:22 UTC by `python tools/evidence.py`.
+Generated 2026-12-20 20:10 UTC by `python tools/evidence.py`.
 Source: OpenCode's own session store (`~/.local/share/opencode/opencode.db`, read-only).
 
 - Sessions: **186**, of which **186** ran only on Fireworks Nexus (`nexus-fireworks/*`).
