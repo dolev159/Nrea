@@ -1,0 +1,14 @@
+{
+  "artifact_type": "real_compiled_build",
+  "genuine_engine_export": false,
+  "id": "10-typescript-web-app",
+  "license": "MIT",
+  "name": "Atlas Board",
+  "notes": "TypeScript compiled with source maps. The leaky release ships .ts sources and .map files.",
+  "provenance": "Original first-party TypeScript web application written for the NREA real-world lab.",
+  "smoke": "node js/app.js",
+  "toolchain": {
+    "node": "v22.24.0",
+    "typescript": "Version 5.6.3"
+  }
+}

@@ -1,0 +1,3 @@
+fn fill_level(liters) {
+  return liters * 2
+}

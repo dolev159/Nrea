@@ -1,0 +1,15 @@
+{
+  "artifact_type": "real_compiled_build",
+  "genuine_engine_export": false,
+  "id": "12-java-app",
+  "license": "MIT",
+  "name": "Ledger Bee",
+  "notes": "Genuine javac/jar build. Classes keep debug attributes; a sources JAR is staged as a leaky sidecar.",
+  "provenance": "Original first-party Java application written for the NREA real-world lab.",
+  "smoke": "java -jar ledger-bee.jar --self-test",
+  "toolchain": {
+    "build": "javac -g && jar",
+    "java": "openjdk version \"21.0.13.0.3\" 2026-10-24",
+    "javac": "javac 21.0.13.0.3"
+  }
+}

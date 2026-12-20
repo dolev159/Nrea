@@ -1,0 +1,3 @@
+fn harvest(plots) {
+  return plots * 4 + 2
+}

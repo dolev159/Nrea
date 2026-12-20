@@ -1,0 +1,6 @@
+fn jump_impulse(grounded) {
+  if grounded == 1 {
+    return 75
+  }
+  return 0
+}

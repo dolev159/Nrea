@@ -1,0 +1,6 @@
+fn unlock_gate(score) {
+  if score >= 40 {
+    return 1
+  }
+  return 0
+}

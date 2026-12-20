@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <DebugType>portable</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <RootNamespace>QuoteDesk</RootNamespace>
+    <DefaultItemExcludes>$(DefaultItemExcludes);dist/**;bin/**;obj/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="dist/**" />
+    <None Remove="dist/**" />
+    <Content Remove="dist/**" />
+  </ItemGroup>
+</Project>

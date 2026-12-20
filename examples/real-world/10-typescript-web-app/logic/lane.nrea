@@ -1,0 +1,6 @@
+fn is_done(code) {
+  if code == 2 {
+    return 1
+  }
+  return 0
+}

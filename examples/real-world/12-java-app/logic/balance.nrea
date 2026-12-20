@@ -1,0 +1,6 @@
+fn solvent(delta) {
+  if delta >= 0 {
+    return 1
+  }
+  return 0
+}

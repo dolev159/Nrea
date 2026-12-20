@@ -1,0 +1,16 @@
+{
+  "name": "harbor-notes",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "main": "main.js",
+  "description": "Original Electron notes app for the NREA real-world lab",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "typescript": "5.6.3"
+  }
+}
