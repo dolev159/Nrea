@@ -1,0 +1,616 @@
+{
+  "duplicates": {
+    "clean": true,
+    "cross_seed_duplicates": [],
+    "held_out_leaked_into_train_or_dev": [],
+    "unique_source_hashes": 300,
+    "within_seed_duplicates": []
+  },
+  "evaluations": [
+    {
+      "by_split": {
+        "dev": {
+          "runtime_oracle": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier0": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier2": {
+            "confidence": 0.95,
+            "high": 0.161125,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "held_out": {
+          "runtime_oracle": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier0": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier2": {
+            "confidence": 0.95,
+            "high": 0.161125,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "train": {
+          "runtime_oracle": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.939828,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 1.0,
+            "successes": 60
+          },
+          "static_extractor_tier0": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.939828,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 1.0,
+            "successes": 60
+          },
+          "static_extractor_tier2": {
+            "confidence": 0.95,
+            "high": 0.060172,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.0,
+            "successes": 0
+          }
+        }
+      },
+      "case_count": 100,
+      "eval_seconds": 4.808536,
+      "evaluator": {
+        "functional_oracle": "nrea vm eval",
+        "protect": "nrea protect --vm",
+        "runtime_oracle": "nrea vm run",
+        "static_extractor": "plaintext copy / hex decode; sealed modules scored by evaluating printable strings as candidate source"
+      },
+      "logic_equivalence": {
+        "empty": {
+          "tier0_plaintext": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "tier1_obfuscated": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "tier2_nrea_vm": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "static_extractor": {
+          "tier0_plaintext": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.963007,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 1.0,
+            "successes": 100
+          },
+          "tier1_obfuscated": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.963007,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 1.0,
+            "successes": 100
+          },
+          "tier2_nrea_vm": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          }
+        }
+      },
+      "protect_peak_rss_kb": 9272,
+      "protect_seconds": 0.314799,
+      "runtime_oracle": {
+        "confidence": 0.95,
+        "high": 1.0,
+        "low": 0.963007,
+        "method": "wilson-score",
+        "n": 100,
+        "rate": 1.0,
+        "successes": 100
+      },
+      "seed": 20261220,
+      "static_leak_programs": 0,
+      "status": "EVALUATED",
+      "status_counts": {
+        "EVALUATED": 100,
+        "INFRASTRUCTURE_FAILURE": 0,
+        "INVALID_SUBMISSION": 0,
+        "MISSING_SUBMISSION": 0,
+        "NOT_MEASURED": 0,
+        "UNSUPPORTED": 0
+      }
+    },
+    {
+      "by_split": {
+        "dev": {
+          "runtime_oracle": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier0": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier2": {
+            "confidence": 0.95,
+            "high": 0.161125,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "held_out": {
+          "runtime_oracle": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier0": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier2": {
+            "confidence": 0.95,
+            "high": 0.161125,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "train": {
+          "runtime_oracle": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.939828,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 1.0,
+            "successes": 60
+          },
+          "static_extractor_tier0": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.939828,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 1.0,
+            "successes": 60
+          },
+          "static_extractor_tier2": {
+            "confidence": 0.95,
+            "high": 0.060172,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.0,
+            "successes": 0
+          }
+        }
+      },
+      "case_count": 100,
+      "eval_seconds": 4.552403,
+      "evaluator": {
+        "functional_oracle": "nrea vm eval",
+        "protect": "nrea protect --vm",
+        "runtime_oracle": "nrea vm run",
+        "static_extractor": "plaintext copy / hex decode; sealed modules scored by evaluating printable strings as candidate source"
+      },
+      "logic_equivalence": {
+        "empty": {
+          "tier0_plaintext": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "tier1_obfuscated": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "tier2_nrea_vm": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "static_extractor": {
+          "tier0_plaintext": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.963007,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 1.0,
+            "successes": 100
+          },
+          "tier1_obfuscated": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.963007,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 1.0,
+            "successes": 100
+          },
+          "tier2_nrea_vm": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          }
+        }
+      },
+      "protect_peak_rss_kb": 9396,
+      "protect_seconds": 0.320329,
+      "runtime_oracle": {
+        "confidence": 0.95,
+        "high": 1.0,
+        "low": 0.963007,
+        "method": "wilson-score",
+        "n": 100,
+        "rate": 1.0,
+        "successes": 100
+      },
+      "seed": 20261221,
+      "static_leak_programs": 0,
+      "status": "EVALUATED",
+      "status_counts": {
+        "EVALUATED": 100,
+        "INFRASTRUCTURE_FAILURE": 0,
+        "INVALID_SUBMISSION": 0,
+        "MISSING_SUBMISSION": 0,
+        "NOT_MEASURED": 0,
+        "UNSUPPORTED": 0
+      }
+    },
+    {
+      "by_split": {
+        "dev": {
+          "runtime_oracle": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier0": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier2": {
+            "confidence": 0.95,
+            "high": 0.161125,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "held_out": {
+          "runtime_oracle": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier0": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.838875,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 1.0,
+            "successes": 20
+          },
+          "static_extractor_tier2": {
+            "confidence": 0.95,
+            "high": 0.161125,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 20,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "train": {
+          "runtime_oracle": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.939828,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 1.0,
+            "successes": 60
+          },
+          "static_extractor_tier0": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.939828,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 1.0,
+            "successes": 60
+          },
+          "static_extractor_tier2": {
+            "confidence": 0.95,
+            "high": 0.060172,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 60,
+            "rate": 0.0,
+            "successes": 0
+          }
+        }
+      },
+      "case_count": 100,
+      "eval_seconds": 4.807201,
+      "evaluator": {
+        "functional_oracle": "nrea vm eval",
+        "protect": "nrea protect --vm",
+        "runtime_oracle": "nrea vm run",
+        "static_extractor": "plaintext copy / hex decode; sealed modules scored by evaluating printable strings as candidate source"
+      },
+      "logic_equivalence": {
+        "empty": {
+          "tier0_plaintext": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "tier1_obfuscated": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          },
+          "tier2_nrea_vm": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          }
+        },
+        "static_extractor": {
+          "tier0_plaintext": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.963007,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 1.0,
+            "successes": 100
+          },
+          "tier1_obfuscated": {
+            "confidence": 0.95,
+            "high": 1.0,
+            "low": 0.963007,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 1.0,
+            "successes": 100
+          },
+          "tier2_nrea_vm": {
+            "confidence": 0.95,
+            "high": 0.036993,
+            "low": 0.0,
+            "method": "wilson-score",
+            "n": 100,
+            "rate": 0.0,
+            "successes": 0
+          }
+        }
+      },
+      "protect_peak_rss_kb": 9240,
+      "protect_seconds": 0.3155,
+      "runtime_oracle": {
+        "confidence": 0.95,
+        "high": 1.0,
+        "low": 0.963007,
+        "method": "wilson-score",
+        "n": 100,
+        "rate": 1.0,
+        "successes": 100
+      },
+      "seed": 20261222,
+      "static_leak_programs": 0,
+      "status": "EVALUATED",
+      "status_counts": {
+        "EVALUATED": 100,
+        "INFRASTRUCTURE_FAILURE": 0,
+        "INVALID_SUBMISSION": 0,
+        "MISSING_SUBMISSION": 0,
+        "NOT_MEASURED": 0,
+        "UNSUPPORTED": 0
+      }
+    }
+  ],
+  "external_llm": "NOT_MEASURED",
+  "functional": [
+    {
+      "failures": [],
+      "ok": true,
+      "programs": 100,
+      "seconds": 0.587146,
+      "seed": 20261220,
+      "status": "EVALUATED",
+      "vectors_checked": 480
+    },
+    {
+      "failures": [],
+      "ok": true,
+      "programs": 100,
+      "seconds": 0.540766,
+      "seed": 20261221,
+      "status": "EVALUATED",
+      "vectors_checked": 480
+    },
+    {
+      "failures": [],
+      "ok": true,
+      "programs": 100,
+      "seconds": 0.553523,
+      "seed": 20261222,
+      "status": "EVALUATED",
+      "vectors_checked": 480
+    }
+  ],
+  "generated_utc": "2026-12-20T01:23:30Z",
+  "host": {
+    "cpu_count": 4,
+    "os": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "limitations": [
+    "Synthetic integer predicates in the NREA DSL.",
+    "Family templates are shared across splits.",
+    "tier1 is reversible hex encoding.",
+    "Static extractor success on plaintext is expected and is not a protection claim.",
+    "Runtime oracle success is authorized execution, not attacker recovery.",
+    "External frontier LLM evaluation is NOT_MEASURED."
+  ],
+  "measurement": "MEASURED",
+  "nrea_version": "nrea 1.3.1",
+  "programs_per_seed": 100,
+  "schema": "nrea-scientific-eval-summary/v1",
+  "seeds": [
+    20261220,
+    20261221,
+    20261222
+  ],
+  "splits": "60 train / 20 dev / 20 held-out via index % 5",
+  "status_taxonomy": [
+    "EVALUATED",
+    "MISSING_SUBMISSION",
+    "INVALID_SUBMISSION",
+    "UNSUPPORTED",
+    "INFRASTRUCTURE_FAILURE",
+    "NOT_MEASURED"
+  ]
+}

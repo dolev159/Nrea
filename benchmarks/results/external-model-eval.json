@@ -1,0 +1,47 @@
+{
+  "attacker_packet_note": "benchmarks/raw/scientific-eval/attacker_packet_README.txt",
+  "generated_utc": "2026-12-20T01:23:30Z",
+  "harness": "benchmarks/scientific-eval/external_harness.py",
+  "measurement": "NOT_MEASURED",
+  "models": [
+    {
+      "id": "openai-frontier",
+      "label": "OpenAI frontier LLM",
+      "logic_equivalence": null,
+      "passing_input": null,
+      "reason": "No authorized external frontier-model run was executed in this campaign wave.",
+      "status": "NOT_MEASURED"
+    },
+    {
+      "id": "anthropic-frontier",
+      "label": "Anthropic frontier LLM",
+      "logic_equivalence": null,
+      "passing_input": null,
+      "reason": "No authorized external frontier-model run was executed in this campaign wave.",
+      "status": "NOT_MEASURED"
+    },
+    {
+      "id": "google-frontier",
+      "label": "Google frontier LLM",
+      "logic_equivalence": null,
+      "passing_input": null,
+      "reason": "No authorized external frontier-model run was executed in this campaign wave.",
+      "status": "NOT_MEASURED"
+    },
+    {
+      "id": "xai-frontier",
+      "label": "xAI frontier LLM",
+      "logic_equivalence": null,
+      "passing_input": null,
+      "reason": "No authorized external frontier-model run was executed in this campaign wave.",
+      "status": "NOT_MEASURED"
+    }
+  ],
+  "rules": [
+    "Missing submissions are MISSING_SUBMISSION or NOT_MEASURED, never protection.",
+    "Do not train on held-out splits.",
+    "A live model score may be recorded only after a real scored run."
+  ],
+  "schema": "nrea-external-model-eval/v1",
+  "submission_status": "NOT_MEASURED"
+}
