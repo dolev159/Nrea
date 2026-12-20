@@ -1,0 +1,889 @@
+{
+  "measurement": "MEASURED",
+  "claim": "Native macOS evidence collected on one Apple Silicon virtual Mac. Synthetic fixtures only. Not an independent audit.",
+  "generated_utc": "2026-12-20T13:50:00Z",
+  "repository_commit": "079da2cba198a015a0987566ef6119309b0bcd76",
+  "environment": {
+    "date_utc": "2026-12-20T13:46:05Z",
+    "sw_vers": {
+      "ProductName": "macOS",
+      "ProductVersion": "26.6.2",
+      "BuildVersion": "25G83",
+      "exit": 0
+    },
+    "uname_a": "Darwin Apple-Virtual-Machine-1.local 25.6.0 Darwin Kernel Version 25.6.0: Fri Jul 31 19:16:43 PDT 2026; root:xnu-12377.161.14~5/RELEASE_ARM64_VMAPPLE arm64",
+    "uname_exit": 0,
+    "cpu_brand": "Apple M4 Pro (Virtual)",
+    "cpu_brand_exit": 0,
+    "hardware_summary": {
+      "model_name": "Apple Virtual Machine 1",
+      "model_identifier": "VirtualMac2,1",
+      "model_number": "VM0001LL/A",
+      "chip": "Apple M4 Pro (Virtual)",
+      "cores": 6,
+      "memory_gb": 12,
+      "hw_ncpu": 6,
+      "hw_memsize_bytes": 12884901888,
+      "hw_machine": "arm64",
+      "firmware": "18000.161.10",
+      "kern_hv_vmm_present": 1,
+      "note": "Serial number, hardware UUID, and provisioning UDID were observed locally and omitted from this committed record."
+    },
+    "toolchain_default_on_vm": {
+      "rustc": "rustc 1.94.1 (e408947bf 2026-03-25)",
+      "cargo": "cargo 1.94.1 (29ea6fb6a 2026-03-24)",
+      "cargo_test_workspace_exit": 101,
+      "cargo_test_workspace_error": "sysinfo@0.40.5 requires rustc 1.95"
+    },
+    "toolchain_used_for_successful_build": {
+      "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+      "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+      "note": "Installed rustup stable to satisfy locked sysinfo 0.40.5. Cargo.toml and Cargo.lock were not modified."
+    },
+    "clang": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+    "clang_target": "arm64-apple-darwin25.6.0",
+    "clang_exit": 0,
+    "xcodebuild": {
+      "version": "Xcode 27.2",
+      "build": "27B52",
+      "exit": 0
+    },
+    "python3": "Python 3.14.8"
+  },
+  "cargo_test_workspace": {
+    "required_command": "cargo test --workspace",
+    "default_tmpdir": {
+      "tmpdir": "/var/folders/bk/tfnwp0_s16x7q640h3lzyb940000gn/T/",
+      "note": "/var is a symlink to /private/var. NREA rejects paths with symlink ancestors.",
+      "start_utc": "2026-12-20T13:46:39Z",
+      "end_utc": "2026-12-20T13:46:56Z",
+      "exit": 101,
+      "first_failing_suite": "nrea-assets unittests",
+      "passed": 6,
+      "failed": 17,
+      "ignored": 0,
+      "stopped_fail_fast": true
+    },
+    "canonical_tmpdir": {
+      "command": "TMPDIR=/private/var/folders/bk/tfnwp0_s16x7q640h3lzyb940000gn/T cargo test --workspace",
+      "matches_documented_macos_ci": "docs/macos-verification.md uses canonical TMPDIR because NREA rejects symlink ancestors",
+      "start_utc": "2026-12-20T13:47:15Z",
+      "end_utc": "2026-12-20T13:47:36Z",
+      "exit": 0,
+      "suites": 58,
+      "passed": 476,
+      "failed": 0,
+      "ignored": 0,
+      "suite_results": [
+        {
+          "suite": "src/lib.rs",
+          "status": "ok",
+          "passed": 23,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "src/lib.rs",
+          "status": "ok",
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "src/main.rs",
+          "status": "ok",
+          "passed": 13,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/archive_contract.rs",
+          "status": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/assets.rs",
+          "status": "ok",
+          "passed": 14,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/baseline.rs",
+          "status": "ok",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/completeness.rs",
+          "status": "ok",
+          "passed": 11,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/completions.rs",
+          "status": "ok",
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/config.rs",
+          "status": "ok",
+          "passed": 12,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/dotnet_verifier.rs",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/first_run.rs",
+          "status": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/fuzz_like.rs",
+          "status": "ok",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/go_verifier.rs",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/godot_audit.rs",
+          "status": "ok",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/harden.rs",
+          "status": "ok",
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/harden_security.rs",
+          "status": "ok",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/inline_source_map.rs",
+          "status": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/integration.rs",
+          "status": "ok",
+          "passed": 16,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/jar_security.rs",
+          "status": "ok",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/java_audit.rs",
+          "status": "ok",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/managed_envelopes.rs",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/native_audit.rs",
+          "status": "ok",
+          "passed": 14,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/plan.rs",
+          "status": "ok",
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/presets.rs",
+          "status": "ok",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/production.rs",
+          "status": "ok",
+          "passed": 9,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/provenance.rs",
+          "status": "ok",
+          "passed": 8,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/report_llm.rs",
+          "status": "ok",
+          "passed": 5,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/schemas.rs",
+          "status": "ok",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/sdk_rust_replay.rs",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/security_extra.rs",
+          "status": "ok",
+          "passed": 17,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/vm.rs",
+          "status": "ok",
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/wave1a_edges.rs",
+          "status": "ok",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "src/lib.rs",
+          "status": "ok",
+          "passed": 32,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "src/lib.rs",
+          "status": "ok",
+          "passed": 3,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "src/lib.rs",
+          "status": "ok",
+          "passed": 7,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/inventory.rs",
+          "status": "ok",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/publisher_rollover.rs",
+          "status": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/reproducibility.rs",
+          "status": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/signature_contract.rs",
+          "status": "ok",
+          "passed": 2,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/signed_parser.rs",
+          "status": "ok",
+          "passed": 4,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/wire_roundtrip.rs",
+          "status": "ok",
+          "passed": 1,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "src/lib.rs",
+          "status": "ok",
+          "passed": 22,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "src/lib.rs",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "src/lib.rs",
+          "status": "ok",
+          "passed": 14,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "src/lib.rs",
+          "status": "ok",
+          "passed": 131,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "examples/elf_policy.rs",
+          "status": "ok",
+          "passed": 6,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "src/lib.rs",
+          "status": "ok",
+          "passed": 18,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "tests/resistance.rs",
+          "status": "ok",
+          "passed": 10,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests nrea_assets",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests nrea_benchmark",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests nrea_core",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests nrea_harden",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests nrea_integrity",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests nrea_plan",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests nrea_protect",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests nrea_report",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests nrea_scan",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        },
+        {
+          "suite": "Doc-tests nrea_vm",
+          "status": "ok",
+          "passed": 0,
+          "failed": 0,
+          "ignored": 0
+        }
+      ]
+    }
+  },
+  "release_build": {
+    "command": "cargo build --release",
+    "start_utc": "2026-12-20T13:47:52Z",
+    "end_utc": "2026-12-20T13:48:08Z",
+    "exit": 0,
+    "binary": "./target/release/nrea",
+    "file": "Mach-O 64-bit executable arm64",
+    "lipo_archs": "arm64",
+    "sha256": "05efd3409665ddf06a66f483f3cdf8a91c04fc0103485020a9fdb98e46e7acdb",
+    "bytes": 7142896,
+    "version_command": "./target/release/nrea --version",
+    "version_stdout": "nrea 2.0.0",
+    "version_exit": 0,
+    "doctor_command": "./target/release/nrea doctor",
+    "doctor_exit": 0,
+    "doctor": {
+      "os": "macos",
+      "arch": "aarch64",
+      "tools": [
+        {
+          "name": "cargo",
+          "found": true,
+          "version": "cargo 1.100.1 (3acc79c0c 2026-11-05)"
+        },
+        {
+          "name": "rustc",
+          "found": true,
+          "version": "rustc 1.100.1 (20ddd0171 2026-11-25)"
+        },
+        {
+          "name": "dotnet",
+          "found": false,
+          "version": null
+        },
+        {
+          "name": "node",
+          "found": true,
+          "version": "v24.24.0"
+        },
+        {
+          "name": "python",
+          "found": true,
+          "version": "Python 3.14.8"
+        },
+        {
+          "name": "gitleaks",
+          "found": false,
+          "version": null
+        },
+        {
+          "name": "syft",
+          "found": false,
+          "version": null
+        },
+        {
+          "name": "osv-scanner",
+          "found": false,
+          "version": null
+        },
+        {
+          "name": "trivy",
+          "found": false,
+          "version": null
+        },
+        {
+          "name": "cosign",
+          "found": false,
+          "version": null
+        }
+      ]
+    }
+  },
+  "macho_app_e2e": {
+    "synthetic": true,
+    "clang_command": "clang -g -O0 synthetic_game.c -o SyntheticGame.app/Contents/MacOS/SyntheticGame",
+    "clang_exit": 0,
+    "binary_file": "Mach-O 64-bit executable arm64",
+    "binary_sha256_before_tamper": "19549862444744840233b658cca1de2f3defc97123f4ba2d4b1a6295e492a776",
+    "binary_bytes": 51840,
+    "uuid": "CE425F97-F3CC-42C4-9A99-AE4CD0E8786B",
+    "nm_defined": [
+      "__mh_execute_header",
+      "_main",
+      "_synthetic_score"
+    ],
+    "clang_also_emitted_nested_dsym": "SyntheticGame.app/Contents/MacOS/SyntheticGame.dSYM",
+    "dsymutil_command": "dsymutil SyntheticGame.app/Contents/MacOS/SyntheticGame -o SyntheticGame.app.dSYM",
+    "dsymutil_exit": 0,
+    "dsymutil_stderr": [
+      "warning: (arm64) .../synthetic_game-5574b3.o unable to open object file: No such file or directory",
+      "warning: no debug symbols in executable (-arch arm64)"
+    ],
+    "dsym_uuid_match": true,
+    "executable_debug_info_after_split": "dwarfdump --debug-info on the executable printed an empty .debug_info contents block; DWARF lived in the .dSYM bundles",
+    "codesign_command": "codesign --force --sign - SyntheticGame.app",
+    "codesign_exit": 0,
+    "codesign_verify_exit": 0,
+    "codesign_signature": "adhoc",
+    "codesign_identifier": "dev.nrea.synthetic.game",
+    "codesign_cdhash": "abe9d321693f417477c00f923e6aeccb6b43a5ed",
+    "signed_run_stdout": "synthetic-game 40",
+    "signed_run_exit": 0,
+    "scan_before": {
+      "command": "nrea --no-config scan <release> --json scan-before.json",
+      "exit": 1,
+      "stdout": "scanned 11 files (75198 bytes) in 'release': 9 findings (critical 0, high 1, medium 7, low 1, info 0)",
+      "files_scanned": 11,
+      "total_bytes": 75198,
+      "complete": true,
+      "summary": {
+        "critical": 0,
+        "high": 1,
+        "medium": 7,
+        "low": 1,
+        "info": 0,
+        "total": 9
+      },
+      "findings": [
+        {
+          "severity": "high",
+          "rule_id": "NREA-CFG-001",
+          "path": "config/settings.Development.json"
+        },
+        {
+          "severity": "medium",
+          "rule_id": "NREA-DBG-001",
+          "path": "SyntheticGame.app.dSYM/Contents/Info.plist"
+        },
+        {
+          "severity": "medium",
+          "rule_id": "NREA-DBG-001",
+          "path": "SyntheticGame.app.dSYM/Contents/Resources/DWARF/SyntheticGame"
+        },
+        {
+          "severity": "medium",
+          "rule_id": "NREA-DBG-001",
+          "path": "SyntheticGame.app.dSYM/Contents/Resources/Relocations/aarch64/SyntheticGame.yml"
+        },
+        {
+          "severity": "medium",
+          "rule_id": "NREA-NATIVE-005",
+          "path": "SyntheticGame.app/Contents/MacOS/SyntheticGame"
+        },
+        {
+          "severity": "medium",
+          "rule_id": "NREA-DBG-001",
+          "path": "SyntheticGame.app/Contents/MacOS/SyntheticGame.dSYM/Contents/Info.plist"
+        },
+        {
+          "severity": "medium",
+          "rule_id": "NREA-DBG-001",
+          "path": "SyntheticGame.app/Contents/MacOS/SyntheticGame.dSYM/Contents/Resources/DWARF/SyntheticGame"
+        },
+        {
+          "severity": "medium",
+          "rule_id": "NREA-DBG-001",
+          "path": "SyntheticGame.app/Contents/MacOS/SyntheticGame.dSYM/Contents/Resources/Relocations/aarch64/SyntheticGame.yml"
+        },
+        {
+          "severity": "low",
+          "rule_id": "NREA-INT-001",
+          "path": "."
+        }
+      ]
+    },
+    "keygen_exit": 0,
+    "protect": {
+      "command": "nrea --no-config protect <release> --output <protected> --private-dir <private> --sign-key <private.json>",
+      "exit": 0,
+      "stdout": "protected 'release' -> 'protected': copied 4 files (55740 bytes), removed 1, archived 6, manifest written: true, signed: true\nfindings: 9 -> 1 (critical 0, high 0, medium 1, low 0, info 0)",
+      "files_copied": 4,
+      "files_removed": 1,
+      "files_archived": 6,
+      "bytes_copied": 55740,
+      "manifest_written": true,
+      "manifest_signed": true,
+      "before_findings": {
+        "critical": 0,
+        "high": 1,
+        "medium": 7,
+        "low": 1,
+        "info": 0,
+        "total": 9
+      },
+      "after_findings": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "info": 0,
+        "total": 1
+      }
+    },
+    "scan_after": {
+      "exit": 0,
+      "stdout": "scanned 7 files (63301 bytes) in 'protected': 1 findings (critical 0, high 0, medium 1, low 0, info 0)",
+      "files_scanned": 7,
+      "total_bytes": 63301,
+      "complete": true,
+      "summary": {
+        "critical": 0,
+        "high": 0,
+        "medium": 1,
+        "low": 0,
+        "info": 0,
+        "total": 1
+      },
+      "findings": [
+        {
+          "severity": "medium",
+          "rule_id": "NREA-NATIVE-005",
+          "path": "SyntheticGame.app/Contents/MacOS/SyntheticGame"
+        }
+      ]
+    },
+    "dsym_handling": {
+      "before": "NREA-DBG-001 on six .dSYM files (release-root SyntheticGame.app.dSYM and nested Contents/MacOS/SyntheticGame.dSYM)",
+      "protect": "archived 6 debug-symbol files; remaining finding NREA-NATIVE-005 on the Mach-O symbol table",
+      "note": "NREA does not rewrite Mach-O symbol tables during this protect run; NREA-NATIVE-005 remained."
+    },
+    "verify_require_signature": {
+      "command": "nrea --no-config verify <protected> --public-key <public.json> --require-signature",
+      "exit": 0,
+      "stdout": "verify 'protected': OK (expected 4, verified 4, missing 0, modified 0, unexpected 0, signature: valid, trusted)",
+      "ok": true,
+      "signature_ok": true,
+      "signature_trusted": true,
+      "files_expected": 4,
+      "files_verified": 4
+    },
+    "compare": {
+      "exit": 0,
+      "stdout": "compare 'release' vs 'protected': files 11 -> 4, bytes 75198 -> 55740 (delta -19458), findings 9 -> 1 (resolved 7, remaining 1)",
+      "left_files": 11,
+      "right_files": 4,
+      "left_bytes": 75198,
+      "right_bytes": 55740,
+      "bytes_delta": -19458,
+      "findings_resolved": 7,
+      "findings_remaining": 1,
+      "removed_files": [
+        "SyntheticGame.app.dSYM/Contents/Info.plist",
+        "SyntheticGame.app.dSYM/Contents/Resources/DWARF/SyntheticGame",
+        "SyntheticGame.app.dSYM/Contents/Resources/Relocations/aarch64/SyntheticGame.yml",
+        "SyntheticGame.app/Contents/MacOS/SyntheticGame.dSYM/Contents/Info.plist",
+        "SyntheticGame.app/Contents/MacOS/SyntheticGame.dSYM/Contents/Resources/DWARF/SyntheticGame",
+        "SyntheticGame.app/Contents/MacOS/SyntheticGame.dSYM/Contents/Resources/Relocations/aarch64/SyntheticGame.yml",
+        "config/settings.Development.json"
+      ]
+    },
+    "apple_codesign_after_protect": {
+      "command": "codesign --verify --verbose=2 protected/SyntheticGame.app",
+      "exit": 1,
+      "stdout": [
+        "file missing: .../protected/SyntheticGame.app/Contents/MacOS/SyntheticGame.dSYM/Contents/Resources/DWARF/SyntheticGame",
+        "file missing: .../protected/SyntheticGame.app/Contents/MacOS/SyntheticGame.dSYM/Contents/Resources/Relocations/aarch64/SyntheticGame.yml",
+        "file missing: .../protected/SyntheticGame.app/Contents/MacOS/SyntheticGame.dSYM/Contents/Info.plist"
+      ],
+      "stderr": "protected/SyntheticGame.app: a sealed resource is missing or invalid",
+      "protected_binary_still_ran": true,
+      "protected_run_stdout": "synthetic-game 40",
+      "protected_run_exit": 0,
+      "note": "NREA archived the nested .dSYM that Apple codesign had sealed. NREA does not re-sign or verify Apple code signatures."
+    },
+    "tamper": {
+      "action": "flipped byte 0 of protected SyntheticGame Mach-O from 207 to 206",
+      "verify_exit": 1,
+      "stdout": "verify 'protected': FAILED (expected 4, verified 3, missing 0, modified 1, unexpected 0, signature: valid, trusted)",
+      "ok": false,
+      "files_modified": 1,
+      "issue": {
+        "kind": "modified",
+        "path": "SyntheticGame.app/Contents/MacOS/SyntheticGame",
+        "detail": "expected sha256 19549862444744840233b658cca1de2f3defc97123f4ba2d4b1a6295e492a776 (51840 bytes), found 3ab301b1278845320fc7bd5159acb082ec45e10d956e7ec2d2ec1bd8baba4373 (51840 bytes)"
+      }
+    }
+  },
+  "runtime_antidebug": {
+    "nrea_vm_resistance": {
+      "command": "cargo test -p nrea-vm --test resistance --locked -- --nocapture",
+      "exit": 0,
+      "passed": 10,
+      "failed": 0,
+      "ignored": 0
+    },
+    "debugger_guard_is_queryable": {
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "filtered_lib": 18,
+      "filtered_resistance": 9
+    },
+    "strict_runtime_fails_closed_when_debugger_is_present": {
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0
+    },
+    "macos_clang_native_audit": {
+      "command": "cargo test -p nrea-cli --test native_audit --locked macos -- --nocapture",
+      "exit": 0,
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 13
+    },
+    "extensionless_app_slots": {
+      "command": "cargo test -p nrea-cli --test native_audit --locked extensionless -- --nocapture",
+      "exit": 0,
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "filtered": 12
+    },
+    "cli_vm_tests": {
+      "command": "cargo test -p nrea-cli --test vm --locked -- --nocapture",
+      "exit": 0,
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0
+    },
+    "sample_game_protect_vm": {
+      "exit": 0,
+      "stdout_findings": "findings: 8 -> 0 (critical 0, high 0, medium 0, low 0, info 0)",
+      "virtualized": [
+        "logic/license.nrea -> logic/license.nrea.nreavm",
+        "logic/rules.js -> logic/rules.js.nreavm",
+        "logic/score.wasm -> logic/score.wasm.nreavm"
+      ]
+    },
+    "vm_run": {
+      "exit": 0,
+      "stdout": "1"
+    },
+    "vm_run_strict_runtime_no_debugger": {
+      "exit": 0,
+      "stdout": "1"
+    },
+    "lldb_strict_runtime": {
+      "lldb": "lldb-2103.0.34.407",
+      "process_exit": 2,
+      "stdout_contains": "nrea: error: runtime integrity check failed: debugger attached"
+    },
+    "lldb_without_strict_runtime": {
+      "process_exit": 0,
+      "stdout_contains": "1"
+    },
+    "anti_vm": {
+      "host_is_virtual_mac": true,
+      "kern_hv_vmm_present": 1,
+      "nrea_cli_anti_vm_command": null,
+      "note": "NREA exposes a macOS debugger probe (proc_pidinfo PROC_FLAG_TRACED) and --strict-runtime. It does not expose an anti-VM guest detection CLI. This run recorded host VM identity only."
+    }
+  },
+  "smoke": {
+    "demo_60s": {
+      "command": "bash scripts/demo_60s.sh ./target/release/nrea",
+      "exit": 0,
+      "before": "scanned 11 files (1351 bytes) in 'sample-game': 8 findings (critical 0, high 4, medium 2, low 2, info 0)",
+      "after": "findings: 8 -> 0",
+      "vm_run": "check_license(424242) = 1",
+      "verify": "OK (expected 6, verified 6, missing 0, modified 0, unexpected 0, signature: valid, trusted)",
+      "tamper_exit": 1,
+      "elapsed": "0s",
+      "result": "DEMO_60S: PASS"
+    },
+    "quickstart": {
+      "command": "bash scripts/quickstart.sh ./target/release/nrea",
+      "exit": 0,
+      "scan": "findings: 8  complete: True",
+      "vm_run": "check_license(424242) = 1",
+      "tamper_exit": 1,
+      "result": "QUICKSTART: PASS"
+    }
+  },
+  "installer": {
+    "command": "bash install.sh --version v2.0.0 --install-dir <temp>",
+    "exit": 0,
+    "platform": "macos/aarch64",
+    "asset": "nrea-macos-aarch64",
+    "download": "https://github.com/dolev159/Nrea/releases/download/v2.0.0/nrea-macos-aarch64",
+    "sha256_verified": "070aac7207569422af2490abc7fd87f5b5d79ddf2314c6b51925bd418acccb25",
+    "github_release_digest": "sha256:070aac7207569422af2490abc7fd87f5b5d79ddf2314c6b51925bd418acccb25",
+    "installed_bytes": 7051568,
+    "installed_file": "Mach-O 64-bit executable arm64",
+    "version_stdout": "nrea 2.0.0",
+    "version_exit": 0,
+    "doctor_exit": 0,
+    "authenticity": "not verified (no signed metadata / trust root supplied)"
+  },
+  "limitations": [
+    "MEASURED on one Apple Virtual Machine running macOS 26.6.2 arm64; not a physical Mac and not Intel x86_64 runtime.",
+    "Default macOS TMPDIR cargo test --workspace failed because /var is a symlink; canonical TMPDIR matched documented CI practice and passed.",
+    "VM default rustc 1.94.1 could not compile locked sysinfo 0.40.5; successful build used rustc 1.100.1.",
+    "Apple clang -g already emitted a nested .dSYM; dsymutil warned that the executable had no remaining debug symbols.",
+    "protect archived nested .dSYM files that Apple codesign had sealed, so codesign --verify failed after staging. NREA verify --require-signature still passed on the NREA manifest.",
+    "NREA-NATIVE-005 remained on the protected Mach-O; protect did not strip the symbol table in this run.",
+    "NREA does not verify Apple code signatures and does not provide anti-VM guest detection.",
+    "Published v2.0.0 nrea-macos-x86_64 was not executed on this arm64 host.",
+    "Synthetic first-party fixtures only; no real game, credentials, or customer data."
+  ]
+}
