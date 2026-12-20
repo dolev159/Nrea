@@ -7,7 +7,7 @@ and optional CLI `--version` / `doctor --json` output.
 
 Usage (from the repository root):
     python3 scripts/check-version-consistency.py
-    python3 scripts/check-version-consistency.py --tag v1.3.1 --binary ./target/release/nrea
+    python3 scripts/check-version-consistency.py --tag v2.0.0-rc.1 --binary ./target/release/nrea
     python3 scripts/check-version-consistency.py --release --tag "$GITHUB_REF_NAME"
 """
 from __future__ import annotations
@@ -26,22 +26,31 @@ except ImportError:  # pragma: no cover - Python < 3.11
     tomllib = None
 
 
-STABLE_TAG = re.compile(r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
-VERSION_NUM = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
-CHANGELOG_RELEASE = re.compile(r"^## \[((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))\]")
+VERSION_CORE = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+PRERELEASE = r"(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?"
+STABLE_TAG = re.compile(rf"^v{VERSION_CORE}$")
+RELEASE_TAG = re.compile(rf"^v{VERSION_CORE}{PRERELEASE}$")
+VERSION_NUM = re.compile(rf"^{VERSION_CORE}{PRERELEASE}$")
+CHANGELOG_RELEASE = re.compile(rf"^## \[({VERSION_CORE}{PRERELEASE})\]")
 README_LATEST = re.compile(
-    r"latest release,\s*\[`v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))`\]",
+    rf"latest release,\s*\[`v({VERSION_CORE})`\]",
     re.IGNORECASE,
 )
-README_CLI = re.compile(r"`nrea --version` prints `nrea ((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))`")
-README_DEFAULT = re.compile(
-    r"default to `v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))`"
+README_STABLE = re.compile(
+    rf"latest stable release(?: is)?,?\s*\[`v({VERSION_CORE})`\]",
+    re.IGNORECASE,
 )
+README_PRERELEASE = re.compile(
+    rf"(?:current )?prerelease(?: candidate)?(?: is)?,?\s*\[`v({VERSION_CORE}{PRERELEASE})`\]",
+    re.IGNORECASE,
+)
+README_CLI = re.compile(rf"`nrea --version` prints `nrea ({VERSION_CORE}{PRERELEASE})`")
+README_DEFAULT = re.compile(rf"default to `v({VERSION_CORE}{PRERELEASE})`")
 LOCK_PACKAGE = re.compile(r'^name = "([^"]+)"\nversion = "([^"]+)"', re.MULTILINE)
 SHELL_DEFAULT = re.compile(r'^DEFAULT_VERSION="(v[^"]+)"\s*$', re.MULTILINE)
 SHELL_VERSION = re.compile(r'^VERSION="(v[^"]+)"\s*$', re.MULTILINE)
 PS_VERSION = re.compile(r'\[string\]\$Version\s*=\s*"(v[^"]+)"')
-HELP_DEFAULT = re.compile(r"default:\s*(v[0-9]+\.[0-9]+\.[0-9]+)")
+HELP_DEFAULT = re.compile(rf"default:\s*(v{VERSION_CORE}{PRERELEASE})")
 
 
 class Checker:
@@ -99,7 +108,9 @@ def workspace_version(checker: Checker) -> str | None:
         or data.get("package", {}).get("version")
     )
     if not isinstance(version, str) or not VERSION_NUM.fullmatch(version):
-        checker.fail(f"Cargo.toml workspace version is missing or not MAJOR.MINOR.PATCH: {version!r}")
+        checker.fail(
+            f"Cargo.toml workspace version is missing or not MAJOR.MINOR.PATCH[-PRERELEASE]: {version!r}"
+        )
         return None
     members = data.get("workspace", {}).get("members") or []
     if not members:
@@ -200,7 +211,7 @@ def check_installers_and_verifiers(checker: Checker, tag: str) -> None:
 
     root_install = checker.read("install.sh")
     if root_install is not None:
-        hardcoded = re.findall(r"v[0-9]+\.[0-9]+\.[0-9]+", root_install)
+        hardcoded = re.findall(rf"v{VERSION_CORE}{PRERELEASE}", root_install)
         unexpected = [item for item in hardcoded if item != tag]
         if unexpected:
             checker.fail(
@@ -223,12 +234,23 @@ def check_changelog(checker: Checker, version: str) -> None:
     checker.expect("CHANGELOG.md top released entry", released, version)
 
 
+def is_prerelease(version: str) -> bool:
+    return "-" in version
+
+
 def check_readme(checker: Checker, version: str, tag: str) -> None:
     text = checker.read("README.md")
     if text is None:
         return
-    latest = first_match(README_LATEST, text)
-    checker.expect("README.md latest release reference", latest, version)
+    if is_prerelease(version):
+        stable = first_match(README_STABLE, text)
+        if stable is None:
+            checker.fail("README.md does not name the latest stable release")
+        prerelease = first_match(README_PRERELEASE, text)
+        checker.expect("README.md current prerelease reference", prerelease, version)
+    else:
+        latest = first_match(README_LATEST, text)
+        checker.expect("README.md latest release reference", latest, version)
     cli = first_match(README_CLI, text)
     checker.expect("README.md nrea --version reference", cli, version)
     default = first_match(README_DEFAULT, text)
@@ -263,12 +285,14 @@ def check_tag(checker: Checker, tag: str | None, expected_tag: str, required: bo
     if not tag:
         if required:
             checker.fail(
-                "release context requires a Git tag (pass --tag, set NREA_RELEASE_TAG, or run on refs/tags/vMAJOR.MINOR.PATCH)"
+                "release context requires a Git tag (pass --tag, set NREA_RELEASE_TAG, or run on refs/tags/vMAJOR.MINOR.PATCH[-PRERELEASE])"
             )
         return
     normalized = normalize_tag(tag)
-    if not STABLE_TAG.fullmatch(normalized):
-        checker.fail(f"Git tag {tag!r} is not a canonical stable vMAJOR.MINOR.PATCH tag")
+    if not RELEASE_TAG.fullmatch(normalized):
+        checker.fail(
+            f"Git tag {tag!r} is not a canonical vMAJOR.MINOR.PATCH or prerelease tag"
+        )
         return
     checker.expect("Git tag", normalized, expected_tag)
 
@@ -334,7 +358,7 @@ def detect_release_tag(explicit: str | None) -> str | None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--root", type=Path, default=None, help="repository root (default: parent of scripts/)")
-    parser.add_argument("--tag", default=None, help="Git tag to require, e.g. v1.3.1")
+    parser.add_argument("--tag", default=None, help="Git tag to require, e.g. v2.0.0-rc.1")
     parser.add_argument("--binary", type=Path, default=None, help="nrea binary whose --version and doctor output must match")
     parser.add_argument("--release", action="store_true", help="require a Git tag and treat this as a release invocation")
     parser.add_argument("--json", action="store_true", help="print a JSON report")

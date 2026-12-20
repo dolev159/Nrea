@@ -274,7 +274,7 @@ class WindowsInstallerLifecycle(unittest.TestCase):
         self.assertIn("-Offline", text)
         self.assertIn("does not prove publisher authenticity", text)
         root = (ROOT / "install.ps1").read_text(encoding="utf-8")
-        self.assertIn('[string]$Version = "v1.3.1"', root)
+        self.assertIn('[string]$Version = "v2.0.0-rc.1"', root)
         self.assertIn("MetadataPublicKey", root)
 
 

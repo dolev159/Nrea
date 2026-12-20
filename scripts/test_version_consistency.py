@@ -224,6 +224,51 @@ class VersionConsistencyTests(unittest.TestCase):
         result = self.run_checker()
         self.assert_rejected(result, "nrea-release-metadata.json")
 
+    def seed_prerelease(self) -> None:
+        write(
+            self.root / "Cargo.toml",
+            '[workspace]\nmembers = ["crates/nrea-cli"]\n\n[workspace.package]\nversion = "2.0.0-rc.1"\n',
+        )
+        write(
+            self.root / "crates/nrea-cli/Cargo.toml",
+            '[package]\nname = "nrea-cli"\nversion.workspace = true\n\n'
+            '[dependencies]\nnrea-core = { path = "../nrea-core", version = "2.0.0-rc.1" }\n',
+        )
+        write(
+            self.root / "Cargo.lock",
+            '[[package]]\nname = "nrea-cli"\nversion = "2.0.0-rc.1"\n\n'
+            '[[package]]\nname = "nrea-core"\nversion = "2.0.0-rc.1"\n',
+        )
+        write(self.root / "scripts/install.sh", 'DEFAULT_VERSION="v2.0.0-rc.1"\n# default: v2.0.0-rc.1\n')
+        write(self.root / "scripts/install.ps1", '[string]$Version = "v2.0.0-rc.1"\n')
+        write(self.root / "install.ps1", '[string]$Version = "v2.0.0-rc.1"\n')
+        write(self.root / "scripts/verify-release.sh", 'VERSION="v2.0.0-rc.1"\n# default: v2.0.0-rc.1;\n')
+        write(self.root / "scripts/verify-release.ps1", '[string]$Version = "v2.0.0-rc.1"\n')
+        write(self.root / "CHANGELOG.md", "# Changelog\n\n## [Unreleased]\n\n## [2.0.0-rc.1] - 2026-12-20\n")
+        write(
+            self.root / "README.md",
+            "[![Release](https://img.shields.io/github/v/release/dolev159/Nrea)](https://github.com/dolev159/Nrea/releases)\n"
+            "The latest stable release is [`v1.3.1`](https://github.com/dolev159/Nrea/releases/tag/v1.3.1).\n"
+            "The current prerelease candidate is [`v2.0.0-rc.1`](https://github.com/dolev159/Nrea/releases/tag/v2.0.0-rc.1).\n"
+            "The one-line installers and the release verifier default to `v2.0.0-rc.1`, and `nrea --version` prints `nrea 2.0.0-rc.1`.\n",
+        )
+
+    def test_prerelease_tree_passes(self) -> None:
+        self.seed_prerelease()
+        result = self.run_checker()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("PASSED (v2.0.0-rc.1)", result.stdout)
+
+    def test_prerelease_release_tag_passes(self) -> None:
+        self.seed_prerelease()
+        result = self.run_checker("--release", "--tag", "v2.0.0-rc.1")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_stable_tag_is_rejected_for_prerelease_workspace(self) -> None:
+        self.seed_prerelease()
+        result = self.run_checker("--release", "--tag", "v1.3.1")
+        self.assert_rejected(result, "Git tag")
+
 
 if __name__ == "__main__":
     unittest.main()
