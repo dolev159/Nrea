@@ -1684,7 +1684,12 @@ mod tests {
             .findings
             .iter()
             .any(|f| f.rule_id.starts_with("NREA-IOSTORE-")));
-        assert!(report.completeness.complete);
+        assert!(!report.completeness.complete);
+        assert!(report
+            .completeness
+            .skipped
+            .iter()
+            .any(|s| s.path == "resources.utoc"));
     }
 
     #[test]

@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "d97883d32c93db1ce9d8a1a015db56ec9b1d31895eeb91bacb72f204558f77bf",
+  "planner": {
+    "name": "nrea-plan",
+    "version": "1.3.1"
+  },
+  "source": {
+    "root_label": "release",
+    "report_schema_version": "1.0",
+    "report_profile": "standard",
+    "report_generated_utc": "2026-12-20T01:21:21Z"
+  },
+  "policy": {
+    "profile": "standard",
+    "description": "Balanced: staged removal/archival with nrea protect, hardening guidance, server-side isolation, manifest verification, and functional benchmark."
+  },
+  "platform": {
+    "selected": "generic",
+    "detected": "generic",
+    "source": "auto",
+    "signals": [
+      "no platform signals"
+    ]
+  },
+  "summary": {
+    "risk_level": "high",
+    "findings_total": 2,
+    "findings_by_severity": {
+      "critical": 0,
+      "high": 1,
+      "medium": 0,
+      "low": 1,
+      "info": 0,
+      "total": 2
+    },
+    "findings_by_rule": [
+      {
+        "rule_id": "NREA-INT-001",
+        "count": 1
+      },
+      {
+        "rule_id": "NREA-SRC-001",
+        "count": 1
+      }
+    ],
+    "actions_total": 4,
+    "actions_by_priority": {
+      "P0": 1,
+      "P1": 1,
+      "P2": 2,
+      "P3": 0
+    },
+    "actions_by_category": [
+      {
+        "category": "remove",
+        "count": 1
+      },
+      {
+        "category": "verify",
+        "count": 2
+      },
+      {
+        "category": "benchmark",
+        "count": 1
+      }
+    ],
+    "automated_actions": 4
+  },
+  "actions": [
+    {
+      "id": "ACT-60e240c2318a",
+      "priority": "P0",
+      "category": "remove",
+      "title": "Remove shipped source files from the release",
+      "targets": [
+        "src/main.c"
+      ],
+      "rule_ids": [
+        "NREA-SRC-001"
+      ],
+      "rationale": "Keep source in the private repository and ship only compiled/minified runtime artifacts. nrea protect removes source files from a staged copy; the original release directory is never modified.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-2415f36dff4a",
+      "priority": "P1",
+      "category": "verify",
+      "title": "Verify staged release manifest and signatures",
+      "targets": [
+        "nrea-manifest.json"
+      ],
+      "rule_ids": [],
+      "rationale": "Verify file hashes, missing/unexpected files, and signature trust on the staged output after protection. Supply a trusted --public-key to establish signature trust; validity alone is not trust.",
+      "command": "nrea verify <staged-dir>",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-2b4b4eb133b2",
+      "priority": "P2",
+      "category": "verify",
+      "title": "Generate and sign an integrity manifest",
+      "targets": [
+        "nrea-manifest.json"
+      ],
+      "rule_ids": [
+        "NREA-INT-001"
+      ],
+      "rationale": "No nrea-manifest.json was found at the release root. Stage the release with nrea protect to write a deterministic SHA-256 manifest; hardened policy signs it with Ed25519 and requires a trusted public key for verification.",
+      "command": "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    },
+    {
+      "id": "ACT-0643f0760cac",
+      "priority": "P2",
+      "category": "benchmark",
+      "title": "Measure functional compatibility and timing on the staged release",
+      "targets": [
+        "<staged-dir>"
+      ],
+      "rule_ids": [],
+      "rationale": "Run a functional smoke test (for example a --self-test entry point) and measure size and timing on the staged output before shipping. Hardening and obfuscation can break runtime behavior.",
+      "command": "nrea benchmark <staged-dir> --command \"<self-test-command>\" --json <benchmark.json>",
+      "snippet": null,
+      "reversible": true,
+      "automated_by_nrea": true
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "exposure-scan",
+      "name": "Built-in exposure scanner (nrea scan)",
+      "status": "supported",
+      "detail": "Produced the input findings. The planner only reads the scan report."
+    },
+    {
+      "id": "staged-protection",
+      "name": "Staged protection (nrea protect)",
+      "status": "supported",
+      "detail": "Copies runtime files to a new output, removes/archives exposure files, writes a deterministic SHA-256 manifest, and never modifies the source artifact."
+    },
+    {
+      "id": "executable-hardening-js",
+      "name": "JavaScript hardening (nrea harden js-terser / js-obfuscator)",
+      "status": "supported",
+      "detail": "Transforms JS runtime bundles in a staged copy using external Terser or javascript-obfuscator; requires the tool on PATH or --tool-dir. Raises reconstruction effort only."
+    },
+    {
+      "id": "executable-hardening-dotnet",
+      "name": ".NET hardening (nrea harden dotnet-obfuscar)",
+      "status": "supported",
+      "detail": "Transforms managed assemblies in a staged copy using external Obfuscar; requires Obfuscar on PATH or --tool-dir. Incompatible with single-file publish."
+    },
+    {
+      "id": "manifest-signing",
+      "name": "Deterministic manifest, Ed25519 signing, and verification",
+      "status": "supported",
+      "detail": "nrea protect writes and optionally signs nrea-manifest.json; nrea verify checks file hashes and signature validity, with trust only when a trusted public key is supplied."
+    },
+    {
+      "id": "functional-benchmark",
+      "name": "Functional compatibility and benchmark (nrea benchmark)",
+      "status": "supported",
+      "detail": "Runs a caller-provided smoke-test command and measures size, timing, and peak memory on the staged output."
+    },
+    {
+      "id": "asset-encryption-at-rest",
+      "name": "Asset encryption at rest and key rotation (nrea assets)",
+      "status": "supported",
+      "detail": "nrea assets keygen/encrypt/decrypt/rotate use AES-256-GCM chunked streaming, keyring decryption (--keyring, up to 64 keys), and copy-then-swap re-encryption without a plaintext temporary file; nrea assets manifest/verify cover asset integrity and optional Ed25519 signatures. At-rest protection only: decrypted client assets remain extractable at runtime, and rotation does not revoke the old key."
+    },
+    {
+      "id": "server-isolation",
+      "name": "Server-side isolation guidance",
+      "status": "supported",
+      "detail": "Reference demo and docs in fixtures/server-isolation-demo/ and docs/server-isolation.md; moving logic or secrets to a server is a product/architecture change not automated by NREA."
+    },
+    {
+      "id": "platform-auditing-generic",
+      "name": "Generic release directory auditing",
+      "status": "supported",
+      "detail": "Built-in generic release scanning and staged protection."
+    },
+    {
+      "id": "binary-and-archive-rewriting",
+      "name": "Native binary, fuse, DEX, and archive rewriting",
+      "status": "unsupported",
+      "detail": "NREA never rewrites native binaries, Electron fuse flags, DEX bytecode, or packaged archives (JAR/WAR/APK/IPA/ASAR/PAK/PCK/IoStore); rebuild/repackage them with the platform toolchain. Tauri bundles/configs and Unity IL2CPP metadata/players are audited read-only and not rewritten."
+    },
+    {
+      "id": "runtime-anti-tamper",
+      "name": "Runtime anti-debug, anti-tamper, or absolute client protection",
+      "status": "unsupported",
+      "detail": "NREA provides exposure reduction and tamper evidence only; client-side protection cannot make software impossible to analyze."
+    }
+  ],
+  "limitations": [
+    "This plan is advisory: nrea plan reads a scan report and never modifies, executes, or protects artifacts.",
+    "Actions marked automated_by_nrea require you to run the listed command; nrea plan executes no commands automatically.",
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior; keep secrets and authoritative business decisions server-side.",
+    "NREA does not rewrite native binaries, add packers, or virtualize code; stripping native debug symbols requires rebuilding with your compiler/linker.",
+    "External hardening adapters require the corresponding tool on PATH or --tool-dir; missing tools fail explicitly and are never reported as clean.",
+    "Server-side isolation is an architecture/product change; the plan only points to docs/server-isolation.md and the reference demo.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy."
+  ],
+  "next_commands": [
+    "nrea protect <release-dir> --output <staged-dir> --dry-run --profile standard",
+    "nrea protect <release-dir> --output <staged-dir> --profile standard",
+    "nrea verify <staged-dir>",
+    "nrea benchmark <staged-dir> --command \"<self-test-command>\" --json <benchmark.json>",
+    "nrea compare <release-dir> <staged-dir> --json <compare.json>"
+  ]
+}

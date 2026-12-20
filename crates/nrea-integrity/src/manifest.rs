@@ -28,7 +28,7 @@ pub(crate) fn manifest_semantic_issues(manifest: &Manifest) -> Vec<String> {
     let mut issues = Vec::new();
     if manifest.schema_version != MANIFEST_SCHEMA_VERSION {
         issues.push(format!(
-            "unsupported manifest schema_version {}",
+            "unsupported manifest schema_version {} (this verifier implements signed-manifest schema 1.0 only; older or newer versions are rejected fail-closed)",
             manifest.schema_version
         ));
     }
@@ -603,6 +603,22 @@ pub fn verify_directory(
                 }
             }
         }
+    }
+
+    issues.sort_by(|a, b| {
+        a.kind
+            .cmp(&b.kind)
+            .then_with(|| a.path.cmp(&b.path))
+            .then_with(|| a.detail.cmp(&b.detail))
+    });
+    notes.sort();
+    notes.dedup();
+    if manifest_present && manifest_ok {
+        notes.push(
+            "Verified with signed-manifest schema 1.0 inventory rules: every listed path is checked, missing/modified/unexpected files fail closed, and unsupported schema versions are rejected.".into(),
+        );
+        notes.sort();
+        notes.dedup();
     }
 
     let sig_failure = signature_ok == Some(false)

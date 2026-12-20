@@ -1,0 +1,62 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "1.3.1"
+  },
+  "generated_utc": "2026-12-20T01:21:21Z",
+  "source_label": "release",
+  "output_label": "staged",
+  "profile": "standard",
+  "dry_run": false,
+  "actions": [
+    {
+      "id": "remove:src/main.c",
+      "kind": "remove",
+      "path": "src/main.c",
+      "status": "applied",
+      "purpose": "Remove shipped source code from the public release",
+      "reversible": true,
+      "destination": null,
+      "detail": "Triggered by NREA-SRC-001 (high) \u2014 Source files are not runtime material; originals remain untouched in the source artifact and repository. [removed from staged release]"
+    },
+    {
+      "id": "write_manifest:nrea-manifest.json",
+      "kind": "write_manifest",
+      "path": "nrea-manifest.json",
+      "status": "applied",
+      "purpose": "Write deterministic SHA-256 manifest for the staged release",
+      "reversible": true,
+      "destination": "nrea-manifest.json",
+      "detail": "Excludes NREA metadata files; covers every runtime file in the staged release. [1 files]"
+    }
+  ],
+  "files_copied": 1,
+  "files_removed": 1,
+  "files_archived": 0,
+  "bytes_copied": 9,
+  "before_findings": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 1,
+    "info": 0,
+    "total": 2
+  },
+  "after_findings": {
+    "critical": 0,
+    "high": 0,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 0
+  },
+  "manifest_written": true,
+  "manifest_signed": false,
+  "private_archive_dir": null,
+  "rollback": "Original artifact is unchanged. To roll back, discard the staged output and re-run protect from the original artifact.",
+  "notes": [
+    "Original source artifact is never modified; rollback is simply re-running from the original artifact.",
+    "Archived files are written outside the public output directory."
+  ]
+}

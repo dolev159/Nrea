@@ -9,5 +9,6 @@ pub mod tools;
 pub mod unreal;
 pub mod unreal_iostore;
 mod wasm;
+pub mod zip_preflight;
 
 pub use scan::scan_directory;

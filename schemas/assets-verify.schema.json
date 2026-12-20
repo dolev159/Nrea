@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/assets-verify.schema.json",
+  "title": "NREA assets verify CLI output",
+  "description": "Dedicated schema for `nrea assets verify --json`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "present",
+    "valid",
+    "asset_count",
+    "public_assets",
+    "authenticated_assets",
+    "private_assets",
+    "signature_present",
+    "signature_ok",
+    "signature_trusted",
+    "issues",
+    "notes"
+  ],
+  "properties": {
+    "present": {
+      "type": "boolean"
+    },
+    "valid": {
+      "type": "boolean"
+    },
+    "asset_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "public_assets": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "authenticated_assets": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "private_assets": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "signature_present": {
+      "type": "boolean"
+    },
+    "signature_ok": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "signature_trusted": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

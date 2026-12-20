@@ -1,0 +1,6 @@
+{
+  "schema_version": "1.0",
+  "profile": "hardened",
+  "fail_on": "medium",
+  "fail_on_incomplete": true
+}

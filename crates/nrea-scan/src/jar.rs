@@ -23,9 +23,9 @@ use std::path::Path;
 use zip::ZipArchive;
 
 /// Hard cap on the archive file size, checked before opening/parsing the ZIP
-/// central directory (which the `zip` crate parses in full before the
-/// 10,000-entry inspection cap applies). Archives above this limit are
-/// reported as uninspectable and mark the scan incomplete.
+/// central directory. Archives above this limit are reported as uninspectable
+/// and mark the scan incomplete. Policy `limits.max_archive_bytes` can lower
+/// this ceiling; it cannot raise it above the built-in cap.
 pub const MAX_ARCHIVE_BYTES: u64 = 64 * 1024 * 1024;
 /// Hard cap on central-directory entries inspected per archive.
 pub const MAX_JAR_ENTRIES: usize = 10_000;
@@ -307,6 +307,18 @@ fn entry_finding(rule: &EntryRule, jar_rel: &str, entry_name: &str, evidence: St
     }
 }
 
+fn effective_entry_limit(policy: &Policy) -> usize {
+    MAX_JAR_ENTRIES.min(policy.limits.max_archive_entries)
+}
+
+fn effective_archive_bytes(policy: &Policy) -> u64 {
+    MAX_ARCHIVE_BYTES.min(policy.limits.max_archive_bytes)
+}
+
+fn effective_entry_bytes(policy: &Policy) -> u64 {
+    MAX_ENTRY_UNCOMPRESSED_BYTES.min(policy.limits.max_archive_entry_bytes)
+}
+
 fn audit_archive<R: Read + Seek>(
     jar_rel: &str,
     archive: &mut ZipArchive<R>,
@@ -314,11 +326,12 @@ fn audit_archive<R: Read + Seek>(
 ) -> JarAudit {
     let mut audit = JarAudit::default();
     let total_entries = archive.len();
-    let limit = total_entries.min(MAX_JAR_ENTRIES);
-    if total_entries > MAX_JAR_ENTRIES {
+    let entry_limit = effective_entry_limit(policy);
+    let limit = total_entries.min(entry_limit);
+    if total_entries > entry_limit {
         audit.truncated = true;
         audit.notes.push(format!(
-            "archive has {total_entries} entries; inspection capped at {MAX_JAR_ENTRIES}"
+            "archive has {total_entries} entries; inspection capped at {entry_limit}"
         ));
     }
     if archive.has_duplicate_names() {
@@ -392,6 +405,12 @@ fn audit_archive<R: Read + Seek>(
         }
         let entry_lower = entry_name.to_ascii_lowercase();
         audit.entries += 1;
+        if crate::zip_preflight::is_nested_archive_entry(&entry_lower) {
+            audit.incomplete = true;
+            audit.notes.push(format!(
+                "nested archive entry '{entry_name}' was not inspected; nested archives are reported as partially inspected"
+            ));
+        }
 
         let is_source = path_has_extension(&entry_lower, &policy.scan.deny_source_extensions)
             || any_glob(&policy.scan.deny_source_globs, &entry_lower)
@@ -484,7 +503,7 @@ fn audit_archive<R: Read + Seek>(
                 }
                 continue;
             }
-            let cap = budget.min(MAX_ENTRY_UNCOMPRESSED_BYTES);
+            let cap = budget.min(effective_entry_bytes(policy));
             if declared_size > cap {
                 audit.truncated = true;
                 audit.notes.push(format!(
@@ -609,28 +628,36 @@ fn audit_archive<R: Read + Seek>(
     audit
 }
 
-fn check_archive_size(len: u64) -> Result<(), String> {
+fn check_archive_size(len: u64, max_archive_bytes: u64) -> Result<(), String> {
     if len == 0 {
         return Err("archive file is empty (not a readable zip/jar archive)".into());
     }
-    if len > MAX_ARCHIVE_BYTES {
+    if len > max_archive_bytes {
         return Err(format!(
-            "archive file size {len} bytes exceeds limit {MAX_ARCHIVE_BYTES} bytes"
+            "archive file size {len} bytes exceeds limit {max_archive_bytes} bytes"
         ));
     }
     Ok(())
 }
 
 /// Audit a `.jar`/`.war` file on disk. Returns an error when the archive
-/// itself is empty, over the archive size limit, or cannot be opened as a ZIP
-/// archive; entry-level problems are recorded in `JarAudit.notes`.
+/// itself is empty, over the archive size limit, exceeds entry/memory bounds
+/// declared in the ZIP directory, or cannot be opened as a ZIP archive;
+/// entry-level problems are recorded in `JarAudit.notes`.
 pub fn scan_jar_file(jar_rel: &str, jar_abs: &Path, policy: &Policy) -> Result<JarAudit, String> {
     let file = File::open(jar_abs).map_err(|e| format!("open archive: {e}"))?;
     let metadata = file.metadata().map_err(|e| format!("stat archive: {e}"))?;
     if !metadata.is_file() {
         return Err("archive path is not a regular file".into());
     }
-    check_archive_size(metadata.len())?;
+    let max_bytes = effective_archive_bytes(policy);
+    check_archive_size(metadata.len(), max_bytes)?;
+    crate::zip_preflight::preflight_zip_file(
+        jar_abs,
+        max_bytes,
+        effective_entry_limit(policy) as u64,
+        policy.limits.max_archive_memory_bytes,
+    )?;
     let mut archive =
         ZipArchive::new(file).map_err(|e| format!("not a readable zip/jar archive: {e}"))?;
     Ok(audit_archive(jar_rel, &mut archive, policy))
@@ -946,10 +973,10 @@ mod tests {
 
     #[test]
     fn archive_size_guard_rejects_empty_and_oversized_files() {
-        assert!(check_archive_size(0).is_err());
-        assert!(check_archive_size(1).is_ok());
-        assert!(check_archive_size(MAX_ARCHIVE_BYTES).is_ok());
-        let err = check_archive_size(MAX_ARCHIVE_BYTES + 1).unwrap_err();
+        assert!(check_archive_size(0, MAX_ARCHIVE_BYTES).is_err());
+        assert!(check_archive_size(1, MAX_ARCHIVE_BYTES).is_ok());
+        assert!(check_archive_size(MAX_ARCHIVE_BYTES, MAX_ARCHIVE_BYTES).is_ok());
+        let err = check_archive_size(MAX_ARCHIVE_BYTES + 1, MAX_ARCHIVE_BYTES).unwrap_err();
         assert!(err.contains("exceeds limit"), "{err}");
     }
 
@@ -1227,7 +1254,46 @@ mod tests {
         assert_eq!(audit.debug_classes, 0);
         assert!(audit.findings.is_empty());
         assert!(!audit.truncated);
-        assert!(!audit.incomplete);
+        assert!(audit.incomplete);
+        assert!(
+            audit
+                .notes
+                .iter()
+                .any(|n| n.contains("nested archive entry")),
+            "notes: {:?}",
+            audit.notes
+        );
+    }
+
+    #[test]
+    fn scan_jar_file_rejects_declared_entry_overflow_before_ziparchive() {
+        let dir = std::env::temp_dir().join(format!(
+            "nrea-jar-preflight-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("many.jar");
+        let mut cursor = Cursor::new(Vec::new());
+        {
+            let mut writer = ZipWriter::new(&mut cursor);
+            let options =
+                SimpleFileOptions::default().compression_method(zip::CompressionMethod::Stored);
+            for i in 0..MAX_JAR_ENTRIES + 1 {
+                writer.start_file(format!("f{i}.txt"), options).unwrap();
+            }
+            writer.finish().unwrap();
+        }
+        std::fs::write(&path, cursor.into_inner()).unwrap();
+        let err = scan_jar_file("many.jar", &path, &Policy::default()).unwrap_err();
+        assert!(
+            err.contains("central-directory entries") || err.contains("limit"),
+            "{err}"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

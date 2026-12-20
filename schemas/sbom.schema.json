@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/sbom.schema.json",
+  "title": "NREA CycloneDX-style SBOM",
+  "description": "Dedicated schema for `nrea sbom` JSON output (CycloneDX 1.5 file inventory).",
+  "type": "object",
+  "required": [
+    "bomFormat",
+    "specVersion",
+    "serialNumber",
+    "version",
+    "metadata",
+    "components"
+  ],
+  "properties": {
+    "bomFormat": {
+      "const": "CycloneDX"
+    },
+    "specVersion": {
+      "const": "1.5"
+    },
+    "serialNumber": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "metadata": {
+      "type": "object"
+    },
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "bom-ref",
+          "name",
+          "hashes"
+        ],
+        "properties": {
+          "type": {
+            "const": "file"
+          },
+          "bom-ref": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "hashes": {
+            "type": "array"
+          }
+        }
+      }
+    }
+  }
+}

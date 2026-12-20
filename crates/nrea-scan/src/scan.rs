@@ -242,6 +242,8 @@ struct FileInspection {
     wasm_failures: usize,
     /// Text-like file whose content was not inspected (too large or unreadable).
     content_skipped: Option<SkippedItem>,
+    /// Packed archives the built-in scanner does not inspect (APK/AAB/IPA/ASAR/ZIP).
+    uninspected_archives: Vec<SkippedItem>,
 }
 
 fn inspect_wasm(file: &WalkedFile, out: &mut FileInspection) {
@@ -519,6 +521,32 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
         sha256: sha,
         reason: reason.to_string(),
     });
+    if crate::zip_preflight::is_uninspected_packed_archive(rel) {
+        out.uninspected_archives.push(SkippedItem {
+            path: rel.clone(),
+            reason: "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete".into(),
+        });
+        out.notes.push(format!(
+            "Packed archive '{rel}' was not inspected by the built-in scanner; results for its contents are not claimed."
+        ));
+    } else if lower.ends_with(".pak") && !crate::unreal::has_unreal_pak_magic(&file.abs) {
+        out.uninspected_archives.push(SkippedItem {
+            path: rel.clone(),
+            reason: "generic .pak file without Unreal footer magic was not inspected".into(),
+        });
+        out.notes.push(format!(
+            "Generic pak '{rel}' was not inspected; results for its contents are not claimed."
+        ));
+    } else if lower.ends_with(".utoc") && !crate::unreal_iostore::has_iostore_magic(&file.abs) {
+        out.uninspected_archives.push(SkippedItem {
+            path: rel.clone(),
+            reason: "generic .utoc file without IoStore magic was not inspected".into(),
+        });
+        out.notes.push(format!(
+            "Generic IoStore-like file '{rel}' was not inspected; results for its contents are not claimed."
+        ));
+    }
+
     if sensitivity == "sensitive" {
         out.findings.push(Finding {
             id: format!("NREA-ASSET-001:{rel}"),
@@ -857,7 +885,7 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     // Unreal pak index auditing (read-only, bounded path/metadata subset).
     // Generic .pak files without Unreal footer magic stay opaque binaries.
     if crate::unreal::is_unreal_pak(rel) && crate::unreal::has_unreal_pak_magic(&file.abs) {
-        let audit = crate::unreal::scan_pak_file(rel, &file.abs);
+        let audit = crate::unreal::scan_pak_file_for_policy(rel, &file.abs, policy);
         if audit.incomplete {
             out.unreal_failures += 1;
         } else {
@@ -878,7 +906,13 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
         && crate::unreal_iostore::has_iostore_magic(&file.abs)
         && shared.iostore_allowed.contains(rel)
     {
-        let limits = crate::unreal_iostore::IostoreLimits::default();
+        let mut limits = crate::unreal_iostore::IostoreLimits::default();
+        limits.max_iostore_bytes = limits
+            .max_iostore_bytes
+            .min(policy.limits.max_archive_bytes);
+        limits.max_iostore_read_bytes = limits
+            .max_iostore_read_bytes
+            .min(policy.limits.max_archive_memory_bytes);
         let audit = crate::unreal_iostore::scan_iostore_container(rel, &file.abs, &limits);
         if audit.container.error.is_some() {
             out.unreal_iostore_failures += 1;
@@ -1058,6 +1092,7 @@ fn scan_directory_with_worker_limit(
     let mut native_findings = 0usize;
     let mut wasm_scanned = 0usize;
     let mut wasm_failures = 0usize;
+    let mut uninspected_archives = 0usize;
 
     let mut content_skipped = 0usize;
     let inspections = inspect_files(&walked.files, &shared, worker_limit)?;
@@ -1070,6 +1105,10 @@ fn scan_directory_with_worker_limit(
         if let Some(item) = inspection.content_skipped {
             skipped.push(item);
             content_skipped += 1;
+        }
+        for item in inspection.uninspected_archives {
+            skipped.push(item);
+            uninspected_archives += 1;
         }
         jars_scanned += inspection.jars_scanned;
         jar_failures += inspection.jar_failures;
@@ -1438,6 +1477,14 @@ fn scan_directory_with_worker_limit(
                 .into(),
         );
     }
+    if uninspected_archives > 0 {
+        limitations.push(format!(
+            "{uninspected_archives} packed archive(s) were present but not inspected by the built-in scanner (APK/AAB/IPA/ASAR/ZIP or unrecognized pak/utoc). Their contents are unsupported/uninspected; the scan is incomplete and is not reported as fully clean."
+        ));
+        notes.push(format!(
+            "{uninspected_archives} packed archive(s) were not inspected; see completeness.skipped."
+        ));
+    }
     if !skipped.is_empty() {
         notes.push(format!(
             "{} entries were skipped (symlinks/reparse points, limits, unreadable or uninspected content); see completeness.skipped.",
@@ -1447,6 +1494,7 @@ fn scan_directory_with_worker_limit(
 
     let complete = !walked.is_partial()
         && content_skipped == 0
+        && uninspected_archives == 0
         && !jar_truncated
         && !jar_incomplete
         && jar_failures == 0

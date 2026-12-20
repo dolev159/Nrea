@@ -1,0 +1,40 @@
+{
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "bom-ref": "file:app.dat",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d670eb6cab701ab41511566962657b653bbc6e8b8e5ab90eb29c5ec2201b0c65"
+        }
+      ],
+      "name": "app.dat",
+      "type": "file"
+    }
+  ],
+  "metadata": {
+    "component": {
+      "name": "staged",
+      "type": "application"
+    },
+    "properties": [
+      {
+        "name": "nrea:note",
+        "value": "Built-in file inventory SBOM. Dependency-level SBOM generation requires an external tool such as Syft (not installed = UNKNOWN/SKIPPED). Set SOURCE_DATE_EPOCH to emit a deterministic timestamp."
+      }
+    ],
+    "tools": {
+      "components": [
+        {
+          "name": "nrea",
+          "type": "application",
+          "version": "1.3.1"
+        }
+      ]
+    }
+  },
+  "serialNumber": "urn:uuid:nrea-8d906d61f92c9696387e566ecee255b733c79536074173a8eab915bad2d1fa28",
+  "specVersion": "1.5",
+  "version": 1
+}

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/ai-scan.schema.json",
+  "title": "NREA AI Shield scan",
+  "description": "Dedicated schema for `nrea ai scan --json` (schema_version 1.0).",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "tool",
+    "generated_utc",
+    "root_label",
+    "summary",
+    "findings",
+    "recommendations",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "generated_utc": {
+      "type": "string"
+    },
+    "root_label": {
+      "type": "string"
+    },
+    "summary": {
+      "type": "object"
+    },
+    "findings": {
+      "type": "array"
+    },
+    "recommendations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

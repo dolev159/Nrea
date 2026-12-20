@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/benchmark.schema.json",
+  "title": "NREA Benchmark Result",
+  "description": "Dedicated schema for `nrea benchmark --json` (schema_version 1.0).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool",
+    "generated_utc",
+    "artifact_label",
+    "artifact_files",
+    "artifact_bytes",
+    "artifact_sha256",
+    "functional",
+    "startup_ms",
+    "startup_measurement",
+    "memory_peak_kb",
+    "memory_measurement",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "generated_utc": {
+      "type": "string"
+    },
+    "artifact_label": {
+      "type": "string"
+    },
+    "artifact_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "artifact_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "artifact_sha256": {
+      "type": "string"
+    },
+    "functional": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "startup_ms": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "startup_measurement": {
+      "type": "string"
+    },
+    "memory_peak_kb": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "memory_measurement": {
+      "type": "string"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

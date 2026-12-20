@@ -1,0 +1,182 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/compare.schema.json",
+  "title": "NREA Compare Report",
+  "description": "Dedicated schema for `nrea compare --json` (schema_version 1.0).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool",
+    "generated_utc",
+    "left_label",
+    "right_label",
+    "left_files",
+    "right_files",
+    "left_bytes",
+    "right_bytes",
+    "bytes_delta",
+    "left_findings",
+    "right_findings",
+    "removed_files",
+    "added_files",
+    "changed_files",
+    "findings_resolved",
+    "findings_remaining",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "generated_utc": {
+      "type": "string"
+    },
+    "left_label": {
+      "type": "string"
+    },
+    "right_label": {
+      "type": "string"
+    },
+    "left_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "right_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "left_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "right_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bytes_delta": {
+      "type": "integer"
+    },
+    "left_findings": {
+      "type": "object",
+      "required": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info",
+        "total"
+      ],
+      "properties": {
+        "critical": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "high": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "medium": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "low": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "info": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "right_findings": {
+      "type": "object",
+      "required": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info",
+        "total"
+      ],
+      "properties": {
+        "critical": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "high": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "medium": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "low": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "info": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "removed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "added_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "findings_resolved": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "findings_remaining": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

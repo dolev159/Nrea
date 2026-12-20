@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/dolev159/Nrea/schemas/verify.schema.json",
+  "title": "NREA Verification Report",
+  "description": "Dedicated schema for `nrea verify --json` (schema_version 1.0).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "tool",
+    "generated_utc",
+    "root_label",
+    "manifest_present",
+    "manifest_ok",
+    "signature_present",
+    "signature_ok",
+    "signature_trusted",
+    "files_expected",
+    "files_verified",
+    "files_missing",
+    "files_modified",
+    "files_unexpected",
+    "ok",
+    "issues",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "generated_utc": {
+      "type": "string"
+    },
+    "root_label": {
+      "type": "string"
+    },
+    "manifest_present": {
+      "type": "boolean"
+    },
+    "manifest_ok": {
+      "type": "boolean"
+    },
+    "signature_present": {
+      "type": "boolean"
+    },
+    "signature_ok": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "signature_trusted": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "files_expected": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "files_verified": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "files_missing": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "files_modified": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "files_unexpected": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ok": {
+      "type": "boolean"
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "path",
+          "detail"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

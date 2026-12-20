@@ -1,0 +1,63 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "1.3.1"
+  },
+  "generated_utc": "2026-12-20T01:21:21Z",
+  "root_label": "release",
+  "summary": {
+    "architecture_advisories": 0,
+    "critical": 0,
+    "debug_symbols": 0,
+    "dev_configs": 0,
+    "embedded_secret_findings": 0,
+    "findings_total": 2,
+    "high": 1,
+    "internal_docs": 0,
+    "logic_markers_exposed": 0,
+    "logic_markers_total": 0,
+    "low": 1,
+    "measurement": "MEASURED",
+    "medium": 0,
+    "sensitive_assets": 0,
+    "shipped_source_files": 1,
+    "source_maps": 0
+  },
+  "findings": [
+    {
+      "id": "NREA-SRC-001:src/main.c",
+      "rule_id": "NREA-SRC-001",
+      "title": "Source code file shipped in release artifact",
+      "severity": "high",
+      "category": "source-exposure",
+      "path": "src/main.c",
+      "origin": "builtin-scanner",
+      "evidence": "File matches shipped-source policy (22-byte text source).",
+      "remediation": "Remove source files from the release staging output; ship only compiled/minified runtime artifacts. Keep sources in the private repository."
+    },
+    {
+      "id": "NREA-INT-001:.",
+      "rule_id": "NREA-INT-001",
+      "title": "No NREA integrity manifest found in release root",
+      "severity": "low",
+      "category": "integrity-missing",
+      "path": ".",
+      "origin": "builtin-scanner",
+      "evidence": "nrea-manifest.json was not found at the release root.",
+      "remediation": "Run `nrea protect <release> --output <staged>` to generate a deterministic SHA-256 manifest and optional Ed25519 signature, then verify with `nrea verify`."
+    }
+  ],
+  "recommendations": [
+    "Remove source files from the public release and run `nrea protect` with the standard or hardened profile."
+  ],
+  "limitations": [
+    "Client-side protection cannot make software impossible to analyze. A determined analyst with the artifact can always observe its behavior.",
+    "NREA reports exposure and tamper evidence; it does not prove that a client is trustworthy.",
+    "Keep secrets and authoritative business decisions on a server you control.",
+    "Built-in secret detection is pattern-based and may miss novel formats; optional external adapters (gitleaks, syft, osv-scanner, trivy, cosign) only run when installed on PATH and policy.scan.secret_scan is true. Missing or skipped tools are UNKNOWN/SKIPPED, not clean.",
+    "Java archive (.jar/.war) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4 MiB per entry, 32 MiB total inspected, max 100:1 declared compression ratio for class entries). It does not decompile, deobfuscate, or rewrite archives. Class debug exposure is a constant-pool marker heuristic (SourceFile/LineNumberTable/LocalVariableTable) and may miss stripped classes or match code strings; rebuild release classes with `javac -g:none` and consider ProGuard/R8.",
+    "Godot PCK (.pck) auditing is read-only and bounded (max 64 MiB archive file, 10000 entries, 4096 byte entry paths, 4 MiB per entry, 32 MiB total inspected). Supported pack format versions are 1 (Godot 3.x), 2 (Godot 4.x), and 4 (Godot 4.7+); encrypted directories, encrypted entries, sparse bundles, delta patches, unsupported versions/flags, overlapping or out-of-bounds format 4 entry ranges, and corrupt or truncated archives are not decrypted or inspected and mark the scan incomplete. NREA reads header/directory metadata and bounded text-entry byte ranges only; it does not extract, repack, or rewrite PCK files.",
+    "Native binary (PE/ELF) auditing is read-only and bounded (max 256 MiB file, max 96 PE sections, max 4096 ELF sections, max 4 MiB ELF section-name table, 64 PE debug-directory entries, 4096 byte CodeView/debuglink path reads, max 10000 PE export names, max 4 MiB PE export directory, 256 byte export-name reads, max 20000 ELF .dynsym symbols, max 4 MiB ELF .dynstr, max 64 exported names reported); Mach-O metadata auditing is read-only and bounded (max 4096 load commands, max 4096 sections, max 4 MiB load-command bytes, max 32 fat slices). It inspects headers, section tables, PE debug-directory CodeView records, PE export-directory exported names, ELF .symtab/.dynsym/.gnu_debuglink metadata, and Mach-O segments/sections/LC_SYMTAB/LC_UUID/LC_CODE_SIGNATURE metadata only; it does not disassemble, decompile, execute, or rewrite binaries, does not follow external PDB/debug files, does not verify code signatures, does not inspect the Mach-O exports trie, and does not detect packers or obfuscators. Extensionless files are only checked for Mach-O magic directly under Contents/MacOS at the scan root or in an .app bundle. Corrupt, truncated, oversized, unsupported, or inconsistent native candidates mark the scan incomplete. Stripped binaries with only undefined dynamic imports produce no native findings, while defined dynamic exports report Low advisories; stripped binaries remain executable and analyzable; rebuild releases without debug info and with a minimal exported API surface (see docs/native-hardening.md and docs/native-auditing.md)."
+  ]
+}
