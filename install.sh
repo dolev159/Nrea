@@ -4,7 +4,7 @@
 # that same verified installer.
 set -eu
 
-ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+ROOT=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 if [ -f "$ROOT/scripts/install.sh" ]; then
     exec sh "$ROOT/scripts/install.sh" "$@"
 fi

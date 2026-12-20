@@ -342,7 +342,9 @@ check_destination() {
 }
 
 check_candidate() {
-    [ -f "$STAGE" ] && [ ! -L "$STAGE" ] || die "invalid staged binary"
+    if [ ! -f "$STAGE" ] || [ -L "$STAGE" ]; then
+        die "invalid staged binary"
+    fi
     if [ -n "$VERIFIED_DIGEST" ]; then
         staged_digest=$(compute_sha256 "$STAGE" | tr 'A-F' 'a-f')
         [ "$staged_digest" = "$VERIFIED_DIGEST" ] || die "staged binary checksum changed"
@@ -408,6 +410,8 @@ case ":${PATH:-}:" in
         ;;
     *)
         printf '\nAdd NREA to your PATH if it is not already:\n'
+        # The printed profile line must keep a literal $PATH for the user.
+        # shellcheck disable=SC2016
         printf '  export PATH="%s:$PATH"\n' "$INSTALL_DIR"
         printf 'Add that line to your shell profile (for example ~/.bashrc or ~/.zshrc) to keep it.\n'
         ;;
