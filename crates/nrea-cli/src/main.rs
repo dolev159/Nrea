@@ -812,7 +812,7 @@ fn cmd_scan(
     }
     if let Some(p) = &html_out {
         let html = render_dashboard(
-            &format!("NREA exposure report — {}", report.root_label),
+            &format!("NREA Exposure Report — {}", report.root_label),
             &report,
             &DashboardExtras::default(),
         );

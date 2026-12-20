@@ -131,7 +131,7 @@ The self-contained HTML report is generated locally with no CDN. Open `/tmp/atla
 Before report, MEASURED:
 
 ```text
-NREA exposure report — release
+NREA Exposure Report — release
 generated 2026-12-20T13:33:54Z  nrea 2.1.0  profile standard  target release
 Verdict: HIGH RISK
 Executive summary: Artifact release · Files scanned 10 · Findings 9 · Completeness complete

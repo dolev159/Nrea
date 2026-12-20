@@ -288,9 +288,9 @@ These historical first-party synthetic fixture results are preserved in [`benchm
 
 <div align="center">
 
-<img src="assets/dashboard-preview.png" alt="NREA 1.0.0 HTML security report: artifact summary, severity distribution and findings chart for the demo release" width="100%" />
+<img src="assets/dashboard-preview.png" alt="NREA 2.1.0 HTML exposure report for the Atlas Board release: HIGH RISK, 10 files, 9 findings, severity and category charts" width="100%" />
 
-<sub>The self-contained HTML report from nrea 1.0.0 (demo release, 2026-12-18). Each report also has sections for findings, protection actions, integrity, SBOM, performance, AI Shield, completeness and limitations, with no external scripts or network calls.</sub>
+<sub>The self-contained HTML report from nrea 2.1.0 (Atlas Board release). Each report also has sections for findings, protection actions, integrity, SBOM, performance, AI Shield, completeness and limitations, with no external scripts or network calls.</sub>
 
 </div>
 
