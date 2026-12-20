@@ -13,6 +13,10 @@ pub fn esc(s: &str) -> String {
             '>' => out.push_str("&gt;"),
             '"' => out.push_str("&quot;"),
             '\'' => out.push_str("&#39;"),
+            '`' => out.push_str("&#96;"),
+            c if c.is_control() && c != '\n' && c != '\r' && c != '\t' => {
+                out.push_str(&format!("&#{};", c as u32));
+            }
             _ => out.push(c),
         }
     }
@@ -56,9 +60,46 @@ a{color:var(--accent)}
 .nav-links a:hover,.nav-links a:focus-visible{color:var(--text);background:var(--panel2)}
 .hero{padding:34px 28px 26px;border-bottom:1px solid var(--line);background:var(--hero-bg)}
 .hero-inner{max-width:1320px;margin:0 auto}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
 .eyebrow{margin:0 0 8px;color:var(--accent);font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
 h1{margin:0 0 12px;font-size:clamp(24px,4vw,34px);line-height:1.15;letter-spacing:-.01em;overflow-wrap:anywhere}
 .meta{display:flex;flex-wrap:wrap;gap:8px}
+.verdict{min-width:220px;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.verdict .k{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.verdict .label{font-size:20px;font-weight:800;letter-spacing:.04em;margin-top:4px}
+.verdict .detail{color:var(--muted);font-size:12.5px;margin-top:6px}
+.verdict.clean{border-color:var(--ok)}
+.verdict.clean .label{color:var(--ok)}
+.verdict.low{border-color:var(--low)}
+.verdict.low .label{color:var(--low)}
+.verdict.medium{border-color:var(--med)}
+.verdict.medium .label{color:var(--med)}
+.verdict.high{border-color:var(--high)}
+.verdict.high .label{color:var(--high)}
+.verdict.critical,.verdict.incomplete{border-color:var(--crit)}
+.verdict.critical .label,.verdict.incomplete .label{color:var(--crit)}
+.stack-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;border:1px solid var(--line);background:var(--panel2);margin:8px 0 16px}
+.stack-seg{height:100%}
+.stack-seg.critical{background:var(--crit)}
+.stack-seg.high{background:var(--high)}
+.stack-seg.medium{background:var(--med)}
+.stack-seg.low{background:var(--low)}
+.stack-seg.info{background:var(--info)}
+.finding-cards{display:grid;gap:10px;margin:12px 0 16px}
+.finding-card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--info);border-radius:12px;padding:0}
+.finding-card.critical{border-left-color:var(--crit)}
+.finding-card.high{border-left-color:var(--high)}
+.finding-card.medium{border-left-color:var(--med)}
+.finding-card.low{border-left-color:var(--low)}
+.finding-card.info{border-left-color:var(--info)}
+.finding-card summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto 1fr;gap:10px 12px;padding:12px 14px;align-items:start}
+.finding-card summary::-webkit-details-marker{display:none}
+.finding-card .finding-title{font-weight:700;overflow-wrap:anywhere}
+.finding-card .finding-meta{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.finding-card .finding-body{padding:0 14px 14px;border-top:1px solid var(--line)}
+.finding-card .finding-body h3{margin:12px 0 6px}
+.sort-label{color:var(--muted);font-size:12px;font-weight:700}
+#findings-sort{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:12px}
 main{max-width:1320px;margin:0 auto;padding:8px 28px 56px}
 main:focus{outline:none}
 section{scroll-margin-top:72px;padding-top:10px}
@@ -102,6 +143,7 @@ p{margin:8px 0}
 .donut-sub{fill:var(--muted);font-size:8.5px;letter-spacing:1.2px;text-anchor:middle;text-transform:uppercase;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 .bars{min-width:0}
 .bar-row{display:grid;grid-template-columns:86px 1fr 44px;gap:10px;align-items:center;margin:7px 0}
+.bars.categories .bar-row{grid-template-columns:minmax(148px,220px) 1fr 44px}
 .bar-label{color:var(--muted);font-size:12.5px;font-weight:600}
 .bar-track{background:var(--panel2);height:12px;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.03)}
 .bar-fill{height:100%;border-radius:999px}
@@ -148,7 +190,10 @@ td.mono{font-size:12px;word-break:break-word}
 .filter-group{display:flex;flex-wrap:wrap;gap:6px}
 .filter-btn{cursor:pointer;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700;transition:background .15s,color .15s,border-color .15s}
 .filter-btn:hover{color:var(--text);border-color:var(--accent)}
-.filter-btn.active{background:var(--accent);border-color:var(--accent);color:var(--btn)}
+.filter-btn.active,.cat-btn.active{background:var(--accent);border-color:var(--accent);color:var(--btn)}
+.cat-btn{cursor:pointer;background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:700}
+.cat-btn:hover{color:var(--text);border-color:var(--accent)}
+.cat-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .filter-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .filter-count{color:var(--muted);font-size:12px;margin-left:auto;font-variant-numeric:tabular-nums}
 .json-block{margin:0;white-space:pre-wrap;word-break:break-word;color:var(--text)}
@@ -165,9 +210,12 @@ footer{border-top:1px solid var(--line);padding:22px 28px;color:var(--muted);fon
 .nav-links::-webkit-scrollbar{display:none}
 table{min-width:640px}
 .hero{padding-top:26px;padding-bottom:20px}
+.verdict{max-width:none;width:100%}
+.finding-card summary{grid-template-columns:1fr}
 main{padding-bottom:44px}
 .severity-panel{grid-template-columns:1fr;gap:16px}
 .bar-row{grid-template-columns:72px 1fr 34px}
+.bars.categories .bar-row{grid-template-columns:minmax(120px,1fr) 1fr 34px}
 .filter-count{margin-left:0;width:100%}
 .back-to-top{right:12px;bottom:12px;padding:8px 12px}
 }
@@ -176,6 +224,8 @@ main{padding-bottom:44px}
 :root{--bg:#fff;--panel:#fff;--panel2:#f2f4f8;--line:#c7cfdd;--line2:#aeb8ca;--text:#111;--muted:#4a5568;--accent:#1d4ed8;--crit:#b91c1c;--high:#c2410c;--med:#a16207;--low:#0369a1;--info:#4b5563;--ok:#15803d}
 body{background:#fff;color:#111;font-size:10.5pt}
 .topnav,.back-to-top,.skip-link,.findings-tools,.hero .meta{display:none!important}
+.finding-card details{display:block}
+.finding-card .finding-body{display:block}
 .hero{padding:0 0 10px;border-bottom:1px solid var(--line);background:none}
 main{max-width:none;padding:0}
 section{scroll-margin-top:0}
@@ -253,25 +303,59 @@ const SCRIPT: &str = r##"
     });
   }
   var table = document.getElementById('findings-table');
-  if (!table || !table.tBodies || !table.tBodies.length) return;
-  var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+  var cardsRoot = document.getElementById('finding-cards');
+  if ((!table || !table.tBodies || !table.tBodies.length) && !cardsRoot) return;
+  var rows = table && table.tBodies.length ? Array.prototype.slice.call(table.tBodies[0].rows) : [];
+  var cards = cardsRoot ? Array.prototype.slice.call(cardsRoot.querySelectorAll('.finding-card')) : [];
   var search = document.getElementById('findings-search');
   var buttons = Array.prototype.slice.call(document.querySelectorAll('.filter-btn'));
+  var catButtons = Array.prototype.slice.call(document.querySelectorAll('.cat-btn'));
+  var sortSel = document.getElementById('findings-sort');
   var count = document.getElementById('findings-count');
   var noMatch = document.getElementById('findings-no-match');
-  var total = rows.length;
+  var total = Math.max(rows.length, cards.length);
   var active = 'all';
+  var activeCat = 'all';
+  var sevRank = { critical: 0, high: 1, medium: 2, low: 3, info: 4 };
+  function cmp(a, b, mode) {
+    if (mode === 'path') return (a.getAttribute('data-path') || '').localeCompare(b.getAttribute('data-path') || '');
+    if (mode === 'rule') return (a.getAttribute('data-rule') || '').localeCompare(b.getAttribute('data-rule') || '');
+    if (mode === 'category') return (a.getAttribute('data-category') || '').localeCompare(b.getAttribute('data-category') || '');
+    var ra = sevRank[a.getAttribute('data-severity') || ''] ;
+    var rb = sevRank[b.getAttribute('data-severity') || ''];
+    if (ra == null) ra = 9;
+    if (rb == null) rb = 9;
+    if (ra !== rb) return ra - rb;
+    return (a.getAttribute('data-path') || '').localeCompare(b.getAttribute('data-path') || '');
+  }
+  function sortNodes(list, parent, mode) {
+    if (!parent) return;
+    list.sort(function (a, b) { return cmp(a, b, mode); });
+    list.forEach(function (node) { parent.appendChild(node); });
+  }
   function apply() {
     var q = search ? search.value.trim().toLowerCase() : '';
     var shown = 0;
-    rows.forEach(function (row) {
-      var sev = row.getAttribute('data-severity') || '';
+    function matchNode(node) {
+      var sev = node.getAttribute('data-severity') || '';
+      var cat = node.getAttribute('data-category') || '';
       var matchSev = active === 'all' || sev === active;
-      var matchText = !q || (row.textContent || '').toLowerCase().indexOf(q) !== -1;
-      var show = matchSev && matchText;
+      var matchCat = activeCat === 'all' || cat === activeCat;
+      var matchText = !q || (node.textContent || '').toLowerCase().indexOf(q) !== -1;
+      return matchSev && matchCat && matchText;
+    }
+    rows.forEach(function (row) {
+      var show = matchNode(row);
       row.hidden = !show;
       if (show) shown++;
     });
+    cards.forEach(function (card) {
+      card.hidden = !matchNode(card);
+    });
+    if (!rows.length) {
+      shown = 0;
+      cards.forEach(function (card) { if (!card.hidden) shown++; });
+    }
     if (count) count.textContent = 'Showing ' + shown + ' of ' + total + ' findings';
     if (noMatch) noMatch.hidden = shown !== 0;
     buttons.forEach(function (btn) {
@@ -279,11 +363,29 @@ const SCRIPT: &str = r##"
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    catButtons.forEach(function (btn) {
+      var on = btn.getAttribute('data-category-filter') === activeCat;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function applySort() {
+    var mode = sortSel ? sortSel.value : 'severity';
+    if (table && table.tBodies.length) sortNodes(rows, table.tBodies[0], mode);
+    if (cardsRoot) sortNodes(cards, cardsRoot, mode);
+    apply();
   }
   if (search) search.addEventListener('input', apply);
+  if (sortSel) sortSel.addEventListener('change', applySort);
   buttons.forEach(function (btn) {
     btn.addEventListener('click', function () {
       active = btn.getAttribute('data-filter') || 'all';
+      apply();
+    });
+  });
+  catButtons.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      activeCat = btn.getAttribute('data-category-filter') || 'all';
       apply();
     });
   });
@@ -291,6 +393,7 @@ const SCRIPT: &str = r##"
     var details = document.querySelectorAll('details');
     for (var i = 0; i < details.length; i++) details[i].open = true;
   });
+  applySort();
 })();
 "##;
 
@@ -414,6 +517,99 @@ fn findings_csv(scan: &ScanReport) -> String {
     out
 }
 
+fn verdict(scan: &ScanReport) -> (&'static str, &'static str, &'static str) {
+    if !scan.completeness.complete {
+        (
+            "incomplete",
+            "INCOMPLETE SCAN",
+            "The scan did not finish. Treat these results as partial.",
+        )
+    } else if scan.summary.critical > 0 {
+        (
+            "critical",
+            "CRITICAL EXPOSURE",
+            "Critical findings should be removed before this artifact ships.",
+        )
+    } else if scan.summary.high > 0 {
+        (
+            "high",
+            "HIGH RISK",
+            "High-severity exposures are present in this artifact.",
+        )
+    } else if scan.summary.medium > 0 {
+        (
+            "medium",
+            "REVIEW REQUIRED",
+            "Medium-severity exposures should be reviewed before release.",
+        )
+    } else if scan.summary.total > 0 {
+        (
+            "low",
+            "LOW EXPOSURE",
+            "Only low or informational findings were recorded under this policy.",
+        )
+    } else {
+        (
+            "clean",
+            "CLEAN UNDER POLICY",
+            "No findings matched this policy. This is not proof of reverse-engineering resistance.",
+        )
+    }
+}
+
+fn stacked_severity_bar(summary: &SeverityCounts) -> String {
+    let parts = [
+        (summary.critical, "critical"),
+        (summary.high, "high"),
+        (summary.medium, "medium"),
+        (summary.low, "low"),
+        (summary.info, "info"),
+    ];
+    let total: usize = parts.iter().map(|p| p.0).sum();
+    let mut out = String::from(
+        "<div class=\"stack-bar\" role=\"img\" aria-label=\"Stacked severity distribution\">",
+    );
+    if total == 0 {
+        out.push_str("<div class=\"stack-seg info\" style=\"width:100%\"></div>");
+    } else {
+        for (count, class) in parts {
+            if count == 0 {
+                continue;
+            }
+            let pct = (count as f64 / total as f64) * 100.0;
+            out.push_str(&format!(
+                "<div class=\"stack-seg {class}\" style=\"width:{pct:.2}%\" title=\"{class}: {count}\"></div>"
+            ));
+        }
+    }
+    out.push_str("</div>");
+    out
+}
+
+fn finding_cards(scan: &ScanReport) -> String {
+    let mut out = String::from("<div class=\"finding-cards\" id=\"finding-cards\">");
+    for (idx, f) in scan.findings.iter().enumerate() {
+        out.push_str(&format!(
+            "<article class=\"finding-card {}\" data-severity=\"{}\" data-category=\"{}\" data-path=\"{}\" data-rule=\"{}\" data-index=\"{}\"><details><summary>{}<div><div class=\"finding-title\">{}</div><div class=\"finding-meta\"><span class=\"mono\">{}</span> · <span class=\"mono\">{}</span> · {}</div></div></summary><div class=\"finding-body\"><h3>Evidence</h3><p>{}</p><h3>Remediation</h3><p>{}</p></div></details></article>",
+            esc(f.severity.as_str()),
+            esc(f.severity.as_str()),
+            esc(&f.category),
+            esc(&f.path),
+            esc(&f.rule_id),
+            idx,
+            badge(f.severity),
+            esc(&f.title),
+            esc(&f.rule_id),
+            esc(&f.path),
+            esc(&f.category),
+            esc(&f.evidence),
+            esc(&f.remediation)
+        ));
+    }
+    out.push_str("</div>");
+    out
+}
+
 fn category_bars(scan: &ScanReport) -> String {
     let mut counts: std::collections::BTreeMap<&str, usize> = std::collections::BTreeMap::new();
     for f in &scan.findings {
@@ -423,7 +619,7 @@ fn category_bars(scan: &ScanReport) -> String {
         return "<div class=\"note ok\">No finding categories in this scan.</div>".into();
     }
     let max = counts.values().copied().max().unwrap_or(1).max(1);
-    let mut out = String::from("<div class=\"bars\">");
+    let mut out = String::from("<div class=\"bars categories\">");
     for (category, count) in counts {
         out.push_str(&sev_bar(category, count, max, "info"));
     }
@@ -474,24 +670,38 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     h.push_str("</div><button type=\"button\" class=\"theme-toggle\" id=\"theme-toggle\" aria-pressed=\"false\">Light theme</button></div></nav>");
 
     // Hero header.
-    h.push_str("<header class=\"hero\"><div class=\"hero-inner\">");
+    let (verdict_class, verdict_label, verdict_detail) = verdict(scan);
+    h.push_str("<header class=\"hero\"><div class=\"hero-inner\"><div class=\"hero-top\"><div>");
     h.push_str("<p class=\"eyebrow\">NREA — Protect. Verify. Prove.</p>");
     h.push_str(&format!("<h1>{}</h1>", esc(title)));
     h.push_str(&format!(
-        "<div class=\"meta\"><span class=\"pill\">generated {}</span><span class=\"pill\">nrea {}</span><span class=\"pill\">profile {}</span></div>",
+        "<div class=\"meta\"><span class=\"pill\">generated {}</span><span class=\"pill\">nrea {}</span><span class=\"pill\">profile {}</span><span class=\"pill\">target {}</span></div>",
         esc(&scan.generated_utc),
         esc(&scan.tool.version),
-        esc(&scan.profile)
+        esc(&scan.profile),
+        esc(&scan.root_label)
     ));
-    h.push_str("</div></header><main id=\"main\" tabindex=\"-1\">");
+    h.push_str("</div>");
+    h.push_str(&format!(
+        "<aside class=\"verdict {}\" aria-label=\"Scan verdict\"><div class=\"k\">Verdict</div><div class=\"label\">{}</div><div class=\"detail\">{}</div></aside>",
+        verdict_class,
+        esc(verdict_label),
+        esc(verdict_detail)
+    ));
+    h.push_str("</div></div></header><main id=\"main\" tabindex=\"-1\">");
 
     // Artifact summary cards.
     h.push_str("<section id=\"summary\" aria-labelledby=\"h-summary\"><h2 id=\"h-summary\">Executive summary</h2><p class=\"note\">Artifact summary for this local scan. Counts come from the scan report; NREA does not invent a protection percentage.</p><div class=\"grid\">");
     let cards = [
         ("Artifact", scan.root_label.clone()),
         ("Files scanned", scan.files_scanned.to_string()),
+        ("Directories", scan.directories_scanned.to_string()),
         ("Bytes scanned", scan.total_bytes.to_string()),
         ("Findings", scan.summary.total.to_string()),
+        (
+            "Critical / High",
+            format!("{} / {}", scan.summary.critical, scan.summary.high),
+        ),
         (
             "Completeness",
             if scan.completeness.complete {
@@ -500,10 +710,18 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
                 "INCOMPLETE".into()
             },
         ),
+        (
+            "Coverage",
+            format!(
+                "{} file(s), {} skipped",
+                scan.files_scanned,
+                scan.completeness.skipped.len()
+            ),
+        ),
         ("Scan policy", scan.policy_name.clone()),
     ];
     for (k, v) in cards {
-        let value_class = if k == "Artifact" || k == "Scan policy" {
+        let value_class = if k == "Artifact" || k == "Scan policy" || k == "Coverage" {
             "v small"
         } else {
             "v"
@@ -530,6 +748,7 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
     // Severity distribution.
     h.push_str("<section id=\"severity\" aria-labelledby=\"h-severity\"><h2 id=\"h-severity\">Findings by severity</h2>");
     h.push_str(&sev_cards(&scan.summary));
+    h.push_str(&stacked_severity_bar(&scan.summary));
     h.push_str("<div class=\"severity-panel\"><div class=\"donut-wrap\">");
     h.push_str(&donut_chart(&scan.summary));
     h.push_str("</div><div class=\"bars\">");
@@ -600,15 +819,40 @@ pub fn render_dashboard(title: &str, scan: &ScanReport, extras: &DashboardExtras
             ));
         }
         h.push_str("</div>");
+        let mut categories: std::collections::BTreeMap<&str, usize> =
+            std::collections::BTreeMap::new();
+        for f in &scan.findings {
+            *categories.entry(f.category.as_str()).or_insert(0) += 1;
+        }
+        h.push_str("<div class=\"filter-group\" role=\"group\" aria-label=\"Filter findings by category\">");
+        h.push_str(&format!(
+            "<button type=\"button\" class=\"cat-btn active\" data-category-filter=\"all\" aria-pressed=\"true\">All categories ({})</button>",
+            total
+        ));
+        for (category, count) in &categories {
+            h.push_str(&format!(
+                "<button type=\"button\" class=\"cat-btn\" data-category-filter=\"{}\" aria-pressed=\"false\">{} ({})</button>",
+                esc(category),
+                esc(category),
+                count
+            ));
+        }
+        h.push_str("</div>");
+        h.push_str("<label class=\"sort-label\" for=\"findings-sort\">Sort</label>");
+        h.push_str("<select id=\"findings-sort\" aria-label=\"Sort findings\"><option value=\"severity\">Severity</option><option value=\"path\">Path</option><option value=\"rule\">Rule</option><option value=\"category\">Category</option></select>");
         h.push_str(&format!(
             "<span class=\"filter-count\" id=\"findings-count\" role=\"status\" aria-live=\"polite\">Showing {total} of {total} findings</span>"
         ));
         h.push_str("</div>");
+        h.push_str(&finding_cards(scan));
         h.push_str("<div class=\"table-wrap\"><table id=\"findings-table\"><thead><tr><th scope=\"col\">Severity</th><th scope=\"col\">Rule</th><th scope=\"col\">Path</th><th scope=\"col\">Title</th><th scope=\"col\">Evidence</th><th scope=\"col\">Remediation</th></tr></thead><tbody>");
         for f in &scan.findings {
             h.push_str(&format!(
-                "<tr data-severity=\"{}\"><td>{}</td><td class=\"mono\">{}</td><td class=\"mono\">{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
+                "<tr data-severity=\"{}\" data-category=\"{}\" data-path=\"{}\" data-rule=\"{}\"><td>{}</td><td class=\"mono\">{}</td><td class=\"mono\">{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                 esc(f.severity.as_str()),
+                esc(&f.category),
+                esc(&f.path),
+                esc(&f.rule_id),
                 badge(f.severity),
                 esc(&f.rule_id),
                 esc(&f.path),
@@ -1358,6 +1602,8 @@ mod tests {
             esc("<script>alert('x') & \"y\"</script>"),
             "&lt;script&gt;alert(&#39;x&#39;) &amp; &quot;y&quot;&lt;/script&gt;"
         );
+        assert_eq!(esc("`onclick=alert(1)`"), "&#96;onclick=alert(1)&#96;");
+        assert_eq!(esc("a\0b"), "a&#0;b");
     }
 
     #[test]
@@ -1375,7 +1621,7 @@ mod tests {
                 rule_id: "<script>alert('rule')</script>".into(),
                 title: "<img src=x onerror=alert('finding')>".into(),
                 severity: Severity::Critical,
-                category: "test".into(),
+                category: "<script>alert('category')</script>".into(),
                 path: "dir/<svg onload=alert('path')>.js".into(),
                 origin: "test".into(),
                 evidence: "<script>alert('evidence')</script>".into(),
@@ -1568,6 +1814,7 @@ mod tests {
             "<script>alert('limitation')",
             "<script>alert('asset-path')",
             "<script>alert('task-id')",
+            "<script>alert('category')",
         ] {
             assert!(!html.contains(raw), "raw payload leaked: {raw}");
         }
@@ -1629,8 +1876,15 @@ mod tests {
         assert!(html.contains("href=\"#findings\""));
         assert!(html.contains("id=\"findings-search\""));
         assert!(html.contains("data-filter=\"all\""));
+        assert!(html.contains("data-filter=\"critical\""));
         assert!(html.contains("data-severity=\"critical\""));
+        assert!(html.contains("data-category-filter=\"all\""));
+        assert!(html.contains("id=\"findings-sort\""));
+        assert!(html.contains("id=\"finding-cards\""));
         assert!(html.contains("class=\"donut\""));
+        assert!(html.contains("class=\"stack-bar\""));
+        assert!(html.contains("INCOMPLETE SCAN"));
+        assert!(html.contains("&lt;script&gt;alert(&#39;category&#39;)&lt;/script&gt;"));
         assert!(html.contains("@media print"));
         assert!(html.contains("href=\"#top\""));
         assert!(html.contains("id=\"theme-toggle\""));
@@ -1777,8 +2031,84 @@ mod tests {
         assert!(!html.contains("id=\"findings-search\""));
         assert!(html.contains("class=\"donut\""));
         assert!(html.contains("href=\"#top\""));
+        assert!(html.contains("CLEAN UNDER POLICY"));
+        assert!(html.contains("<!DOCTYPE html>"));
+        assert!(html.contains("<html lang=\"en\">"));
         assert!(!html.contains("src=\"http"));
         assert!(!html.contains("href=\"http"));
         assert!(!html.contains("@import"));
+        assert!(!html.contains("id=\"finding-cards\""));
+        assert!(!html.contains("id=\"findings-sort\""));
+    }
+
+    #[test]
+    fn severity_filter_markup_and_self_contained_html_are_valid() {
+        let mut scan = minimal_scan();
+        scan.findings = vec![
+            Finding {
+                id: "f-high".into(),
+                rule_id: "NREA-SRC-001".into(),
+                title: "Shipped source".into(),
+                severity: Severity::High,
+                category: "source-exposure".into(),
+                path: "src/app.ts".into(),
+                origin: "test".into(),
+                evidence: "src/app.ts".into(),
+                remediation: "Remove shipped source.".into(),
+            },
+            Finding {
+                id: "f-low".into(),
+                rule_id: "NREA-INT-001".into(),
+                title: "Missing manifest".into(),
+                severity: Severity::Low,
+                category: "integrity-missing".into(),
+                path: ".".into(),
+                origin: "test".into(),
+                evidence: "no manifest".into(),
+                remediation: "Write a signed manifest.".into(),
+            },
+        ];
+        scan.summary = SeverityCounts {
+            critical: 0,
+            high: 1,
+            medium: 0,
+            low: 1,
+            info: 0,
+            total: 2,
+        };
+        let html = render_dashboard("Filter markup", &scan, &DashboardExtras::default());
+        assert!(html.starts_with("<!DOCTYPE html>"));
+        assert!(html.contains("</html>"));
+        assert_eq!(html.matches("<script").count(), 1);
+        assert_eq!(html.matches("</script>").count(), 1);
+        assert!(html.contains("HIGH RISK"));
+        assert!(html.contains("data-filter=\"all\""));
+        assert!(html.contains("data-filter=\"high\""));
+        assert!(html.contains("data-filter=\"low\""));
+        assert!(html.contains("High (1)"));
+        assert!(html.contains("Low (1)"));
+        assert!(html.contains("data-category-filter=\"source-exposure\""));
+        assert!(html.contains("data-category-filter=\"integrity-missing\""));
+        assert!(html.contains("id=\"findings-sort\""));
+        assert!(html.contains("<article class=\"finding-card high\""));
+        assert!(html.contains("Remove shipped source."));
+        assert!(html.contains("Write a signed manifest."));
+        assert!(!html.contains("src=\"http"));
+        assert!(!html.contains("href=\"http"));
+        assert!(!html.contains("@import"));
+        assert!(!html.contains("<link"));
+        assert!(!html.contains("<img"));
+        assert!(!html.contains("url("));
+        assert!(!html.contains("http://"));
+        assert!(!html.contains("https://"));
+    }
+
+    #[test]
+    fn incomplete_scan_verdict_is_visible_in_hero() {
+        let mut scan = minimal_scan();
+        scan.completeness.complete = false;
+        let html = render_dashboard("Partial", &scan, &DashboardExtras::default());
+        assert!(html.contains("INCOMPLETE SCAN"));
+        assert!(html.contains("class=\"verdict incomplete\""));
     }
 }

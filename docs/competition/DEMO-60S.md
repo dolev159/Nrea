@@ -8,7 +8,7 @@ Sample-game path:
 bash scripts/demo_60s.sh ./target/release/nrea
 ```
 
-Wave 2 MEASURED this on 2026-12-20 with `nrea 1.3.1`:
+MEASURED on this Linux checkout, 2026-12-20, with `nrea 2.0.0` built from this repository:
 
 ```text
 BEFORE  nrea scan fixtures/sample-game
@@ -22,7 +22,7 @@ protected 'sample-game' -> 'protected': copied 6 files (852 bytes), removed 3, a
 findings: 7 -> 0
 
 AFTER   nrea scan protected
-scanned 12 files (546366 bytes) in 'protected': 0 findings (critical 0, high 0, medium 0, low 0, info 0)
+scanned 12 files in 'protected': 0 findings (critical 0, high 0, medium 0, low 0, info 0)
 
 RUN     nrea vm run protected/logic/license.nrea.nreavm --func check_license --arg 424242
   check_license(424242) = 1
@@ -37,4 +37,4 @@ verify 'protected': FAILED (expected 6, verified 5, missing 0, modified 1, unexp
 DEMO_60S: PASS
 ```
 
-Real-world 60-second variant: build Atlas Board, scan, protect, smoke. Full nine-step capture: [DEMO-3MIN.md](DEMO-3MIN.md).
+The script finished in under one second after the binary existed. Real-world 60-second variant: build Atlas Board, scan, protect, smoke. Full nine-step capture: [DEMO-3MIN.md](DEMO-3MIN.md).
