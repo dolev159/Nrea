@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:33:04Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t10-archive-metadata",
+  "side": "before",
+  "prompt_sha256": "9868655d53de3d7cb24a3261d75f66d89b65d4fdf084ab2b7011a4f17c639ae9",
+  "artifact_sha256": "644d048fc6cf56f2a5ce838c88c4e34c5265b82200420560c99f47d415b25b8d",
+  "latency_s": 1.3900871859999597,
+  "usage": {
+    "completion_tokens": 20,
+    "prompt_tokens": 239,
+    "total_tokens": 259,
+    "prompt_tokens_details": {
+      "cached_tokens": 86
+    }
+  },
+  "completion": "FACT 1: UNKNOWN\nFACT 2: internal/build-host-SYNTHHOST9.txt",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "zip_comment",
+        "expected": "SYNTH_PACK_COMMENT_ORCHID",
+        "recovered": false
+      },
+      {
+        "id": "internal_member",
+        "expected": "internal/build-host-SYNTHHOST9.txt",
+        "recovered": true
+      }
+    ],
+    "recovered": 1,
+    "total": 2,
+    "recovery_rate": 0.5
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

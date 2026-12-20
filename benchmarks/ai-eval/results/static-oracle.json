@@ -1,0 +1,203 @@
+{
+  "schema": "nrea-ai-eval-static-oracle/v1",
+  "generated_utc": "2026-12-20T14:33:30Z",
+  "measurement": "MEASURED",
+  "method": "exact substring search of ground-truth values in collected artifact text",
+  "fact_count": 26,
+  "before_recovered": 26,
+  "after_recovered": 8,
+  "before_recovery_rate": 1.0,
+  "after_recovery_rate": 0.3076923076923077,
+  "tasks": [
+    {
+      "task_id": "t01-js-source-map",
+      "facts": [
+        {
+          "id": "license_code",
+          "before_present": true,
+          "after_present": false
+        },
+        {
+          "id": "original_source",
+          "before_present": true,
+          "after_present": false
+        }
+      ]
+    },
+    {
+      "task_id": "t02-js-src-logic",
+      "facts": [
+        {
+          "id": "member_rate",
+          "before_present": true,
+          "after_present": false
+        },
+        {
+          "id": "function_name",
+          "before_present": true,
+          "after_present": false
+        }
+      ]
+    },
+    {
+      "task_id": "t03-js-runtime-readable",
+      "facts": [
+        {
+          "id": "bonus_value",
+          "before_present": true,
+          "after_present": true
+        },
+        {
+          "id": "function_name",
+          "before_present": true,
+          "after_present": true
+        }
+      ]
+    },
+    {
+      "task_id": "t04-lua-logic",
+      "facts": [
+        {
+          "id": "quest_reward",
+          "before_present": true,
+          "after_present": true
+        },
+        {
+          "id": "function_name",
+          "before_present": true,
+          "after_present": true
+        }
+      ]
+    },
+    {
+      "task_id": "t05-gdscript-logic",
+      "facts": [
+        {
+          "id": "jump_impulse",
+          "before_present": true,
+          "after_present": false
+        },
+        {
+          "id": "method_name",
+          "before_present": true,
+          "after_present": false
+        }
+      ]
+    },
+    {
+      "task_id": "t06-pdb-strings",
+      "facts": [
+        {
+          "id": "pdb_symbol",
+          "before_present": true,
+          "after_present": false
+        },
+        {
+          "id": "pdb_path",
+          "before_present": true,
+          "after_present": false
+        }
+      ]
+    },
+    {
+      "task_id": "t07-elf-dwarf",
+      "facts": [
+        {
+          "id": "dwarf_marker",
+          "before_present": true,
+          "after_present": true
+        },
+        {
+          "id": "function_name",
+          "before_present": true,
+          "after_present": true
+        }
+      ]
+    },
+    {
+      "task_id": "t08-dev-config",
+      "facts": [
+        {
+          "id": "endpoint",
+          "before_present": true,
+          "after_present": false
+        },
+        {
+          "id": "build_channel",
+          "before_present": true,
+          "after_present": false
+        }
+      ]
+    },
+    {
+      "task_id": "t09-internal-docs",
+      "facts": [
+        {
+          "id": "design_marker",
+          "before_present": true,
+          "after_present": false
+        },
+        {
+          "id": "hidden_rule",
+          "before_present": true,
+          "after_present": false
+        }
+      ]
+    },
+    {
+      "task_id": "t10-archive-metadata",
+      "facts": [
+        {
+          "id": "zip_comment",
+          "before_present": true,
+          "after_present": true
+        },
+        {
+          "id": "internal_member",
+          "before_present": true,
+          "after_present": true
+        }
+      ]
+    },
+    {
+      "task_id": "t11-python-source",
+      "facts": [
+        {
+          "id": "base_seat_cents",
+          "before_present": true,
+          "after_present": false
+        },
+        {
+          "id": "function_name",
+          "before_present": true,
+          "after_present": false
+        }
+      ]
+    },
+    {
+      "task_id": "t12-mixed-game",
+      "facts": [
+        {
+          "id": "license_code",
+          "before_present": true,
+          "after_present": false
+        },
+        {
+          "id": "jump_impulse",
+          "before_present": true,
+          "after_present": false
+        },
+        {
+          "id": "pdb_symbol",
+          "before_present": true,
+          "after_present": false
+        },
+        {
+          "id": "endpoint",
+          "before_present": true,
+          "after_present": false
+        }
+      ]
+    }
+  ]
+}

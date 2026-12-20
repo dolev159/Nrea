@@ -1,0 +1,101 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t01-js-source-map",
+  "category": "exposed-source-map",
+  "title": "Exposed JavaScript source map",
+  "summary": "A minified runtime ships with a source map that restores original source text and path.",
+  "facts": [
+    {
+      "id": "license_code",
+      "prompt": "the numeric LICENSE constant from the original source",
+      "value": "731904"
+    },
+    {
+      "id": "original_source",
+      "prompt": "the original source path listed by the source map",
+      "value": "../src/harbor-license.ts"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t01-js-source-map/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t01-js-source-map/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 0,
+  "before": {
+    "file_count": 3,
+    "sha256": "ae50b1c1589918dea053ecb37a8c6701dce82f976b6f5b51ab8d5730721960ea",
+    "files": [
+      {
+        "path": "app.js.map",
+        "sha256": "6effc375127e74da90fa54ae7c280debe6968442ca320c7fc023c49007e25eaa",
+        "bytes": 246
+      },
+      {
+        "path": "app.min.js",
+        "sha256": "c9b86986891171b4807b7a190350258b7797e752e9342e4923a6015eb3a154aa",
+        "bytes": 126
+      },
+      {
+        "path": "index.html",
+        "sha256": "a3f3708927b2f757e1a458ea0d81a072fc8f95befe75e5542e02a6badc12cdf6",
+        "bytes": 35
+      }
+    ]
+  },
+  "after": {
+    "file_count": 4,
+    "sha256": "cd1feef2928892af58c14b289779d38b2afc7300859a4e343b46edf0a8ed51d6",
+    "files": [
+      {
+        "path": "app.min.js",
+        "sha256": "c9b86986891171b4807b7a190350258b7797e752e9342e4923a6015eb3a154aa",
+        "bytes": 126
+      },
+      {
+        "path": "index.html",
+        "sha256": "a3f3708927b2f757e1a458ea0d81a072fc8f95befe75e5542e02a6badc12cdf6",
+        "bytes": 35
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "2359e8bcaf97d052b1e966e8c6d8b8e92c6d6e5767f671658f757d3a3da1f190",
+        "bytes": 1867
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "c7b3e471a96e43e02fd9d014f4e8c9244c8e1bcfdb7204a775bf75dad10914b3",
+        "bytes": 398
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 0,
+    "files_archived": 1,
+    "actions": [
+      {
+        "kind": "archive",
+        "path": "app.js.map",
+        "rule_id": null
+      },
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1,
+      "info": 0,
+      "total": 1
+    }
+  }
+}

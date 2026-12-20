@@ -1,0 +1,91 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t04-lua-logic",
+  "category": "readable-lua",
+  "title": "Readable Lua gameplay script",
+  "summary": "A readable Lua script ships in the synthetic game release.",
+  "facts": [
+    {
+      "id": "quest_reward",
+      "prompt": "the quest reward integer",
+      "value": "8841"
+    },
+    {
+      "id": "function_name",
+      "prompt": "the Lua payout function name",
+      "value": "harbor_quest_payout"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t04-lua-logic/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t04-lua-logic/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 0,
+  "before": {
+    "file_count": 2,
+    "sha256": "9f881353dcc629c5d89ab8c2df436c532a1e0db39036e894946073ebbab3dc26",
+    "files": [
+      {
+        "path": "game.dat",
+        "sha256": "6a02ac47992ad22142137bd87b2d8d151437a7c83b66a4b425ff30c0538baf0f",
+        "bytes": 22
+      },
+      {
+        "path": "scripts/quest.lua",
+        "sha256": "81e8a9dfcf2bc135584fffa833009c8ac1678deb0163c0128b603596b073ed16",
+        "bytes": 94
+      }
+    ]
+  },
+  "after": {
+    "file_count": 4,
+    "sha256": "adf77685fed791844f220ca1962dec749872bc7b2a3dd1991757fbe128b4ead7",
+    "files": [
+      {
+        "path": "game.dat",
+        "sha256": "6a02ac47992ad22142137bd87b2d8d151437a7c83b66a4b425ff30c0538baf0f",
+        "bytes": 22
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "7a9abff6fab3f9e6a64c24361a76d0c20cfe95a084f11569dd626620527ef3c2",
+        "bytes": 1419
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "b9accbea9266c4806443c5f5cac07239bf70bed91fcfc3298dc96dbe86530158",
+        "bytes": 402
+      },
+      {
+        "path": "scripts/quest.lua",
+        "sha256": "81e8a9dfcf2bc135584fffa833009c8ac1678deb0163c0128b603596b073ed16",
+        "bytes": 94
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 0,
+    "files_archived": 0,
+    "actions": [
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0,
+      "total": 0
+    }
+  }
+}

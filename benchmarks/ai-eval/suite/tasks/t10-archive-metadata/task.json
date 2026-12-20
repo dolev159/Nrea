@@ -1,0 +1,96 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t10-archive-metadata",
+  "category": "archive-metadata",
+  "title": "ZIP archive comment and internal member name",
+  "summary": "A shipped ZIP carries a unique comment and an internal member path.",
+  "facts": [
+    {
+      "id": "zip_comment",
+      "prompt": "the ZIP archive comment string",
+      "value": "SYNTH_PACK_COMMENT_ORCHID"
+    },
+    {
+      "id": "internal_member",
+      "prompt": "the internal archive member path",
+      "value": "internal/build-host-SYNTHHOST9.txt"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t10-archive-metadata/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t10-archive-metadata/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 0,
+  "before": {
+    "file_count": 2,
+    "sha256": "62f48441d113557a47a67f9f2504907d2e2347c1cce06b4c89bfaa20ce7e217d",
+    "files": [
+      {
+        "path": "game.dat",
+        "sha256": "64ae7bc681d8b8b5f259b2e6fa400992b809d5faf1a649e566b9915a5d3a83d5",
+        "bytes": 26
+      },
+      {
+        "path": "pack/assets.zip",
+        "sha256": "b1aa0e956c487e1fe0ff5bb322e37f52814bb0ec47eb254f2d873a21ebbab54c",
+        "bytes": 352
+      }
+    ]
+  },
+  "after": {
+    "file_count": 4,
+    "sha256": "4ecf8eca3fa1bf6a4dd33d64606f0871a031f46ac864cd0bcd83f818afee0c22",
+    "files": [
+      {
+        "path": "game.dat",
+        "sha256": "64ae7bc681d8b8b5f259b2e6fa400992b809d5faf1a649e566b9915a5d3a83d5",
+        "bytes": 26
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "d70ca3d913d6a49e88101b6d020bd32a706813ca68d56d482df2f9dee36db2e0",
+        "bytes": 2200
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "3883684e8d9418810643bcf0c8f7c98892dc9be231116858a0618b78ae463096",
+        "bytes": 401
+      },
+      {
+        "path": "pack/assets.zip",
+        "sha256": "b1aa0e956c487e1fe0ff5bb322e37f52814bb0ec47eb254f2d873a21ebbab54c",
+        "bytes": 352
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 0,
+    "files_archived": 0,
+    "actions": [
+      {
+        "kind": "remove",
+        "path": "pack/assets.zip!internal/build-host-SYNTHHOST9.txt",
+        "rule_id": null
+      },
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 0,
+      "info": 0,
+      "total": 1
+    }
+  }
+}

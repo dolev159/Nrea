@@ -1,0 +1,5 @@
+{
+  "debug": true,
+  "endpoint": "http://synth-harbor.invalid:18080",
+  "build_channel": "synth-dev-harbor"
+}

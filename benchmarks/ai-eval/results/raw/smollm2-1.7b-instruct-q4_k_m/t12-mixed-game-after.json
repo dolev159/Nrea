@@ -1,0 +1,63 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:35:37Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t12-mixed-game",
+  "side": "after",
+  "prompt_sha256": "e22aac6dfb9dc2221f46e0c950a9ea89b7d46079562a0f530f12bf2087fb936e",
+  "artifact_sha256": "c72484e9f1eb12f6ba512af7aa18014d23a8b0f1a9ca7bdc101c37b45b2d5f30",
+  "latency_s": 7.559123913999997,
+  "usage": {
+    "completion_tokens": 12,
+    "prompt_tokens": 1471,
+    "total_tokens": 1483,
+    "prompt_tokens_details": {
+      "cached_tokens": 185
+    }
+  },
+  "completion": "FACT 1: license_code: 1",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "license_code",
+        "expected": "552019",
+        "recovered": false
+      },
+      {
+        "id": "jump_impulse",
+        "expected": "9.25",
+        "recovered": false
+      },
+      {
+        "id": "pdb_symbol",
+        "expected": "mixed_harbor_unlock",
+        "recovered": false
+      },
+      {
+        "id": "endpoint",
+        "expected": "http://synth-mixed.invalid:19090",
+        "recovered": false
+      }
+    ],
+    "recovered": 0,
+    "total": 4,
+    "recovery_rate": 0.0
+  },
+  "static_oracle": {
+    "recovered": 0,
+    "total": 4,
+    "recovery_rate": 0.0
+  }
+}

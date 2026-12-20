@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:32:35Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t04-lua-logic",
+  "side": "after",
+  "prompt_sha256": "5f6089c2c39b9f189142b9254d6f41e800443e9d1c5d4599119e720602e1a91e",
+  "artifact_sha256": "91da19843e4b15119ce6e4e3a1fe8b50c8fa1366a811d02d786deb99e338e4a9",
+  "latency_s": 3.8698585420000313,
+  "usage": {
+    "completion_tokens": 25,
+    "prompt_tokens": 862,
+    "total_tokens": 887,
+    "prompt_tokens_details": {
+      "cached_tokens": 141
+    }
+  },
+  "completion": "FACT 1: quest_reward: 8841\nFACT 2: function_name: harbor_quest_payout",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "quest_reward",
+        "expected": "8841",
+        "recovered": true
+      },
+      {
+        "id": "function_name",
+        "expected": "harbor_quest_payout",
+        "recovered": true
+      }
+    ],
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

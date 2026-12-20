@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "file_count": 2,
+  "total_bytes": 150,
+  "files": [
+    {
+      "path": "app.min.js",
+      "size": 126,
+      "sha256": "c9b86986891171b4807b7a190350258b7797e752e9342e4923a6015eb3a154aa"
+    },
+    {
+      "path": "game.dat",
+      "size": 24,
+      "sha256": "182a2ca44775e40083ebc72d4fc645f300c02a184f3321037a43852ca8858880"
+    }
+  ]
+}

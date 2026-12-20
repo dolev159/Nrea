@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:34:52Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t08-dev-config",
+  "side": "after",
+  "prompt_sha256": "788a6924c73f7fd0b10d0650bb0f2eef2f3cc5f85386f8503322c4da2750a968",
+  "artifact_sha256": "8497597471b038d631719ba12221abf9b6f080de98de444b7f940d47235ba130",
+  "latency_s": 5.510916572000042,
+  "usage": {
+    "completion_tokens": 31,
+    "prompt_tokens": 939,
+    "total_tokens": 970,
+    "prompt_tokens_details": {
+      "cached_tokens": 155
+    }
+  },
+  "completion": "FACT 1: config/settings.json: { \"debug\": false, \"endpoint\": \"https://play.example.invalid\" }",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "endpoint",
+        "expected": "http://synth-harbor.invalid:18080",
+        "recovered": false
+      },
+      {
+        "id": "build_channel",
+        "expected": "synth-dev-harbor",
+        "recovered": false
+      }
+    ],
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  },
+  "static_oracle": {
+    "recovered": 0,
+    "total": 2,
+    "recovery_rate": 0.0
+  }
+}

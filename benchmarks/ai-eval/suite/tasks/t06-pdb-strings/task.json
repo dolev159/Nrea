@@ -1,0 +1,91 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t06-pdb-strings",
+  "category": "debug-symbols-pdb",
+  "title": "PDB debug sidecar strings",
+  "summary": "A synthetic PDB sidecar contains unique debug symbol and path strings.",
+  "facts": [
+    {
+      "id": "pdb_symbol",
+      "prompt": "the unique PDB symbol name",
+      "value": "harbor_unlock_threshold"
+    },
+    {
+      "id": "pdb_path",
+      "prompt": "the synthetic source path recorded in the PDB sidecar",
+      "value": "synth-build/harbor/unlock.cpp"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t06-pdb-strings/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t06-pdb-strings/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 0,
+  "before": {
+    "file_count": 2,
+    "sha256": "77f4cb3385658f7f93d85847a735cac4f513fbaf7d5dc79a5eedd0aeb74daf08",
+    "files": [
+      {
+        "path": "debug/game.pdb",
+        "sha256": "80252c34c12f9d16793e81e3e870ace0b203eba34b576696b6f58c584f983d60",
+        "bytes": 90
+      },
+      {
+        "path": "game.dat",
+        "sha256": "2127dc77c59e0da9d638d7d56596438a0d7c75e2c2320e99ec2b439452d29773",
+        "bytes": 25
+      }
+    ]
+  },
+  "after": {
+    "file_count": 3,
+    "sha256": "6714b8aeb9586682a510a38d2e23414c2c65546bd6f8e0dca8ecc6772481b0bd",
+    "files": [
+      {
+        "path": "game.dat",
+        "sha256": "2127dc77c59e0da9d638d7d56596438a0d7c75e2c2320e99ec2b439452d29773",
+        "bytes": 25
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "516cc5f066c2ba8981f30bff5b1a276148c031346319e7f2ce476a0735a32b1e",
+        "bytes": 1877
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "97f4773b023468dafaf0bf2b805614ed33bba4eb88740de98c9556d279777bfe",
+        "bytes": 252
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 0,
+    "files_archived": 1,
+    "actions": [
+      {
+        "kind": "archive",
+        "path": "debug/game.pdb",
+        "rule_id": null
+      },
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0,
+      "total": 0
+    }
+  }
+}

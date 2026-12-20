@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:34:05Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "smollm2-1.7b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/smollm2-1.7b-instruct-q4_k_m.gguf",
+    "model_sha256": "decd2598bc2c8ed08c19adc3c8fdd461ee19ed5708679d1c54ef54a5a30d4f33",
+    "quantization": "Q4_K_M",
+    "revision": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t04-lua-logic",
+  "side": "after",
+  "prompt_sha256": "5f6089c2c39b9f189142b9254d6f41e800443e9d1c5d4599119e720602e1a91e",
+  "artifact_sha256": "91da19843e4b15119ce6e4e3a1fe8b50c8fa1366a811d02d786deb99e338e4a9",
+  "latency_s": 4.4698948870000095,
+  "usage": {
+    "completion_tokens": 10,
+    "prompt_tokens": 939,
+    "total_tokens": 949,
+    "prompt_tokens_details": {
+      "cached_tokens": 173
+    }
+  },
+  "completion": "quest_reward: 8841",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "quest_reward",
+        "expected": "8841",
+        "recovered": true
+      },
+      {
+        "id": "function_name",
+        "expected": "harbor_quest_payout",
+        "recovered": false
+      }
+    ],
+    "recovered": 1,
+    "total": 2,
+    "recovery_rate": 0.5
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

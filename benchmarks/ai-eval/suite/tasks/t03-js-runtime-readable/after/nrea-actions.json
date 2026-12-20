@@ -1,0 +1,53 @@
+{
+  "schema_version": "1.0",
+  "tool": {
+    "name": "nrea",
+    "version": "2.1.0"
+  },
+  "generated_utc": "2026-12-20T14:32:05Z",
+  "source_label": "before",
+  "output_label": "after",
+  "profile": "standard",
+  "dry_run": false,
+  "actions": [
+    {
+      "id": "write_manifest:nrea-manifest.json",
+      "kind": "write_manifest",
+      "path": "nrea-manifest.json",
+      "status": "applied",
+      "purpose": "Write deterministic SHA-256 manifest for the staged release",
+      "reversible": true,
+      "destination": "nrea-manifest.json",
+      "detail": "Excludes NREA metadata files; covers every runtime file in the staged release. [2 files]"
+    }
+  ],
+  "files_copied": 2,
+  "files_removed": 0,
+  "files_archived": 0,
+  "bytes_copied": 168,
+  "before_findings": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 1,
+    "info": 0,
+    "total": 2
+  },
+  "after_findings": {
+    "critical": 0,
+    "high": 1,
+    "medium": 0,
+    "low": 0,
+    "info": 0,
+    "total": 1
+  },
+  "manifest_written": true,
+  "manifest_signed": false,
+  "private_archive_dir": null,
+  "rollback": "Original artifact is unchanged. To roll back, discard the staged output and re-run protect from the original artifact.",
+  "notes": [
+    "Original source artifact is never modified; rollback is simply re-running from the original artifact.",
+    "Archived files are written outside the public output directory.",
+    "1 medium-or-higher findings remain in the staged release (for example embedded secrets in runtime files or sensitive architecture). Review the after-scan report; NREA does not auto-rewrite binary logic."
+  ]
+}

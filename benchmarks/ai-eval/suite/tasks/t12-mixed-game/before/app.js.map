@@ -1,0 +1,11 @@
+{
+  "version": 3,
+  "file": "app.min.js",
+  "sources": [
+    "../src/mixed-license.ts"
+  ],
+  "sourcesContent": [
+    "export const LICENSE = 552019;\n"
+  ],
+  "mappings": "AAAA"
+}

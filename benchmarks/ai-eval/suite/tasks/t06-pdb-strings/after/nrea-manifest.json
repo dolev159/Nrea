@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "file_count": 1,
+  "total_bytes": 25,
+  "files": [
+    {
+      "path": "game.dat",
+      "size": 25,
+      "sha256": "2127dc77c59e0da9d638d7d56596438a0d7c75e2c2320e99ec2b439452d29773"
+    }
+  ]
+}

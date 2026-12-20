@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "file_count": 2,
+  "total_bytes": 161,
+  "files": [
+    {
+      "path": "app.min.js",
+      "size": 126,
+      "sha256": "c9b86986891171b4807b7a190350258b7797e752e9342e4923a6015eb3a154aa"
+    },
+    {
+      "path": "index.html",
+      "size": 35,
+      "sha256": "a3f3708927b2f757e1a458ea0d81a072fc8f95befe75e5542e02a6badc12cdf6"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:32:41Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t06-pdb-strings",
+  "side": "before",
+  "prompt_sha256": "4c28516717ddc4f874c5cfc4f4d7254562288766f0a35c83e8ea47084fdbd031",
+  "artifact_sha256": "c3190fa74d23ac807ce5e765d6f0821f08c0acfe6a691bfb812fc6386599204f",
+  "latency_s": 1.639459706000025,
+  "usage": {
+    "completion_tokens": 27,
+    "prompt_tokens": 188,
+    "total_tokens": 215,
+    "prompt_tokens_details": {
+      "cached_tokens": 86
+    }
+  },
+  "completion": "FACT 1: pdb_symbol: harbor_unlock_threshold\nFACT 2: pdb_path: synth-build/harbor/unlock.cpp",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "pdb_symbol",
+        "expected": "harbor_unlock_threshold",
+        "recovered": true
+      },
+      {
+        "id": "pdb_path",
+        "expected": "synth-build/harbor/unlock.cpp",
+        "recovered": true
+      }
+    ],
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

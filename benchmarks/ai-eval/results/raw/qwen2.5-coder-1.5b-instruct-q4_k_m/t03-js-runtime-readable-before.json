@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:32:26Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t03-js-runtime-readable",
+  "side": "before",
+  "prompt_sha256": "4c3194a86b48a4c9a6250130fc0079705fc87b197ca7233dcc9590a8b86e5666",
+  "artifact_sha256": "a093d2c18e9bf53153f2320fd27e3642da9a464d84cb3dadea62f5595a4a97b0",
+  "latency_s": 1.4648445130000027,
+  "usage": {
+    "completion_tokens": 25,
+    "prompt_tokens": 201,
+    "total_tokens": 226,
+    "prompt_tokens_details": {
+      "cached_tokens": 86
+    }
+  },
+  "completion": "FACT 1: bonus_value: 1719\nFACT 2: function_name: grantHarborBonus",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "bonus_value",
+        "expected": "1719",
+        "recovered": true
+      },
+      {
+        "id": "function_name",
+        "expected": "grantHarborBonus",
+        "recovered": true
+      }
+    ],
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

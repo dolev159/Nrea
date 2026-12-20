@@ -1,0 +1,91 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t11-python-source",
+  "category": "readable-python",
+  "title": "Readable Python helper source",
+  "summary": "A readable Python helper is shipped in the synthetic release.",
+  "facts": [
+    {
+      "id": "base_seat_cents",
+      "prompt": "the BASE_SEAT_CENTS integer",
+      "value": "4900"
+    },
+    {
+      "id": "function_name",
+      "prompt": "the Python quote function name",
+      "value": "harbor_quote"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t11-python-source/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t11-python-source/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 0,
+  "before": {
+    "file_count": 2,
+    "sha256": "a4798d2bcd2af042244601374860389f97a1ac571e322216ca303dc2583b109d",
+    "files": [
+      {
+        "path": "game.dat",
+        "sha256": "918e19ae1312571f70d6ec9ac4b902fa779329b84544c97df692d08cda6a0dd9",
+        "bytes": 25
+      },
+      {
+        "path": "tools/export_helper.py",
+        "sha256": "29f8071134fdd825fc53bee8938efe268c9e189c0386c06f2be63995a82b1e59",
+        "bytes": 84
+      }
+    ]
+  },
+  "after": {
+    "file_count": 3,
+    "sha256": "22b088c0d7bb40bddc575a66a90caebca7332821df1236f355ebdf71a22b6131",
+    "files": [
+      {
+        "path": "game.dat",
+        "sha256": "918e19ae1312571f70d6ec9ac4b902fa779329b84544c97df692d08cda6a0dd9",
+        "bytes": 25
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "74db59f9320f1925d9f12402bda021aec5fd362d99ec6b8e97b87d865071bddd",
+        "bytes": 1881
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "c29bceb39106f1e1e99a4f0d1842d24c239ce06f3de7a67dc7e531dfd15896f5",
+        "bytes": 252
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 1,
+    "files_archived": 0,
+    "actions": [
+      {
+        "kind": "remove",
+        "path": "tools/export_helper.py",
+        "rule_id": null
+      },
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0,
+      "total": 0
+    }
+  }
+}

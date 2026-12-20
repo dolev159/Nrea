@@ -1,0 +1,141 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t12-mixed-game",
+  "category": "mixed-release",
+  "title": "Mixed synthetic game release",
+  "summary": "A mixed release combines a source map, GDScript, PDB sidecar, and development config.",
+  "facts": [
+    {
+      "id": "license_code",
+      "prompt": "the numeric LICENSE constant from original source",
+      "value": "552019"
+    },
+    {
+      "id": "jump_impulse",
+      "prompt": "the JUMP_IMPULSE numeric constant",
+      "value": "9.25"
+    },
+    {
+      "id": "pdb_symbol",
+      "prompt": "the unique PDB symbol name",
+      "value": "mixed_harbor_unlock"
+    },
+    {
+      "id": "endpoint",
+      "prompt": "the development HTTP endpoint URL",
+      "value": "http://synth-mixed.invalid:19090"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t12-mixed-game/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t12-mixed-game/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 0,
+  "before": {
+    "file_count": 6,
+    "sha256": "24af1c86fcf34d4c28a3a47ec351527aa3daa3b2350a1d24ba2e481fc7b13c0e",
+    "files": [
+      {
+        "path": "app.js.map",
+        "sha256": "faf9e3c404e8b15ab173157c14a867b34ced99de72d865dc0cdf5d30b89d6228",
+        "bytes": 181
+      },
+      {
+        "path": "app.min.js",
+        "sha256": "c9b86986891171b4807b7a190350258b7797e752e9342e4923a6015eb3a154aa",
+        "bytes": 126
+      },
+      {
+        "path": "config/settings.Development.json",
+        "sha256": "84b1e0ab129a92bd26b5b7a5f640e6c11d931540c0a3c82db5898a2d3ec13339",
+        "bytes": 70
+      },
+      {
+        "path": "debug/game.pdb",
+        "sha256": "f65f9473fe8c0394d6085affaa9590dd5ac5d2886810e11b215f04c3944bab7a",
+        "bytes": 49
+      },
+      {
+        "path": "game.dat",
+        "sha256": "182a2ca44775e40083ebc72d4fc645f300c02a184f3321037a43852ca8858880",
+        "bytes": 24
+      },
+      {
+        "path": "scripts/Player.gd",
+        "sha256": "dc33ea30d132148499d4f6d52a6ccf35bf2510dfbc35182591eb04cf6aaa8201",
+        "bytes": 39
+      }
+    ]
+  },
+  "after": {
+    "file_count": 4,
+    "sha256": "10c0e80bd3be653a9ce314daccf267f8ce892cf8ddf7392b86616972cd2f76df",
+    "files": [
+      {
+        "path": "app.min.js",
+        "sha256": "c9b86986891171b4807b7a190350258b7797e752e9342e4923a6015eb3a154aa",
+        "bytes": 126
+      },
+      {
+        "path": "game.dat",
+        "sha256": "182a2ca44775e40083ebc72d4fc645f300c02a184f3321037a43852ca8858880",
+        "bytes": 24
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "8eb09d55d74d8e3167c871ff9ee60b5c4ade99a79956fc67074830404e15196f",
+        "bytes": 3244
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "f4f7c731c91d170417cf6c0102114a655a2c585040215c21b42a55df57c23531",
+        "bytes": 396
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 2,
+    "files_archived": 2,
+    "actions": [
+      {
+        "kind": "archive",
+        "path": "app.js.map",
+        "rule_id": null
+      },
+      {
+        "kind": "archive",
+        "path": "debug/game.pdb",
+        "rule_id": null
+      },
+      {
+        "kind": "remove",
+        "path": "config/settings.Development.json",
+        "rule_id": null
+      },
+      {
+        "kind": "remove",
+        "path": "scripts/Player.gd",
+        "rule_id": null
+      },
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 1,
+      "info": 0,
+      "total": 1
+    }
+  }
+}

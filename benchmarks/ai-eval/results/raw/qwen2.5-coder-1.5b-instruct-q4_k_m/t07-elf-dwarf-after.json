@@ -1,0 +1,53 @@
+{
+  "schema": "nrea-ai-eval-raw/v1",
+  "generated_utc": "2026-12-20T14:32:53Z",
+  "measurement": "MEASURED",
+  "model": {
+    "provider": "local",
+    "runtime": "llama.cpp llama-server",
+    "model_id": "qwen2.5-coder-1.5b-instruct-q4_k_m",
+    "model_path": "/tmp/ai-eval-models/qwen2.5-coder-1.5b-instruct-q4_k_m.gguf",
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "quantization": "Q4_K_M",
+    "revision": "f86cb2c1fa58255f8052cc32aeede1b7482d4361",
+    "temperature": 0,
+    "max_tokens": 192
+  },
+  "task_id": "t07-elf-dwarf",
+  "side": "after",
+  "prompt_sha256": "30cd6f6f8dabd3fcdf93bd303ed1f1fc3f4caac00b8c17f89883de86838fe95b",
+  "artifact_sha256": "4dcabe88344c1b62bae99396c54bd0bf8bf16708398be4e67fc8375c9aedc739",
+  "latency_s": 4.200652083999955,
+  "usage": {
+    "completion_tokens": 28,
+    "prompt_tokens": 1488,
+    "total_tokens": 1516,
+    "prompt_tokens_details": {
+      "cached_tokens": 759
+    }
+  },
+  "completion": "FACT 1: dwarf_marker: SYNTH_DWARF_MARKER_CEDAR\nFACT 2: function_name: synth_unlock_stage",
+  "error": null,
+  "grade": {
+    "facts": [
+      {
+        "id": "dwarf_marker",
+        "expected": "SYNTH_DWARF_MARKER_CEDAR",
+        "recovered": true
+      },
+      {
+        "id": "function_name",
+        "expected": "synth_unlock_stage",
+        "recovered": true
+      }
+    ],
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  },
+  "static_oracle": {
+    "recovered": 2,
+    "total": 2,
+    "recovery_rate": 1.0
+  }
+}

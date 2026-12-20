@@ -1,0 +1,124 @@
+{
+  "schema": "nrea-ai-eval-suite/v1",
+  "generated_utc": "2026-12-20T14:32:05Z",
+  "nrea_version": "nrea 2.1.0",
+  "nrea_commit_hint": "generated from local ./target/release/nrea",
+  "protect_invocation": "nrea protect <before> --output <after> --private-dir <private>",
+  "task_count": 12,
+  "fact_count": 26,
+  "tasks": [
+    {
+      "id": "t01-js-source-map",
+      "category": "exposed-source-map",
+      "fact_count": 2,
+      "before_sha256": "ae50b1c1589918dea053ecb37a8c6701dce82f976b6f5b51ab8d5730721960ea",
+      "after_sha256": "cd1feef2928892af58c14b289779d38b2afc7300859a4e343b46edf0a8ed51d6",
+      "before_files": 3,
+      "after_files": 4
+    },
+    {
+      "id": "t02-js-src-logic",
+      "category": "readable-javascript",
+      "fact_count": 2,
+      "before_sha256": "b185810dd721519c42e536f123067929cd9f707c9ac34ebe2db793cbd509a05b",
+      "after_sha256": "19b36294b5c7766f2985fe5b77f3fa268497ecacb72a9c86202f543e9cf9f316",
+      "before_files": 2,
+      "after_files": 3
+    },
+    {
+      "id": "t03-js-runtime-readable",
+      "category": "readable-javascript",
+      "fact_count": 2,
+      "before_sha256": "1189efc8a0068190bf9dc1c650e1b0fe20f944f4b4f8f046b518033aa904d24e",
+      "after_sha256": "94da637fbf2d6695677a4da31c66bf85465189c062f206bfc223c45ad2cce380",
+      "before_files": 2,
+      "after_files": 4
+    },
+    {
+      "id": "t04-lua-logic",
+      "category": "readable-lua",
+      "fact_count": 2,
+      "before_sha256": "9f881353dcc629c5d89ab8c2df436c532a1e0db39036e894946073ebbab3dc26",
+      "after_sha256": "adf77685fed791844f220ca1962dec749872bc7b2a3dd1991757fbe128b4ead7",
+      "before_files": 2,
+      "after_files": 4
+    },
+    {
+      "id": "t05-gdscript-logic",
+      "category": "readable-gdscript",
+      "fact_count": 2,
+      "before_sha256": "fd74b8b7147eb42c1c888e73cf910fb562b2ea4aa029797aa709e64b27f98c6a",
+      "after_sha256": "098b30530dd88aff9e7e441109c6a291d9466d7032a4131a98e37eafebc6803e",
+      "before_files": 2,
+      "after_files": 3
+    },
+    {
+      "id": "t06-pdb-strings",
+      "category": "debug-symbols-pdb",
+      "fact_count": 2,
+      "before_sha256": "77f4cb3385658f7f93d85847a735cac4f513fbaf7d5dc79a5eedd0aeb74daf08",
+      "after_sha256": "6714b8aeb9586682a510a38d2e23414c2c65546bd6f8e0dca8ecc6772481b0bd",
+      "before_files": 2,
+      "after_files": 3
+    },
+    {
+      "id": "t07-elf-dwarf",
+      "category": "debug-symbols-dwarf",
+      "fact_count": 2,
+      "before_sha256": "d7ebe5bb94c0fb70fb9516c7fb76776f18c6cf00fc2fcbf9e87045a240f0c110",
+      "after_sha256": "6104321bfe0e44926a8a2982538836488ca0217ef4dc17ad868e91556487151c",
+      "before_files": 2,
+      "after_files": 4
+    },
+    {
+      "id": "t08-dev-config",
+      "category": "leaked-config",
+      "fact_count": 2,
+      "before_sha256": "4351aabc3d12bca553e85744bee0a9802e79bbcb6374e599187e79333c6c0cac",
+      "after_sha256": "08231541393ec37e3a847dddcc3bd7aaa4745b1fd233e4773abf63db6803a071",
+      "before_files": 2,
+      "after_files": 3
+    },
+    {
+      "id": "t09-internal-docs",
+      "category": "internal-docs",
+      "fact_count": 2,
+      "before_sha256": "c2f0cf1a747ce8a26fd9d02a60b023d050fe55434dc8ed21fec15202b6a87802",
+      "after_sha256": "9f189caa7d7bc147777475c7b2ef370cd863759f2aead774552b3bf0c6f1bb0e",
+      "before_files": 2,
+      "after_files": 3
+    },
+    {
+      "id": "t10-archive-metadata",
+      "category": "archive-metadata",
+      "fact_count": 2,
+      "before_sha256": "62f48441d113557a47a67f9f2504907d2e2347c1cce06b4c89bfaa20ce7e217d",
+      "after_sha256": "4ecf8eca3fa1bf6a4dd33d64606f0871a031f46ac864cd0bcd83f818afee0c22",
+      "before_files": 2,
+      "after_files": 4
+    },
+    {
+      "id": "t11-python-source",
+      "category": "readable-python",
+      "fact_count": 2,
+      "before_sha256": "a4798d2bcd2af042244601374860389f97a1ac571e322216ca303dc2583b109d",
+      "after_sha256": "22b088c0d7bb40bddc575a66a90caebca7332821df1236f355ebdf71a22b6131",
+      "before_files": 2,
+      "after_files": 3
+    },
+    {
+      "id": "t12-mixed-game",
+      "category": "mixed-release",
+      "fact_count": 4,
+      "before_sha256": "24af1c86fcf34d4c28a3a47ec351527aa3daa3b2350a1d24ba2e481fc7b13c0e",
+      "after_sha256": "10c0e80bd3be653a9ce314daccf267f8ce892cf8ddf7392b86616972cd2f76df",
+      "before_files": 6,
+      "after_files": 4
+    }
+  ],
+  "notes": [
+    "All artifacts are first-party synthetic fixtures.",
+    "Ground truth lives in each task.json and is excluded from model prompts.",
+    "Default nrea protect does not rewrite native ELF/PE bytes; residual DWARF exposure is expected unless a native-stripping path is used."
+  ]
+}

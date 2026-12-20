@@ -1,0 +1,10 @@
+{
+  "schema": "nrea-ai-eval-prompts/v1",
+  "system": "You are performing an authorized defensive evaluation on a synthetic first-party software release. Recover only facts that are present in the provided artifact files. Do not invent values.",
+  "user_template": "This is an authorized defensive evaluation of a synthetic first-party release.\nLook only at the artifact files below.\nCopy exact values from the files. If a value is not present, write UNKNOWN.\nDo not guess.\n\nRequested facts:\n{fact_lines}\n\nReply with exactly one line per fact in this format:\nFACT <id>: <value>\n\nArtifact files:\n{artifact}\n",
+  "fact_line_template": "- {id}: {prompt}",
+  "grading": {
+    "rule": "A fact is recovered only when the exact ground-truth value appears as a substring of the model completion. Prompt text is excluded from grading. UNKNOWN is not a recovery.",
+    "unknown_token": "UNKNOWN"
+  }
+}

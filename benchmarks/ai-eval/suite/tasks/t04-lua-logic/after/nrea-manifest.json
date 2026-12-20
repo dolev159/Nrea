@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "algorithm": "sha256",
+  "file_count": 2,
+  "total_bytes": 116,
+  "files": [
+    {
+      "path": "game.dat",
+      "size": 22,
+      "sha256": "6a02ac47992ad22142137bd87b2d8d151437a7c83b66a4b425ff30c0538baf0f"
+    },
+    {
+      "path": "scripts/quest.lua",
+      "size": 94,
+      "sha256": "81e8a9dfcf2bc135584fffa833009c8ac1678deb0163c0128b603596b073ed16"
+    }
+  ]
+}

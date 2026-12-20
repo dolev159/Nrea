@@ -1,0 +1,91 @@
+{
+  "schema": "nrea-ai-eval-task/v1",
+  "id": "t05-gdscript-logic",
+  "category": "readable-gdscript",
+  "title": "Readable Godot GDScript",
+  "summary": "A loose GDScript file ships in the synthetic Godot-style release.",
+  "facts": [
+    {
+      "id": "jump_impulse",
+      "prompt": "the JUMP_IMPULSE numeric constant",
+      "value": "13.75"
+    },
+    {
+      "id": "method_name",
+      "prompt": "the jump method name",
+      "value": "harbor_jump"
+    }
+  ],
+  "protect_command": [
+    "./target/release/nrea",
+    "protect",
+    "benchmarks/ai-eval/suite/tasks/t05-gdscript-logic/before",
+    "--output",
+    "benchmarks/ai-eval/suite/tasks/t05-gdscript-logic/after",
+    "--private-dir",
+    "<private-dir-outside-after>"
+  ],
+  "protect_exit_code": 0,
+  "before": {
+    "file_count": 2,
+    "sha256": "fd74b8b7147eb42c1c888e73cf910fb562b2ea4aa029797aa709e64b27f98c6a",
+    "files": [
+      {
+        "path": "game.dat",
+        "sha256": "13ea6ba95d82fde22a1978bdb81caa2e8423520abf981d53e1b16cf6e2213516",
+        "bytes": 24
+      },
+      {
+        "path": "scripts/Player.gd",
+        "sha256": "8bff9d1f99662a3a9ce0c48dbc0e2f2550d0a9e56efab241221aa5cc968a2f9b",
+        "bytes": 102
+      }
+    ]
+  },
+  "after": {
+    "file_count": 3,
+    "sha256": "098b30530dd88aff9e7e441109c6a291d9466d7032a4131a98e37eafebc6803e",
+    "files": [
+      {
+        "path": "game.dat",
+        "sha256": "13ea6ba95d82fde22a1978bdb81caa2e8423520abf981d53e1b16cf6e2213516",
+        "bytes": 24
+      },
+      {
+        "path": "nrea-actions.json",
+        "sha256": "f39347882faf76bf943fbc01407c382707db19890123aba03650a92a07a5cce5",
+        "bytes": 1871
+      },
+      {
+        "path": "nrea-manifest.json",
+        "sha256": "9974e02ca246266411a0a963ae11fe8f1902492a8819955834e2ad3b73311e97",
+        "bytes": 252
+      }
+    ]
+  },
+  "protect": {
+    "schema_version": "1.0",
+    "files_removed": 1,
+    "files_archived": 0,
+    "actions": [
+      {
+        "kind": "remove",
+        "path": "scripts/Player.gd",
+        "rule_id": null
+      },
+      {
+        "kind": "write_manifest",
+        "path": "nrea-manifest.json",
+        "rule_id": null
+      }
+    ],
+    "after_findings": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 0,
+      "total": 0
+    }
+  }
+}

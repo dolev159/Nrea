@@ -1,0 +1,4 @@
+{
+  "debug": true,
+  "endpoint": "http://synth-mixed.invalid:19090"
+}
