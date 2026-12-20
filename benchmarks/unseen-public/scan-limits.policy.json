@@ -1,0 +1,15 @@
+{
+  "schema_version": "1.0",
+  "name": "unseen-public-raised-limits-native-nrea",
+  "profile": "standard",
+  "limits": {
+    "max_depth": 64,
+    "max_files": 400000,
+    "max_total_bytes": 17179869184,
+    "max_file_read_bytes": 67108864
+  },
+  "scan": {
+    "secret_scan": true,
+    "check_manifest": true
+  }
+}

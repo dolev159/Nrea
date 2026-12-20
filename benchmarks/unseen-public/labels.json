@@ -1,0 +1,5107 @@
+{
+  "case_count": 509,
+  "cases": [
+    {
+      "label": "source-exposure",
+      "path": "Gruntfile.js",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "823df3049e228cff873025a37aab287ec0c2407ec9521baf649b27db7f566fd6",
+      "size": 12838,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/api-gen/clean-name.js",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "8d10c9a30d1bdcbf369be260e1a7772aa24d5778118d71761940e37e1a94a7ec",
+      "size": 138,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/api-gen/doc-components.jsx",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "1cfd0e452698639f1c9cef8b04d69d825d5ec3179360f99f5aec9cf11e88b445",
+      "size": 15208,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/api-gen/dynamic-server.js",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "79648ba80eff9aa67b03fcd984119b19808addd82387592035f5c63f78728162",
+      "size": 2379,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/api-gen/index-docs.js",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "3c2e7a33e764a53d627b471acbb410e7da059d09315895c59b4f04a8b44357b6",
+      "size": 1041,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/api-gen/server-side.jsx",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "ce4cfdb52b1033da9635d1aecf7439e528593364c63804aac11f4c9047ced3af",
+      "size": 1346,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "dist/crafty.js",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "ec93f96d8145c8c95a3dcee3974d910e767bddf5cece4a435ca232e9bb58d80e",
+      "size": 643395,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "playgrounds/2D/collision/collision.js",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "5f89abc62f184b76f25b79efe25f41b4a6798aad65f84d882cf64981037abb1f",
+      "size": 1877,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "playgrounds/2D/raycast/raycast.js",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "7d13ca5d43d20b5ef3c3beb691350d1f5b975cd60db2c0ed5c9d5bee38dd0641",
+      "size": 5230,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "playgrounds/animation/sprite-animation.js",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "8a3f776f7b75e0f47bd9bc49670a9d636d622641ddf560f19d4044c88413e098",
+      "size": 2243,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/aliases.js",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "a8e95e660edb6d1f79b4dc89c930435a74cfdb87275f7604eeb5b4f60ad34181",
+      "size": 1402,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/controls/controls-system.js",
+      "polarity": "positive",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "a4c82a4380e26d0541a491dc4c0d36d90e9aa82603266a52ad371aa61424c9f0",
+      "size": 13334,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitattributes",
+      "polarity": "negative",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "4b95e6d913aab290ef5aeb0e4ceaa18c7404a9e3f8b69d52f1b95b6b2948ea04",
+      "size": 845,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "fc95d7a40a0738f2352b60f7b41aefc7c97d920ee8c308544351e88c4373d701",
+      "size": 288,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG.md",
+      "polarity": "negative",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "02ca7c1fc56772143b6ad409839f5d00664c6f9001f8679b308831948d3a5080",
+      "size": 25673,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "f4dc8d5c70d81584ea141599888a7889b5db7ea8d4b05f7e832c8b22b2c3915a",
+      "size": 550,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE",
+      "polarity": "negative",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "3f35bb306391be9c1301507c1af6ef9ef349d549b0168f2abcb83150e9ad43e9",
+      "size": 1072,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "45be0d5eb4948a1bca3e3feab092aa575f931602b488d3d83fe56feeefd91b70",
+      "size": 3704,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "build/template.html",
+      "polarity": "negative",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "a7be53310be45a7f6dceab1448c2fd994156c013a7a834c1e03b3b0f89fe34ed",
+      "size": 96,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "build/webdriver/README.md",
+      "polarity": "negative",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "77023d786de4cdf974d29528d2eb4d5269510b3c0fb59bcfdcf36ed3014c1a30",
+      "size": 99,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "build/webdriver/failed/README.md",
+      "polarity": "negative",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "fbf78429b7a46db9a08136cbf18ddaf504cca6a36431df0c7b358a2ccbd3a762",
+      "size": 84,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "dist/crafty-min.js",
+      "polarity": "negative",
+      "project_id": "crafty",
+      "sampled": true,
+      "sha256": "35237f78e7f529fbce8ae722bf8e9a1a050529af75d47672ea575db4db2fa7b2",
+      "size": 143560,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-exposure",
+      "path": ".ci/thorvg_wrapper_bootstrap.py",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "bf4c23670321a94455626a7e38277c756ad7d8fd1fc4be9a017faf256552d3bb",
+      "size": 2318,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": ".ci/thorvg_wrapper_build.py",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "4c94a85053b58f9bc3792643177ce4929fa7b45259a4a6f9f4d5f6571ed2f740",
+      "size": 2392,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": ".ci/thorvg_wrapper_conftest.py",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "a468d440238be10623411a091c3e95120643fc7eb31f1375ad7baab45b53355f",
+      "size": 1089,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "doc/__init__.py",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "doc/autobuild.py",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "51ca517b6d235bec66e73e3544a6354bd5b765a522caef4d3ec72e41d4ca5773",
+      "size": 7101,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "doc/sources/.static/kivy.js",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "c78ebc7ac504a5a6ca25cbd227e2cf2c4c7cd81a1d6572adb0c4db93690eb061",
+      "size": 15116,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "doc/sources/conf.py",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "43d480cc420a732cee93ccadd661a9e2ef474bf024a040ebaef7ee9ddd2e7588",
+      "size": 10234,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "doc/sources/snippets_slides.js",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "faf4fb44a94d5591810e345c7776999ae162dda74ff851b6ebd16f2deee0d3b0",
+      "size": 2632,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "doc/sources/sphinxext/__init__.py",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "doc/sources/sphinxext/autodoc.py",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "72dd2d9d90c4155ff6b713cc1787fd6da3a86d55721e845779afa64d5b5386f6",
+      "size": 1130,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "doc/sources/sphinxext/kivy_pygments_theme.py",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "c617c58f9e33febd31bba43807908e0ea5f5af71a711731bdb9c1020959c9af6",
+      "size": 4901,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "doc/sources/sphinxext/preprocess.py",
+      "polarity": "positive",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "e3272274ffecf5ae77ad4eedada321df4f3240fa3e8f698d32442a59fc2ac079",
+      "size": 4331,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".ci/cicd-requirements.txt",
+      "polarity": "negative",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "327f6e92ca002822d3730c482e9b30437785aa1ed1efac70e99d1ea76dd97414",
+      "size": 64,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitattributes",
+      "polarity": "negative",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "108f68f611278f8c07c0a04ab3c5a55c0cab0e6280cdb040cdfe9e13bc62a25b",
+      "size": 627,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "polarity": "negative",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "08e6fab1913ef4ea7be728df25c41b82bcd00c08f1b61eb586c262e1ac3e3db2",
+      "size": 898,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "polarity": "negative",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "1f48c52f209a971b8e7eae4120144d28fcf8ee38a7778a7b4d8cf1ab356617d2",
+      "size": 595,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "polarity": "negative",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "7b7fdebc4771f4714f626400dd15af372339f9cfc3d9258ae385c6ec4528fb3f",
+      "size": 630,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "040d8ce61f355ec938ed6a49f2a01b4f427f896b9346a58cbde2d5785c849c0d",
+      "size": 1783,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CODE_OF_CONDUCT.md",
+      "polarity": "negative",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "d033e0cfd383cd3f878c0eaa01887bbe58fb6c487848ac6e7a73e01ae54a0d6c",
+      "size": 753,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CONTACT.md",
+      "polarity": "negative",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "b5f78131bc6a3bde55bbcdec0d6aef5f76b241a4452ddee8a087a8d9406e1df5",
+      "size": 2529,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "dcc337837349e3f98519915e34b5c3765fd95c795021aa701c9e2b70c32765af",
+      "size": 27320,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "FAQ.md",
+      "polarity": "negative",
+      "project_id": "kivy",
+      "sampled": true,
+      "sha256": "d4a9e7998026e1a070b9c2b61bf8821f7c8581be48f261ce8277207b9786fcd7",
+      "size": 16519,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/FlxBasic.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "85cf5ce26e218685a6ab4b1461e9d0d71028a53a83ea57794b7876c62b46789d",
+      "size": 7378,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/FlxCamera.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "1a6acb9d34eb6dcb8a3599889fddc68720933c964981cf08599457c7ce7512de",
+      "size": 70047,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/FlxG.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "b12b09c63f39ba48bd9c76091b3b061f0ca70659e98652d9a42d5df06fd5b62c",
+      "size": 23824,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/FlxGame.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "c9c331f1329a55ae35536637a742181034be79e4ddaa2a4d537bf52cdefeaa67",
+      "size": 19437,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/FlxObject.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "330dc2ab91fb812939c8ac69966f7f1258c727b07695e7136341d82634d8e13e",
+      "size": 50339,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/FlxSprite.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "12132484035a8267ef4e62c25264d45b09df62810d835f1bbbbc6dc24a9c64a8",
+      "size": 65554,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/FlxState.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "b979abb4766a24377aaecff80e53fdda0184ad98f4089ee02b24895553aae5be",
+      "size": 7078,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/FlxStrip.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "1cf83f9a70311008e22e79153a9ccbf76e5ab8b1430dfcad7cf4526e34f5974d",
+      "size": 2013,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/FlxSubState.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "d63d4c351f84b8422c1738d9c73741fda728ca42036a8673c3ca66f24fb76b68",
+      "size": 2460,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/animation/FlxAnimation.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "dda185ac58deb6a68b1277f663007c2ae7f0bdcecb7f4d54cc8fe66909a6b890",
+      "size": 6731,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/animation/FlxAnimationController.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "4b81b66f411eed648c2006f84fe83dc4a025278833d3daa83e87594b7d7c37aa",
+      "size": 27922,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "flixel/animation/FlxBaseAnimation.hx",
+      "polarity": "positive",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "4401814d16ebda45703870842c0662c7b6b6ffa64e923c7dd7b80d656e0d52fe",
+      "size": 995,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitattributes",
+      "polarity": "negative",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "4cce6f91c50a144f2ec9d6f2d47b11fc36425383d38d2b21257db4c098b078be",
+      "size": 29,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".github/CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "e92a1f41ba3b76d5a010e5506627f02f06bf51a1c2958ea5ae852bfe56dcb5c6",
+      "size": 534,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/CONTRIBUTING_TR.md",
+      "polarity": "negative",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "0103a3554b1650feb96ccd0a2d9ef73236d5c5cd5e603d007ba429d61673c115",
+      "size": 569,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE.md",
+      "polarity": "negative",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "7701e3a9866dd8ac10a440e0833623c0ef3a9e294a3020f846e5fcb903085a9c",
+      "size": 447,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/README_TR.md",
+      "polarity": "negative",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "ad5a643d0ea556a81b7077dd241ad341f41fd51991b2c6928eadcffbb2e00798",
+      "size": 3092,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "40f92de93e34583aaa24731b4bf277ddab07463b19650dd5949b919a8a37a481",
+      "size": 138,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG.md",
+      "polarity": "negative",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "d07da43985b608ebd33fc8b195c82eca24b32c0aacf4c740352018ac2fe9cd1f",
+      "size": 110843,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE.md",
+      "polarity": "negative",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "22984a1d6f0c4bf52adf7ba65cad80001ce542a87ecdcd07bff773343dffaf97",
+      "size": 1214,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "3a5926e487172a234a379f91ecce890ec5c1b4f648a21557e342d9ace1e22ae8",
+      "size": 3014,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "assets/fonts/monsterrat.ttf",
+      "polarity": "negative",
+      "project_id": "haxeflixel",
+      "sampled": true,
+      "sha256": "9f90b746133a459762793eb71b0a3349f6d83f91d3548d647f7fece3f1e0c6fb",
+      "size": 29724,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-exposure",
+      "path": ".release-it.cjs",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "86659b8ba7cba8485203e332c1e452360bdaea226fa6232099e4e1d3ddc40c08",
+      "size": 1489,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/command.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "7437ab0a763754e4e62c0abd77eba697c573129147898981a7fc1bf3c6f47721",
+      "size": 1950,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/release/archive.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "84a9fe0c1a21c9bfae51c1e602c09dd24563bad0c6bf0564145563776f2b0969",
+      "size": 1631,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/release/authors.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "c28244770c0baa9239a715231340e7143c637e3e9dd35774b802a6483b21bca3",
+      "size": 2724,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/release/cdn.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "9b4d4b3c1abb1e47c247357ea1e8733efa07d9610725968bd4d1e6fb6b7bcd0d",
+      "size": 3428,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/release/changelog.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "17f3beeafbb270ae50c035578547b03693d81a7faa003ed3b11d4779262d7eb8",
+      "size": 6545,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/release/dist.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "8b2f25b6e87f9ee93a81c276c7b6e293aa1350793b47aad2c96b2892aa105280",
+      "size": 2832,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/release/verify.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "0ca96be6df7b385a6d6079d90d892463e4068220ca1375a8efce44675dc26c07",
+      "size": 8396,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/tasks/build.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "fbae8c4e23ec29f4ba7c3a5695fe0c371f04fb0db55a240c31de2e58956eea69",
+      "size": 11012,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/tasks/dist.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "dc5969a51545cabd82dd13bffc920320adc60d636c8c72be8e164d168f08012d",
+      "size": 882,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/tasks/lib/compareSize.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "0e68af5a90907a66c5edc523a2f15ab0f11270fcf7bb95550be06207dd911349",
+      "size": 5682,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build/tasks/lib/getTimestamp.js",
+      "polarity": "positive",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "35064721bc86e0cc4b1a35dd89043ec98640cbaaeff65dbc9dd65de2ec2dc0a7",
+      "size": 307,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitattributes",
+      "polarity": "negative",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "b390535f935fe41c7b0538adbbe515ea28bea0b330a6760e17f004904541bd4f",
+      "size": 207,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE.md",
+      "polarity": "negative",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "a4cf1da9a1744a50480f7f59b0cd86f9c8bb8e1d740dd0f9885799790cb427d9",
+      "size": 974,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "polarity": "negative",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "1afd6b12a54068b9ec9204c8a7f394eb86a4c0ab2205e5266b7b9325775548e3",
+      "size": 501,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "30058803b3cdbc371072999f67fbe9bc56e6afac859f78d973c4de702543d3ce",
+      "size": 609,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "AUTHORS.txt",
+      "polarity": "negative",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "f5af93e49b3f364d3c7f2d3250cb4d844fbde80c4531ae2a5a2f75fab104d65b",
+      "size": 14503,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CODE_OF_CONDUCT.md",
+      "polarity": "negative",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "d0e84ce54984a24aa985d9c5052a85d0b00505c1b6540bb1646aae3bd91889b6",
+      "size": 160,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "9ef360ddb906cf7905c3e1dd04f9e16287b948352150ee56065b70d1fe309195",
+      "size": 10774,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE.txt",
+      "polarity": "negative",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d",
+      "size": 1097,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "51723d5880c8b804f00b3a1e74a4149dc41e2450eb9175ab7f75575bab4be5f9",
+      "size": 15044,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "SECURITY.md",
+      "polarity": "negative",
+      "project_id": "jquery",
+      "sampled": true,
+      "sha256": "958220118165407f6a97358e1c379e25c20c2c3967c92cfb9fabc489861c30db",
+      "size": 1486,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-exposure",
+      "path": ".markdown-doctest-setup.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "527dc834077ba2ca6bd61aa8e0d112f024ead65ab8e2b9da02a3b2634da6f33e",
+      "size": 218,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "dist/lodash.core.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "09e9c025c96ed5cf13cd7cd44e569cc7e344dad764679c9b2e29863b4c835b7f",
+      "size": 115988,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "dist/lodash.fp.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "b35c1beafe94703966f17ae5493ad2cb56faa28740186c9d6c14ad31b36e7227",
+      "size": 29927,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "dist/lodash.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "9bd765def21a6704a6d7e54ecf76004811ba7df19b387b60e04740785794e376",
+      "size": 545953,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "dist/mapping.fp.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "0c602b30da6e415d680f6e3ef255f2fc8d953d9077ee90e76355c712185191ac",
+      "size": 12059,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "fp/_baseConvert.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "a46928425b69427e597931716103a793c156a7eef2c9e510b72cdd657978f270",
+      "size": 16414,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "fp/_convertBrowser.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "95ca01b0535de617fc0ba0f5b5b6a804e2c21fd762ff93d73cf2753101f83caf",
+      "size": 615,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "fp/_mapping.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "474a0de8f3624a02218a6092e07f51e8315514d73d40dfa3c8f6820419460aed",
+      "size": 9955,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "fp/placeholder.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "0686224e4e0d3eef51f382dd106c88d2ab9a791739c78a3478e364f0668a01ca",
+      "size": 105,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "lib/common/file.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "e03cf14aa453a333e7eb060fd37fad7fc63c10bdf9d0d27217477f203167071b",
+      "size": 2140,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "lib/common/mapping.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "d55f36ce3aa745bd2b292479e34a33bd11e325c9588b915c7126d08ca7af8ad9",
+      "size": 238,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "lib/common/minify.js",
+      "polarity": "positive",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "7f058cff5ec10302e17b0556e17c981296b418c1068a419fec0d04d45833cebe",
+      "size": 1282,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitattributes",
+      "polarity": "negative",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790",
+      "size": 12,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".github/CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "cd019eb65867d46b913ae5751c050c6c6f66f9b8d68b7933d3c972fd725cb287",
+      "size": 3260,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "9d52684503736179492c89b658bf3b2ff0e075c4c04bc5b0601f3d2c7f3c90b2",
+      "size": 40,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "GOVERNANCE.md",
+      "polarity": "negative",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "4e6343bcfd08a516f5a171cf6a131d7f3e70ec1bd92643b78935cc44f3f58346",
+      "size": 1425,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE",
+      "polarity": "negative",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+      "size": 1952,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "882ff84de79568af63234100cfc6497f091195c358cb27b91dc2c4b27692be03",
+      "size": 3623,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "SECURITY.md",
+      "polarity": "negative",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "175ab0c0e7cc6e8df3f01dda371ace96dc147a19ec0e3055fd3700816bf7c76d",
+      "size": 2042,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "dist/lodash.core.min.js",
+      "polarity": "negative",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "b876ff51c9ecf5ee1a5f38fffddad46d2b460654ef550d1563d9861fda2a0415",
+      "size": 13428,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "dist/lodash.fp.min.js",
+      "polarity": "negative",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "f15bf0d8fe037e4cd787809e6fa3fcb6ebadc2beadb8458595de81dc35f1a10c",
+      "size": 11606,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "dist/lodash.min.js",
+      "polarity": "negative",
+      "project_id": "lodash",
+      "sampled": true,
+      "sha256": "85674f5fe0380341034b3967c1fd2c5e20a77d20e7555428e99e0e4ee699dd4d",
+      "size": 73302,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "private-key",
+      "path": "tests/unit/adapters/key.pem",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": false,
+      "sha256": "39612760b8e412b89e07dc073d98d7667e982215de7caaf63ff61645115d4070",
+      "size": 1675,
+      "verification": "pem-private-key-armor-present"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/.vitepress/theme/formatPostDate.js",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "de7f29fd2ed914d537964b3ed41901bdef2bded5bbfdd03885bb4785993e4fa1",
+      "size": 500,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/.vitepress/theme/index.ts",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "ebf9be184ef12950dbd74a4be25b0876d0d1802ed02e57afc23b568cb956ac3b",
+      "size": 1836,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/.vitepress/tokenizeSearchText.js",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "a23236dab2065dc82f9dafc03161f5c821ed424f64f27014015a0aded393eb21",
+      "size": 1431,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/.vitepress/tokenizeSearchText.test.js",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "70183bbc23c4b4d258da930f79450f0622c17d5207b7068f6a602d4278ffe2fc",
+      "size": 1191,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/blog/posts.data.ts",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "329b226dfc0dcba077ca76655842a1d5030af8eed245a305858688dfe6c7b28c",
+      "size": 1833,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/scripts/process-sponsors.js",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "987c6c776a4b6b840157d0c10e84243454e1ca5646434d2e683fa4c595b137f3",
+      "size": 9922,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/scripts/selectLatestSponsorsBySlug.js",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "fda931e9fa6b13c95d42e6c3d794d080b2cc12a05eb85f5294bb930c1e7b25df",
+      "size": 1136,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/scripts/utils.js",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "86535152bb7ba12674f156d9051f41a69eed938211377a1025e92c367cf70627",
+      "size": 338,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "eslint.config.js",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "946dd268a7ccbb7726271f37a5e68e9f9a35086db7478860a2f5098b7bbb5ecd",
+      "size": 1250,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/abort-controller/server.js",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "2e6103a1e0527c39cb867900ae3e9c16f14affbebffa88309b824c1d7eb10a67",
+      "size": 539,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/get/server.js",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "c481d41bec95d84cba1d3fddfaadc74625c8ed33e0c2713e368ad044d991f538",
+      "size": 629,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/network_enhanced.js",
+      "polarity": "positive",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "6aafa715dfd137511c469754f25733a2e8210c5b47b21c64c1b970963b612655",
+      "size": 2281,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE.md",
+      "polarity": "negative",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "021899b18e7e382faeef82843de8ced1daaaf845c2031d67d49ef47ad4538dbf",
+      "size": 889,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "polarity": "negative",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "de6ef58d9de7f5146f7e5364d28cda5ef780a1776ceacbf00ceb497faaa8487f",
+      "size": 2677,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/copilot-instructions.md",
+      "polarity": "negative",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "315556fd5689e7e78a328e3fae7db14c13e5d4921218e63a51ed1ec877061e42",
+      "size": 6444,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "be03ac88088ce3c3ed6e4812601d638f601eaa1b1d23fb4d6904ffd29f92ca0a",
+      "size": 247,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "AGENTS.md",
+      "polarity": "negative",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "561851164df41628cac86305ac182c31991699cb2d21037cfbdf134d975ea8fa",
+      "size": 15633,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG.md",
+      "polarity": "negative",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "2e4f4789e51f72ee337fd7d6660f6b06a957804152691fa526c9271fafb9c6d4",
+      "size": 172726,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CODE_OF_CONDUCT.md",
+      "polarity": "negative",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "e9923172e1f20550eb21674ca936d05f62c3d90d17b9a4a1d54b5703c69ef571",
+      "size": 1658,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "COLLABORATOR_GUIDE.md",
+      "polarity": "negative",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "399fed9b4ab7f66c3fabf8df964e8952096d9e7a25a1e26144af67b3e83b94b4",
+      "size": 4861,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "6eb598d8105699d28f12b8660257d0d6223349385ccbbaa93a7b39e2d4d0b6be",
+      "size": 2681,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTORS.md",
+      "polarity": "negative",
+      "project_id": "axios",
+      "sampled": true,
+      "sha256": "971eef7f7e9cb9bef32df5f57cf4aa3007f9cf9699e7627188b0a5e99d3edaa8",
+      "size": 565,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/client.d.ts",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "7fc600ae6bfc7f5a3db69ca744efd573ecc2c3e442dd3b688d2b9836a9cc22ea",
+      "size": 304,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/client.js",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "bd5f9f18193fff8775960aa5b61c0f8103a217ec2148d88d00ebb0da0f45cd96",
+      "size": 479,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/client.mjs",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "f60192bbf867ab281365f83ed5b051244cadfb5b34476f7bf81d9b5bdf1e2574",
+      "size": 489,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/compiler-runtime.d.ts",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "a4b80285c6a0ddc27e828536b1c6a22ae77d01f3cb117a258d2aacf89eed5af1",
+      "size": 40,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/compiler-runtime.js",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "5fc54e7c97693705b7c0b42c0d196538cc07ad0eeed35d858c21f3c767ad840c",
+      "size": 190,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/compiler-runtime.mjs",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "669e5d596aaa5cb3f0ec0a02c7d9804881a892f2192719e69312738e18f42dca",
+      "size": 179,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/jsx-dev-runtime.js",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "f1bc3db1b62cc70e17a6abd9d6ddeb3d80b7e30b9af410cae149417dd40ce207",
+      "size": 75,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/jsx-dev-runtime.mjs",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "a9bb30a86e674c9d7a20644651d3d423713e6b27a7944a6976e64105d37f9424",
+      "size": 61,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/jsx-runtime.js",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "f1bc3db1b62cc70e17a6abd9d6ddeb3d80b7e30b9af410cae149417dd40ce207",
+      "size": 75,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/jsx-runtime.mjs",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "a9bb30a86e674c9d7a20644651d3d423713e6b27a7944a6976e64105d37f9424",
+      "size": 61,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/scheduler.d.ts",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "66224a4b18420fc0bc9714491c360940f70433ebfcc68cab4523cd37132765c4",
+      "size": 371,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/scheduler.js",
+      "polarity": "positive",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "01377d4d608e1ef12c23a5e7f4b9f65c32290fffdbd8f83b07945950a8db3db6",
+      "size": 348,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "polarity": "negative",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "1f38a979613d3204b639878fe61785b559029d3d601ae7bcb9cf1c5b5cf18450",
+      "size": 677,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "polarity": "negative",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "134bb9e2a69c6a68d99ea1ff18fa23a6478f22707e09ea45ee9c7715b4c957de",
+      "size": 341,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "65b0f521a7dca31f51ba902f6cae2ceee82a3ef74df28730d84828bef478a845",
+      "size": 187,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "388bb8fb02c785abdf5b10d8ed901ba642026984c4bbe4d3d04b53ad057f6101",
+      "size": 16319,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE",
+      "polarity": "negative",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "1fe6958409c8c257a70c587a18b6f7f412b179b456630790d30b2ec9a8e4b7d4",
+      "size": 1087,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "8be4fc1cf9a5a072332248bd24134a0637d461f9ad83e896e847226a6c4a85c7",
+      "size": 14884,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "compat/LICENSE",
+      "polarity": "negative",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "1fe6958409c8c257a70c587a18b6f7f412b179b456630790d30b2ec9a8e4b7d4",
+      "size": 1087,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "compat/package.json",
+      "polarity": "negative",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "1502c259e0c441072388714a902b2c40ba82d1d49dbb9a747e2780a6f00b3b79",
+      "size": 335,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "debug/LICENSE",
+      "polarity": "negative",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "1fe6958409c8c257a70c587a18b6f7f412b179b456630790d30b2ec9a8e4b7d4",
+      "size": 1087,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "debug/package.json",
+      "polarity": "negative",
+      "project_id": "preact",
+      "sampled": true,
+      "sha256": "064fe76499bbde17f86c1c9db7e561bc2228c2b3f02e8bf73bbde9b066524ed0",
+      "size": 341,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": "unsupported",
+      "path": "scripts/browser/esbuild.wasm.bagel",
+      "polarity": "unsupported",
+      "project_id": "esbuild",
+      "sampled": false,
+      "sha256": "",
+      "size": 0,
+      "verification": "dangling-symlink"
+    },
+    {
+      "label": "inline-source-map",
+      "path": "scripts/end-to-end-tests.js",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": false,
+      "sha256": "de0cc5602bfbb99f18ab9f82dc88673c08b578f1c9b7feb74a0ba944011bbfa9",
+      "size": 352141,
+      "verification": "inline-data-uri-sourcemappingurl"
+    },
+    {
+      "label": "inline-source-map",
+      "path": "scripts/js-api-tests.js",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": false,
+      "sha256": "885e099b1c378b794dab5422bfab7c56583693c170baf7f809faddbda3fdbf64",
+      "size": 299050,
+      "verification": "inline-data-uri-sourcemappingurl"
+    },
+    {
+      "label": "inline-source-map",
+      "path": "scripts/verify-source-map.js",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": false,
+      "sha256": "0f092481a25e6e83dcd960f8ae64bb916b69a6ea3b9c70427ebb6b49f7bee8d8",
+      "size": 46397,
+      "verification": "inline-data-uri-sourcemappingurl"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cmd/esbuild/main.go",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "3e56d13cfa3bc14b986f4cfa94efbcb11a449fd8bed913160f280791a607ec3e",
+      "size": 17448,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cmd/esbuild/main_other.go",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "602989c23692860ed2d7fe4b5b8824b1399587714b4bf62710ded2054fa5cdd0",
+      "size": 1268,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cmd/esbuild/main_wasm.go",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "802abfcceeab8fdab690331cfcb254c887b122523a317fdb66518f74c49a5c5d",
+      "size": 807,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cmd/esbuild/service.go",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "41312c84e717abfc1816b156c338cf31281cfaae5c7622986874df725ab514fa",
+      "size": 42187,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cmd/esbuild/service_test.go",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "e301ae502d1ee9830816ef669ea6476e909588f4343ac4b4c7c1e999fb88fffd",
+      "size": 2715,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cmd/esbuild/stdio_protocol.go",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "e167cca387d9a9c5e794ea64d00ef0019cc29efcced5360e5dc5b96522da9d10",
+      "size": 4462,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cmd/esbuild/version.go",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "b03de43171a536a2a3f827238de137f7e9ec76d38a7078c8cc0fbd82fdd9266a",
+      "size": 46,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat-table/src/caniuse.ts",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "8866aa551ef10d2ccf4a6d4d3ad8e93bd81d6bfc00581d78d5d5d45364b26b65",
+      "size": 4497,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat-table/src/compat-table.ts",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "7c6a77bc06f949bc325b0cc7fc6bdfaaeb37b0139571f66ec99a4429aa20da9a",
+      "size": 7923,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat-table/src/css_table.ts",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "db234bc2ee1dc3f9d078579997bc91e2b725712f46b75a756da7720fc105f9e8",
+      "size": 5456,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat-table/src/index.ts",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "e206132eba0903d7ae49fe9a7aadfb7221f1a0dae7d71ab02832988f21dfae6b",
+      "size": 20338,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat-table/src/js_table.ts",
+      "polarity": "positive",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "ab145a7ce71f2048d98410db6b26eb3f9cb85cf0d77ed9dd6cd2ca113dda7975",
+      "size": 5035,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/new-issue.md",
+      "polarity": "negative",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "d1fab3ca124b4e46ad83d8b5f8f3472b74c5e60b5f22e83105c025b39f0de1e1",
+      "size": 586,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "a031b650eed830eae5dd3c88929a4ec16cfc7be61a77a2eddd033e8cc904750e",
+      "size": 798,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG-2020.md",
+      "polarity": "negative",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "4273118b7c22a835a525d7bc74ff046d47027cf97a66f271bd40fc43ba1e9a65",
+      "size": 232316,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG-2021.md",
+      "polarity": "negative",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "8c136be32a0febaad626400d70f79925a356317c203a99ca4c4c839c26971c96",
+      "size": 441459,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG-2022.md",
+      "polarity": "negative",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "9680652e3b8699e30ca5d8e814b21b08b60966aae001ffee1f5fd654068c1dbc",
+      "size": 271060,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG-2023.md",
+      "polarity": "negative",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "404eb03bc30f90a6ce8db8e3dea4f4c67970bd67c7256655ef0246ffd3ba0647",
+      "size": 229575,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG-2024.md",
+      "polarity": "negative",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "1a06bbf68c87881b8ad44f6b6c7e31f1dd2e602cc235e9aa3f61ecb1300ce30b",
+      "size": 66456,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG-2025.md",
+      "polarity": "negative",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "fa948e353be2adeb7a94495865212da3262013c0d6ab44dacfad6cbcc0c029ea",
+      "size": 69381,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG.md",
+      "polarity": "negative",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "84da8f7118e2fe5830d5e75aa5307199201dbdf432b8f485971d1341bdeeb2b8",
+      "size": 29031,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE.md",
+      "polarity": "negative",
+      "project_id": "esbuild",
+      "sampled": true,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "size": 1069,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": "source-exposure",
+      "path": "build.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "e87cf487b7637484c9740ff4c90be56e82dd72acadb10c8dd7d6b54e9f371c80",
+      "size": 1883,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "fuzz/fuzz_targets/from_slice.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "2becd7561fdb9d117f42e41a4224d3b6875689ed3051c52065a9e8fe660b920a",
+      "size": 151,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/de.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "5e40d198a365b523633a22a33f48d188a4416b263fd1194b41447c9c965b398f",
+      "size": 91238,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/error.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "f37a72858bc1f4e815b4fe84c21b865c1f81406406f8080322817bdf1b358b9d",
+      "size": 17869,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/io/core.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "60ba28f67a9acaecf8964b611efba416b13f9f2bae4befc329fdf0e037293802",
+      "size": 1739,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/io/mod.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "fd1ed5080495cab21117f6f7d3c2c9e3687cad0c69a0cd087b08a145a9e672da",
+      "size": 684,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/iter.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "f832c469cd7999d26ba9b76baa69b257a212a7edb3dfdf9b1d1bb35e8da85fa9",
+      "size": 1848,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/lexical/algorithm.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "54d599033e5a182a3076a0ba23a3550bf8680c99399b0313166b3c42c85b35b9",
+      "size": 6117,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/lexical/bhcomp.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "26f39d52008225a6b377d7246d326940d44200e160a7b4652733e712e1a45a04",
+      "size": 7035,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/lexical/bignum.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "db688e8112389998d0f91906f6857e28f9b510a8b4065ad476c8e8be2f77becf",
+      "size": 679,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/lexical/cached.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "0e127398691f8042c19cde209e7f4b0161f0f3150342430145929f711e6fdac8",
+      "size": 2156,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/lexical/cached_float80.rs",
+      "polarity": "positive",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "0f8f74a22cb7d871322a9893bffd0255ca10bf9dffd13afb2462dd3d7f51805f",
+      "size": 5782,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "07d64eb09a56c853b7853a47276799b38d7d6d25a4314b0c1abc10432c214e17",
+      "size": 21,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "f5270cafba66223a7b51ffc0d286075a17bb7cd88762fc80d333d3102629f4d8",
+      "size": 1733,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "Cargo.toml",
+      "polarity": "negative",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "a11da8a2d4c00d05a6373910e347f2d7af75582c1295a185a2fa7cefbe771dbd",
+      "size": 3666,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "LICENSE-APACHE",
+      "polarity": "negative",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "size": 9723,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "LICENSE-MIT",
+      "polarity": "negative",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "size": 1023,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "10cb8c14d9d29f29a031329747b352fc149a689b449ee5a8abb43712695aed72",
+      "size": 14043,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "fuzz/.gitignore",
+      "polarity": "negative",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "513d88e4d0a2a6d70416b2a3fa5ed07ca32c6c1b11db62ed820cfa13e57df24a",
+      "size": 53,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "fuzz/Cargo.toml",
+      "polarity": "negative",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "f168b038b3823ae092f5266cc4e5297e8d0fd9f7aa37a0e410826665128e6522",
+      "size": 281,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "tests/crate/.gitignore",
+      "polarity": "negative",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "07d64eb09a56c853b7853a47276799b38d7d6d25a4314b0c1abc10432c214e17",
+      "size": 21,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "tests/crate/Cargo.toml",
+      "polarity": "negative",
+      "project_id": "serde-json",
+      "sampled": true,
+      "sha256": "bf5beb7b141aeb942c850888abf3fb3956947d8c589048449a5b7eb4afbf4984",
+      "size": 508,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/build.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "2340b97a69923ed26ca39382b8a5b1f62e36798359e119fcacde7e5dd7afd484",
+      "size": 1196,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/cli.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "5ced5dc2d049bd81a94c4891ff421770a12973122866b2a65c02e9265f0069c4",
+      "size": 17470,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/clipboard.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "3045a4982d9f46a79c8899855a15b294d5a7b70d642cd5809080bfca5510004d",
+      "size": 3047,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/config/bell.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "0831707e24ba05fc0a52b51b1f235a50208a79c98ad2549d4de618385f3011bf",
+      "size": 1550,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/config/bindings.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "5005bff766e77ae275228d92592ac302209ee6a1f31a88a597f948c76fd45434",
+      "size": 61562,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/config/color.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "4f2664c83a431515ea06a22344ef09de650096e025291f570b929c789901f5f7",
+      "size": 7611,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/config/cursor.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "7d1ceb3023515038b0aa708f88e5410a1894c2ad5c9384339a3086d68dbafc91",
+      "size": 4116,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/config/debug.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "9c378a90d7de34f91fdaac7c7619a67645d8aca68042d9f0b4e218add1fd97c6",
+      "size": 1603,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/config/font.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "2c17a1233a87f9dd54989b0283654f1285cf0d7eea07a90698f660539e514a85",
+      "size": 4696,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/config/general.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "264e9e082f33e219e8ff2858888ad4aa5bae43db0d725c5fc36e2e63972d1374",
+      "size": 1095,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/config/mod.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "ca29ee6de3cd53474a23b2c21282811748b728be5d4faec9edd5bbd8cc811168",
+      "size": 13499,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alacritty/src/config/monitor.rs",
+      "polarity": "positive",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "1c03f9976b7a289ab395f51a559932bc33530b41edc7689baf51fba782ed6ff5",
+      "size": 7605,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".github/pull_request_template.md",
+      "polarity": "negative",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "b0131195538adf0d53fedc1d4564ad1e0bc78c8b3ce25147c5d9c3caf2ff60ef",
+      "size": 55,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "c97ecfda4d205190b973232dcfdb0c29748521c2534dd866bcc782f30b086738",
+      "size": 7,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG.md",
+      "polarity": "negative",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "bd9e9451cbfb454c109de4f843c8ef2aa7c9fda804c36cfac948c9a65be67345",
+      "size": 63712,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "be77ada9448c2dd47859f9851350c1f870ec654ac0c30c5fc24243badd8a03e7",
+      "size": 8624,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "Cargo.lock",
+      "polarity": "negative",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "ffaf095c1bfa609f23edb8a83da241918918ec41257000a4d6c0461b3192d2f6",
+      "size": 72173,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "Cargo.toml",
+      "polarity": "negative",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "fa566c67ab8d03c129238f1eb6f2644c41a2fc4f3e959d328f4bc4c121e4a9ff",
+      "size": 567,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "INSTALL.md",
+      "polarity": "negative",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "4e99bfd34da89bdcb32504ef42779753fb07e98fb837285e2ce02c6fae5ebd79",
+      "size": 10924,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE-APACHE",
+      "polarity": "negative",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "8884289e3969c089cd556c53fa1d3f51d86b29e52a8c1d660a55ce8292986910",
+      "size": 10843,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "LICENSE-MIT",
+      "polarity": "negative",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "size": 1023,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "Makefile",
+      "polarity": "negative",
+      "project_id": "alacritty",
+      "sampled": true,
+      "sha256": "8e2865608685ece65f76698654d229cfc1d89313e5a55b7566ad8c3b30a86c66",
+      "size": 3399,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": "source-exposure",
+      "path": "benches/src/header_map/basic.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "a73b462c917698fc3eda302875b617a9c6ff7d70bd947074e31de79017d3a01e",
+      "size": 13398,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "benches/src/header_map/mod.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "c1a4c7291b94d2477c1aa6721a5cfbd3dc63242baf14b836138273830cc67990",
+      "size": 63,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "benches/src/header_map/vec_map.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "48f4eb7a90b6f0844a445924cf24c80acfaf76f909acca4492bfeb9b1ea9e4a4",
+      "size": 2549,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "benches/src/header_name.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "0c6ea9862807f7973b9e6577ef8959b3f41da04837cde326faa73d028caeb420",
+      "size": 7239,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "benches/src/header_name2.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "b19a4e9ca8ffe19e415bd2b498055c89da3ab773ea04b973747fc8517cfe7d2b",
+      "size": 1536,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "benches/src/header_value.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "5378cd47ed50bb77b65de77446dabcd8225c7a25df242d762b2dc90b4526a10a",
+      "size": 1292,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "benches/src/method.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "1913b8c95ecf542e9e50e20ff645f4024036e9b89f04a83e06303bf423053508",
+      "size": 818,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "benches/src/opt_paths.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "fb1cf2ee8f4d0bbd1e1bc0d214e115b09cf28089a59475658c9e9084ea4d4315",
+      "size": 2467,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "benches/src/uri.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "fbc88c25bc27d39162c674c162d1e40c8139452fbfb891a7caebb3c225baa1ae",
+      "size": 674,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "fuzz/src/fuzz_http.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "0a770cd49730b26e6e0f4c033675eec36a36a650b5f7b594bc44f6153af50050",
+      "size": 640,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/byte_str.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "267b2525d4ce4c6c2f0779cb924c781bdb4b7febc4c7fe2657c0b1afaa143d7e",
+      "size": 2418,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/convert.rs",
+      "polarity": "positive",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "648ef74bc21184c960ee21e43033584390d1900d107cdae8c1d9a4a35f9a3fc7",
+      "size": 680,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "f9b1ca6ae27d1c18215265024629a8960c31379f206d9ed20f64e0b2dcf79805",
+      "size": 18,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG.md",
+      "polarity": "negative",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "6a3c0bbf1e6ac1179ade9e91c3de0bf81263ed4776e3615a8d2364c39b1db269",
+      "size": 11248,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "Cargo.toml",
+      "polarity": "negative",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "c998cfee4ef18ea60104e7b0be3cdfdc7de4e491761245a2860d731640fca6d2",
+      "size": 820,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "LICENSE-APACHE",
+      "polarity": "negative",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "8bb1b50b0e5c9399ae33bd35fab2769010fa6c14e8860c729a52295d84896b7a",
+      "size": 10835,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "LICENSE-MIT",
+      "polarity": "negative",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "dc91f8200e4b2a1f9261035d4c18c33c246911a6c0f7b543d75347e61b249cff",
+      "size": 1059,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "d64078e0931e1d1e90b3b68bea30960adf4edb127d5c93d68b9ddd7b2b3792a8",
+      "size": 1829,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "benches/Cargo.toml",
+      "polarity": "negative",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "cdd0fd608da4a0ab8e40a7639b86e339b9ff5d2d7dd200c17f9e09573b317157",
+      "size": 849,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "fuzz/Cargo.toml",
+      "polarity": "negative",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "d45f820b96f4ad82e01bb3d12ad3aa909de796729bcc8638378173b185db4160",
+      "size": 412,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "util/Cargo.toml",
+      "polarity": "negative",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "ecb8c877fa29c123a18042fdc788a7fd26ea671bdf7d30b5e291942da14caad2",
+      "size": 87,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "util/README.md",
+      "polarity": "negative",
+      "project_id": "hyperium-http",
+      "sampled": true,
+      "sha256": "1dfdb7ed879d9ae0c38d90f36d553af29f7c9267a6e815c047b023d627aa88d7",
+      "size": 31,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/source/conf.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "7ecf82c3eddb13f446137b8ea04be79edd7ab1f2a5f9f8bfb1fe1b7a9161379f",
+      "size": 8720,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/accelerometer/basic/main.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "4b3a70f2083d450b9080620be601ffbf6006b12e15318f2e102f2c18c8c345f5",
+      "size": 1527,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/accelerometer/using_graph/libs/garden/garden.graph/__init__.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "c1e252872394fc7372a93861075c2f65f45321f5cc7be25162d1e23d9b3a473a",
+      "size": 35367,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/accelerometer/using_graph/main.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "6cd9fd35538871f873916ee1de32defc4791bfa15f3b48c8de8acea331dd5c65",
+      "size": 2720,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/audio/main.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "061c143ea3ec391169da468a330ae1fa5f4d4b1d9675c9b458c3428c6355b968",
+      "size": 2381,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/barometer/main.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "756624316f0b999f7728b69ccab847489e55fd63023162890043fbf842cc97a3",
+      "size": 1761,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/battery/main.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "5ff49defb245cc5a35c33055c4cc3fd9a802e4264c4de4d8aff74514bcf2ce0b",
+      "size": 1183,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/bluetooth/main.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "69373fc6cfebe45a8b4456c2aede5f774b692b53878e15ed650fd25d791966b5",
+      "size": 1028,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/brightness/main.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "5b1b0d3938ce007e2f3674c0737ba2415c189a0b88dbff3f1f686d19fab372f6",
+      "size": 860,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/call/main.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "8d92f93cf85fbd821b705811735ca7dbc85b11256183537f2c295feb128fa7b0",
+      "size": 1297,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/camera/basic/main.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "cabebfbbc8e08446752890b125bf0610a5850fd28a69bba6aedd0a0c30c57388",
+      "size": 1717,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/compass/main.py",
+      "polarity": "positive",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "17ee5a5dc71fd090a88d25ae92c351aa6b43baaa05c01694baafd503b67ca2c4",
+      "size": 3528,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitattributes",
+      "polarity": "negative",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "0f395393445479218dfcd4ff971ea63756a096242a05514d3df8db2819070b20",
+      "size": 22,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "550930b890efd0d9ddb6b52c2350e220e9f26030d8d9117e0bde09bd4d0c14f7",
+      "size": 219,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG.md",
+      "polarity": "negative",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "8bf53caddefd82d0467116a4ce070188066ad1daa4d55a4dbd9cd1d5223e0e69",
+      "size": 52714,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CODE_OF_CONDUCT.md",
+      "polarity": "negative",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "7576eba530a13ce6e4fb9778b997a8a1f4815a193894a01372cf334b7663ae2b",
+      "size": 449,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CONTACT.md",
+      "polarity": "negative",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "af68e9c124b72bf32cdae875b8d8d320baad88a88f16ed9e2a46f70003821f82",
+      "size": 261,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "b1c17b6d75eefe7746b3794d8543b7d26e832981dc433f1d7a2918404a51e70f",
+      "size": 486,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "FAQ.md",
+      "polarity": "negative",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "bbdea7baf3f82280503815aff61167620956a4516b740d03e5f8f67e789e6eb9",
+      "size": 411,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE",
+      "polarity": "negative",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "1b13f60e33d18e41ac21dab8b5198d49eb023aac9415198e45722da9f5baf051",
+      "size": 1094,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "Makefile",
+      "polarity": "negative",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "b955d99f27500c4b9fec86a749e444610aa6fb903ffe59a995873968a8b5fee5",
+      "size": 868,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "plyer",
+      "sampled": true,
+      "sha256": "9cff3cfbe2b314232581d3ce3ccb001e669cc77d6e0c86d92023f30a162f1cef",
+      "size": 10274,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": "unsupported",
+      "path": "spec/fixtures/org.test.plugins.dummyplugin/src/android/TestAar.aar",
+      "polarity": "unsupported",
+      "project_id": "cordova-android",
+      "sampled": false,
+      "sha256": "d48974ab54f56af34630c5bdd78c06cece081c9cabc29834da29310cfbe00ae2",
+      "size": 841,
+      "verification": "archive-unlistable"
+    },
+    {
+      "label": "unsupported",
+      "path": "spec/fixtures/org.test.plugins.dummyplugin/src/android/TestLib.jar",
+      "polarity": "unsupported",
+      "project_id": "cordova-android",
+      "sampled": false,
+      "sha256": "e7a46a2c1d41c850747d316ea98dd7f7303639796868b25a5a55289c6e10ff25",
+      "size": 841,
+      "verification": "archive-unlistable"
+    },
+    {
+      "label": "unsupported",
+      "path": "spec/fixtures/org.test.plugins.dummyplugin/src/android/testaar2.aar",
+      "polarity": "unsupported",
+      "project_id": "cordova-android",
+      "sampled": false,
+      "sha256": "6615aaa0ffb167e7eb28a9f3eb6ff04b6cef21e4eed2f8417371cf97e9394cbf",
+      "size": 792,
+      "verification": "archive-unlistable"
+    },
+    {
+      "label": "unsupported",
+      "path": "spec/fixtures/org.test.plugins.dummyplugin/src/android/testjar2.jar",
+      "polarity": "unsupported",
+      "project_id": "cordova-android",
+      "sampled": false,
+      "sha256": "6615aaa0ffb167e7eb28a9f3eb6ff04b6cef21e4eed2f8417371cf97e9394cbf",
+      "size": 792,
+      "verification": "archive-unlistable"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cordova-js-src/android/nativeapiprovider.js",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "4080412b7bdd6b8bff6d71ff04da714b84f7b347f226daad0f26b4f56b42858f",
+      "size": 1337,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cordova-js-src/android/promptbasednativeapi.js",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "b89e6faa12d3e7b0910de988a721025cfa7ea37a681b6790f150c271294f8ba6",
+      "size": 1458,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cordova-js-src/exec.js",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "9afc357bd6dfc03e855d81a1c0dc4f275193a3371c5ff8c3f99a8a3ce8e925ef",
+      "size": 10680,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cordova-js-src/platform.js",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "340cdbaff0ff297bb1ba6253f75f9173755517049f2b85989942db88d97d168d",
+      "size": 5143,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cordova-js-src/plugin/android/app.js",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "358333a33ccde9ae14080f497329d72ff63c8096588d4f2e3dcf60dbc5eef73e",
+      "size": 4027,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cordova-js-src/plugin/android/splashscreen.js",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "e2e3b88fc2cbaeae2910993a6b6e13e1d662a5b2a14c24b90cfbf40cef0feead",
+      "size": 1124,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cordova-js-src/plugin/android/statusbar.js",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "8c5d79af6bb1e2bb47b887381a9725e550b6db9d15f93afcf406304307c55974",
+      "size": 4140,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "eslint.config.js",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "c92b85bbdb6ca6b8bf7dd8acd9159a347d96ae976ffcf014a750847cc2857d62",
+      "size": 2283,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "framework/src/org/apache/cordova/AllowList.java",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "6f04733c004455152768715d6c078c844d7a38420cf5bb64e6ecc1225d5eda1d",
+      "size": 6745,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "framework/src/org/apache/cordova/AllowListPlugin.java",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "0fbc25033b1bf8005234c03b07f3c620149de664903afb2cfbb36261cc1f06ff",
+      "size": 5976,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "framework/src/org/apache/cordova/AuthenticationToken.java",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "b1eddd158b6728fe0d5bb2844ba9cffe4f1bac35d6ce0ff1cb65c71359a69b62",
+      "size": 1711,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "framework/src/org/apache/cordova/BuildHelper.java",
+      "polarity": "positive",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "41a1be4a48df820afd356b4ce9591fcc4ad0b182b4cff54a3bc1713dc4d944cf",
+      "size": 2652,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitattributes",
+      "polarity": "negative",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "b3fc99b76517f0006b7308c29353b0bed67cd397365fe5b0b14570f2d0b8ecaf",
+      "size": 1931,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/BUG_REPORT.md",
+      "polarity": "negative",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "b2472a7628b8151665ce4e8c40472dd2bd2888c7b0cf21d9fbb0e28b0ad559c3",
+      "size": 996,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/FEATURE_REQUEST.md",
+      "polarity": "negative",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "f7fa32d9886323a4e7d40c3fe1116619f044a5c9138b7bd1ccc7d665451741bb",
+      "size": 597,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/SUPPORT_QUESTION.md",
+      "polarity": "negative",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "1a8efd2c7032d90cd057d068a86ac9ae2a4cdb323107331e7f36406acfeff9d4",
+      "size": 962,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE.md",
+      "polarity": "negative",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "b66501a69c09aeedc9ee7430d748cf4fce038c3467ceec7814a218357768fd62",
+      "size": 1189,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "polarity": "negative",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "013b0fee9f79d6423ba722791bd828118a79e866e8b9b0d032ea4aa35c56ec82",
+      "size": 1118,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "4d1b6197b619a165b8dd04477a94de00af7c45f9e3cca8e086c938c0aa0c186e",
+      "size": 1854,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "735d4aef4b0c9649f66e37b26ad5121a202e9d1bedf77a5016e7af1a8c33e7a0",
+      "size": 1373,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "DEVELOPMENT.md",
+      "polarity": "negative",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "80044250df9314e3e753b9d29efe9b7493679f875ef98fc6c5d5862b0a298139",
+      "size": 3877,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE",
+      "polarity": "negative",
+      "project_id": "cordova-android",
+      "sampled": true,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "size": 11357,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/conf.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "40d5632fd087d599950053a27d67595cd77d2e02d6ffd0f587c4e782574967e7",
+      "size": 2142,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/coolmagic/__init__.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "d31605407c3f2cae34283e16c6ef776aeb5544d62b074c82b374ac1a3ea90ab9",
+      "size": 34,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/coolmagic/application.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "532928ee473ebd6f061b56c4d2208b8271c0635f904eff9714b3876849bbf0f1",
+      "size": 2386,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/coolmagic/helpers.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "12d289846a3a00ea9feb4b50498cfc49d0fc1231a878e038c624be43ab074748",
+      "size": 123,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/coolmagic/utils.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "a20963e8c964d606cbadc82c7b875f3b0f9a8c9dc83fe0a800b81bbd59f82258",
+      "size": 2747,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/coolmagic/views/__init__.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/coolmagic/views/static.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "556ebf8f0e437be53da4fce46553e12bc6b3037d54c4840e1d30618e47e0d736",
+      "size": 451,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/couchy/__init__.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/couchy/application.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "df3268db4219518d8b0526925847ca663ee57f0bad54c41f5c1a2ee0727bc8c3",
+      "size": 1475,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/couchy/models.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "84468fea7d45d7037633ce379c3cd3cdf13b91bf1f7de151349a598ef2f5cac5",
+      "size": 1356,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/couchy/utils.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "b3c87e850c32450f01eca26fba4b92f03f4587e78a02c49a5efd860d30f4734d",
+      "size": 2718,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/couchy/views.py",
+      "polarity": "positive",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "d9e4c02076382b05abc3685ca3b6a1c34aa6527126be7e63a90cb785086888a1",
+      "size": 2120,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitattributes",
+      "polarity": "negative",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "50197576d201826c9daf72de9c24875e82602b973e9c96e5a1065b33f411f04b",
+      "size": 186,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/bug-report.md",
+      "polarity": "negative",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "b43ea8c7578218dba2c2ba03c71f28aa984319268124272a1d18cdc6e3de4a14",
+      "size": 627,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/feature-request.md",
+      "polarity": "negative",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "0dd0f8a1e2a1359253c3fcb0dae32f1ae8687930c414b17d290c194b11fb6fae",
+      "size": 422,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/pull_request_template.md",
+      "polarity": "negative",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "f92d7fa6366d19dfed8f7b49e753c506c39bb17e23f0908da9dea408f0f07800",
+      "size": 822,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "a23e3badc7c5092fd3529fbe465c342a97a309ad2a2f74b5f795732d5b8169d8",
+      "size": 74,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CHANGES.rst",
+      "polarity": "negative",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "8232c38b26cb4d4bd82c14053ff633b894636d01d1a6f902a868714ab20c4106",
+      "size": 144965,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE.txt",
+      "polarity": "negative",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b",
+      "size": 1475,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "27d1a02b65894f182f5fa62bb16869f8f419244153a70f0162f0a384924a7d76",
+      "size": 2753,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "docs/Makefile",
+      "polarity": "negative",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "ffa975e0794eed8baca37b894e2cf2e689c354cd8ea5980dc2c80b18f96ac37b",
+      "size": 581,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "docs/_static/debug-screenshot.png",
+      "polarity": "negative",
+      "project_id": "werkzeug",
+      "sampled": true,
+      "sha256": "e9b758106a8db68c76cff3f5516f1eae8f2e52a2b473cfa7b6168c3299d7c91d",
+      "size": 209112,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/__init__.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "ee97edea66c8b6e7fa76ac30847e4189dfe114069e86827719e23a7c2e110f40",
+      "size": 2191,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/__version__.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "80702166465f0d87546ce435fd373a7b63ecb962937e22d1d5537f021d59ebd8",
+      "size": 108,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/_api.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "aff660b388c8a5c3c92ea2b975b6d26b2aa8fe254c2856b164277ea0e1f12c4b",
+      "size": 11743,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/_auth.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "60f0aac5d3c7b9b60c0f5a2bc284636e284a4b1e0f65c0028567dc98841f580b",
+      "size": 11907,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/_client.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "ed717b3ac00debb48d089daeb4dd7fbaf47cb5642ebc4a6e76f3a2fc6cfc0f70",
+      "size": 65713,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/_config.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "a4fa7653ec2271f70ab05f8a6111352d876dddee84446788a1767c1a3a372d67",
+      "size": 8547,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/_content.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "2c61b3ac94d1dcebcde0c6f519554d2d7917247fbaa0a97002db4ef69e70ff28",
+      "size": 8161,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/_decoders.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "a74757f08d0d1077b1b37506a784ac66eb62321b17aeb5a5ebe1a7a956f488a3",
+      "size": 12041,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/_exceptions.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "494a7dec969198444f988c6ab8dc480273a6f2aa11ae523a094e0cbc90f1b7d7",
+      "size": 8500,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/_main.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "0a0f4631a6e24d3fecc1a0df5202118ad4b0c4b44c4b05033a6ecb7521aa940e",
+      "size": 15626,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/_models.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "af118b075a5bcece608acbc989b221703935cbea128a4a98ca21a23ff3e860ac",
+      "size": 44697,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "httpx/_multipart.py",
+      "polarity": "positive",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "28e1c465997aa28860f663da2b2caedf8e6aab5ac92e0df94d41b7600cd70776",
+      "size": 9843,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".github/CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "d14351421ff5c763363d6da428d109850d5cfcc1b3c2e21cf511f543bb5c40ff",
+      "size": 8131,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/1-issue.md",
+      "polarity": "negative",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "e85e71b7a10977930883def2bed8fa3e1ec0370d0ea260f65e766c5481ca0e18",
+      "size": 588,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "polarity": "negative",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "88792e9535ae1f2a085dbcf1459b949c8fcf61fc03b3e2ebdc1c7ddc85f5ed07",
+      "size": 646,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "02b7b8e82dedb9c3400c7f1ed7ac1185f9ef990d216be254bc31841236bd52c8",
+      "size": 120,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG.md",
+      "polarity": "negative",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "57a6010928be5dc3a4b18a51a1c9a9c01ae6aafd4db3a1c57a9ba8dbde2cdd5d",
+      "size": 53291,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE.md",
+      "polarity": "negative",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "4ec59d544f12b5f539a3a716fd321ac58ccd8030b465221f2c880200cdf28d8d",
+      "size": 1508,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "d58f476c1273c9c06c978467c6596620d3840ea8c99ba9d32300ab3286f0e0c3",
+      "size": 4944,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "docs/advanced/authentication.md",
+      "polarity": "negative",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "490c0393f5af1bdcf70ed5dc6e296d75f4a4035d1916f2262102de61c623dc04",
+      "size": 8554,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "docs/advanced/clients.md",
+      "polarity": "negative",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "fdbd23682e9e97b4b7362a45ce6e452980ccd529940ee3f8766f2b81858371d0",
+      "size": 11456,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "docs/advanced/event-hooks.md",
+      "polarity": "negative",
+      "project_id": "httpx",
+      "sampled": true,
+      "sha256": "96d292f95b3412c54f7f862fd38a569b0efb2bd51a6cacdd5b391072262b9558",
+      "size": 2419,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-exposure",
+      "path": "action/main.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "a5e4fc28328de0c7f9944d6d56ec18dde06984b49bc146afc17d4e8ca7f961e6",
+      "size": 6710,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "docs/conf.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "3fa419f3341684d57de6c611a4d1a7d88c382435794f1a226dccc62d67fb6cff",
+      "size": 7298,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "profiling/dict_big.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "8d36a1e3c08c12c810a508a08c404a701cddbca9fd57fd208a771d0379d4f280",
+      "size": 215971,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "profiling/dict_huge.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "ca5c11cb9560f16b89a8b8e49460e04cda8e9bbbe77eb1b7b574f26d446ab381",
+      "size": 1118824,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "profiling/list_big.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "c443dcbac5790f2c683a5f97e8b433c6f0f1cc3867afd70dbf6d0f17d6fe9630",
+      "size": 159994,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "profiling/list_huge.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "3facc80450e6e61f24f4de1283e9da6b95be5771d35f9a3d161ecee85e7c50ef",
+      "size": 897234,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "profiling/mix_big.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "7bf0978a8bedd5304b23fd2c923434bbafe8864a0ccb9af56149a4cd6c6b9c6a",
+      "size": 184224,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "profiling/mix_huge.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "7c7029abac7df5d4663229dca8d78d2088c7ec25e373161576e1ac7ab51e6e5f",
+      "size": 1406108,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "profiling/mix_small.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "c93d61f79ef810a6e73f2193cb00d26d63671fd9d0c53b9b679ed744d078dfce",
+      "size": 18306,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "scripts/__init__.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "scripts/diff_shades_gha_helper.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "c58bffbee572fa45b9c7e2be9ffb79376375896971070027733b94b61cf30d4b",
+      "size": 8040,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "scripts/fuzz.py",
+      "polarity": "positive",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "a2d36d9389c15c388fce9d260dd72716c2de6cf7f023b566608c30589df64826",
+      "size": 2714,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".git_archival.txt",
+      "polarity": "negative",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "271d3bfeef649001dccc44b2726ec5968979fe3e2126b8541aa9f596a9ee84db",
+      "size": 101,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitattributes",
+      "polarity": "negative",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "486522209acf73362f81fe0f05c71d85f75711af89d5e135abca1b959a1fcafb",
+      "size": 49,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".github/CODE_OF_CONDUCT.md",
+      "polarity": "negative",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "1842cedd1f2452011cd81e49579b3ceabb0efbc481cb5c6392ce78ec1e68a3bc",
+      "size": 554,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "polarity": "negative",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "0acc3653f571bba19ac48d7e816100dcb471d0e4bc3e0b25cc7818e80ceff98b",
+      "size": 1559,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/docs-issue.md",
+      "polarity": "negative",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "5963704b025efa95beeba0ceb993f9346e62dd075cdb5fcf6cb4dfdf0e2c784b",
+      "size": 692,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "polarity": "negative",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "7d613ff34a85b883e599549f62032f799fd209f1f8dd156e47f1319ee8ce3cf4",
+      "size": 649,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/style_issue.md",
+      "polarity": "negative",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "a737cecdf561980f26ded6c97836dfe696084d7fd8305ec1b0e13149f1f4046e",
+      "size": 734,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "polarity": "negative",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "eed2b189edd88dcf4e0d6bd703bab8a58dfda6180e106f1e832826ddfad5cbc4",
+      "size": 1997,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "28370be46174f19ce7b5360ca9b84c22051e2443a0f3a71741a52cf7061cc8bf",
+      "size": 308,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "AUTHORS.md",
+      "polarity": "negative",
+      "project_id": "black",
+      "sampled": true,
+      "sha256": "732acd2dcba65b7c9f1eb763df7e146b9a9f17c0aa8a05e2098c832d522b59a9",
+      "size": 8194,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-exposure",
+      "path": "active_help.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "92bde33086d33e413b9ac945ddb38f7487f9ce91067453a7ce97fd62fa59cdc5",
+      "size": 2634,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "active_help_test.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "7ae9d42bd41c7acb4fb5a9fb2ab67c43f3118b3631986e2da50df2111fb7a246",
+      "size": 12293,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "args.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "15b870d1e8a0a10341675ddee8e20bef92a21883257b6b3b11110944a573a2e7",
+      "size": 4477,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "args_test.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "37058f718eb5ffc7d70f917d694c04aa11fc39ba32ad8d1db9766e9d8eb009ae",
+      "size": 15941,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "bash_completions.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "7370190d5344eec0325b2fd2dd7a0f39ca2acc5881f818adb5124b16ee7ac507",
+      "size": 23022,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "bash_completionsV2.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "906f68743cdae6ddb3228ca42e4b56d2a51371d7f135f67e4476342abffc6215",
+      "size": 17853,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "bash_completionsV2_test.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "3cf7c192417f3b1e91e8e9a35f19af8d8c965a1e4d4db97fd27b530cffe14fbe",
+      "size": 1007,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "bash_completions_test.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "7bb8b9de6c45ba25595ca21feadea339be1851734ad26c750d3beaf715451e20",
+      "size": 10211,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cobra.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "aae7502e789e42469bcb2fc110af87fd02451d3b509c5b0bed782ada17338c5f",
+      "size": 7481,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cobra_test.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "bb9a5a989701f8df0d8797ceb0365ce3076052fcaa190aa8989b3b479bff6e09",
+      "size": 7056,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "command.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "f79613721ad04c9b438dfb30fe0ac3deca85c487658b0aa04a1ae6e4395bfd90",
+      "size": 61142,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "command_notwin.go",
+      "polarity": "positive",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "505a8334864917e8439b3012e8e47d880643793bf5741bc048884a85037a8ac2",
+      "size": 689,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".github/cobra-logo-dark.svg",
+      "polarity": "negative",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "7d7242abf3e981dead946e6b358894dff5d6e0cc64c5359854b6665ce4db8e08",
+      "size": 2500,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/cobra-logo-light.svg",
+      "polarity": "negative",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "11475d5d8cbfcadb1381d5e6276f8f4b5f258d9ded55addb04cb97141ee8ab26",
+      "size": 2500,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "b425af3b2f46b3a3ea6b788d28be4530e7e43631bf04aac0cfb892558337ef7d",
+      "size": 484,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CONDUCT.md",
+      "polarity": "negative",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "c8813f7b99072f1ef3b35eecb3d93433915dadee94f9b38444ce272761e90b77",
+      "size": 3122,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "CONTRIBUTING.md",
+      "polarity": "negative",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "1e61eb75dfc226edf8ea8b2aca84f83d138d033cf28deaf4af8ab8a58009f2f2",
+      "size": 2192,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE.txt",
+      "polarity": "negative",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "5e3400b93bbb099e83e52bab885e7441750673c21f97988ca3f1240639b63283",
+      "size": 10140,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "Makefile",
+      "polarity": "negative",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "880eb1cbfbfda597ca3433cd731a0d2d6d9e7adeb55c0fd911bfdc6894fd4f79",
+      "size": 941,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "206f5059817dbf277d5400bdb974c242786a3b65abb27aa48f520bd4618de7ff",
+      "size": 6455,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "SECURITY.md",
+      "polarity": "negative",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "121f99e405ad4369a962709d45933d9c80ebaf7ae55d866365642eb48cb6a941",
+      "size": 5109,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "assets/CobraMain.png",
+      "polarity": "negative",
+      "project_id": "cobra",
+      "sampled": true,
+      "sha256": "c6633966945d28ed1279c7301ee2da668008d2108b4ceadef0cc247ca7a03c37",
+      "size": 73479,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-exposure",
+      "path": "clipboard.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "810a92552c8b8ef5ec1767dbe47a0e6461790e92aa82ef871f8b10a2e3fe2559",
+      "size": 2296,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "color.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "7d1825fc4f5745240c2a95056e99e05f4348d0265f28b8b0b7de4cb358fd5a99",
+      "size": 3062,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "commands.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "4596762919aaa7e3979e807a9a17605e180e418849e132c6e6de792ed7dd639a",
+      "size": 4947,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "commands_test.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "f6fafc789ba803a5d8e4b9b7033365613378a19b3b7513eb3913888f3b585fee",
+      "size": 1428,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cursed_renderer.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "c95424c2d0c7a047d55515a4274fb6287f497f33a6ec0cece796d9f3f7463cee",
+      "size": 43229,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cursed_renderer_test.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "f4ecdbdfa7064d866e11273369b49cfab0c911598ee4c18bce249d2784460adb",
+      "size": 23823,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "cursor.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "f42e98dd28a0eeba00e661152dc16eeb1ad262c156acbcf834bddc8296e39330",
+      "size": 779,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "environ.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "ee0b1b7f1aee18e459e871ffe363f29574e85baed8ced712125766383d2fef17",
+      "size": 1223,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/altscreen-toggle/main.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "9127b4033c87bd0c48108598313158aa8705bddd79455dc3981d063592f06923",
+      "size": 1562,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/autocomplete/main.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "570e585030d0178a5b6556ef13b72cda41300529797adff735902161d0643cbb",
+      "size": 3893,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/canvas/main.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "7e38a27e7f7b6e3fc321c3c25cc8d75fa5e5ce82829a23dbd4f2fab9ff9eda35",
+      "size": 1662,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "examples/capability/main.go",
+      "polarity": "positive",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "30a58de04e327eb6bc5634fc2542db3a9b22b5319c400f65e3d603548aea2853",
+      "size": 1558,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitattributes",
+      "polarity": "negative",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "1a6eca2e3073f4b1668985d36a740ad5fa8447719acefb911c791ce12f72ad80",
+      "size": 15,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "polarity": "negative",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "30d12d7f60156ae172284e3c143ec001abf33360945028706bca5c0acb18cfdf",
+      "size": 828,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "polarity": "negative",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "72a5f467b083c24507b1e848bbb958800f783fe1d313a8ca017f2a2673acad47",
+      "size": 604,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "cd057161a89acfb427dea0a796091e0320e51a4c5ae612e281e8071aa69c642e",
+      "size": 525,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "LICENSE",
+      "polarity": "negative",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "373b3931e66627aadcfebd7771df93f3439203147e587a924508c63e20184d7f",
+      "size": 1081,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "16c0beab46e922706928da99de2db10558c8f5e191ac115b44cc8ad8a304a34c",
+      "size": 17582,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "UPGRADE_GUIDE_V2.md",
+      "polarity": "negative",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "4d9794c5aaee45c59da32e7ee228849056ba28e81ad123adfd897e93c4c9fc7c",
+      "size": 17417,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "examples/README.md",
+      "polarity": "negative",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "cf12507bea3cc0b17d50e12ad99bae60a27822399898d8e2a36cd2f2b89d38c8",
+      "size": 8250,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "examples/altscreen-toggle/README.md",
+      "polarity": "negative",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "424a3fc95319eb8cb7d955c753cc698ef32eeff3054431378696cbd52e9383e9",
+      "size": 70,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "examples/altscreen-toggle/altscreen-toggle.gif",
+      "polarity": "negative",
+      "project_id": "bubbletea",
+      "sampled": true,
+      "sha256": "bc4a0d09bddc895c10b0a512faead418eab5bf4a17ad0d9203e2d305bd23eaed",
+      "size": 51058,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alt_exit.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "f879dcdae06e1123e3e6758b657f462fb4866a557415c91b4d4a3ba9a99b5569",
+      "size": 2804,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "alt_exit_test.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "476e7b542ae0ce25df372f67835b081f94f6ffa7a74a8aae8f1635952399a882",
+      "size": 4819,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "buffer_pool.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "98af9ea4c331b9a710f21e70cd49ce6c0e73cc5be5363f4c146e787d857cd2d3",
+      "size": 612,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "doc.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "ad5256e3a1b54986d7bd26aa892160dfd1ab009a88cf0933c768bd16a74a46f0",
+      "size": 565,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "entry.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "fa2d5f7d85f537b57603a542465b9457f73bee82baa0a1fabb928f800cccb098",
+      "size": 15595,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "entry_bench_test.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "ac268d2343e073c4b58dc0220ed39fa36f817357e6e4c84fb582519448fa6777",
+      "size": 7701,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "entry_test.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "22bf77a243adf93b0a8b58f77662fd4ae10d18c56cefb06db55396cd7c7736b5",
+      "size": 17634,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "example_basic_test.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "0d4eb20e4aaa956034dd13a907a95f99d661c3ed38194ca3e4d3b5063d77c26f",
+      "size": 2284,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "example_custom_caller_test.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "ec25724972135ce4e4b4b06b389d4adbbab014a66a43f4f217545f79d8a6a9ad",
+      "size": 680,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "example_default_field_value_test.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "6b587a0b92ac264c282b2874315130084c0f2bed6d4d151159601561536f727a",
+      "size": 671,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "example_function_test.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "277bfeaf80bf50d0e79fb60e59dcd310b9a7268dfd478e69c922f162f848bed0",
+      "size": 524,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "example_global_hook_test.go",
+      "polarity": "positive",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "4d07957705f396dc494c055b76cef8137d38ffd16c9db2a036c296710e93778f",
+      "size": 684,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": ".gitignore",
+      "polarity": "negative",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "17aacf0ba3e8284058560b936a77f5dff0ffa8104815523bf14c2f5af719be9f",
+      "size": 22,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "CHANGELOG.md",
+      "polarity": "negative",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "6861950dfdcc006c474cfbccd98b5b64f171e2e62f5b4755f5083b7c70a926f9",
+      "size": 11305,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE",
+      "polarity": "negative",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "51a0c9ec7f8b7634181b8d4c03e5b5d204ac21d6e72f46c313973424664b2e6b",
+      "size": 1082,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "35b73d8ad103872323c4bc853f4ec7e3f826ef333c88928f379a477575d3dc8f",
+      "size": 19201,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "go.mod",
+      "polarity": "negative",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "0ae1e8f2e690807fd54e3c2e3cb8326815baa54dbb2b0bf7798c73f3ec061c48",
+      "size": 166,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "go.sum",
+      "polarity": "negative",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "38b465bdc6615764756aae8b18c7b566fdd9f132315788d29ad615b6dbae94e3",
+      "size": 483,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "hooks/syslog/README.md",
+      "polarity": "negative",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "992244b8c4e296dd97065d5caf7007effe63a50cb02b1e36609e0c8e5f842cd7",
+      "size": 2000,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "hooks/writer/README.md",
+      "polarity": "negative",
+      "project_id": "logrus",
+      "sampled": true,
+      "sha256": "88849b8569972ebefe5eab177bbe933618dfbd3cd1d5000458b058ad677d2dee",
+      "size": 896,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": "source-map",
+      "path": "dist/jquery.min.map",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": false,
+      "sha256": "cf74d51c62d299189989130ebb423b30453532fdc8988d8e2b71b1b9165a80b8",
+      "size": 134755,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "dist/jquery.slim.min.map",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": false,
+      "sha256": "f45626720b71f2a668d4e3cf88fb7f049feccf4108f1244d518b052d90c412de",
+      "size": 107143,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-exposure",
+      "path": "dist/jquery.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "78a85aca2f0b110c29e0d2b137e09f0a1fb7a8e554b499f740d6744dc8962cfe",
+      "size": 285314,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "dist/jquery.slim.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "520bef37cbc19203b496e3d2525dacf13225392611a061405f88e50889bd01d7",
+      "size": 232015,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/ajax/jsonp.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "5616d7c94b3b0958b8ce4b76bec259403ad82ff7daf7b84f3268e4d14dbed126",
+      "size": 2753,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/ajax/load.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "13fc3b20a4517fb49c754045bb86ea32e1d34a8a9b7d1f67d68596a5ef6969c3",
+      "size": 1904,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/ajax/script.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "f774f1efb91a6fee17f062e2ca32e1f5a1a8349d12801733130db2e6945e3e95",
+      "size": 1637,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/ajax/var/location.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "3431de771b6949515ecbebd7e53bd1449a03f86d3afd071b0f2874b3d4951d33",
+      "size": 67,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/ajax/var/nonce.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "411910aa5683b13c81f518d50fa0b0171448bd64038b3e8de94b0891d1dbb810",
+      "size": 72,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/ajax/var/rquery.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "618564a5d0eb5ec66385f16d5830914d288ba64af5be9e06c82913df233b7305",
+      "size": 60,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/ajax/xhr.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "716ec6c5c416fbb0b5950cbc50a9e612bc5f2cd4258e41c26dcf78dabae63803",
+      "size": 4355,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/ajax.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "7c487ede39570cc9245f82822507e98a4cb3ae060367391dffca2160ebd28b0f",
+      "size": 22924,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/attributes/attr.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "e7d7de4f29d6013ec28194968474b289cefadbc6c68845004b56c22a72bffa18",
+      "size": 3272,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "src/attributes/classes.js",
+      "polarity": "positive",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "23f852f05e37825ac6e973897877c0fc5349267de290c6f26449e2a2d642a675",
+      "size": 4527,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": "AUTHORS.txt",
+      "polarity": "negative",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "d73cd22f65838c0fc3037a0882ebe1361c6e856554107ee2ef5cd08af3c074b9",
+      "size": 14077,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "LICENSE.txt",
+      "polarity": "negative",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "d4db9ebe6f29f5168eac45ad713f055623ac5d0dcd5ba92da23d650ae012020d",
+      "size": 1097,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "9f19626c9b6b0a946198d6425f141f6eeb0b8eac2364cd325431b24e05ff9f32",
+      "size": 1950,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "dist/jquery.min.js",
+      "polarity": "negative",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "fc9a93dd241f6b045cbff0481cf4e1901becd0e12fb45166a8f17f95823f0b1a",
+      "size": 87533,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "dist/jquery.slim.min.js",
+      "polarity": "negative",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "9261efb3407e3a9096e4654750d8eff6b3a663422f48845c7fbcc65034c340cf",
+      "size": 70264,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "package.json",
+      "polarity": "negative",
+      "project_id": "jquery-npm-3.7.1",
+      "sampled": true,
+      "sha256": "e0a7941d62e473baba3d7e470bbf232d56736a189369674d6353e001a562f33c",
+      "size": 3782,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_DataView.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "37b8d46c9ca5e53bac157a23154bb3701759fb616ee7e2dc04aa2a7a2715c0bb",
+      "size": 210,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_Hash.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "853c8a1c5c0b0e14fc873804db3943d3a4ba6378da6ee3793d44a12ace5871c5",
+      "size": 747,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_LazyWrapper.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "82ab7999bba741c5ad424a6c3da55177a799e53f0a18c3d726d9d7f7e58783ee",
+      "size": 773,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_ListCache.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "2b10bf68a2e572e392f8f5b1d47c8fbd3f759d1fc80482bf57bc768596ec862c",
+      "size": 869,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_LodashWrapper.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "48b34858ac0dcc49bbf4e62a863a6bdd0dad39d238a50de389ac2cd938667e6e",
+      "size": 611,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_Map.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "69ecf277dfdd5d1e16993fdc264e011927c1174fd9610648a16ca32d4a275200",
+      "size": 195,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_MapCache.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "5db84bcbca26aec6bceed93b1ab05c496ac2be3e1623d226ca46f39d367cc265",
+      "size": 869,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_Promise.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "4f8391d51b7100e4d8c82f71ac8d77ac0a9ec05d327afd5fdc1855d2a997040d",
+      "size": 207,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_Set.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "0517203198c611581586fe06691eaa5f7b242e362ee1d231b7e5874b639371cf",
+      "size": 195,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_SetCache.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "0ca727d1533e9ea06dbb15067772529018b90e106be4a58ed769185e45c19222",
+      "size": 632,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_Stack.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "ff0cad8911657e083892b17d433e9af1427c23c647e9276b654d957c9300663f",
+      "size": 734,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "_Symbol.js",
+      "polarity": "positive",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "23becdb07e69dcf4555a924eb4ddfee1ce7c64ed369784fdbe01cc89de7b547e",
+      "size": 118,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": "LICENSE",
+      "polarity": "negative",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "f71e8ed126b46346494aad5486874cd8f0aafe95092ed67d2e3cb6110f939abc",
+      "size": 1952,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "aa8223fc6ac03beb61e9e1d55587c6a77bef133a3687b7bc85b61a738ad76740",
+      "size": 1107,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "core.min.js",
+      "polarity": "negative",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "de1fac0ad3a03174f4e49969f48d2e499d19afcd076db19431d7b1cd707832fa",
+      "size": 12684,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "lodash.min.js",
+      "polarity": "negative",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "a9705dfc47c0763380d851ab1801be6f76019f6b67e40e9b873f8b4a0603f7a9",
+      "size": 73015,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "package.json",
+      "polarity": "negative",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "8e41b07c744a0de0d2c1c23ed41418ecb0849abb56395d28802e601b4730d7c2",
+      "size": 578,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "release.md",
+      "polarity": "negative",
+      "project_id": "lodash-npm-4.17.21",
+      "sampled": true,
+      "sha256": "e1e25b114bed9c23cdbc35f3bd626e11e55205c1cbda3be29cd495d5f68eec36",
+      "size": 2035,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": "source-map",
+      "path": "compat/dist/compat.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "6b7b9395cae76bb0e27b6b3e7031236afa92407454a25b6009cf2a3020db7b91",
+      "size": 54050,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "compat/dist/compat.module.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "62b59dd89f7374217eb659b2880bdd0882b216f558f0b007bc23c0f43e189149",
+      "size": 53710,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "compat/dist/compat.umd.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "26ce8395dcf99ce37fe1d4e493121bc4e8195aa2668339be1a96e2b614c60d4b",
+      "size": 54056,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "debug/dist/debug.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "6a5280acd263361b1d9741d03dded14cbd6e09a274dc7b6d3c482f5108f24c4f",
+      "size": 36918,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "debug/dist/debug.module.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "94f13a4b94048738fa0dcd77b5d574c34a97414a7d3203fb3a9a633e4b040070",
+      "size": 36775,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "debug/dist/debug.umd.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "20fc6e1813d721fb44e0b71efec1843c88f9c400b45c2d78840091dcbb8c25f2",
+      "size": 36922,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "devtools/dist/devtools.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "6a7380312b7a580289477a4eb1cdd4f4e051d79d18baf99f119bbedcb7ffeb52",
+      "size": 1341,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "devtools/dist/devtools.module.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "c5cac99ccced87f7a23c0983e844c5241e3ba7ffc2bf2cc371756ba5c91185be",
+      "size": 1343,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "devtools/dist/devtools.umd.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "fd2d522d6128c78bdfe4d81b2c62e05f31e72c4699db359f1431e8cab6e1339a",
+      "size": 1351,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "dist/preact.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "ba04269df0978debe0856a69fb57b5f33d74a10d92f6cdb7b76f8116a5d62f25",
+      "size": 84627,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "dist/preact.min.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "caacad981fa14704cec4c6cc8dc32eae57c82c40bc6ea9edfd2f2b6cfbc8dd4e",
+      "size": 84987,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "dist/preact.min.module.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "7b7429e565c7727f071d785d091245969672e7c850e7f4e591ba1a3192559606",
+      "size": 84862,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "dist/preact.min.umd.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "598538b5ca5df5fa7b2356b612ebfb4c8df2eeb15e6a61df9ea69acaa23d0af7",
+      "size": 84991,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "dist/preact.module.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "c103e0ab401920a5ddce82fca8a0218efc6c56d9419723b9684a65bbeebdafae",
+      "size": 84708,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "dist/preact.umd.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "a9c36d0a09d82733aa00d89946ff4470e359d3861995097926242a8885e46574",
+      "size": 84763,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "hooks/dist/hooks.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "42392948e973f19c0c8e7a9aa38c3c9bcacf4547a49bd08574eccd75422b23e3",
+      "size": 24086,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "hooks/dist/hooks.module.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "133ae98f58f15f0c2e911f1a56096ab749282d3a1a52e8b1e965892fc1e0cf38",
+      "size": 24206,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "hooks/dist/hooks.umd.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "28fc661ff821357617dc55e6e965f0c13f8bb7948ad8d31b836b9cfd91b44d4c",
+      "size": 24091,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "jsx-runtime/dist/jsxRuntime.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "71e4c8a62fdcedbca06b657dd1cb48d141e20b46240b3559500b785697fa32c3",
+      "size": 9796,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "jsx-runtime/dist/jsxRuntime.module.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "479f0b6d919afc2b15aa01a20eae8059c98a274321bac2a094ca0805442f4f3b",
+      "size": 9817,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "jsx-runtime/dist/jsxRuntime.umd.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "85100eff6345d9ba021f2d945d961e335ca4d79fd303704b0bf77e893785372b",
+      "size": 9805,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "test-utils/dist/testUtils.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "09efb0ff14bec16fb5eaa958698d2255694a2053a32cd0b12d58822b9d4421e8",
+      "size": 4906,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "test-utils/dist/testUtils.module.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "14ca2723c19781573988c15a0e144426f50709672135e1c1ff1d33573ac6c747",
+      "size": 4883,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-map",
+      "path": "test-utils/dist/testUtils.umd.js.map",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": false,
+      "sha256": "39ec3f1f553aefc45cbcd4aaed25e031aafe51c638bf9ab96222201a0a513c07",
+      "size": 4910,
+      "verification": "json-source-map-version-and-mappings"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/client.d.ts",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "48bf12ba016b2ab8cee15bb9d4b30df3b257e2706328cd955f559457a21e7fb2",
+      "size": 389,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/client.js",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "bd5f9f18193fff8775960aa5b61c0f8103a217ec2148d88d00ebb0da0f45cd96",
+      "size": 479,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/client.mjs",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "f60192bbf867ab281365f83ed5b051244cadfb5b34476f7bf81d9b5bdf1e2574",
+      "size": 489,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/jsx-dev-runtime.js",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "f1bc3db1b62cc70e17a6abd9d6ddeb3d80b7e30b9af410cae149417dd40ce207",
+      "size": 75,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/jsx-dev-runtime.mjs",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "a9bb30a86e674c9d7a20644651d3d423713e6b27a7944a6976e64105d37f9424",
+      "size": 61,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/jsx-runtime.js",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "f1bc3db1b62cc70e17a6abd9d6ddeb3d80b7e30b9af410cae149417dd40ce207",
+      "size": 75,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/jsx-runtime.mjs",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "a9bb30a86e674c9d7a20644651d3d423713e6b27a7944a6976e64105d37f9424",
+      "size": 61,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/scheduler.js",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "01377d4d608e1ef12c23a5e7f4b9f65c32290fffdbd8f83b07945950a8db3db6",
+      "size": 348,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/scheduler.mjs",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "8c1f10be826a2fd01f0b47e1850bd0adbd3e9b7ecb2beda9b5670ea09e68832f",
+      "size": 768,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/server.browser.js",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "b7500714e196aeaab0bb24b2c1c3a62cedc759a55bcf19e16c8acd8c3e390993",
+      "size": 235,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/server.js",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "eeb236d393835b497800ec70d1de0259dc4073497a240e3b9bf01b2b03d95342",
+      "size": 1060,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": "source-exposure",
+      "path": "compat/server.mjs",
+      "polarity": "positive",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "04516129636e0e1c77eadb6ef90fa498dd1708e0fab01aa3fcc0468bdcf73732",
+      "size": 587,
+      "verification": "readable-source-extension-and-text"
+    },
+    {
+      "label": null,
+      "path": "LICENSE",
+      "polarity": "negative",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "1fe6958409c8c257a70c587a18b6f7f412b179b456630790d30b2ec9a8e4b7d4",
+      "size": 1087,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "README.md",
+      "polarity": "negative",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "8b23d336d77a41871ad4d264ef0ba0699e583164a8350940fc020092df8267c0",
+      "size": 14444,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "compat/LICENSE",
+      "polarity": "negative",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "1fe6958409c8c257a70c587a18b6f7f412b179b456630790d30b2ec9a8e4b7d4",
+      "size": 1087,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "compat/dist/compat.js",
+      "polarity": "negative",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "f087230d11b3f89d4750fd3b63163ef76d13a0c78fa06f0a8e268e14224bbbe5",
+      "size": 11249,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "compat/dist/compat.mjs",
+      "polarity": "negative",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "099d15e52620d914db177c968c8704da3d9e386176fda7e43998b6de78cf0232",
+      "size": 10171,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "compat/dist/compat.module.js",
+      "polarity": "negative",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "099d15e52620d914db177c968c8704da3d9e386176fda7e43998b6de78cf0232",
+      "size": 10171,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "compat/dist/compat.umd.js",
+      "polarity": "negative",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "5adc89b40add5d822134749b6edbd990f503ee4c186da53982046b90cd0e7876",
+      "size": 11271,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    },
+    {
+      "label": null,
+      "path": "compat/package.json",
+      "polarity": "negative",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "170e10fd55ba0b6c04fa9eff53c012120a2fa24a84152d3e4b20af426cdce93a",
+      "size": 1256,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "debug/LICENSE",
+      "polarity": "negative",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "1fe6958409c8c257a70c587a18b6f7f412b179b456630790d30b2ec9a8e4b7d4",
+      "size": 1087,
+      "verification": "ordinary-manifest-or-public-doc"
+    },
+    {
+      "label": null,
+      "path": "debug/dist/debug.js",
+      "polarity": "negative",
+      "project_id": "preact-npm-10.26.4",
+      "sampled": true,
+      "sha256": "2db693348323ee3197a0cffd61408afef12a85f18a5421e7576eeb1eccb66643",
+      "size": 9482,
+      "verification": "ordinary-doc-asset-or-minified-runtime"
+    }
+  ],
+  "competitor_invoked": false,
+  "failures": [],
+  "generated_utc": "2026-12-20T14:30:43Z",
+  "labeled_before_nrea": true,
+  "negative_cases": 210,
+  "negative_sample_cap": 10,
+  "nrea_invoked": false,
+  "policy": "benchmarks/unseen-public/labeling-policy.md",
+  "positive_cases": 294,
+  "schema": "nrea-unseen-public-labels/v1",
+  "source_sample_cap": 12,
+  "unsupported_cases": 5
+}

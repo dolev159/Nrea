@@ -1,0 +1,61 @@
+{
+  "schema": "nrea-unseen-public-seed/v1",
+  "note": "Public, properly licensed repositories and release artifacts that are absent from benchmarks/real-world-oss/manifest.json and from the 1,423-case scanner corpus. pin.py resolves default-branch HEAD to an exact commit SHA before any NREA scan.",
+  "excluded_corpora": [
+    "benchmarks/real-world-oss/manifest.json",
+    "benchmarks/scanner-corpus (1,423 labeled cases)"
+  ],
+  "projects": [
+    {"id": "crafty", "kind": "git", "repo": "craftyjs/Crafty", "category": "games", "framework": "crafty-js"},
+    {"id": "kivy", "kind": "git", "repo": "kivy/kivy", "category": "games", "framework": "kivy-python"},
+    {"id": "haxeflixel", "kind": "git", "repo": "HaxeFlixel/flixel", "category": "games", "framework": "haxe-flixel"},
+    {"id": "jquery", "kind": "git", "repo": "jquery/jquery", "category": "web", "framework": "jquery"},
+    {"id": "lodash", "kind": "git", "repo": "lodash/lodash", "category": "web", "framework": "lodash"},
+    {"id": "axios", "kind": "git", "repo": "axios/axios", "category": "web", "framework": "axios"},
+    {"id": "preact", "kind": "git", "repo": "preactjs/preact", "category": "web", "framework": "preact"},
+    {"id": "esbuild", "kind": "git", "repo": "evanw/esbuild", "category": "web", "framework": "esbuild-go"},
+    {"id": "serde-json", "kind": "git", "repo": "serde-rs/json", "category": "rust-native", "framework": "serde-json"},
+    {"id": "alacritty", "kind": "git", "repo": "alacritty/alacritty", "category": "rust-native", "framework": "alacritty"},
+    {"id": "hyperium-http", "kind": "git", "repo": "hyperium/http", "category": "rust-native", "framework": "http-rs"},
+    {"id": "plyer", "kind": "git", "repo": "kivy/plyer", "category": "mobile", "framework": "plyer-python"},
+    {"id": "cordova-android", "kind": "git", "repo": "apache/cordova-android", "category": "mobile", "framework": "cordova-android"},
+    {"id": "werkzeug", "kind": "git", "repo": "pallets/werkzeug", "category": "python-go", "framework": "werkzeug"},
+    {"id": "httpx", "kind": "git", "repo": "encode/httpx", "category": "python-go", "framework": "httpx"},
+    {"id": "black", "kind": "git", "repo": "psf/black", "category": "python-go", "framework": "black"},
+    {"id": "cobra", "kind": "git", "repo": "spf13/cobra", "category": "python-go", "framework": "cobra-go"},
+    {"id": "bubbletea", "kind": "git", "repo": "charmbracelet/bubbletea", "category": "python-go", "framework": "bubbletea-go"},
+    {"id": "logrus", "kind": "git", "repo": "sirupsen/logrus", "category": "python-go", "framework": "logrus-go"}
+  ],
+  "release_artifacts": [
+    {
+      "id": "jquery-npm-3.7.1",
+      "kind": "npm",
+      "package": "jquery",
+      "version": "3.7.1",
+      "category": "web",
+      "framework": "jquery-npm",
+      "parent_repo": "jquery/jquery",
+      "license": "MIT"
+    },
+    {
+      "id": "lodash-npm-4.17.21",
+      "kind": "npm",
+      "package": "lodash",
+      "version": "4.17.21",
+      "category": "web",
+      "framework": "lodash-npm",
+      "parent_repo": "lodash/lodash",
+      "license": "MIT"
+    },
+    {
+      "id": "preact-npm-10.26.4",
+      "kind": "npm",
+      "package": "preact",
+      "version": "10.26.4",
+      "category": "web",
+      "framework": "preact-npm",
+      "parent_repo": "preactjs/preact",
+      "license": "MIT"
+    }
+  ]
+}

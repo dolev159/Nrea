@@ -1,0 +1,1286 @@
+{
+  "complete_scans": 20,
+  "failure_modes": [
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "crafty"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "source-exposure"
+      ],
+      "path": "dist/crafty-min.js",
+      "project_id": "crafty"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "kivy"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/FlxBasic.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/FlxCamera.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/FlxG.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/FlxGame.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/FlxObject.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/FlxSprite.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/FlxState.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/FlxStrip.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/FlxSubState.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/animation/FlxAnimation.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/animation/FlxAnimationController.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": "source-exposure",
+      "mode": "false-negative",
+      "observed_categories": [],
+      "path": "flixel/animation/FlxBaseAnimation.hx",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "haxeflixel"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "jquery"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "lodash"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "axios"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "preact"
+    },
+    {
+      "label": "inline-source-map",
+      "mode": "false-negative",
+      "observed_categories": [
+        "source-exposure"
+      ],
+      "path": "scripts/end-to-end-tests.js",
+      "project_id": "esbuild"
+    },
+    {
+      "label": "inline-source-map",
+      "mode": "false-negative",
+      "observed_categories": [
+        "source-exposure"
+      ],
+      "path": "scripts/js-api-tests.js",
+      "project_id": "esbuild"
+    },
+    {
+      "label": "inline-source-map",
+      "mode": "false-negative",
+      "observed_categories": [
+        "source-exposure"
+      ],
+      "path": "scripts/verify-source-map.js",
+      "project_id": "esbuild"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "esbuild"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "serde-json"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": "fuzz/.gitignore",
+      "project_id": "serde-json"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": "tests/crate/.gitignore",
+      "project_id": "serde-json"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "alacritty"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "hyperium-http"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "plyer"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "cordova-android"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "werkzeug"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "httpx"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "black"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "cobra"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "bubbletea"
+    },
+    {
+      "label": null,
+      "mode": "false-positive",
+      "observed_categories": [
+        "metadata-exposure"
+      ],
+      "path": ".gitignore",
+      "project_id": "logrus"
+    }
+  ],
+  "generated_utc": "2026-12-20T14:32:37Z",
+  "host": {
+    "cpu_count": 4,
+    "os": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "labeled_cases": 509,
+  "limitations": [
+    "Public source checkouts are not packaged binary releases.",
+    "Source-exposure positives on source trees are expected and dominate recall.",
+    "High-signal artifacts are labeled exhaustively; source and negative files are deterministically sampled.",
+    "Native NREA scores exclude NREA-EXT-* adapter findings.",
+    "Third-party source trees are not committed.",
+    "Two esbuild test files contain the substring sourceMappingURL=data: as test text rather than as a shipped inline map; they remain labeled from the pre-scan freeze and are reported as failure-mode notes."
+  ],
+  "measurement": "MEASURED",
+  "metrics": {
+    "f1": 0.937815,
+    "fn": 15,
+    "fnr": 0.05102,
+    "fp": 22,
+    "fpr": 0.104762,
+    "precision": 0.92691,
+    "recall": 0.94898,
+    "tn": 188,
+    "tp": 279
+  },
+  "negative_cases": 210,
+  "nrea_cli": [
+    "target/release/nrea",
+    "--no-config",
+    "scan",
+    "<tree>",
+    "--policy",
+    "benchmarks/unseen-public/scan-limits.policy.json",
+    "--json",
+    "<out>"
+  ],
+  "nrea_version": "nrea 2.1.0",
+  "positive_cases": 294,
+  "projects": [
+    {
+      "category": "games",
+      "commit_sha": "f3982baa51af24d4e8a14a3194fd3f0e92a2dcba",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 126,
+      "id": "crafty",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 125,
+      "peak_rss_kb": 192792,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 2,
+            "tn": 8,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.923077,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 2,
+        "fpr": 0.2,
+        "precision": 0.857143,
+        "recall": 1.0,
+        "tn": 8,
+        "tp": 12,
+        "unlabeled_observation_count": 111
+      },
+      "seconds": 1.886025,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "games",
+      "commit_sha": "9cd93ab983832ef0ec80e542317f26f04d22c726",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 601,
+      "id": "kivy",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 600,
+      "peak_rss_kb": 196980,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 587
+      },
+      "seconds": 2.093989,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "games",
+      "commit_sha": "3fda242e6e988f3a55144eddaceda447b0251ef3",
+      "complete": true,
+      "exit": 0,
+      "finding_count": 2,
+      "id": "haxeflixel",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 1,
+      "peak_rss_kb": 186964,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 12,
+            "fp": 0,
+            "tn": 0,
+            "tp": 0
+          }
+        },
+        "f1": null,
+        "fn": 12,
+        "fnr": 1.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tn": 9,
+        "tp": 0,
+        "unlabeled_observation_count": 0
+      },
+      "seconds": 1.86317,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "web",
+      "commit_sha": "1bb74a971d615351d3b9af62ef8a0f0e4b1a6286",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 247,
+      "id": "jquery",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 246,
+      "peak_rss_kb": 195728,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 233
+      },
+      "seconds": 1.82775,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "web",
+      "commit_sha": "2b5e6f7399a7b48005140b5d5c6bc6c0e62919a8",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 53,
+      "id": "lodash",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 52,
+      "peak_rss_kb": 197896,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 39
+      },
+      "seconds": 1.950619,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "web",
+      "commit_sha": "d0b4227ce75fd93ff069aecda4b45361db4371cb",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 313,
+      "id": "axios",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 311,
+      "peak_rss_kb": 202704,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "private-key": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 1
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.962963,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.928571,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 13,
+        "unlabeled_observation_count": 297
+      },
+      "seconds": 2.103304,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "web",
+      "commit_sha": "de320a8d1ddda6a1b67713479366f9d66c236ff9",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 251,
+      "id": "preact",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 250,
+      "peak_rss_kb": 200292,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 237
+      },
+      "seconds": 1.953655,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "web",
+      "commit_sha": "f6058f8364fe7ab91ca57a83e02577ed74c9cae4",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 356,
+      "id": "esbuild",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 355,
+      "peak_rss_kb": 186096,
+      "score": {
+        "by_category": {
+          "inline-source-map": {
+            "fn": 3,
+            "fp": 0,
+            "tn": 0,
+            "tp": 0
+          },
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.857143,
+        "fn": 3,
+        "fnr": 0.2,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 0.8,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 339
+      },
+      "seconds": 2.628096,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "rust-native",
+      "commit_sha": "fb0e0849a5f39efdf2847519d762fd130ec9f290",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 77,
+      "id": "serde-json",
+      "kind": "git",
+      "license": "Apache-2.0",
+      "native_finding_count": 76,
+      "peak_rss_kb": 187156,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 3,
+            "tn": 7,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.888889,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 3,
+        "fpr": 0.3,
+        "precision": 0.8,
+        "recall": 1.0,
+        "tn": 7,
+        "tp": 12,
+        "unlabeled_observation_count": 61
+      },
+      "seconds": 1.795748,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "rust-native",
+      "commit_sha": "3eb15387addf2861e07fbc02c3aa628725199333",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 90,
+      "id": "alacritty",
+      "kind": "git",
+      "license": "Apache-2.0",
+      "native_finding_count": 89,
+      "peak_rss_kb": 204648,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 76
+      },
+      "seconds": 2.268752,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "rust-native",
+      "commit_sha": "fcb93d90bb82a587d149be255465afbed2f41897",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 38,
+      "id": "hyperium-http",
+      "kind": "git",
+      "license": "Apache-2.0",
+      "native_finding_count": 37,
+      "peak_rss_kb": 194564,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 24
+      },
+      "seconds": 1.834709,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "mobile",
+      "commit_sha": "4853b3a92a786237af966b86d07fa8242eee9aec",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 220,
+      "id": "plyer",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 219,
+      "peak_rss_kb": 195832,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 206
+      },
+      "seconds": 1.864501,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "mobile",
+      "commit_sha": "d36de84dcc856cf838037782ce0c5861d4ee6440",
+      "complete": false,
+      "exit": 1,
+      "finding_count": 127,
+      "id": "cordova-android",
+      "kind": "git",
+      "license": "Apache-2.0",
+      "native_finding_count": 126,
+      "peak_rss_kb": 184632,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 113
+      },
+      "seconds": 1.807409,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "python-go",
+      "commit_sha": "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 145,
+      "id": "werkzeug",
+      "kind": "git",
+      "license": "BSD-3-Clause",
+      "native_finding_count": 144,
+      "peak_rss_kb": 196896,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 131
+      },
+      "seconds": 1.903119,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "python-go",
+      "commit_sha": "e347fb5e93b91f7cf63a575f595f33db8d90fe20",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 63,
+      "id": "httpx",
+      "kind": "git",
+      "license": "BSD-3-Clause",
+      "native_finding_count": 62,
+      "peak_rss_kb": 193448,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 49
+      },
+      "seconds": 1.838323,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "python-go",
+      "commit_sha": "c518f0f3ee40638905451910a193891d7d969e77",
+      "complete": false,
+      "exit": 1,
+      "finding_count": 488,
+      "id": "black",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 487,
+      "peak_rss_kb": 184728,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 474
+      },
+      "seconds": 1.975933,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "python-go",
+      "commit_sha": "7e347144575b042e329f09a3d14110197f6d293a",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 38,
+      "id": "cobra",
+      "kind": "git",
+      "license": "Apache-2.0",
+      "native_finding_count": 37,
+      "peak_rss_kb": 199200,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 24
+      },
+      "seconds": 1.999675,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "python-go",
+      "commit_sha": "5fa601554ac54b88b389c6a313866229d1f07bac",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 139,
+      "id": "bubbletea",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 138,
+      "peak_rss_kb": 208108,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 9,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.1,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 9,
+        "tp": 12,
+        "unlabeled_observation_count": 125
+      },
+      "seconds": 6.945398,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "python-go",
+      "commit_sha": "4d34fabd0cbaa2c5a8b0d2cb21ad7adc7ffc23f8",
+      "complete": true,
+      "exit": 1,
+      "finding_count": 56,
+      "id": "logrus",
+      "kind": "git",
+      "license": "MIT",
+      "native_finding_count": 55,
+      "peak_rss_kb": 196040,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 1,
+            "tn": 7,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 0.96,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 1,
+        "fpr": 0.125,
+        "precision": 0.923077,
+        "recall": 1.0,
+        "tn": 7,
+        "tp": 12,
+        "unlabeled_observation_count": 42
+      },
+      "seconds": 1.96,
+      "sha256": null,
+      "status": "EVALUATED"
+    },
+    {
+      "category": "web",
+      "commit_sha": null,
+      "complete": true,
+      "exit": 1,
+      "finding_count": 119,
+      "id": "jquery-npm-3.7.1",
+      "kind": "npm",
+      "license": "MIT",
+      "native_finding_count": 118,
+      "peak_rss_kb": 191736,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 6,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          },
+          "source-map": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 2
+          }
+        },
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 6,
+        "tp": 14,
+        "unlabeled_observation_count": 104
+      },
+      "seconds": 1.738221,
+      "sha256": "68a9f787516da47c680e09c187bcbac4536b6f85d90eb882844e12919e583f53",
+      "status": "EVALUATED"
+    },
+    {
+      "category": "web",
+      "commit_sha": null,
+      "complete": true,
+      "exit": 1,
+      "finding_count": 1047,
+      "id": "lodash-npm-4.17.21",
+      "kind": "npm",
+      "license": "MIT",
+      "native_finding_count": 1046,
+      "peak_rss_kb": 198280,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 6,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          }
+        },
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 6,
+        "tp": 12,
+        "unlabeled_observation_count": 1034
+      },
+      "seconds": 1.834814,
+      "sha256": "6a087ac9e5702a0c9d60fbcd48696012646ec8df1491dea472b150e79fcaf804",
+      "status": "EVALUATED"
+    },
+    {
+      "category": "web",
+      "commit_sha": null,
+      "complete": true,
+      "exit": 1,
+      "finding_count": 90,
+      "id": "preact-npm-10.26.4",
+      "kind": "npm",
+      "license": "MIT",
+      "native_finding_count": 89,
+      "peak_rss_kb": 192680,
+      "score": {
+        "by_category": {
+          "negative": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 10,
+            "tp": 0
+          },
+          "source-exposure": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 12
+          },
+          "source-map": {
+            "fn": 0,
+            "fp": 0,
+            "tn": 0,
+            "tp": 24
+          }
+        },
+        "f1": 1.0,
+        "fn": 0,
+        "fnr": 0.0,
+        "fp": 0,
+        "fpr": 0.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "tn": 10,
+        "tp": 36,
+        "unlabeled_observation_count": 53
+      },
+      "seconds": 1.757864,
+      "sha256": "3ee2f67884ecaad0652a3bb75d1b6734518dc276f0af653e9fb2d24bfc441c27",
+      "status": "EVALUATED"
+    }
+  ],
+  "scan_seconds": 47.831072,
+  "scanned_projects": 22,
+  "schema": "nrea-unseen-public-results/v1",
+  "unsupported_cases": 5
+}
