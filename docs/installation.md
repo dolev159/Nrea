@@ -35,13 +35,18 @@ Before installing, choose an approved published tag that meets your minimum vers
 independently authenticate its publisher; use the opt-in signed metadata and rollback-floor
 checks when an independent key and minimum version are available.
 
-Windows and Linux (WSL2 Ubuntu 24.04) are verified. macOS
+Windows x86_64 and Linux x86_64/aarch64 are verified. macOS
 arm64 source builds pass the full `cargo test --workspace` suite and CLI smoke in CI, and the
 release workflow cross-builds and architecture-asserts the x86_64 artifact; the published
 macOS x86_64 binary has not been executed on an Intel Mac in this validation
 (`docs/macos-verification.md`). `v2.0.0` publishes `nrea-linux-aarch64` and
 `nrea-macos-aarch64`. `install.sh` selects the matching asset and verifies
-its `.sha256` file. On an unsupported architecture, build from source instead.
+its `.sha256` file. On an unsupported architecture, the installer stops before downloading
+and you should build from source instead.
+
+From a clone, `sh install.sh` and `powershell -File .\install.ps1` delegate to the verified
+scripts under `scripts/`. The same wrappers can be downloaded from the repository; set
+`NREA_INSTALL_REF` to an approved tag when you do not want the `main` installer script.
 
 ## Windows
 
@@ -51,9 +56,11 @@ Run the installer from a PowerShell 5+ prompt in the repository checkout:
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -Version v2.0.0
 ```
 
-This downloads `nrea-windows-x86_64.exe` and its `.sha256` over TLS 1.2, verifies the SHA-256
-checksum, installs `nrea.exe` to `%LOCALAPPDATA%\Nrea\bin`, runs `nrea --version`, and prints
+This installer supports Windows x86_64 only. It downloads `nrea-windows-x86_64.exe` and its
+`.sha256` over TLS 1.2, verifies that the checksum file is a single record for that asset,
+installs `nrea.exe` to `%LOCALAPPDATA%\Nrea\bin`, runs `nrea --version`, and prints
 instructions for adding the directory to `PATH`. It does **not** edit your `PATH` automatically.
+A checksum mismatch aborts with an error and installs nothing.
 
 Options:
 
@@ -276,9 +283,11 @@ Run the shell installer from the repository checkout:
 sh scripts/install.sh --version v2.0.0
 ```
 
-It detects Linux x86_64 (`nrea-linux-x86_64`) or macOS x86_64 (`nrea-macos-x86_64`), downloads the
-binary and `.sha256` with `curl` (falling back to `wget`), verifies with `sha256sum` on Linux or
-`shasum -a 256` on macOS and installs to `${NREA_INSTALL_DIR:-$HOME/.local/bin}/nrea`.
+It detects Linux or macOS and `x86_64`/`amd64` or `aarch64`/`arm64`, then selects
+`nrea-linux-x86_64`, `nrea-linux-aarch64`, `nrea-macos-x86_64`, or `nrea-macos-aarch64`.
+The installer prints the detected platform, downloads the binary and `.sha256` with `curl`
+(falling back to `wget`), verifies with `sha256sum` on Linux or `shasum -a 256` on macOS, and
+installs to `${NREA_INSTALL_DIR:-$HOME/.local/bin}/nrea`.
 The development installer tests `--version` on a temporary file in the destination directory
 and rechecks its bytes before replacing the previous executable. A failed smoke test leaves
 the previous installation in place. Use a trusted directory; links and non-file destinations
@@ -293,6 +302,11 @@ Options:
 | `--install-dir <dir>` | `$NREA_INSTALL_DIR` or `$HOME/.local/bin` | Destination directory |
 | `--local-binary <path>` | none | Install a local Linux/macOS binary instead of downloading |
 | `--local-checksum <path>` | `<local-binary>.sha256` if present | Explicit `.sha256` file for `--local-binary` |
+| `--offline` | off | Refuse network downloads; require a local archive or binary plus checksum |
+| `--archive <path>` | none | Offline release binary, or a directory that contains the platform asset |
+| `--checksum <path>` | none | SHA-256 file for `--archive` |
+| `--metadata <file>` | none | Optional signed `nrea-release-metadata-v1` JSON |
+| `--metadata-public-key <pem>` | none | Trust root for `--metadata` (required with `--metadata`) |
 | `-h`, `--help` | | Show usage |
 
 In the development shell installer, supply each option once, with a nonempty value.
@@ -392,7 +406,7 @@ Every release asset has a matching `.sha256` file containing the lowercase SHA-2
 followed by the asset filename. The install scripts enforce this automatically; to verify a manual
 download:
 
-Linux:
+Linux x86_64 (use `nrea-linux-aarch64` on aarch64):
 
 ```sh
 curl -fLO https://github.com/dolev159/Nrea/releases/download/v2.0.0/nrea-linux-x86_64
@@ -401,7 +415,7 @@ sha256sum -c nrea-linux-x86_64.sha256
 install -m 0755 nrea-linux-x86_64 "$HOME/.local/bin/nrea"
 ```
 
-macOS:
+macOS Intel (use `nrea-macos-aarch64` on Apple Silicon):
 
 ```sh
 curl -fLO https://github.com/dolev159/Nrea/releases/download/v2.0.0/nrea-macos-x86_64
@@ -468,7 +482,7 @@ created by NREA live wherever you wrote them and are not removed by uninstalling
 
 | Symptom | Cause and fix |
 |---|---|
-| `unsupported architecture: ...` | The installer supports Linux and macOS `x86_64` and `aarch64`/`arm64`. Use a supported host or build from source. |
+| `unsupported architecture: ...` | The installers support Linux and macOS `x86_64` and `aarch64`/`arm64`, and Windows `x86_64`. Use a supported host or build from source. |
 | `SHA-256 mismatch ... Nothing was installed` | The download or local binary does not match the checksum file. Delete the download and retry from the official release, or point `-LocalChecksum`/`--local-checksum` at the checksum for the trusted build. Do not bypass verification. |
 | `nrea.exe already exists ... Re-run with -Force` | Windows installer refuses to overwrite by default. Add `-Force`. The shell installer replaces an existing `nrea` atomically. |
 | `Download failed` / TLS errors on Windows PowerShell 5 | The script enables TLS 1.2, but a proxy or firewall may still block GitHub. Check connectivity/proxy settings or install offline with `-LocalBinary`. |

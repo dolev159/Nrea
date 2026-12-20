@@ -39,6 +39,7 @@ $ref = if ($env:NREA_INSTALL_REF) { $env:NREA_INSTALL_REF } else { "main" }
 $url = "https://raw.githubusercontent.com/dolev159/Nrea/$ref/scripts/install.ps1"
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ("nrea-install-" + [guid]::NewGuid().ToString("N") + ".ps1")
 try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     Invoke-WebRequest -Uri $url -OutFile $tmp -UseBasicParsing
     & $tmp @argsList
     exit $LASTEXITCODE

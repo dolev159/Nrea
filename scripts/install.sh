@@ -182,6 +182,7 @@ case "$ARCH_NAME" in
     aarch64|arm64) ARCH="aarch64" ;;
     *) die "unsupported architecture: $ARCH_NAME on $OS_NAME (supported: x86_64, aarch64)" ;;
 esac
+printf 'Detected platform: %s/%s\n' "$OS" "$ARCH"
 
 if [ "$OS" = "linux" ]; then
     ASSET="nrea-linux-$ARCH"
@@ -306,7 +307,7 @@ else
     fi
     if command -v curl >/dev/null 2>&1; then
         download() {
-            curl -fsSL --retry 3 -o "$2" "$1"
+            curl -q -fsSL --proto =https --retry 3 -o "$2" "$1"
         }
     elif command -v wget >/dev/null 2>&1; then
         download() {
@@ -316,7 +317,7 @@ else
         die "curl or wget is required to download NREA"
     fi
     BASE_URL="https://github.com/dolev159/Nrea/releases/download/$VERSION"
-    printf 'Downloading NREA %s (%s) from GitHub releases...\n' "$VERSION" "$ASSET"
+    printf 'Downloading NREA %s for %s/%s (%s) from GitHub releases...\n' "$VERSION" "$OS" "$ARCH" "$ASSET"
     download "$BASE_URL/$ASSET" "$WORK/$ASSET" || die "failed to download $BASE_URL/$ASSET"
     download "$BASE_URL/$ASSET.sha256" "$WORK/$ASSET.sha256" || die "failed to download $BASE_URL/$ASSET.sha256"
     verify_sha256 "$WORK/$ASSET" "$WORK/$ASSET.sha256" "$ASSET"
