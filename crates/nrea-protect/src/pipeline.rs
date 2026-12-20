@@ -123,6 +123,11 @@ pub fn plan_actions(
             continue;
         }
         if let Some((kind, purpose, detail)) = action_for_finding(&f.rule_id, policy) {
+            if f.rule_id == "NREA-SRC-001"
+                && !nrea_scan::source::should_remove_shipped_source(&f.path)
+            {
+                continue;
+            }
             if planned_paths.contains_key(&f.path) {
                 continue;
             }

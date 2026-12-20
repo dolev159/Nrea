@@ -56,6 +56,17 @@ const TEXT_EXTENSIONS: &[&str] = &[
     ".npmrc",
 ];
 
+/// True for root-level NREA tool metadata that must not be treated as release content.
+pub fn is_nrea_tool_metadata(path: &str, metadata_prefix: &str) -> bool {
+    if path.contains('/') || path.contains('\\') {
+        return false;
+    }
+    matches!(
+        path,
+        nrea_core::MANIFEST_FILE | nrea_core::SIGNATURE_FILE | nrea_core::ACTIONS_FILE
+    ) || (path.starts_with(metadata_prefix) && path.ends_with(".json"))
+}
+
 /// Template env files are meant to ship as documentation, not as live secrets.
 /// Secret-pattern rules still inspect their contents.
 pub fn is_env_template(path: &str) -> bool {
@@ -240,6 +251,12 @@ struct FileInspection {
     native_findings: usize,
     wasm_scanned: usize,
     wasm_failures: usize,
+    wasm_unsupported: usize,
+    packed_scanned: usize,
+    packed_failures: usize,
+    packed_entries: usize,
+    packed_truncated: bool,
+    packed_incomplete: bool,
     /// Text-like file whose content was not inspected (too large or unreadable).
     content_skipped: Option<SkippedItem>,
     /// Packed archives the built-in scanner does not inspect (APK/AAB/IPA/ASAR/ZIP).
@@ -247,9 +264,17 @@ struct FileInspection {
 }
 
 fn inspect_wasm(file: &WalkedFile, out: &mut FileInspection) {
-    let metadata = match crate::wasm::scan(&file.abs) {
-        Ok(metadata) => metadata,
-        Err(reason) => {
+    let metadata = match crate::wasm::classify(&file.abs) {
+        crate::wasm::WasmClass::Complete(metadata) => metadata,
+        crate::wasm::WasmClass::Unsupported(reason) => {
+            out.wasm_unsupported += 1;
+            out.notes.push(format!(
+                "WebAssembly file '{}' is unsupported: {reason}. Metadata findings are not claimed for this file.",
+                file.rel
+            ));
+            return;
+        }
+        crate::wasm::WasmClass::Incomplete(reason) => {
             out.wasm_failures += 1;
             out.notes.push(format!(
                 "WebAssembly metadata incomplete for '{}': {reason}.",
@@ -494,10 +519,24 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     let mut out = FileInspection::default();
     let rel = &file.rel;
     let lower = rel.to_ascii_lowercase();
-    let sha = file.sha256.clone().unwrap_or_default();
+    let sha = match file.sha256.clone() {
+        Some(value) => value,
+        None => match nrea_core::fsutil::sha256_file(&file.abs) {
+            Ok((value, _)) => value,
+            Err(e) => {
+                out.content_skipped = Some(SkippedItem {
+                    path: rel.clone(),
+                    reason: format!("unreadable: {e}"),
+                });
+                return out;
+            }
+        },
+    };
 
-    // NREA's own metadata files are not release content.
-    if !rel.contains('/') && rel.starts_with(&policy.protect.metadata_prefix) {
+    // NREA's own metadata files are not release content. Match the known
+    // tool JSON names rather than every root file that shares the `nrea-`
+    // prefix, so release artifacts such as `nrea-android-demo.apk` stay visible.
+    if is_nrea_tool_metadata(rel, &policy.protect.metadata_prefix) {
         return out;
     }
 
@@ -521,10 +560,33 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
         sha256: sha,
         reason: reason.to_string(),
     });
-    if crate::zip_preflight::is_uninspected_packed_archive(rel) {
+    if crate::packed::is_inspectable_packed_archive(rel) {
+        match crate::packed::scan_packed_file(rel, &file.abs, policy) {
+            Ok(audit) => {
+                out.packed_scanned += 1;
+                out.packed_entries += audit.entries;
+                out.packed_truncated |= audit.truncated;
+                out.packed_incomplete |= audit.incomplete;
+                for note in audit.notes {
+                    out.notes.push(format!("Packed archive '{rel}': {note}"));
+                }
+                out.findings.extend(audit.findings);
+            }
+            Err(e) => {
+                out.packed_failures += 1;
+                out.uninspected_archives.push(SkippedItem {
+                    path: rel.clone(),
+                    reason: format!("packed archive could not be inspected: {e}"),
+                });
+                out.notes.push(format!(
+                    "Packed archive '{rel}' could not be inspected: {e}"
+                ));
+            }
+        }
+    } else if crate::zip_preflight::is_uninspected_packed_archive(rel) {
         out.uninspected_archives.push(SkippedItem {
             path: rel.clone(),
-            reason: "packed archive is present but the built-in scanner does not inspect this format; contents are unsupported/uninspected and the scan is incomplete".into(),
+            reason: "packed archive is present but the built-in scanner does not inspect this compressed format; contents are unsupported/uninspected and the scan is incomplete".into(),
         });
         out.notes.push(format!(
             "Packed archive '{rel}' was not inspected by the built-in scanner; results for its contents are not claimed."
@@ -565,9 +627,7 @@ fn inspect_file(file: &WalkedFile, shared: &ScanShared<'_>) -> FileInspection {
     }
 
     // Source code exposure.
-    if path_has_extension(rel, &policy.scan.deny_source_extensions)
-        || any_glob(&policy.scan.deny_source_globs, rel)
-    {
+    if crate::source::matches_shipped_source(rel, policy) {
         out.findings.push(Finding {
             id: format!("NREA-SRC-001:{rel}"),
             rule_id: "NREA-SRC-001".into(),
@@ -975,23 +1035,26 @@ fn inspect_files(
     }
 
     let next = AtomicUsize::new(0);
-    let slots: Mutex<Vec<Option<Result<FileInspection, String>>>> =
-        Mutex::new((0..files.len()).map(|_| None).collect());
+    let collected: Mutex<Vec<(usize, Result<FileInspection, String>)>> =
+        Mutex::new(Vec::with_capacity(files.len()));
     std::thread::scope(|scope| {
         for _ in 0..workers {
             let next = &next;
-            let slots = &slots;
+            let collected = &collected;
             let spawn_result = std::thread::Builder::new()
                 .name("nrea-scan-worker".into())
                 .spawn_scoped(scope, move || {
-                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| loop {
-                        let index = next.fetch_add(1, Ordering::Relaxed);
-                        if index >= files.len() {
-                            break;
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        let mut local = Vec::new();
+                        loop {
+                            let index = next.fetch_add(1, Ordering::Relaxed);
+                            if index >= files.len() {
+                                break;
+                            }
+                            local.push((index, inspect_file_safely(&files[index], shared)));
                         }
-                        let inspection = inspect_file_safely(&files[index], shared);
-                        let mut guard = slots.lock().unwrap_or_else(|e| e.into_inner());
-                        guard[index] = Some(inspection);
+                        let mut guard = collected.lock().unwrap_or_else(|e| e.into_inner());
+                        guard.extend(local);
                     }));
                 });
             if spawn_result.is_err() {
@@ -1003,7 +1066,15 @@ fn inspect_files(
         }
     });
 
-    let mut slots = slots.into_inner().unwrap_or_else(|e| e.into_inner());
+    let mut collected = collected.into_inner().unwrap_or_else(|e| e.into_inner());
+    collected.sort_by_key(|(index, _)| *index);
+    let mut slots: Vec<Option<Result<FileInspection, String>>> =
+        (0..files.len()).map(|_| None).collect();
+    for (index, inspection) in collected {
+        if index < slots.len() {
+            slots[index] = Some(inspection);
+        }
+    }
     let mut inspections = Vec::with_capacity(files.len());
     for (index, slot) in slots.iter_mut().enumerate() {
         let inspection = match slot.take() {
@@ -1029,7 +1100,7 @@ fn scan_directory_with_worker_limit(
         max_depth: policy.limits.max_depth,
         max_files: policy.limits.max_files,
         max_total_bytes: policy.limits.max_total_bytes,
-        compute_hashes: true,
+        compute_hashes: false,
         exclude_dirs: policy.scan.excluded_dirs.clone(),
     };
     let walked = walk(root, &walk_opts)?;
@@ -1092,6 +1163,12 @@ fn scan_directory_with_worker_limit(
     let mut native_findings = 0usize;
     let mut wasm_scanned = 0usize;
     let mut wasm_failures = 0usize;
+    let mut wasm_unsupported = 0usize;
+    let mut packed_scanned = 0usize;
+    let mut packed_failures = 0usize;
+    let mut packed_entries = 0usize;
+    let mut packed_truncated = false;
+    let mut packed_incomplete = false;
     let mut uninspected_archives = 0usize;
 
     let mut content_skipped = 0usize;
@@ -1139,6 +1216,12 @@ fn scan_directory_with_worker_limit(
         native_findings += inspection.native_findings;
         wasm_scanned += inspection.wasm_scanned;
         wasm_failures += inspection.wasm_failures;
+        wasm_unsupported += inspection.wasm_unsupported;
+        packed_scanned += inspection.packed_scanned;
+        packed_failures += inspection.packed_failures;
+        packed_entries += inspection.packed_entries;
+        packed_truncated |= inspection.packed_truncated;
+        packed_incomplete |= inspection.packed_incomplete;
     }
 
     if policy.scan.check_manifest && !manifest_present {
@@ -1289,12 +1372,22 @@ fn scan_directory_with_worker_limit(
             detail: "NREA does not rewrite native binaries or add packers. Use compiler/linker hardening and platform release settings.".into(),
         },
     ];
-    if wasm_scanned + wasm_failures > 0 {
+    if wasm_scanned + wasm_failures + wasm_unsupported > 0 {
         capabilities.push(CapabilityStatus {
             id: "wasm-metadata".into(),
             name: "WebAssembly custom section metadata".into(),
             status: "experimental".into(),
-            detail: format!("Inspected {wasm_scanned} core module(s); {wasm_failures} incomplete. Section headers and custom section names only; no payload validation or execution."),
+            detail: format!("Inspected {wasm_scanned} core module(s); {wasm_failures} incomplete; {wasm_unsupported} unsupported. Section headers and custom section names only; no payload validation or execution."),
+        });
+    }
+    if packed_scanned + packed_failures > 0 {
+        capabilities.push(CapabilityStatus {
+            id: "packed-archive-auditing".into(),
+            name: "ZIP/APK/AAB/IPA/ASAR/TAR archive auditing".into(),
+            status: "supported".into(),
+            detail: format!(
+                "Audited {packed_scanned} packed archive(s) ({packed_entries} entries); {packed_failures} archive(s) could not be inspected. Encrypted or unsupported members are reported and never extracted."
+            ),
         });
     }
     capabilities.extend(external.capabilities);
@@ -1340,8 +1433,17 @@ fn scan_directory_with_worker_limit(
             crate::native::MAX_MACHO_FAT_ARCHS
         ),
     ];
-    if wasm_scanned + wasm_failures > 0 {
-        limitations.push("WebAssembly inspection is limited to .wasm core module framing and recognized custom section names. No module validation, source map lookup, execution or rewriting. Incomplete modules contribute no WebAssembly findings.".into());
+    if wasm_scanned + wasm_failures + wasm_unsupported > 0 {
+        limitations.push("WebAssembly inspection is limited to .wasm core module framing and recognized custom section names. No module validation, source map lookup, execution or rewriting. Incomplete modules contribute no WebAssembly findings. Unsupported versions are classified without treating the rest of the scan as incomplete.".into());
+    }
+    if packed_truncated || packed_incomplete || packed_failures > 0 {
+        limitations.push(
+            "Packed ZIP/APK/AAB/IPA/ASAR/TAR inspection hit bounds or encountered encrypted, nested, or unreadable members; archive findings may be incomplete."
+                .into(),
+        );
+        notes.push(
+            "Packed archive inspection was incomplete or truncated; see completeness notes.".into(),
+        );
     }
     if walked.truncated {
         limitations.push("Scan was truncated by policy limits; results are incomplete.".into());
@@ -1479,7 +1581,7 @@ fn scan_directory_with_worker_limit(
     }
     if uninspected_archives > 0 {
         limitations.push(format!(
-            "{uninspected_archives} packed archive(s) were present but not inspected by the built-in scanner (APK/AAB/IPA/ASAR/ZIP or unrecognized pak/utoc). Their contents are unsupported/uninspected; the scan is incomplete and is not reported as fully clean."
+            "{uninspected_archives} packed archive(s) were present but not inspected by the built-in scanner (compressed tar, corrupt ZIP-family/ASAR, or unrecognized pak/utoc). Their contents are unsupported/uninspected; the scan is incomplete and is not reported as fully clean."
         ));
         notes.push(format!(
             "{uninspected_archives} packed archive(s) were not inspected; see completeness.skipped."
@@ -1509,7 +1611,10 @@ fn scan_directory_with_worker_limit(
         && !native_truncated
         && !native_incomplete
         && native_failures == 0
-        && wasm_failures == 0;
+        && wasm_failures == 0
+        && packed_failures == 0
+        && !packed_truncated
+        && !packed_incomplete;
     let report = ScanReport {
         schema_version: REPORT_SCHEMA_VERSION.into(),
         tool: ToolInfo {
@@ -2007,5 +2112,87 @@ mod tests {
         assert_eq!(decode_base64("aGk=").unwrap(), b"hi");
         assert_eq!(decode_base64("aGVsbG8").unwrap(), b"hello");
         assert!(decode_base64("a$b").is_none());
+    }
+
+    #[test]
+    fn readable_js_and_godot_scripts_are_source_but_minified_runtime_is_not() {
+        let tmp = TempDir::new("src-js");
+        let policy = Policy::for_profile(Profile::Standard);
+        let rel = tmp.path.join("release");
+        write_file(
+            &rel.join("lib/engine.js"),
+            "export function engine(){ return 7; }\n",
+        );
+        write_file(&rel.join("dist/runtime.js"), "export const ready=true;\n");
+        write_file(&rel.join("dist/app.min.js"), "function n(){return 1}\n");
+        write_file(
+            &rel.join("scripts/Main.gd"),
+            "extends Node\nfunc _ready():\n\tpass\n",
+        );
+        write_file(
+            &rel.join("resources/app/main.js"),
+            "const {app}=require('electron');\napp.whenReady();\n",
+        );
+        let report = scan_normalized(&rel, &policy, Some(2));
+        let src: Vec<_> = report
+            .findings
+            .iter()
+            .filter(|f| f.rule_id == "NREA-SRC-001")
+            .map(|f| f.path.clone())
+            .collect();
+        assert!(src.iter().any(|p| p == "lib/engine.js"), "{src:?}");
+        assert!(src.iter().any(|p| p == "dist/runtime.js"), "{src:?}");
+        assert!(src.iter().any(|p| p == "scripts/Main.gd"), "{src:?}");
+        assert!(src.iter().any(|p| p == "resources/app/main.js"), "{src:?}");
+        assert!(!src.iter().any(|p| p == "dist/app.min.js"), "{src:?}");
+    }
+
+    #[test]
+    fn root_apk_with_nrea_prefix_is_still_inspected() {
+        let tmp = TempDir::new("nrea-apk");
+        let policy = Policy::for_profile(Profile::Standard);
+        let rel = tmp.path.join("release");
+        fs::create_dir_all(&rel).unwrap();
+        let apk = rel.join("nrea-android-demo.apk");
+        let status = std::process::Command::new("python3")
+            .args([
+                "-c",
+                &format!(
+                    "import zipfile; z=zipfile.ZipFile(r'{}','w'); z.writestr('assets/src/Main.java','class Main {{}}\\n'); z.close()",
+                    apk.display()
+                ),
+            ])
+            .status()
+            .unwrap();
+        assert!(status.success());
+        let report = scan_normalized(&rel, &policy, Some(1));
+        assert!(
+            report.findings.iter().any(|f| f.rule_id == "NREA-SRC-001"
+                && f.path == "nrea-android-demo.apk!assets/src/Main.java"),
+            "{:?}",
+            report.findings
+        );
+        assert!(report.completeness.complete, "{:?}", report.completeness);
+    }
+
+    #[test]
+    fn wasm_v13_is_unsupported_without_failing_the_rest_of_the_scan() {
+        let tmp = TempDir::new("wasm-v13");
+        let mut policy = Policy::for_profile(Profile::Standard);
+        policy.scan.secret_scan = false;
+        let rel = tmp.path.join("release");
+        fs::create_dir_all(rel.join("bin")).unwrap();
+        fs::write(rel.join("readme.txt"), "ok\n").unwrap();
+        fs::write(rel.join("bin/legacy-v13.wasm"), b"\0asm\x0d\0\0\0").unwrap();
+        let report = scan_normalized(&rel, &policy, Some(1));
+        assert!(report.completeness.complete, "{:?}", report.completeness);
+        assert!(report
+            .completeness
+            .notes
+            .iter()
+            .any(|n| n.contains("legacy-v13.wasm") && n.contains("unsupported")));
+        fs::write(rel.join("bin/truncated.wasm"), b"\0asm\x01\0").unwrap();
+        let mixed = scan_normalized(&rel, &policy, Some(1));
+        assert!(!mixed.completeness.complete);
     }
 }

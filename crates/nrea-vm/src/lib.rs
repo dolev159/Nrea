@@ -17,7 +17,9 @@ pub mod release;
 pub mod runtime;
 pub mod wasm;
 
-pub use guards::{debugger_present, enforce_runtime, sha256_hex, verify_checksum};
+pub use guards::{
+    debugger_present, debugger_probe, enforce_runtime, sha256_hex, verify_checksum, DebuggerProbe,
+};
 pub use ir::{eval_program, Program, Value};
 pub use module::{
     compile_file, compile_source, module_contains, module_sha256, open_module, run_module,

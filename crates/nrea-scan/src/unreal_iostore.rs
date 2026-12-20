@@ -833,6 +833,18 @@ pub fn scan_iostore_container(label: &str, abs: &Path, limits: &IostoreLimits) -
         ));
     }
 
+    if record.directory_index_bytes > 0 {
+        notes.push(format!(
+            "container {label}: directory index is {} byte(s); chunk paths and .ucas payloads were not extracted",
+            record.directory_index_bytes
+        ));
+    } else if record.chunk_count > 0 {
+        notes.push(format!(
+            "container {label}: {} chunk(s) declared; .ucas payloads were not read",
+            record.chunk_count
+        ));
+    }
+
     let methods = methods_label(&record.compression_methods);
     let status = record.encryption_status.as_deref().unwrap_or("unknown");
     if status == "unencrypted" {
@@ -1114,7 +1126,12 @@ mod tests {
         assert!(audit.container.ucas_present);
         assert_eq!(audit.container.ucas_bytes, Some(116));
         assert_eq!(audit.container.error, None);
-        assert!(audit.notes.is_empty());
+        assert!(
+            audit.notes.iter().any(|n| n.contains("directory index")
+                && n.contains(".ucas payloads were not extracted")),
+            "{:?}",
+            audit.notes
+        );
 
         assert_eq!(audit.findings.len(), 1);
         let finding = &audit.findings[0];
