@@ -6,7 +6,7 @@ This is an engineering self-assessment. It is independent third-party certificat
 
 ## Verdict
 
-NREA 1.2.0 is usable as a local, offline release-audit and integrity CLI on Linux x86_64 when operators treat scan completeness, signatures, and server-side authority as required controls. It is ready for continued open-source use with the limitations below. It is not a claim of absolute reverse-engineering resistance, native machine-code virtualization, or production certification on every platform.
+NREA 1.3.1 is usable as a local, offline release-audit and integrity CLI on Linux x86_64 when operators treat scan completeness, signatures, and server-side authority as required controls. It is ready for continued open-source use with the limitations below. It is not a claim of absolute reverse-engineering resistance, native machine-code virtualization, or production certification on every platform. This page is an engineering self-assessment, not third-party certification. See [V2-RELEASE-READINESS.md](V2-RELEASE-READINESS.md).
 
 ## What is in place
 

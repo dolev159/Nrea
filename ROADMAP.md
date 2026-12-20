@@ -2,7 +2,7 @@
 
 Status labels match [docs/PLATFORMS.md](docs/PLATFORMS.md) and [docs/support-matrix.md](docs/support-matrix.md). Items move to Supported only with an acceptance test and honest evidence. This file does not promise dates.
 
-## Available in 1.2.0
+## Available in 1.3.1
 
 - Release-directory exposure scan, staged protect, Ed25519 manifests, tamper detection.
 - Bytecode VM for `.nrea`, `// nrea-vm` JavaScript, and a documented WASM subset.

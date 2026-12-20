@@ -18,7 +18,9 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 python3 tools/secret_scan.py --worktree
+python3 scripts/check-version-consistency.py
 python3 scripts/validate-schemas.py
+python3 scripts/test_validate_schemas.py
 bash scripts/demo_60s.sh ./target/release/nrea
 bash examples/validate-all.sh
 python3 scripts/generate_charts.py

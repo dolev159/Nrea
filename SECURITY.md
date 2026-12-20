@@ -6,7 +6,8 @@ NREA is a defensive release-integrity toolkit for software the operator owns or 
 
 | Version | Supported |
 |---|---|
-| 1.2.x | Yes |
+| 1.3.x | Yes |
+| 1.2.x | Best effort |
 | 1.1.x | Best effort |
 | 0.x | No |
 

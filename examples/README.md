@@ -29,6 +29,8 @@ bash examples/validate-all.sh
 
 Each sample scans a leaky release, stages a signed `protect --vm` copy, verifies the signature, and checks that a one-byte tamper fails closed.
 
+Wave 2 independently re-ran `bash examples/validate-all.sh` with `nrea 1.3.1` on 2026-12-20: `ALL EXAMPLES: PASS`. Finding deltas matched the sample READMEs. Those README MEASURED lines still name `nrea 1.2.0` because that is the version used for the original recording.
+
 Native `.exe` / ELF / Mach-O handling is debug-symbol stripping plus a signed integrity manifest. It is not native code virtualization. Selected `.nrea`, `// nrea-vm` JavaScript, and supported WASM modules are the inputs that become `.nreavm` bytecode.
 
 Manual commands in each sample README assume `nrea` is on `PATH`:

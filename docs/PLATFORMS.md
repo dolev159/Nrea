@@ -9,8 +9,8 @@ Statuses: **Supported** (implemented and exercised), **Experimental** (implement
 | Linux x86_64 | Supported | CI and the examples in this checkout |
 | Linux aarch64 | Supported in CI smoke | `v1.3.1` publishes `nrea-linux-aarch64`; CI runs tests and CLI smoke |
 | macOS arm64 | Supported in CI smoke | `TMPDIR` must be a real path (`pwd -P`); `v1.3.1` publishes `nrea-macos-aarch64` |
-| macOS x86_64 | Cross-built in CI | Runtime on Intel hardware is NOT MEASURED for 1.2.0 |
-| Windows x86_64 | Release workflow builds and runs `--version` | There is no Windows `cargo test` job in `ci.yml`. This validation ran commands on Linux |
+| macOS x86_64 | Cross-built in CI | Runtime on Intel hardware is NOT MEASURED for 1.3.1 |
+| Windows x86_64 | Supported in CI | `windows-smoke` runs `cargo test --workspace --locked` and a CLI smoke test. Wave 2 local validation ran on Linux x86_64 |
 
 ## Release formats
 
@@ -33,7 +33,7 @@ Statuses: **Supported** (implemented and exercised), **Experimental** (implement
 
 ## Examples verified on this checkout
 
-`bash examples/validate-all.sh` with `nrea 1.2.0` on Linux x86_64 passed for Unity, Unreal, Godot, Electron, WASM, Rust, .NET, JavaScript/TypeScript, Android, and Windows/Linux/macOS native samples. Before/after counts are in each sample README. Those samples are synthetic. They do not replace a real engine export.
+`bash examples/validate-all.sh` with `nrea 1.3.1` on Linux x86_64 passed for Unity, Unreal, Godot, Electron, WASM, Rust, .NET, JavaScript/TypeScript, Android, and Windows/Linux/macOS native samples during the Wave 2 independent review. Before/after counts in each sample README were originally recorded with `nrea 1.2.0`; the Wave 2 rerun matched those finding deltas. Those samples are synthetic. They do not replace a real engine export. The separate [real-world lab](../examples/real-world/README.md) builds 12 original applications.
 
 ## Recognized native filenames
 

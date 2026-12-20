@@ -1,6 +1,6 @@
 # Threat model
 
-This is the 1.2.0 threat model for NREA as a defensive release-integrity tool. The historical write-up is [threat-model.md](threat-model.md). IDs below match that document.
+This is the 1.3.1 threat model for NREA as a defensive release-integrity tool. The historical write-up is [threat-model.md](threat-model.md). IDs below match that document.
 
 ## Assets
 

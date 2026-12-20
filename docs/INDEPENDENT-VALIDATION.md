@@ -1,5 +1,7 @@
 # Independent validation (Phase 9)
 
+> Historical Phase 9 record for `nrea 1.2.0`. Current independent Wave 2 review evidence is in [V2-RELEASE-READINESS.md](V2-RELEASE-READINESS.md) and [V2-EVIDENCE-INDEX.md](V2-EVIDENCE-INDEX.md). Workspace version is `1.3.1`.
+
 Review date: 2026-12-20  
 Baseline: squash-merged `main` at `dce647f7d7ecd4d8b9eb60a4a6faa80f61bad615`  
 Reviewer role: independent internal validator. This review did not author PRs [#245](https://github.com/dolev159/Nrea/pull/245), [#246](https://github.com/dolev159/Nrea/pull/246), or [#247](https://github.com/dolev159/Nrea/pull/247).

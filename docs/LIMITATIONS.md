@@ -11,12 +11,14 @@ NREA raises the cost of accidental exposure and of casual static reading. It doe
 - Stripping can leave a native metadata finding when a section cannot be removed without moving loadable segments.
 - Obfuscation (`nrea harden`) did not stop reconstruction of small synthetic functions in prior measured runs.
 - A signed manifest detects file changes at rest. It does not detect a debugger, a hook, or a memory dump of a running process, except for the VM's optional `--strict-runtime` debugger check on virtualized modules.
-- Secrets that must stay secret cannot live in the client.
+- Secrets that must stay secret cannot live in the client. Keep signing private keys, license authority, entitlement decisions, pricing, and game-economy rules on a server you control. Client-side checks are tamper evidence, not a confidentiality boundary. See [server isolation](server-isolation.md).
 
 ## Detection limits
 
 - Built-in secret detection is regex-based. It misses encoded or novel credentials and can flag placeholders.
 - The labelled NREA vs BLA corpora were written by the NREA authors. The 19/19 result and the BLA 3.10.15 F1 1.00 versus 0.857 result are not independent accuracy.
+- The 1,423-case scanner corpus is also first-party and synthetic. MEASURED recall is 0.954712 because 37 independent-policy source-exposure cases sit outside NREA's default JS/Godot globs. Precision on that corpus is 1.0.
+- An empty ELF `.gnu_debuglink` name can mark native inspection incomplete. Wave 2 reproduced this on Cask Meter after `protect --vm`; the scan is not reported as fully clean.
 - Public-corpus finding counts are not precision or recall. The MDN WebAssembly scan remains incomplete because `other-examples/simple.wasm` is not a core v1 module. Phaser completes when `max_file_read_bytes` is raised to 64 MiB.
 - WASM inspection checks framing and custom section names, not instruction validity.
 - Packed APK/AAB/ASAR inspection is an experimental Node adapter, not the Rust CLI.

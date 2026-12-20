@@ -2,7 +2,7 @@
 
 NREA is a local-first Rust workspace. One CLI (`nrea`) scans a release directory, stages a cleaner copy, virtualizes a documented logic subset, signs integrity metadata, and verifies the result offline.
 
-This page is the current 1.2.0 map. The longer historical note is [architecture.md](architecture.md).
+This page is the current 1.3.1 map. The longer historical note is [architecture.md](architecture.md).
 
 ## Crates
 

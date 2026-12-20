@@ -1,6 +1,6 @@
 # Competition demonstration
 
-This page is the judge walkthrough for NREA 1.2.0. Every command below was run against the `nrea` binary built from this checkout. Numbers are MEASURED unless marked otherwise.
+This page is the historical 1.2.0 judge walkthrough. Current competition materials, including a Wave 2 nine-step run on Atlas Board with `nrea 1.3.1`, live under [docs/competition/](competition/SUBMISSION.md). Numbers below remain the earlier MEASURED 1.2.0 sample-game run unless marked otherwise.
 
 ## Why NREA matters
 
