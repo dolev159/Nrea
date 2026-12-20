@@ -21,7 +21,7 @@ class DownloadChecks(unittest.TestCase):
         self.installed = self.destination / 'nrea'
         self.installed.write_bytes(b'previous')
         self.marker = self.root / 'executed'
-        self.payload = b'#!/bin/sh\ntouch "$STUB/executed"\necho nrea 2.0.0\n'
+        self.payload = b'#!/bin/sh\ntouch "$STUB/executed"\necho nrea 2.1.0\n'
         (self.root / ASSET).write_bytes(self.payload)
         self.digest = hashlib.sha256(self.payload).hexdigest().encode()
         self.record = self.digest + b'  ' + ASSET.encode()

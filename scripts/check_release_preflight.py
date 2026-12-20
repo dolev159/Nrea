@@ -246,7 +246,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--repo", required=True, help="GitHub repository owner/name")
     parser.add_argument("--sha", required=True, help="exact tagged commit SHA")
-    parser.add_argument("--tag", required=True, help="release tag name, e.g. v2.0.0")
+    parser.add_argument("--tag", required=True, help="release tag name, e.g. v2.1.0")
     parser.add_argument("--timeout-seconds", type=int, default=1500)
     parser.add_argument("--poll-seconds", type=int, default=15)
     return parser

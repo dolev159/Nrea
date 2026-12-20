@@ -8,8 +8,8 @@ rust-version.workspace = true
 description = "Functional, performance, and AI Shield reconstruction-resistance benchmark harness for NREA."
 
 [dependencies]
-nrea-core = { path = "../nrea-core", version = "2.0.0" }
-nrea-scan = { path = "../nrea-scan", version = "2.0.0" }
+nrea-core = { path = "../nrea-core", version = "2.1.0" }
+nrea-scan = { path = "../nrea-scan", version = "2.1.0" }
 serde.workspace = true
 serde_json.workspace = true
 sysinfo.workspace = true

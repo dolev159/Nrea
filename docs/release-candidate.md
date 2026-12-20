@@ -1,6 +1,6 @@
 # Release candidate — verification record
 
-Current workspace version: **2.0.0**. Latest stable release target: `v2.0.0`. Historical sections below record earlier candidates and releases.
+Current workspace version: **2.1.0**. Latest stable release target: `v2.1.0`. Historical sections below record earlier candidates and releases.
 
 ## Stable release: v1.0.0
 

@@ -8,8 +8,8 @@ rust-version.workspace = true
 description = "Signed asset distribution metadata and verification for NREA."
 
 [dependencies]
-nrea-core = { path = "../nrea-core", version = "2.0.0" }
-nrea-integrity = { path = "../nrea-integrity", version = "2.0.0" }
+nrea-core = { path = "../nrea-core", version = "2.1.0" }
+nrea-integrity = { path = "../nrea-integrity", version = "2.1.0" }
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
