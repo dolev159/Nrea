@@ -321,10 +321,10 @@ try {
     if ($extra.Count -gt 0) {
         Write-Warning ("Release '$tag' contains unexpected extra asset(s) (not downloaded, not a failure): " + ($extra -join ", "))
     } else {
-        Write-Host "Asset set: 6 expected assets present, no unexpected extras."
+        Write-Host ("Asset set: {0} expected assets present, no unexpected extras." -f $ExpectedAssets.Count)
     }
 
-    Write-Host "Downloading 6 assets to a temporary directory ..."
+    Write-Host ("Downloading {0} assets to a temporary directory ..." -f $ExpectedAssets.Count)
     foreach ($name in $ExpectedAssets) {
         Save-ReleaseAsset -Asset $assetByName[$name] -Tag $tag -DestinationDir $downloadDir
     }

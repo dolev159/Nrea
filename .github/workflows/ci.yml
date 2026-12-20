@@ -166,6 +166,9 @@ jobs:
         run: |
           python scripts/check-version-consistency.py
           python scripts/test_version_consistency.py
+          # Tag-push CI must keep fixture tests deterministic under ambient GITHUB_REF*.
+          tag="v$(python -c 'import tomllib, pathlib; print(tomllib.loads(pathlib.Path("Cargo.toml").read_text())["workspace"]["package"]["version"])')"
+          GITHUB_REF="refs/tags/${tag}" GITHUB_REF_TYPE=tag GITHUB_REF_NAME="${tag}" python scripts/test_version_consistency.py
           python scripts/test_installer_lifecycle.py
           python scripts/test_install_shell.py
           python scripts/test_install_arguments.py

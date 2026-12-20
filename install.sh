@@ -15,7 +15,7 @@ TMP=$(mktemp "${TMPDIR:-/tmp}/nrea-install.XXXXXX")
 cleanup() { rm -f "$TMP"; }
 trap cleanup EXIT
 if command -v curl >/dev/null 2>&1; then
-    curl -fsSL --retry 3 -o "$TMP" "$URL"
+    curl -q -fsSL --proto =https --retry 3 -o "$TMP" "$URL"
 elif command -v wget >/dev/null 2>&1; then
     wget -q --tries=3 -O "$TMP" "$URL"
 else

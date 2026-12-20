@@ -73,9 +73,39 @@ function Get-FileSha256 {
     return (Get-FileHash -LiteralPath $Path -Algorithm SHA256 -ErrorAction Stop).Hash.ToLowerInvariant()
 }
 
+function Get-ReleaseSha256 {
+    param([string]$ChecksumFile, [string]$ExpectedFileName)
+    if (-not (Test-Path -LiteralPath $ChecksumFile -PathType Leaf)) {
+        Fail "Checksum file not found: $ChecksumFile"
+    }
+    $raw = [System.IO.File]::ReadAllText($ChecksumFile)
+    $lines = @($raw -split "`r?`n" | Where-Object { $_ -ne "" })
+    if ($lines.Count -ne 1) {
+        Fail "Checksum file $(Split-Path -Leaf $ChecksumFile) must contain exactly one non-empty line; found $($lines.Count)."
+    }
+    $line = $lines[0]
+    if ($line -cnotmatch '^([0-9A-Fa-f]{64})  (.+)$') {
+        Fail "Checksum file $(Split-Path -Leaf $ChecksumFile) has unexpected format (expected '<sha256>  <filename>')."
+    }
+    $hash = $Matches[1].ToLowerInvariant()
+    $listedName = $Matches[2]
+    if ($listedName -cne $ExpectedFileName) {
+        Fail "Checksum file $(Split-Path -Leaf $ChecksumFile) lists '$listedName' instead of '$ExpectedFileName'."
+    }
+    return $hash
+}
+
 function Assert-Sha256 {
-    param([string]$FilePath, [string]$ChecksumFile)
-    $expected = Get-ExpectedSha256 -ChecksumFile $ChecksumFile
+    param(
+        [string]$FilePath,
+        [string]$ChecksumFile,
+        [string]$ExpectedFileName = ""
+    )
+    if ($ExpectedFileName) {
+        $expected = Get-ReleaseSha256 -ChecksumFile $ChecksumFile -ExpectedFileName $ExpectedFileName
+    } else {
+        $expected = Get-ExpectedSha256 -ChecksumFile $ChecksumFile
+    }
     $actual = Get-FileSha256 -Path $FilePath
     if ($actual -ne $expected) {
         Fail "SHA-256 mismatch for $(Split-Path -Leaf $FilePath): expected $expected, got $actual. Nothing was installed."
@@ -85,6 +115,22 @@ function Assert-Sha256 {
     Write-Host "Cryptographic authenticity requires signed release metadata and a trusted public key."
     return $actual
 }
+
+function Get-WindowsArchitecture {
+    $arch = $env:PROCESSOR_ARCHITEW6432
+    if (-not $arch) { $arch = $env:PROCESSOR_ARCHITECTURE }
+    if (-not $arch) { $arch = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString() }
+    return $arch
+}
+
+if ([System.Environment]::OSVersion.Platform -ne [System.PlatformID]::Win32NT) {
+    throw "This installer supports Windows x86_64 only."
+}
+$windowsArch = Get-WindowsArchitecture
+if ($windowsArch -notin @("AMD64", "X64", "x86_64")) {
+    throw "unsupported architecture: $windowsArch (supported: Windows x86_64)"
+}
+Write-Host "Detected platform: windows/x86_64"
 
 function Assert-SignedMetadata {
     param([string]$AssetFile, [string]$AssetName, [string]$Tag)
@@ -213,14 +259,14 @@ try {
         $checksumUrl = "$baseUrl/$asset.sha256"
         $checksumPath = "$candidate.sha256"
 
-        Write-Host "Downloading NREA $Version from GitHub releases..."
+        Write-Host "Downloading NREA $Version for windows/x86_64 ($asset) from GitHub releases..."
         try {
             Invoke-WebRequest -Uri $binaryUrl -OutFile $candidate -UseBasicParsing -ErrorAction Stop
             Invoke-WebRequest -Uri $checksumUrl -OutFile $checksumPath -UseBasicParsing -ErrorAction Stop
         } catch {
             Fail "Download failed for NREA ${Version}: $($_.Exception.Message)"
         }
-        $verifiedDigest = Assert-Sha256 -FilePath $candidate -ChecksumFile $checksumPath
+        $verifiedDigest = Assert-Sha256 -FilePath $candidate -ChecksumFile $checksumPath -ExpectedFileName $asset
         if ($Metadata) {
             if (-not (Test-Path -LiteralPath $Metadata -PathType Leaf)) {
                 Fail "Metadata file not found: $Metadata"
