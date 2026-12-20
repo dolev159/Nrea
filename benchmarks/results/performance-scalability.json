@@ -1,0 +1,608 @@
+{
+  "byte_size_scaling": [
+    {
+      "bytes": 10485760,
+      "complete": true,
+      "files": 10,
+      "files_per_sec": 344.281,
+      "files_scanned": 10,
+      "generated": {
+        "bytes": 10485760,
+        "files": 10,
+        "kind": "byte-size",
+        "root": "/tmp/nrea-perf-lab/bytes-10485760"
+      },
+      "kind": "byte-size",
+      "mib_per_sec": 344.281,
+      "scan": {
+        "exits": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_rss_kb": {
+          "iqr": 48.0,
+          "max": 25172.0,
+          "mean": 22446.4,
+          "median": 21772.0,
+          "min": 21744.0,
+          "n": 5,
+          "q1": 21748.0,
+          "q3": 21796.0,
+          "stdev": 1523.799462,
+          "variance": 1857571.84
+        },
+        "repeats": 5,
+        "seconds": {
+          "iqr": 0.004432,
+          "max": 0.056197,
+          "mean": 0.03354,
+          "median": 0.029046,
+          "min": 0.025429,
+          "n": 5,
+          "q1": 0.026298,
+          "q3": 0.03073,
+          "stdev": 0.012842,
+          "variance": 0.00013193
+        }
+      },
+      "target_bytes": 10485760
+    },
+    {
+      "bytes": 104857600,
+      "complete": true,
+      "files": 100,
+      "files_per_sec": 469.142,
+      "files_scanned": 100,
+      "generated": {
+        "bytes": 104857600,
+        "files": 100,
+        "kind": "byte-size",
+        "root": "/tmp/nrea-perf-lab/bytes-104857600"
+      },
+      "kind": "byte-size",
+      "mib_per_sec": 469.142,
+      "scan": {
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "peak_rss_kb": {
+          "iqr": 276.0,
+          "max": 26104.0,
+          "mean": 25757.333333,
+          "median": 25616.0,
+          "min": 25552.0,
+          "n": 3,
+          "q1": 25584.0,
+          "q3": 25860.0,
+          "stdev": 301.922727,
+          "variance": 60771.555555556
+        },
+        "repeats": 3,
+        "seconds": {
+          "iqr": 0.009284,
+          "max": 0.223337,
+          "mean": 0.213753,
+          "median": 0.213155,
+          "min": 0.204768,
+          "n": 3,
+          "q1": 0.208961,
+          "q3": 0.218246,
+          "stdev": 0.009299,
+          "variance": 5.7646e-05
+        }
+      },
+      "target_bytes": 104857600
+    },
+    {
+      "bytes": 524288000,
+      "complete": true,
+      "files": 500,
+      "files_per_sec": 467.08,
+      "files_scanned": 500,
+      "generated": {
+        "bytes": 524288000,
+        "files": 500,
+        "kind": "byte-size",
+        "root": "/tmp/nrea-perf-lab/bytes-524288000"
+      },
+      "kind": "byte-size",
+      "mib_per_sec": 467.08,
+      "scan": {
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "peak_rss_kb": {
+          "iqr": 942.0,
+          "max": 29812.0,
+          "mean": 28920.0,
+          "median": 29020.0,
+          "min": 27928.0,
+          "n": 3,
+          "q1": 28474.0,
+          "q3": 29416.0,
+          "stdev": 945.972515,
+          "variance": 596576.0
+        },
+        "repeats": 3,
+        "seconds": {
+          "iqr": 0.129059,
+          "max": 1.274253,
+          "mean": 1.12029,
+          "median": 1.07048,
+          "min": 1.016136,
+          "n": 3,
+          "q1": 1.043308,
+          "q3": 1.172367,
+          "stdev": 0.136077,
+          "variance": 0.012344595
+        }
+      },
+      "target_bytes": 524288000
+    }
+  ],
+  "concurrent": {
+    "jobs": 8,
+    "jobs_per_sec": 89.781,
+    "per_job_peak_rss_kb": {
+      "iqr": 110.0,
+      "max": 8712.0,
+      "mean": 8554.0,
+      "median": 8524.0,
+      "min": 8472.0,
+      "n": 8,
+      "q1": 8486.0,
+      "q3": 8596.0,
+      "stdev": 88.646972,
+      "variance": 6876.0
+    },
+    "per_job_seconds": {
+      "iqr": 0.003589,
+      "max": 0.046033,
+      "mean": 0.040654,
+      "median": 0.041183,
+      "min": 0.035664,
+      "n": 8,
+      "q1": 0.038351,
+      "q3": 0.04194,
+      "stdev": 0.003265,
+      "variance": 9.329e-06
+    },
+    "wall_seconds": 0.089105,
+    "workers": 4
+  },
+  "file_count_scaling": [
+    {
+      "bytes": 25600,
+      "complete": true,
+      "files": 100,
+      "files_per_sec": 20304.569,
+      "files_scanned": 100,
+      "generated": {
+        "bytes": 25600,
+        "files": 100,
+        "kind": "file-count",
+        "root": "/tmp/nrea-perf-lab/files-100"
+      },
+      "kind": "file-count",
+      "mib_per_sec": 4.957,
+      "scan": {
+        "exits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_rss_kb": {
+          "iqr": 140.0,
+          "max": 7300.0,
+          "mean": 7185.714286,
+          "median": 7208.0,
+          "min": 7088.0,
+          "n": 7,
+          "q1": 7106.0,
+          "q3": 7246.0,
+          "stdev": 85.130712,
+          "variance": 6211.918367347
+        },
+        "repeats": 7,
+        "seconds": {
+          "iqr": 0.000138,
+          "max": 0.005173,
+          "mean": 0.004915,
+          "median": 0.004925,
+          "min": 0.004737,
+          "n": 7,
+          "q1": 0.004823,
+          "q3": 0.004961,
+          "stdev": 0.000145,
+          "variance": 1.8e-08
+        }
+      },
+      "target_files": 100
+    },
+    {
+      "bytes": 256000,
+      "complete": true,
+      "files": 1000,
+      "files_per_sec": 59740.725,
+      "files_scanned": 1000,
+      "generated": {
+        "bytes": 256000,
+        "files": 1000,
+        "kind": "file-count",
+        "root": "/tmp/nrea-perf-lab/files-1000"
+      },
+      "kind": "file-count",
+      "mib_per_sec": 14.585,
+      "scan": {
+        "exits": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_rss_kb": {
+          "iqr": 160.0,
+          "max": 8712.0,
+          "mean": 8500.571429,
+          "median": 8480.0,
+          "min": 8352.0,
+          "n": 7,
+          "q1": 8410.0,
+          "q3": 8570.0,
+          "stdev": 136.439067,
+          "variance": 15956.244897959
+        },
+        "repeats": 7,
+        "seconds": {
+          "iqr": 0.000483,
+          "max": 0.018074,
+          "mean": 0.016926,
+          "median": 0.016739,
+          "min": 0.016401,
+          "n": 7,
+          "q1": 0.016576,
+          "q3": 0.017059,
+          "stdev": 0.000593,
+          "variance": 3.01e-07
+        }
+      },
+      "target_files": 1000
+    },
+    {
+      "bytes": 2560000,
+      "complete": true,
+      "files": 10000,
+      "files_per_sec": 70186.767,
+      "files_scanned": 10000,
+      "generated": {
+        "bytes": 2560000,
+        "files": 10000,
+        "kind": "file-count",
+        "root": "/tmp/nrea-perf-lab/files-10000"
+      },
+      "kind": "file-count",
+      "mib_per_sec": 17.135,
+      "scan": {
+        "exits": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peak_rss_kb": {
+          "iqr": 96.0,
+          "max": 19692.0,
+          "mean": 19643.2,
+          "median": 19676.0,
+          "min": 19584.0,
+          "n": 5,
+          "q1": 19584.0,
+          "q3": 19680.0,
+          "stdev": 54.361751,
+          "variance": 2364.16
+        },
+        "repeats": 5,
+        "seconds": {
+          "iqr": 0.00232,
+          "max": 0.154893,
+          "mean": 0.145008,
+          "median": 0.142477,
+          "min": 0.140465,
+          "n": 5,
+          "q1": 0.142442,
+          "q3": 0.144762,
+          "stdev": 0.005731,
+          "variance": 2.628e-05
+        }
+      },
+      "target_files": 10000
+    },
+    {
+      "bytes": 12800000,
+      "complete": true,
+      "files": 50000,
+      "files_per_sec": 69153.711,
+      "files_scanned": 50000,
+      "generated": {
+        "bytes": 12800000,
+        "files": 50000,
+        "kind": "file-count",
+        "root": "/tmp/nrea-perf-lab/files-50000"
+      },
+      "kind": "file-count",
+      "mib_per_sec": 16.883,
+      "scan": {
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "peak_rss_kb": {
+          "iqr": 80.0,
+          "max": 67524.0,
+          "mean": 67425.333333,
+          "median": 67388.0,
+          "min": 67364.0,
+          "n": 3,
+          "q1": 67376.0,
+          "q3": 67456.0,
+          "stdev": 86.286345,
+          "variance": 4963.555555556
+        },
+        "repeats": 3,
+        "seconds": {
+          "iqr": 0.049728,
+          "max": 0.820012,
+          "mean": 0.754532,
+          "median": 0.723027,
+          "min": 0.720556,
+          "n": 3,
+          "q1": 0.721792,
+          "q3": 0.77152,
+          "stdev": 0.056721,
+          "variance": 0.002144868
+        }
+      },
+      "target_files": 50000
+    },
+    {
+      "bytes": 25600000,
+      "complete": true,
+      "files": 100000,
+      "files_per_sec": 68986.118,
+      "files_scanned": 100000,
+      "generated": {
+        "bytes": 25600000,
+        "files": 100000,
+        "kind": "file-count",
+        "root": "/tmp/nrea-perf-lab/files-100000"
+      },
+      "kind": "file-count",
+      "mib_per_sec": 16.842,
+      "scan": {
+        "exits": [
+          0,
+          0,
+          0
+        ],
+        "peak_rss_kb": {
+          "iqr": 206.0,
+          "max": 128840.0,
+          "mean": 128689.333333,
+          "median": 128800.0,
+          "min": 128428.0,
+          "n": 3,
+          "q1": 128614.0,
+          "q3": 128820.0,
+          "stdev": 227.203286,
+          "variance": 34414.222222222
+        },
+        "repeats": 3,
+        "seconds": {
+          "iqr": 0.067675,
+          "max": 1.5804,
+          "mean": 1.491672,
+          "median": 1.449567,
+          "min": 1.445051,
+          "n": 3,
+          "q1": 1.447309,
+          "q3": 1.514983,
+          "stdev": 0.076873,
+          "variance": 0.003939681
+        }
+      },
+      "target_files": 100000
+    }
+  ],
+  "generated_utc": "2026-12-20T01:24:04Z",
+  "host": {
+    "cpu_count": 4,
+    "os": "Linux-6.12.120+-x86_64-with-glibc2.39",
+    "python": "3.12.3"
+  },
+  "limitations": [
+    "Single Linux VM; timings vary with load and filesystem cache.",
+    "Trees are synthetic .dat files, not cooked game releases.",
+    "Peak RSS is wait4/rusage ru_maxrss from a tiny helper process, because wait4 from the Python parent can inherit the parent high-water mark.",
+    "Default scanner max_files is 20,000; this lab uses a raised-limit policy.",
+    "Allocator counts are NOT MEASURED."
+  ],
+  "measurement": "MEASURED",
+  "memory_stability": {
+    "peak_rss_kb": {
+      "iqr": 208.0,
+      "max": 19844.0,
+      "mean": 19637.0,
+      "median": 19590.0,
+      "min": 19424.0,
+      "n": 8,
+      "q1": 19552.0,
+      "q3": 19760.0,
+      "stdev": 154.886133,
+      "variance": 20991.0
+    },
+    "rss_drift_kb": 420,
+    "runs": [
+      {
+        "peak_rss_kb": 19424,
+        "run": 0,
+        "seconds": 0.189875
+      },
+      {
+        "peak_rss_kb": 19844,
+        "run": 1,
+        "seconds": 0.145897
+      },
+      {
+        "peak_rss_kb": 19504,
+        "run": 2,
+        "seconds": 0.152977
+      },
+      {
+        "peak_rss_kb": 19568,
+        "run": 3,
+        "seconds": 0.143463
+      },
+      {
+        "peak_rss_kb": 19844,
+        "run": 4,
+        "seconds": 0.144007
+      },
+      {
+        "peak_rss_kb": 19612,
+        "run": 5,
+        "seconds": 0.146991
+      },
+      {
+        "peak_rss_kb": 19568,
+        "run": 6,
+        "seconds": 0.142585
+      },
+      {
+        "peak_rss_kb": 19732,
+        "run": 7,
+        "seconds": 0.141669
+      }
+    ]
+  },
+  "nrea_version": "nrea 1.3.1",
+  "regression_budgets": {
+    "scan_10000_peak_rss_kb": {
+      "iqr": 96.0,
+      "median": 19676.0,
+      "regression_ceiling": 49190.0
+    },
+    "scan_10000_seconds": {
+      "iqr": 0.00232,
+      "median": 0.142477,
+      "regression_ceiling": 0.356192
+    },
+    "scan_1000_seconds": {
+      "iqr": 0.000483,
+      "median": 0.016739,
+      "regression_ceiling": 0.041848
+    },
+    "startup_warm_seconds": {
+      "iqr": 4.3e-05,
+      "median": 0.001633,
+      "regression_ceiling": 0.011848
+    }
+  },
+  "report_generation": {
+    "exits": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "peak_rss_kb": {
+      "iqr": 128.0,
+      "max": 8696.0,
+      "mean": 8556.8,
+      "median": 8584.0,
+      "min": 8416.0,
+      "n": 5,
+      "q1": 8480.0,
+      "q3": 8608.0,
+      "stdev": 110.069069,
+      "variance": 9692.16
+    },
+    "repeats": 5,
+    "seconds": {
+      "iqr": 0.000507,
+      "max": 0.02364,
+      "mean": 0.01928,
+      "median": 0.018242,
+      "min": 0.017953,
+      "n": 5,
+      "q1": 0.01803,
+      "q3": 0.018537,
+      "stdev": 0.002448,
+      "variance": 4.792e-06
+    }
+  },
+  "schema": "nrea-performance-scalability/v1",
+  "startup": {
+    "cold": {
+      "peak_rss_kb": 4224,
+      "seconds": 0.001844
+    },
+    "note": "Cold is the first --version after process setup. Page cache was not dropped; true disk-cold start is NOT MEASURED.",
+    "warm": {
+      "exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "peak_rss_kb": {
+        "iqr": 50.0,
+        "max": 4432.0,
+        "mean": 4363.272727,
+        "median": 4380.0,
+        "min": 4224.0,
+        "n": 11,
+        "q1": 4344.0,
+        "q3": 4394.0,
+        "stdev": 62.323496,
+        "variance": 3531.107438017
+      },
+      "repeats": 11,
+      "seconds": {
+        "iqr": 4.3e-05,
+        "max": 0.001744,
+        "mean": 0.00164,
+        "median": 0.001633,
+        "min": 0.001585,
+        "n": 11,
+        "q1": 0.001612,
+        "q3": 0.001655,
+        "stdev": 4.3e-05,
+        "variance": 2e-09
+      }
+    }
+  }
+}

@@ -5,10 +5,16 @@
 - `raw/<fixture>/` — raw JSON evidence from the last `scripts/run-benchmarks.ps1` run:
   scan baseline/protected, protect dry-run/apply, verify, tampered verify, compare, benchmark,
   AI Shield scan/benchmark, SBOM.
-- `results/` — self-contained HTML dashboards for each fixture.
+- `results/` — self-contained HTML dashboards for each fixture, plus Wave 1D
+  machine-readable summaries.
+- `scanner-corpus/` — deterministic 60-project / 1,000+ labeled scanner corpus.
+- `scientific-eval/` — multi-seed 100-program scientific evaluation.
+- `competitors/` — pinned open-source competitor measurements.
+- `performance/` — scalability lab for 100–100,000 files and 10–500 MB trees.
 
-See [../docs/benchmark-methodology.md](../docs/benchmark-methodology.md) and
-[../docs/benchmark-results.md](../docs/benchmark-results.md).
+See [../docs/benchmark-methodology.md](../docs/benchmark-methodology.md),
+[../docs/benchmark-results.md](../docs/benchmark-results.md), and
+[../docs/research/EVALUATION-METHODOLOGY.md](../docs/research/EVALUATION-METHODOLOGY.md).
 
 Reproduce:
 
